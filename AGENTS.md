@@ -64,6 +64,7 @@ lib/format.js           the EN/ZH template table and alias map — single source
 lib/materials.js        dated material references, validation, and source-session metadata
 lib/schedule.js         `_todo/schedule.md` model: recurring and one-off timetable entries
 lib/holidays.js         Chinese public-holiday table (rest days cancel classes; 调休补班 kept)
+lib/urgency.js          derived urgency: focus hours left vs effortHuman/effortAi, smooth sigmoid, aiDoable
 lib/projection.js       read-only task/material projection for the panel
 lib/bridge.js           the two panel routes; both handlers take one `rootFor` getter
 lib/context-contract.js envelope contract constants shared by the tool and the CLI
@@ -116,6 +117,7 @@ npm test
 | `calendar.mjs` | headless calendar render: month grid, lunar date, rail-coloured deadline dots |
 | `week.mjs` | the timetable week grid: seven day columns, the adaptive hour axis, minute-accurate block geometry, the all-day strip, and week-number parity filtering (`odd:`/`even:` drops out) |
 | `matrix.mjs` | the Eisenhower matrix: float urgency/importance placement, the 50/50 quadrant split, four distinct quadrant colours, and the read-only dot detail |
+| `urgency.mjs` | derived urgency: the focus-hour curve (far/near/walled/overdue), the `aiDoable: false` penalty, missing inputs, and the effort estimates round-tripping through `todo_add` / `todo_edit` / projection |
 | `tabs.mjs` | the four views and range selection, through a React shim that re-renders on `setState` |
 | `keyboard.mjs` | the grid's WAI-ARIA keyboard model, month picker, `+N` overflow and relative day label |
 | `floating-panel.mjs` | the floating window: restore, drag/resize bounds, status groups |

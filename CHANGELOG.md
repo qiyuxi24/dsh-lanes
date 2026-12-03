@@ -7,6 +7,20 @@ All notable changes to this project are documented here. The format follows
 This file lists releases of this plugin only. Versions below `0.1.0` belonged to an earlier
 project this one was derived from and are not carried over; the LICENSE keeps the original notice.
 
+## [0.6.0] - 2026-12-03
+
+### Changed
+
+- **Urgency is derived from effort, not just typed in.** `todo_add` and `todo_edit` now take `effortHuman`
+  and `effortAi` (focus hours) plus `aiDoable`; for a task that has `effortHuman`, the matrix derives its
+  urgency from the focus hours left against those estimates instead of the old deadline bands. With
+  plenty of time the human pace dominates, as the deadline closes the AI shortcut takes over, an overdue
+  task pins to 100, and `aiDoable: false` (exams, vivas, interviews) removes the shortcut. The curve is a
+  single smooth sigmoid (no piecewise jumps) in `lib/urgency.js`, assuming 8 focus hours a day and letting
+  the caller override the estimate any time. Tasks without estimates keep the previous heuristic.
+- The matrix detail card shows the two estimates and marks an overdue task; `test/urgency.mjs` covers the
+  curve, the `aiDoable` penalty and the round-trip through `todo_add` / `todo_edit` / projection.
+
 ## [0.5.1] - 2026-12-03
 
 ### Changed

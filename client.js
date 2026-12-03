@@ -87,6 +87,8 @@ window.__ModuleLoader__.load({
         matrixUrgency: '紧急',
         matrixImportance: '重要',
         matrixScore: '紧急 {u} · 重要 {i}',
+        matrixEffort: '预计 人 {h}h · AI {a}h',
+        matrixOverdue: '已过期',
         matrixQ1: '重要且紧急',
         matrixQ2: '重要不紧急',
         matrixQ3: '紧急不重要',
@@ -192,6 +194,8 @@ window.__ModuleLoader__.load({
         matrixUrgency: 'Urgency',
         matrixImportance: 'Importance',
         matrixScore: 'Urgency {u} · Importance {i}',
+        matrixEffort: 'Est. human {h}h · AI {a}h',
+        matrixOverdue: 'Overdue',
         matrixQ1: 'Urgent & important',
         matrixQ2: 'Important, not urgent',
         matrixQ3: 'Urgent, not important',
@@ -1751,7 +1755,7 @@ window.__ModuleLoader__.load({
      * urgency from the deadline, importance from the rail. Explicit scores win.
      */
     function scoresFor(task) {
-      let u = typeof task.urgency === 'number' ? task.urgency : undefined;
+      let u = typeof task.urgency === 'number' ? task.urgency : typeof task.urgencyAuto === 'number' ? task.urgencyAuto : undefined;
       let i = typeof task.importance === 'number' ? task.importance : undefined;
       if (u === undefined) {
         const d = task.daysLeft;
@@ -1859,6 +1863,17 @@ window.__ModuleLoader__.load({
                 picked.task.deadline === undefined
                   ? null
                   : h('span', { style: { color: (picked.task.daysLeft ?? 0) < 0 ? 'var(--dsw-alias-state-error-primary)' : 'inherit' } }, relativeDue(picked.task.daysLeft)),
+                typeof picked.task.effortHuman === 'number'
+                  ? h(
+                      'span',
+                      { style: { color: picked.task.overdue ? 'var(--dsw-alias-state-error-primary)' : 'inherit' } },
+                      picked.task.overdue
+                        ? translate('matrixOverdue')
+                        : translate('matrixEffort')
+                            .replace('{h}', String(picked.task.effortHuman))
+                            .replace('{a}', picked.task.aiDoable === false ? '—' : String(picked.task.effortAi ?? '?')),
+                    )
+                  : null,
               ),
               picked.task.status === 'review' && typeof onAccept === 'function'
                 ? h(

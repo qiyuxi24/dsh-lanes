@@ -173,8 +173,8 @@ flowchart LR
 |---|---|
 | `todo_list` | 列出任务与状态（可按状态筛），开工先调 |
 | `todo_show` | 看某任务详情 |
-| `todo_add` | 新建任务（slug kebab-case，唯一）；可选 `description`，即面板上那一行说明（缺省回落 title）；可选 `urgency` / `importance`（0–100 浮点）供四象限视图用 |
-| `todo_edit` | 原地改调度元数据——`line` / `deadline` / `judge` / `urgency` / `importance` / `files` / 标题 / 人工 `priority` 覆盖；只传要改的字段，清空传 `null`。截止日改了、轨道重划了、四象限分数变了都走它，**不要手改 `tasks/<slug>.md`** |
+| `todo_add` | 新建任务（slug kebab-case，唯一）；可选 `description`，即面板上那一行说明（缺省回落 title）；可选 `urgency` / `importance`（0–100 浮点）供四象限视图用，以及驱动派生紧急度的耗时估算 `effortHuman` / `effortAi`（专注小时）与 `aiDoable` |
+| `todo_edit` | 原地改调度元数据——`line` / `deadline` / `judge` / `urgency` / `importance` / `effortHuman` / `effortAi` / `aiDoable` / `files` / 标题 / 人工 `priority` 覆盖；只传要改的字段，清空传 `null`。截止日改了、轨道重划了、四象限分数变了、耗时估算更准了都走它，**不要手改 `tasks/<slug>.md`** |
 | `todo_describe` | 只改那行说明（任务的 `description`）：重写 frontmatter 字段与 `tasks.md` 索引行，面板下次读取即更新；slug、状态与 `depends_on` 一概不动 |
 | `todo_material` | `add` / `list` / `remove` 某天的资料引用；资料日期独立於任务截止日，可关联 slug，本地路径必须相对仓库，链接仅允许 HTTP/HTTPS |
 | `todo_schedule` | `list` / `add` / `remove` 课表与会议条目（course / meeting / exam / event / block），存在 `_todo/schedule.md`。日程不是任务：没有状态，也不用签收 |
@@ -228,7 +228,7 @@ rails-context --action checkpoint --root <repo-root>
   | **日历**（默认） | 月历网格。实心彩点是任务截止日、按轨道配色；空心圈是日程条目，所以「这周有课」不会长得像「这周要交作业」。格子里还带农历日、节气或节日。单击看单日，Shift+单击扩展成范围，双击进当天详情页。点月份标题会缩小成年视图（十二个月 + 年份箭头），点某个月再放大回来——月视图与年视图合成一块，像微软日历。 |
   | **周** | 课表式网格：周一~周日为列、小时为行。每门课按真实开始/结束分钟定位并成块（08:10–09:50 的课高 100 分钟，起点落在 08:00 刻度下方 10 分钟），整体像一张纸质课表。每门课按标题哈希固定一种主题色，卡片显示「名称@地点」；设了 `termStart` 时表头显示第几周；今天列着色；时间冲突的课横向分道并排；当周到期的任务放在顶部“全天”栏；纵轴按当周实际用到的时段自适应。法定节假日当天的课自动消失，并在表头标出节日名。 |
   | **全部** | 状态板：`doing` / `todo` / `review` / `blocked`，各带计数，`review` 行带「通过」按钮。 |
-  | **四象限** | 艾森豪威尔视图：把所有活跃任务按「紧急」(x) 和「重要」(y) 画成散点，两者都是 0–100 浮点，以 50 为界分成四象限（重要且紧急 / 重要不紧急 / 紧急不重要 / 不重要不紧急）。每个圆点是一个待办，点开是只读详情卡；改分数走 `todo_add` / `todo_edit`。没打分的旧任务按截止日期（推紧急）和轨道（推重要）自动落点。 |
+  | **四象限** | 艾森豪威尔视图：把所有活跃任务按「紧急」(x) 和「重要」(y) 画成散点，两者都是 0–100 浮点，以 50 为界分成四象限（重要且紧急 / 重要不紧急 / 紧急不重要 / 不重要不紧急）。每个圆点是一个待办，点开是只读详情卡；改分数走 `todo_add` / `todo_edit`。设了 `effortHuman` 的任务，紧急度由「剩余专注小时 ÷ 该估算」**派生**，并按 `effortAi` 平滑混合：时间充裕时人做节奏占主导，越临近截止 AI 这条捷径权重越高，逾期直接顶到 100；`aiDoable: false`（高考/考研/答辩/面试）表示 AI 帮不上、不计捷径。没有估算的旧任务仍按截止日期（推紧急）和轨道（推重要）落点。 |
 
 - 状态板顺序固定：`doing` 在最前，然后 `todo`、`review`、`blocked`；空分区保留占位而不是消失。
 - 面板只读，不写任务内容。轮询只在面板可见时进行（每 5 秒一次），关掉或切到后台就不耗资源。
