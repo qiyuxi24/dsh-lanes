@@ -88,6 +88,22 @@ window.__ModuleLoader__.load({
         matrixImportance: '重要',
         matrixScore: '紧急 {u} · 重要 {i}',
         matrixWhy: '判据',
+        settings: '设置',
+        profileTitle: '用户画像与目标',
+        profileAbout: '关于我',
+        profileGoals: '长期目标（重要度的判据）',
+        profileCreed: '信条',
+        profileAddGoal: '加一个目标',
+        profileRemove: '删除',
+        profileSave: '保存',
+        profileSaving: '保存中…',
+        profileCancel: '取消',
+        profileGoalId: 'id',
+        profileGoalTitle: '目标',
+        profileGoalWeight: '权重',
+        profileGoalHorizon: '期限',
+        profileLoadFailed: '读取画像失败',
+        profileSaveFailed: '保存失败',
         matrixEffort: '预计 人 {h}h · AI {a}h',
         matrixOverdue: '已过期',
         matrixQ1: '重要且紧急',
@@ -196,6 +212,22 @@ window.__ModuleLoader__.load({
         matrixImportance: 'Importance',
         matrixScore: 'Urgency {u} · Importance {i}',
         matrixWhy: 'Why',
+        settings: 'Settings',
+        profileTitle: 'Profile & goals',
+        profileAbout: 'About',
+        profileGoals: 'Long-term goals (the judge for importance)',
+        profileCreed: 'Creed',
+        profileAddGoal: 'Add a goal',
+        profileRemove: 'Remove',
+        profileSave: 'Save',
+        profileSaving: 'Saving…',
+        profileCancel: 'Cancel',
+        profileGoalId: 'id',
+        profileGoalTitle: 'goal',
+        profileGoalWeight: 'weight',
+        profileGoalHorizon: 'horizon',
+        profileLoadFailed: 'Could not load the profile',
+        profileSaveFailed: 'Could not save',
         matrixEffort: 'Est. human {h}h · AI {a}h',
         matrixOverdue: 'Overdue',
         matrixQ1: 'Urgent & important',
@@ -282,7 +314,7 @@ window.__ModuleLoader__.load({
     }
 
     const styles = {
-      shell: { display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', minHeight: 0, minWidth: 0, flex: '1 1 auto', fontSize: '12px', color: 'var(--dsw-alias-label-primary)' },
+      shell: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', minHeight: 0, minWidth: 0, flex: '1 1 auto', fontSize: '12px', color: 'var(--dsw-alias-label-primary)' },
       header: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
       counts: { display: 'flex', gap: '6px', flexWrap: 'wrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums' },
       chip: { padding: '1px 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)' },
@@ -387,6 +419,19 @@ window.__ModuleLoader__.load({
       matrixDetailHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
       matrixDetailTitle: { fontSize: '12px', fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
       matrixDetailRow: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      overlay: { position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20, padding: '10px' },
+      sheet: { width: '100%', maxWidth: '520px', maxHeight: '100%', overflowY: 'auto', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '14px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' },
+      sheetHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
+      sheetTitle: { fontSize: '14px', fontWeight: 650 },
+      field: { display: 'flex', flexDirection: 'column', gap: '4px' },
+      fieldLabel: { fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' },
+      input: { width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: '12px', padding: '5px 7px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit' },
+      goalRow: { display: 'grid', gridTemplateColumns: '78px 1fr 52px 74px 24px', gap: '4px', alignItems: 'center' },
+      goalHead: { display: 'grid', gridTemplateColumns: '78px 1fr 52px 74px 24px', gap: '4px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      danger: { border: 'none', background: 'transparent', color: TONE.error, cursor: 'pointer', fontSize: '14px', lineHeight: 1 },
+      sheetActions: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '2px' },
+      primary: { font: 'inherit', fontSize: '12px', padding: '5px 12px', borderRadius: '7px', border: '1px solid transparent', background: 'var(--dsw-alias-state-business-primary)', color: '#fff', cursor: 'pointer' },
+      secondary: { font: 'inherit', fontSize: '12px', padding: '5px 12px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'inherit', cursor: 'pointer' },
       matrixQuadPill: { fontSize: '10px', padding: '0 6px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)' },
       weekTop: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, padding: '0 2px 4px' },
       weekRange: { fontSize: '12px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
@@ -1948,6 +1993,152 @@ window.__ModuleLoader__.load({
       );
     }
 
+    // The profile is the owner's policy: goals weight importance; about and
+    // creed shape how the agent talks. Editing it here is the only in-panel
+    // write path, and it goes through the same /rails/profile handler the tool uses.
+    function SettingsView({ onClose, onSaved }) {
+      const [loading, setLoading] = React.useState(true);
+      const [error, setError] = React.useState(null);
+      const [about, setAbout] = React.useState('');
+      const [creed, setCreed] = React.useState('');
+      const [goals, setGoals] = React.useState([]);
+      const [saving, setSaving] = React.useState(false);
+
+      React.useEffect(() => {
+        let alive = true;
+        fetch('/rails/profile', { headers: { accept: 'application/json' } })
+          .then((response) => response.json())
+          .then((data) => {
+            if (!alive) return;
+            if (data?.ok === false && data.kind === 'error') throw new Error(data.message || 'error');
+            setAbout(typeof data?.about === 'string' ? data.about : '');
+            setCreed(Array.isArray(data?.creed) ? data.creed.join('\n') : '');
+            setGoals(Array.isArray(data?.goals) ? data.goals : []);
+            setLoading(false);
+          })
+          .catch((reason) => {
+            if (!alive) return;
+            setError(String(reason?.message || reason));
+            setLoading(false);
+          });
+        return () => { alive = false; };
+      }, []);
+
+      const updateGoal = (index, patch) =>
+        setGoals((rows) => rows.map((row, at) => (at === index ? { ...row, ...patch } : row)));
+      const addGoal = () => setGoals((rows) => [...rows, { id: '', title: '', weight: 50, horizon: '' }]);
+      const removeGoal = (index) => setGoals((rows) => rows.filter((_, at) => at !== index));
+
+      async function save() {
+        setSaving(true);
+        setError(null);
+        try {
+          const response = await fetch('/rails/profile', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({
+              about,
+              creed: creed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
+              goals: goals.map((goal) => ({
+                id: String(goal.id ?? '').trim(),
+                title: String(goal.title ?? '').trim(),
+                weight: Number(goal.weight),
+                horizon: String(goal.horizon ?? '').trim(),
+              })),
+            }),
+          });
+          const data = await response.json();
+          if (data?.ok !== true) throw new Error(data?.message || 'save failed');
+          if (typeof onSaved === 'function') onSaved();
+          onClose();
+        } catch (reason) {
+          setError(String(reason?.message || reason));
+        } finally {
+          setSaving(false);
+        }
+      }
+
+      return h(
+        'div',
+        { style: styles.overlay, 'data-rails-settings': '' },
+        h(
+          'div',
+          { style: styles.sheet, role: 'dialog', 'aria-modal': 'true', 'aria-label': translate('profileTitle') },
+          h(
+            'div',
+            { style: styles.sheetHead },
+            h('span', { style: styles.sheetTitle }, translate('profileTitle')),
+            h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('profileCancel')),
+          ),
+          error !== null
+            ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-rails-settings-error': '' }, `${translate('profileSaveFailed')}: ${error}`)
+            : null,
+          loading
+            ? h('div', { style: styles.note }, translate('loading'))
+            : h(
+                React.Fragment,
+                null,
+                h(
+                  'label',
+                  { style: styles.field },
+                  h('span', { style: styles.fieldLabel }, translate('profileAbout')),
+                  h('textarea', {
+                    style: { ...styles.input, minHeight: '58px', resize: 'vertical' },
+                    value: about,
+                    'data-rails-profile-about': '',
+                    onChange: (event) => setAbout(event.target.value),
+                  }),
+                ),
+                h(
+                  'div',
+                  { style: styles.field },
+                  h('span', { style: styles.fieldLabel }, translate('profileGoals')),
+                  goals.length
+                    ? h(
+                        'div',
+                        { style: styles.goalHead },
+                        h('span', null, translate('profileGoalId')),
+                        h('span', null, translate('profileGoalTitle')),
+                        h('span', null, translate('profileGoalWeight')),
+                        h('span', null, translate('profileGoalHorizon')),
+                        h('span'),
+                      )
+                    : null,
+                  goals.map((goal, index) =>
+                    h(
+                      'div',
+                      { key: index, style: styles.goalRow, 'data-rails-profile-goal': String(index) },
+                      h('input', { style: styles.input, value: goal.id ?? '', placeholder: 'g-career', 'data-rails-goal-id': String(index), onChange: (event) => updateGoal(index, { id: event.target.value }) }),
+                      h('input', { style: styles.input, value: goal.title ?? '', 'data-rails-goal-title': String(index), onChange: (event) => updateGoal(index, { title: event.target.value }) }),
+                      h('input', { style: styles.input, type: 'number', min: 0, max: 100, value: goal.weight ?? 50, 'data-rails-goal-weight': String(index), onChange: (event) => updateGoal(index, { weight: event.target.value }) }),
+                      h('input', { style: styles.input, value: goal.horizon ?? '', placeholder: '6 months', 'data-rails-goal-horizon': String(index), onChange: (event) => updateGoal(index, { horizon: event.target.value }) }),
+                      h('button', { type: 'button', style: styles.danger, title: translate('profileRemove'), 'data-rails-goal-remove': String(index), onClick: () => removeGoal(index) }, '×'),
+                    ),
+                  ),
+                  h('button', { type: 'button', style: { ...styles.secondary, alignSelf: 'flex-start' }, 'data-rails-goal-add': '', onClick: addGoal }, translate('profileAddGoal')),
+                ),
+                h(
+                  'label',
+                  { style: styles.field },
+                  h('span', { style: styles.fieldLabel }, translate('profileCreed')),
+                  h('textarea', {
+                    style: { ...styles.input, minHeight: '90px', resize: 'vertical' },
+                    value: creed,
+                    'data-rails-profile-creed': '',
+                    onChange: (event) => setCreed(event.target.value),
+                  }),
+                ),
+                h(
+                  'div',
+                  { style: styles.sheetActions },
+                  h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('profileCancel')),
+                  h('button', { type: 'button', style: { ...styles.primary, opacity: saving ? 0.6 : 1 }, disabled: saving, 'data-rails-profile-save': '', onClick: save }, saving ? translate('profileSaving') : translate('profileSave')),
+                ),
+              ),
+        ),
+      );
+    }
+
     function Panel(props) {
       useLocaleRevision();
       const [pending, setPending] = React.useState({});
@@ -1960,6 +2151,7 @@ window.__ModuleLoader__.load({
       });
       const [range, setRange] = React.useState(null);
       const [detailDay, setDetailDay] = React.useState(null);
+      const [settingsOpen, setSettingsOpen] = React.useState(false);
       const bodyRef = React.useRef(null);
       const headerRefs = React.useRef({});
       const sessionId = typeof props?.sessionId === 'string' ? props.sessionId : undefined;
@@ -2100,6 +2292,9 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { style: styles.shell, 'data-rails-panel': '' },
+        settingsOpen
+          ? h(SettingsView, { onClose: () => setSettingsOpen(false), onSaved: () => { if (typeof refresh === 'function') refresh(); } })
+          : null,
         view === 'calendar' || data?.kind !== 'ready'
           ? null
           : h(
@@ -2185,6 +2380,17 @@ window.__ModuleLoader__.load({
                   onClick: () => setView('matrix'),
                 },
                 translate('tabMatrix'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  style: { ...styles.tab, marginLeft: 'auto' },
+                  'data-rails-settings-open': '',
+                  title: translate('profileTitle'),
+                  onClick: () => setSettingsOpen(true),
+                },
+                `⚙ ${translate('settings')}`,
               ),
             ),
         data === null || data.kind !== 'ready' || view !== 'calendar'

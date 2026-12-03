@@ -234,7 +234,7 @@ assert.equal(visit(overlayEntry.component(), (node) => node.type?.name === 'Pane
 // timetable grid and the matrix are their own tabs with their own scroll
 // regions, so they are excluded here rather than counted against the window.
 const scrollKeys = [...source.matchAll(/([A-Za-z]+): \{[^}]*overflowY: 'auto'/g)].map((match) => match[1]);
-assert.deepEqual(scrollKeys.filter((key) => !['weekGrid', 'matrixWrap'].includes(key)), ['body'], 'exactly one region inside the window may scroll, otherwise the counts row and refresh bar scroll away with a long task list');
+assert.deepEqual(scrollKeys.filter((key) => !['weekGrid', 'matrixWrap', 'sheet'].includes(key)), ['body'], 'exactly one region inside the window may scroll, otherwise the counts row and refresh bar scroll away with a long task list');
 assert.match(source, /overflowY: 'auto'[^}]*overscrollBehavior: 'contain'/, 'scrolling the task list must not chain into the page behind the window');
 assert.match(source, /body: \{[^}]*flex: '1 1 auto'[^}]*overflowY: 'auto'/, 'the task list must absorb the leftover window height');
 assert.equal((source.match(/overflow: 'auto'/g) ?? []).length, 0, 'the window frame and its wrapper must not scroll; only the task list does');

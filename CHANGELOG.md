@@ -7,22 +7,22 @@ All notable changes to this project are documented here. The format follows
 This file lists releases of this plugin only. Versions below `0.1.0` belonged to an earlier
 project this one was derived from and are not carried over; the LICENSE keeps the original notice.
 
-## [0.7.0] - 2026-12-03
+## [0.6.0] - 2026-12-03
 
 ### Added
 
-- **Importance is judged against the owner's own goals, not the model's mood.** `_todo/values.md` holds a
-  short table of long-term goals with weights; the new `todo_values` tool reads and replaces it, and
-  `todo_add` / `todo_edit` take `goals` (goal ids) so a task says which goals it serves. Derived
-  importance is a deterministic policy in `lib/importance.js`: the highest linked goal's weight × 0.85,
-  plus up to 15 points of leverage for the tasks that depend on it. It has no `now` input and calls no
-  model, so the same ledger always yields the same number — no drift between sessions or after a model
-  upgrade. Without a values table it falls back to the rail, and an unlinked task is deliberately
-  unimportant. The matrix detail card shows the derivation (`importanceWhy`), and `test/values.mjs`
-  covers the table, the derivation and the goal-tag round-trip.
-- `todo_init` scaffolds a starter `values.md` so a new ledger has somewhere to record its goals.
-
-## [0.6.0] - 2026-12-03
+- **A user profile, and importance judged against it.** `_todo/profile.md` holds a short About, a weighted
+  Goals table and a Creed. `todo_profile` reads and updates it, and `todo_add` / `todo_edit` take `goals`
+  (goal ids) so a task says which goals it serves. Derived importance is a deterministic policy in
+  `lib/importance.js`: the highest linked goal's weight × 0.85, plus up to 15 points of leverage for the
+  tasks that depend on it. It has no `now` input and calls no model, so the same ledger always yields the
+  same number — no drift between sessions or after a model upgrade. Without a profile it falls back to
+  the rail, and an unlinked task is deliberately unimportant. The matrix detail card shows the derivation
+  (`importanceWhy`).
+- **An in-panel settings surface.** A gear in the tab strip opens the profile editor (About, goal rows,
+  Creed); it reads and writes `/rails/profile`, the same handler the tool uses, and refreshes the panel on
+  save. `todo_init` scaffolds an empty `profile.md`.
+- `test/profile.mjs` covers the profile round-trip, validation, the derivation and the goal-tag flow.
 
 ### Changed
 

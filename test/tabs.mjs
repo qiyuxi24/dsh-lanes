@@ -11,6 +11,12 @@ import { runInNewContext } from 'node:vm';
 const root = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(root, '../client.js'), 'utf8');
 
+// The settings surface must exist and talk to the same profile route the tool writes.
+assert.match(source, /'data-rails-settings-open': ''/, 'the panel needs a settings entry point');
+assert.match(source, /function SettingsView\(/, 'the settings view is missing');
+assert.match(source, /fetch\('\/rails\/profile'/, 'the settings view must read the profile route');
+assert.match(source, /\/rails\/profile'[\s\S]{0,400}method: 'POST'/, 'the settings view must save through the profile route');
+
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (at) => `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
 const today = new Date();

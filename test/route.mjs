@@ -36,10 +36,10 @@ try {
   };
 
   mod.apply(ctx, { root: fixture });
-  assert.equal(registered.length, 2, 'apply must register the projection route and the complete route');
+  assert.equal(registered.length, 3, 'apply must register the projection, complete and profile routes');
   assert.deepEqual(
     registered.map((definition) => definition.path).sort(),
-    ['/rails/complete', '/rails/projection'],
+    ['/rails/complete', '/rails/profile', '/rails/projection'],
   );
   for (const definition of registered) {
     assert.equal(definition.kind, 'prefix');

@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readValues, writeValues } from '../lib/values.js';
+import { readProfile, writeProfile } from '../lib/profile.js';
 import { dependencyCounts, importanceOf } from '../lib/importance.js';
 import { cmdAdd, cmdEdit, layout, readTask } from '../lib/store.js';
 import { readProjection } from '../lib/projection.js';
+import { profileBody, saveProfileBody } from '../lib/bridge.js';
 
-const fixture = mkdtempSync(join(tmpdir(), 'rails-values-'));
+const fixture = mkdtempSync(join(tmpdir(), 'rails-profile-'));
 try {
   const L = layout(fixture);
 
@@ -19,37 +20,46 @@ try {
     [{ id: 'ok', title: 'x', weight: 101 }],
     [{ id: 'ok', title: 'a', weight: 50 }, { id: 'ok', title: 'b', weight: 10 }],
   ]) {
-    assert.throws(() => writeValues(L, bad));
+    assert.throws(() => writeProfile(L, { goals: bad }));
   }
 
-  const goals = writeValues(L, [
-    { id: 'g-career', title: '拿到想做的工作', weight: 95, horizon: '6 months' },
-    { id: 'g-degree', title: '顺利毕业', weight: 90, horizon: '2 years' },
-    { id: 'g-craft', title: '做出满意的工具', weight: 45, horizon: 'ongoing' },
-  ]);
-  assert.equal(goals.length, 3);
-  const reread = readValues(L);
+  writeProfile(L, {
+    about: '一个用项目而不是书学习的人。',
+    goals: [
+      { id: 'g-career', title: '拿到想做的工作', weight: 95, horizon: '6 months' },
+      { id: 'g-degree', title: '顺利毕业', weight: 90, horizon: '2 years' },
+      { id: 'g-craft', title: '做出满意的工具', weight: 45, horizon: 'ongoing' },
+    ],
+    creed: ['把一件事做深，不加第 5 件', '给取舍，不给清单'],
+  });
+  const reread = readProfile(L);
   assert.equal(reread.exists, true);
+  assert.match(reread.about, /项目/);
   assert.equal(reread.goals[0].id, 'g-career');
   assert.equal(reread.goals[0].weight, 95);
-  assert.equal(reread.goals[2].horizon, 'ongoing');
+  assert.equal(reread.creed.length, 2);
+  assert.equal(reread.creed[1], '给取舍，不给清单');
+
+  // Writing one section preserves the others.
+  writeProfile(L, { creed: ['只做减法'] });
+  const after = readProfile(L);
+  assert.equal(after.goals.length, 3, 'goals survive a creed-only write');
+  assert.equal(after.about, reread.about, 'about survives a creed-only write');
+  assert.deepEqual(after.creed, ['只做减法']);
 
   // Importance is a deterministic policy, not a model opinion.
-  const table = reread.goals;
+  const table = after.goals;
   const unlinked = importanceOf({ goals: table, taskGoals: [], line: 'A' });
   assert.equal(unlinked.score, 20, 'an unlinked task is unimportant even on a high rail');
-
   const low = importanceOf({ goals: table, taskGoals: ['g-craft'] });
   const high = importanceOf({ goals: table, taskGoals: ['g-career'] });
   const both = importanceOf({ goals: table, taskGoals: ['g-craft', 'g-career'] });
   assert.equal(low.score, Math.round(45 * 0.85 * 10) / 10);
   assert.equal(high.score, Math.round(95 * 0.85 * 10) / 10);
   assert.equal(both.score, high.score, 'the highest linked goal wins; linking more does not dilute');
-
   const fallback = importanceOf({ goals: [], line: 'A' });
   assert.equal(fallback.model, 'rail-fallback');
-  assert.equal(fallback.score, 80, 'no values.md keeps the old rail behaviour');
-
+  assert.equal(fallback.score, 80, 'no profile keeps the old rail behaviour');
   const leveraged = importanceOf({ goals: table, taskGoals: ['g-career'], dependents: 4 });
   assert.ok(leveraged.score > high.score + 10, 'a blocker that unblocks four tasks gains leverage');
   assert.equal(leveraged.score, importanceOf({ goals: table, taskGoals: ['g-career'], dependents: 4 }).score, 'same inputs, same score');
@@ -61,12 +71,12 @@ try {
   cmdEdit(L, { slug: 'base-task', goals: null });
   assert.equal(readTask(L, 'base-task').meta.goals, undefined, 'null clears the links');
 
-  // The projection derives importance from the goal table, not from the model.
   cmdAdd(L, { slug: 'goal-task', title: '求职的主线任务', line: 'B', goals: ['g-career'] });
   cmdAdd(L, { slug: 'waiter', title: '等它的任务', status: 'blocked', depends_on: ['goal-task'], blocker_cause: 'dependency' });
   const projection = readProjection(fixture);
-  assert.equal(projection.values.exists, true);
-  assert.equal(projection.values.goals.length, 3);
+  assert.equal(projection.profile.exists, true);
+  assert.equal(projection.profile.goals.length, 3);
+  assert.equal(projection.profile.creed.length, 1);
   const goalTask = projection.tasks.find((t) => t.slug === 'goal-task');
   const plain = projection.tasks.find((t) => t.slug === 'base-task');
   assert.equal(goalTask.importanceAuto, Math.round((95 * 0.85 + 5.9) * 10) / 10);
@@ -74,6 +84,17 @@ try {
   assert.ok(plain.importanceAuto < 30, 'an unlinked task stays below the important half');
   const again = readProjection(fixture);
   assert.equal(again.tasks.find((t) => t.slug === 'goal-task').importanceAuto, goalTask.importanceAuto, 'importance must not drift between reads');
+
+  // The panel route reads and writes the same file, with validation.
+  const read = profileBody(fixture);
+  assert.equal(read.ok, true);
+  assert.equal(read.goals.length, 3);
+  const saved = saveProfileBody(fixture, { about: '新的简介', goals: table, creed: ['新信条'] });
+  assert.equal(saved.ok, true);
+  assert.equal(readProfile(L).about, '新的简介');
+  const rejected = saveProfileBody(fixture, { goals: [{ id: 'bad id', title: 'x', weight: 50 }] });
+  assert.equal(rejected.ok, false);
+  assert.match(rejected.message, /invalid goal id/);
 
   const counts = dependencyCounts([
     { slug: 'a', dependsOn: ['b'] },
@@ -83,7 +104,7 @@ try {
   assert.equal(counts.c, 2, 'a chain counts transitively');
   assert.equal(counts.b, 1);
 
-  console.log('values: ok');
+  console.log('profile: ok');
 } finally {
   rmSync(fixture, { recursive: true, force: true });
 }
