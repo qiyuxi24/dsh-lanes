@@ -18,7 +18,7 @@
 | 规则写在 AGENTS.md / skill 里，模型不读就失效 | 宿主级 `systemPrompt.section`，每个会话每步都在，不依赖模型记得加载 |
 | 用系统 `todo_write` 每轮覆盖式重写，进度丢失 | 权威状态落在仓库 `_todo/` 文件里，跨会话、跨压缩都在 |
 | 上下文只存在于对话历史，压缩后丢失 | `todo_checkpoint` / `todo_note` 把结论和下一步写进 `_todo/context/`，每次组装自动注入快照 |
-| 模型要自己拼 shell 命令 | 17 个原生工具，schema 校验、错误可读 |
+| 模型要自己拼 shell 命令 | 18 个原生工具，schema 校验、错误可读 |
 
 文件格式是纯 Markdown，外部工具可以直接读写同一个仓库；插件自带的读取器只依赖它自己写入的文件。
 
@@ -73,7 +73,7 @@ dsh plugin --profile <profile> add dsh-rails
 也支持 tarball URL。更新时先卸载再安装，或等待新版本发布。
 
 装好后新会话的系统提示里会出现「【rails · 跨会话任务与上下文】」段；工具列表里多出
-`todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note / todo_checkpoint / todo_snapshot / todo_doctor / todo_init`。
+`todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule / todo_values / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note / todo_checkpoint / todo_snapshot / todo_doctor / todo_init`。
 无需重启。
 
 ## 目录与文件格式
@@ -86,6 +86,8 @@ _todo/
 ├── tasks.md             目录：`- [status] **slug** — 标题 → [详情](tasks/slug.md)`
 ├── tasks/<slug>.md      详情：目标 / 子项 / 验收 / 进度 / 阻塞 / 相关文件
 ├── archived/<slug>.md   结案 + ## 交付记录（含签收原话）
+├── schedule.md          课表/会议条目（todo_schedule）；不是任务，没有状态
+├── values.md            长期目标与权重；派生重要度的判据
 ├── AGENTS.md            todo_init 生成的目录说明
 ├── materials/           按日期归集的资料引用
 │   └── YYYY-MM-DD.md    todo_material 写入；不复制目标文件或对话正文
@@ -173,11 +175,12 @@ flowchart LR
 |---|---|
 | `todo_list` | 列出任务与状态（可按状态筛），开工先调 |
 | `todo_show` | 看某任务详情 |
-| `todo_add` | 新建任务（slug kebab-case，唯一）；可选 `description`，即面板上那一行说明（缺省回落 title）；可选 `urgency` / `importance`（0–100 浮点）供四象限视图用，以及驱动派生紧急度的耗时估算 `effortHuman` / `effortAi`（专注小时）与 `aiDoable` |
-| `todo_edit` | 原地改调度元数据——`line` / `deadline` / `judge` / `urgency` / `importance` / `effortHuman` / `effortAi` / `aiDoable` / `files` / 标题 / 人工 `priority` 覆盖；只传要改的字段，清空传 `null`。截止日改了、轨道重划了、四象限分数变了、耗时估算更准了都走它，**不要手改 `tasks/<slug>.md`** |
+| `todo_add` | 新建任务（slug kebab-case，唯一）；可选 `description`，即面板上那一行说明（缺省回落 title）；可选 `urgency` / `importance`（0–100 浮点）供四象限视图用，以及驱动派生紧急度的耗时估算 `effortHuman` / `effortAi`（专注小时）与 `aiDoable`，和驱动派生重要度的 `goals`（`values.md` 里的目标 id） |
+| `todo_edit` | 原地改调度元数据——`line` / `deadline` / `judge` / `urgency` / `importance` / `effortHuman` / `effortAi` / `aiDoable` / `goals` / `files` / 标题 / 人工 `priority` 覆盖；只传要改的字段，清空传 `null`。截止日改了、轨道重划了、四象限分数变了、耗时估算更准了、任务改服务另一个目标了都走它，**不要手改 `tasks/<slug>.md`** |
 | `todo_describe` | 只改那行说明（任务的 `description`）：重写 frontmatter 字段与 `tasks.md` 索引行，面板下次读取即更新；slug、状态与 `depends_on` 一概不动 |
 | `todo_material` | `add` / `list` / `remove` 某天的资料引用；资料日期独立於任务截止日，可关联 slug，本地路径必须相对仓库，链接仅允许 HTTP/HTTPS |
 | `todo_schedule` | `list` / `add` / `remove` 课表与会议条目（course / meeting / exam / event / block），存在 `_todo/schedule.md`。日程不是任务：没有状态，也不用签收 |
+| `todo_values` | 读取或替换 `_todo/values.md`——本人的长期目标及其权重（0–100）。这张表就是派生重要度的判据：任务取它所服务目标中的最高权重。不传 `goals` 即读取；传入则整表替换 |
 | `todo_status` | 改状态，同步详情 frontmatter / 索引 / 队列 |
 | `todo_complete` | 结案归档，必须 `evidence` + `signoff` |
 | `todo_archive` | 放弃归档，另需 `reason` |
@@ -228,7 +231,7 @@ rails-context --action checkpoint --root <repo-root>
   | **日历**（默认） | 月历网格。实心彩点是任务截止日、按轨道配色；空心圈是日程条目，所以「这周有课」不会长得像「这周要交作业」。格子里还带农历日、节气或节日。单击看单日，Shift+单击扩展成范围，双击进当天详情页。点月份标题会缩小成年视图（十二个月 + 年份箭头），点某个月再放大回来——月视图与年视图合成一块，像微软日历。 |
   | **周** | 课表式网格：周一~周日为列、小时为行。每门课按真实开始/结束分钟定位并成块（08:10–09:50 的课高 100 分钟，起点落在 08:00 刻度下方 10 分钟），整体像一张纸质课表。每门课按标题哈希固定一种主题色，卡片显示「名称@地点」；设了 `termStart` 时表头显示第几周；今天列着色；时间冲突的课横向分道并排；当周到期的任务放在顶部“全天”栏；纵轴按当周实际用到的时段自适应。法定节假日当天的课自动消失，并在表头标出节日名。 |
   | **全部** | 状态板：`doing` / `todo` / `review` / `blocked`，各带计数，`review` 行带「通过」按钮。 |
-  | **四象限** | 艾森豪威尔视图：把所有活跃任务按「紧急」(x) 和「重要」(y) 画成散点，两者都是 0–100 浮点，以 50 为界分成四象限（重要且紧急 / 重要不紧急 / 紧急不重要 / 不重要不紧急）。每个圆点是一个待办，点开是只读详情卡；改分数走 `todo_add` / `todo_edit`。设了 `effortHuman` 的任务，紧急度由「剩余专注小时 ÷ 该估算」**派生**，并按 `effortAi` 平滑混合：时间充裕时人做节奏占主导，越临近截止 AI 这条捷径权重越高，逾期直接顶到 100；`aiDoable: false`（高考/考研/答辩/面试）表示 AI 帮不上、不计捷径。没有估算的旧任务仍按截止日期（推紧急）和轨道（推重要）落点。 |
+  | **四象限** | 艾森豪威尔视图：把所有活跃任务按「紧急」(x) 和「重要」(y) 画成散点，两者都是 0–100 浮点，以 50 为界分成四象限（重要且紧急 / 重要不紧急 / 紧急不重要 / 不重要不紧急）。每个圆点是一个待办，点开是只读详情卡；改分数走 `todo_add` / `todo_edit`。设了 `effortHuman` 的任务，紧急度由「剩余专注小时 ÷ 该估算」**派生**，并按 `effortAi` 平滑混合：时间充裕时人做节奏占主导，越临近截止 AI 这条捷径权重越高，逾期直接顶到 100；`aiDoable: false`（高考/考研/答辩/面试）表示 AI 帮不上、不计捷径。重要度同样不靠手填，而是对着 `_todo/values.md`——本人自己的长期目标与权重——来判：任务继承它所挂靠目标中的最高权重，再按「有多少任务依赖它」加一点杠杆。两条派生都是不调模型的确定性政策，分数不会在会话之间漂移。没有估算、没有挂目标的旧任务仍按截止日期（推紧急）和轨道（推重要）落点。 |
 
 - 状态板顺序固定：`doing` 在最前，然后 `todo`、`review`、`blocked`；空分区保留占位而不是消失。
 - 面板只读，不写任务内容。轮询只在面板可见时进行（每 5 秒一次），关掉或切到后台就不耗资源。
@@ -339,7 +342,7 @@ npm run preflight        # 发布闸门：版本、changelog、files、元数据
 `npm publish` 会先跑 `prepublishOnly`（`npm test && npm run preflight`）：版本没对上、CHANGELOG 缺条目、
 混进本机绝对路径、或工作区没提交，都会直接拦住发布，而不是带病上线。
 
-覆盖：提示段注册与快照渲染、17 个工具 schema、init→add→status→note→checkpoint→doctor→complete/archive
+覆盖：提示段注册与快照渲染、18 个工具 schema、init→add→status→note→checkpoint→doctor→complete/archive
 全流程、缺 `signoff` 拒绝结案；`depends_on` 解锁、`todo_edit` 元数据、按日材料、日程层、面板接受、
 面板投影与两条 `/rails/*` 路由。设置 `TODO_CLI` 时额外验证与外部账本 CLI 的 `list`/`doctor` 互通。
 面板测试用一个可重渲染的 React shim 驱动侧栏：`calendar.mjs`、`tabs.mjs`、`keyboard.mjs` 覆盖月历、

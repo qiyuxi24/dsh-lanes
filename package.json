@@ -1,6 +1,6 @@
 {
   "name": "dsh-rails",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "dsh-rails for DeepSeek Harness: a four-rail task ledger (hard judge / main line / creation / no judge) with a five-view calendar panel in the right sidebar, a schedule layer for classes and meetings, and a deadline alarm that force-injects into every prompt.",
   "type": "module",
   "license": "MIT",

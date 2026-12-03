@@ -87,6 +87,7 @@ window.__ModuleLoader__.load({
         matrixUrgency: '紧急',
         matrixImportance: '重要',
         matrixScore: '紧急 {u} · 重要 {i}',
+        matrixWhy: '判据',
         matrixEffort: '预计 人 {h}h · AI {a}h',
         matrixOverdue: '已过期',
         matrixQ1: '重要且紧急',
@@ -194,6 +195,7 @@ window.__ModuleLoader__.load({
         matrixUrgency: 'Urgency',
         matrixImportance: 'Importance',
         matrixScore: 'Urgency {u} · Importance {i}',
+        matrixWhy: 'Why',
         matrixEffort: 'Est. human {h}h · AI {a}h',
         matrixOverdue: 'Overdue',
         matrixQ1: 'Urgent & important',
@@ -1761,9 +1763,7 @@ window.__ModuleLoader__.load({
         const d = task.daysLeft;
         u = typeof d !== 'number' ? 25 : d < 0 ? 95 : d <= 2 ? 90 : d <= 7 ? 62 : 22;
       }
-      if (i === undefined) {
-        i = task.line === 'A' ? 85 : task.line === 'B' ? 72 : task.line === 'C' ? 58 : task.line === 'D' ? 28 : 50;
-      }
+      if (i === undefined) i = typeof task.importanceAuto === 'number' ? task.importanceAuto : task.line === 'A' ? 85 : task.line === 'B' ? 72 : task.line === 'C' ? 58 : task.line === 'D' ? 28 : 50;
       return { u: Math.max(0, Math.min(100, u)), i: Math.max(0, Math.min(100, i)) };
     }
 
@@ -1873,6 +1873,9 @@ window.__ModuleLoader__.load({
                             .replace('{h}', String(picked.task.effortHuman))
                             .replace('{a}', picked.task.aiDoable === false ? '—' : String(picked.task.effortAi ?? '?')),
                     )
+                  : null,
+                typeof picked.task.importanceWhy === 'string'
+                  ? h('span', { style: { opacity: 0.8 } }, `${translate('matrixWhy')}: ${picked.task.importanceWhy}`)
                   : null,
               ),
               picked.task.status === 'review' && typeof onAccept === 'function'
