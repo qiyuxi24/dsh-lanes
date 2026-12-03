@@ -1848,7 +1848,10 @@ window.__ModuleLoader__.load({
     function MatrixView({ tasks, onAccept, pending, scoring }) {
       const split = splitOf(scoring);
       const [selected, setSelected] = React.useState(null);
-      const plotted = tasks.map((task) => {
+      // A finished task (review = done, awaiting signoff) is no longer outstanding
+      // work: its dot leaves the matrix instead of sitting in a quadrant forever.
+      const visible = tasks.filter((task) => task.status !== 'review');
+      const plotted = visible.map((task) => {
         const { u, i } = scoresFor(task);
         const jitter = hashJitter(task.slug);
         return { task, u, i, q: quadrantOf(u, i, split), x: clampScore(u + jitter.dx), y: clampScore(i + jitter.dy) };
@@ -1888,8 +1891,8 @@ window.__ModuleLoader__.load({
               'div',
               { style: styles.matrixPlot, 'data-rails-matrix-plot': '' },
               QUADRANT_ORDER.map((q) => h('div', { key: q, style: { ...styles.matrixQuad, ...boxStyle(q) } })),
-              h('div', { style: styles.matrixMidV }),
-              h('div', { style: styles.matrixMidH }),
+              h('div', { style: { ...styles.matrixMidV, left: `${split.urgentAt}%` } }),
+              h('div', { style: { ...styles.matrixMidH, bottom: `${split.importantAt}%` } }),
               h('span', { style: styles.matrixAxisX }, translate('matrixAxisX')),
               h('span', { style: styles.matrixAxisY }, translate('matrixAxisY')),
               plotted.map((item) =>

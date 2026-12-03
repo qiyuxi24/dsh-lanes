@@ -95,6 +95,7 @@ const payload = {
     { slug: 'fire', description: 'Ship hotfix', status: 'doing', urgency: 77.5, importance: 91.5, updated: '2026-01-02' },
     { slug: 'ping', description: 'Answer ping', status: 'todo', urgency: 90, importance: 10, updated: '2026-01-03' },
     { slug: 'idle', description: 'Idle chore', status: 'todo', urgency: 20, importance: 15, line: 'D', updated: '2026-01-04' },
+    { slug: 'done-item', description: 'Already done, awaiting signoff', status: 'review', urgency: 10, importance: 95, updated: '2026-01-05' },
   ],
   materials: [],
 };
@@ -164,8 +165,9 @@ tree = render(sidebar.component, { sessionId: 'matrix' });
 settle();
 
 const dots = findAll(tree, (node) => node.props?.['data-rails-matrix-dot'] !== undefined);
-assert.equal(dots.length, 4, `every task must be plotted, got ${dots.length}`);
+assert.equal(dots.length, 4, `only outstanding work is plotted; finished (review) tasks are not, got ${dots.length}`);
 const bySlug = new Map(dots.map((dot) => [dot.props['data-rails-matrix-dot'], dot]));
+assert.ok(!bySlug.has('done-item'), 'a finished task must not keep a dot in the quadrant');
 
 // 50/50 split: plan(12.5,88)=Q2, fire(77.5,91.5)=Q1, ping(90,10)=Q3, idle(20,15)=Q4.
 assert.deepEqual(
