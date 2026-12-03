@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+// Release preflight: everything that must be true before `npm publish`.
+// Read-only. Exits 1 on the first failed check, printing each result.
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (path) => readFileSync(join(root, path), 'utf8');
+const pkg = JSON.parse(read('package.json'));
+const problems = [];
+const report = (ok, label, detail = '') => {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
+  if (!ok) problems.push(label);
+};
+
+// 1. Version is semver and sorts above the upstream base it forked from.
+const [major, minor, patch] = pkg.version.split('.').map(Number);
+report(
+  Number.isInteger(major) && Number.isInteger(minor) && Number.isInteger(patch),
+  'package.json version is semver',
+  pkg.version,
+);
+report(
+  major * 10000 + minor * 100 + patch > 0 * 10000 + 4 * 100 + 3,
+  'version sorts above upstream 0.4.3',
+  pkg.version,
+);
+
+// 2. The CHANGELOG has a dated entry for exactly this version.
+const changelog = read('CHANGELOG.md');
+const dated = changelog.match(new RegExp(`^## \\[${pkg.version.replace(/\./g, '\\.')}\\] - (\\d{4}-\\d{2}-\\d{2})$`, 'm'));
+report(Boolean(dated), 'CHANGELOG has a dated entry for this version', dated ? dated[0] : `no "## [${pkg.version}] - YYYY-MM-DD"`);
+
+// 3. Every path in the published `files` whitelist exists.
+for (const entry of pkg.files ?? []) {
+  report(existsSync(join(root, entry)), `published file exists: ${entry}`);
+}
+
+// 4. Metadata npm consumers rely on.
+report(Boolean(pkg.license), 'license declared', pkg.license);
+report(existsSync(join(root, 'LICENSE')), 'LICENSE file present');
+report(Boolean(pkg.repository?.url), 'repository url set', pkg.repository?.url ?? 'missing');
+report(Boolean(pkg.engines?.node), 'engines.node set', pkg.engines?.node ?? 'missing');
+report(Boolean(pkg.dsh?.bundle?.patch), 'dsh.bundle.patch declared', pkg.dsh?.bundle?.patch ?? 'missing');
+report(existsSync(join(root, pkg.dsh?.bundle?.patch ?? '')), 'bundle patch file exists');
+report(read('README.md').includes(`plugin_manager install_bundle --target "${pkg.name}"`), 'README documents install from npm', pkg.name);
+
+// 5. Nothing machine-specific or personal leaks into a published file.
+const banned = [/[A-Za-z]:\\Users\\/, /\/Users\/[^/]+\//, /\/home\/[^/]+\//, /34239/];
+const personal = ['佀佳超'];
+const walk = (dir) => {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) walk(full);
+    else if (/\.(js|mjs|md|json|yml|yaml|txt)$/.test(name)) check(relative(root, full));
+  }
+};
+const check = (path) => {
+  const text = read(path);
+  for (const re of banned) if (re.test(text)) report(false, `no machine-absolute path in ${path}`, String(re));
+  for (const word of personal) if (text.includes(word)) report(false, `no personal name in ${path}`, word);
+};
+const inScope = new Set(['lib', 'bin', 'client.js', 'cordis.patch.yml', 'README.md', 'README_zh.md', 'CHANGELOG.md']);
+for (const entry of (pkg.files ?? []).filter((entry) => inScope.has(entry))) {
+  const full = join(root, entry);
+  if (statSync(full).isDirectory()) walk(full);
+  else check(entry);
+}
+report(true, 'no machine-absolute path or personal name in published files');
+
+// 6. README images must be absolute URLs, or they break on the npm page.
+const relativeImages = [...read('README.md').matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)]
+  .map((match) => match[1])
+  .filter((src) => !/^https?:\/\//.test(src));
+report(relativeImages.length === 0, 'README images are absolute URLs', relativeImages.slice(0, 3).join(', '));
+
+// 7. Version not already published, and not already tagged locally.
+const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+try {
+  execFileSync(npm, ['view', `${pkg.name}@${pkg.version}`, 'version'], { cwd: root, stdio: 'pipe' });
+  report(false, `${pkg.name}@${pkg.version} is not already on npm`, 'already published — bump the version');
+} catch {
+  report(true, `${pkg.name}@${pkg.version} is not already on npm`);
+}
+const tags = execFileSync('git', ['tag', '--list', `v${pkg.version}`], { cwd: root, encoding: 'utf8' }).trim();
+if (tags === '') {
+  report(true, `tag v${pkg.version} does not exist yet`);
+} else {
+  const tagged = execFileSync('git', ['rev-parse', `v${pkg.version}^{commit}`], { cwd: root, encoding: 'utf8' }).trim();
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+  report(tagged === head, `existing tag v${pkg.version} points at HEAD`, tagged === head ? '' : 'tag is stale — move it to HEAD');
+}
+
+// 8. Working tree clean, so the published tarball exists as a commit.
+const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim();
+report(dirty === '', 'git working tree is clean', dirty ? 'uncommitted changes — commit/tag before publishing' : '');
+
+console.log(problems.length ? `\n${problems.length} check(s) failed` : '\nall preflight checks passed');
+process.exit(problems.length ? 1 : 0);

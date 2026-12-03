@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readProjection } from '../lib/projection.js';
+
+const fixture = mkdtempSync(join(tmpdir(), 'rails-projection-'));
+try {
+  // A root with no ledger yet is absent, not an error.
+  assert.equal(readProjection(fixture).kind, 'absent');
+  assert.equal(existsSync(join(fixture, '_todo')), false);
+
+  const base = join(fixture, '_todo');
+  mkdirSync(join(base, 'tasks'), { recursive: true });
+  writeFileSync(join(base, 'tasks.md'), '# Tasks\n\n- [review] **review-task** — Awaiting signoff → [详情](tasks/review-task.md)\n- [doing] **active-task** — Current work → [详情](tasks/active-task.md)\n- [todo] **next-task** — Next work → [详情](tasks/next-task.md)\n- [blocked] **blocked-task** — Waiting → [详情](tasks/blocked-task.md)\n');
+  // tasks.md without todo.md: the index and the queue disagree.
+  assert.equal(readProjection(fixture).kind, 'inconsistent');
+  assert.equal(existsSync(join(base, 'todo.md')), false);
+
+  writeFileSync(join(base, 'todo.md'), '# Queue\n\n- [review] review-task\n- [doing] active-task\n- [todo] next-task\n- [blocked] blocked-task\n');
+  for (const [slug, status] of [['review-task', '"review"'], ['active-task', 'doing'], ['next-task', 'todo'], ['blocked-task', 'blocked']]) {
+    writeFileSync(join(base, 'tasks', `${slug}.md`), `---\nslug: ${slug}\nstatus: ${status}\ntitle: ${slug}\n---\n\n## Progress\n`);
+  }
+  const snapshot = readProjection(fixture);
+  assert.equal(snapshot.kind, 'ready');
+  assert.equal(snapshot.root, fixture);
+  assert.deepEqual(snapshot.tasks.map(({ slug }) => slug), ['active-task', 'next-task', 'review-task', 'blocked-task']);
+  assert.deepEqual(snapshot.counts, { doing: 1, todo: 1, review: 1, blocked: 1 });
+
+  // The projection is a pure function of the root: no cwd lookup, no upward walk.
+  const nested = join(fixture, 'deep', 'nested');
+  mkdirSync(nested, { recursive: true });
+  assert.equal(readProjection(fixture).kind, 'ready');
+  assert.equal(readProjection(nested).kind, 'absent');
+
+  writeFileSync(join(base, 'todo.md'), '# Queue\n- [todo] active-task\n');
+  assert.equal(readProjection(fixture).kind, 'inconsistent');
+  assert.equal(existsSync(join(base, 'context')), false);
+} finally {
+  rmSync(fixture, { recursive: true, force: true });
+}
+console.log('projection: ok');

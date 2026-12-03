@@ -1,0 +1,15 @@
+node_modules/
+vendor/
+tmp/
+_tmp/
+out/
+*.log
+.DS_Store
+.codegraph/
+# local test fixtures
+tmp-proj/
+tmp-sched/
+*.tgz
+# local scratch / previews
+.tmp-*
+docs/week-preview.*

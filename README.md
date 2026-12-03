@@ -1,0 +1,406 @@
+# dsh-rails
+
+![dsh-rails banner](https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/banner.png)
+
+[![release](https://img.shields.io/github/v/release/qiyuxi24/dsh-rails?sort=semver)](https://github.com/qiyuxi24/dsh-rails/releases) [![npm](https://img.shields.io/npm/v/dsh-rails)](https://www.npmjs.com/package/dsh-rails) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-rails)](LICENSE)
+
+[English](README.md) | [中文](README_zh.md)
+
+Repository: https://github.com/qiyuxi24/dsh-rails
+
+A host-level DSH plugin that turns the todo ledger workflow into a resident prompt section,
+a set of native tools, and context stored inside the repository's `_todo/` directory.
+
+It addresses the failure mode where rules live in a skill or `AGENTS.md`, the model forgets to
+read them, and the task list has to be rewritten every turn:
+
+| Before | This plugin |
+|---|---|
+| Rules live in `AGENTS.md` / a skill and stop working when the model does not read them | A host-level `systemPrompt.section` is present every step of every session, with no load step to forget |
+| The system `todo_write` list is overwritten each turn and progress is lost | Authoritative state lives in the repository's `_todo/` files and survives sessions and compaction |
+| Context exists only in conversation history and disappears after compaction | `todo_checkpoint` / `todo_note` write conclusions and next steps into `_todo/context/`, and a snapshot is injected on every prompt assembly |
+| The model has to assemble shell commands itself | 17 native tools with schema validation and readable errors |
+
+The ledger format is plain Markdown, so external tools can read and write the same repository; the
+bundled reader only needs the files this plugin writes.
+
+The ledger scaffold follows the caller's choice: `todo_init` and `todo_add` accept an optional
+`language` (`en` or `zh`), and the plugin writes the chosen form for the files of that ledger. It
+defaults to English, so a caller outside a Chinese-speaking locale always gets an English ledger.
+Both written forms are read, so a ledger written in either language — including one created by an
+earlier version — keeps working, and content inside the sections is free-form.
+
+## Register before implementation
+
+When a ledger exists, the prompt instructs the agent to reuse a matching task or call `todo_add` for substantive new work requested by the user before editing deliverables, changing configuration, or running state-changing commands. Register the requested outcome, not each implementation step. Brief read-only scope inspection may come first; trivial Q&A and read-only checks need no task. Unclear scope calls for clarification, not an invented task. Historical checkpoints and inferred follow-ups do not authorize new work. Missing ledgers are initialized only when the user asks or confirms.
+
+This is prompt guidance, not a runtime execution block or automatic task-creation mechanism.
+
+## Install (manual)
+
+Choose one:
+
+**Human**: copy this directory to `$HOME/.dsh/profiles/<profile>/node_modules/dsh-rails`,
+then append this row to the profile's `cordis.patch.yml`:
+
+```yaml
+- insert:
+    - id: rails
+      name: './lib/index.js'
+```
+
+**Agent**: run `plugin_manager install_bundle --target "<path-to-plugin>"`.
+
+### Install from Git
+
+When the repository root is the package (it contains `package.json` and `dsh.bundle`), install it
+directly from its Git URL:
+
+```powershell
+plugin_manager install_bundle --target "git+https://github.com/qiyuxi24/dsh-rails.git"
+```
+
+The same operation is available to humans through the Web plugin page ("Add plugin") or the CLI:
+
+```powershell
+dsh plugin --profile <profile> add "git+https://github.com/qiyuxi24/dsh-rails.git"
+```
+
+### Install from npm
+
+The package is published as `dsh-rails`, so the npm name alone installs it:
+
+```powershell
+plugin_manager install_bundle --target "dsh-rails"
+```
+
+```powershell
+dsh plugin --profile <profile> add dsh-rails
+```
+
+Tarball URLs are accepted too. To update, remove and reinstall, or wait for a new release.
+
+After installation, every new session carries a `[rails · cross-session tasks and context]`
+prompt section, and the tool list gains:
+
+`todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note / todo_checkpoint / todo_snapshot / todo_doctor / todo_init`
+
+No restart is required.
+
+## Layout
+
+Inside the repository root (the directory that contains `_todo/`; a repository that already keeps `todo/` keeps working, the plugin accepts either name):
+
+```
+_todo/
+├── todo.md              queue: `- [status] slug`
+├── tasks.md             index: `- [status] **slug** — title → [details](tasks/slug.md)`
+├── tasks/<slug>.md      details: goal / subtasks / acceptance / progress / blockers / files
+├── archived/<slug>.md   completed + ## Delivery record (includes the sign-off quote)
+├── AGENTS.md            directory notes generated by todo_init
+├── materials/           material references grouped by day
+│   └── YYYY-MM-DD.md    written by todo_material; target files and conversation bodies are not copied
+└── context/             added by this plugin
+    ├── now.md           current goal / next step / key files (overwritten by todo_checkpoint)
+    └── log.md           append-only log (automatic tool trace + todo_note)
+```
+
+States are `todo` / `doing` / `blocked` / `review`; there is no `done`. `review` means work is
+finished and waiting for the owner's sign-off. Closing a task requires both `evidence` and
+`signoff` (the owner's own words); neither may be omitted. This is a hard rule of the todo ledger
+workflow.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph host["DSH host"]
+    prompt["system prompt assembly"]
+    tools["native todo_* tools"]
+    cli["rails-context CLI"]
+  end
+  subgraph plugin["dsh-rails"]
+    section["prompt section + snapshot"]
+    store["lib/store.js"]
+    reader["lib/context-reader.js"]
+    format["lib/format.js<br/>EN/ZH templates + alias table"]
+  end
+  subgraph repo["repository"]
+    files["_todo/<br/>todo.md · tasks.md · tasks/*.md<br/>archived/ · context/now.md · context/log.md"]
+  end
+  prompt --> section
+  section -->|reads| store
+  tools --> store
+  cli --> reader
+  reader --> store
+  store -->|reads and writes| files
+  store --> format
+```
+
+The prompt section is assembled from the ledger, not stored in it: every prompt gets a fresh
+snapshot, so a stale session cannot revive a stale task list.
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> todo: todo_add
+  [*] --> blocked: todo_add + depends_on
+  blocked --> todo: every predecessor completed
+  todo --> doing: todo_status / todo_note state
+  doing --> blocked: todo_status + blocker_cause
+  blocked --> doing: todo_status
+  doing --> review: work finished, awaiting sign-off
+  todo --> review: todo_status
+  review --> archived: todo_complete + evidence + signoff
+  todo --> archived: todo_archive + reason
+  doing --> archived: todo_archive + reason
+  archived --> [*]
+```
+
+There is no `done`. A predecessor in `review` does not unblock a dependent — only `todo_complete`
+does.
+
+```mermaid
+flowchart TD
+  snapshot["injected snapshot<br/>totals · review and blocked · doing progress<br/>now.md · last 3 log summaries with refs"] --> overview["todo_context overview<br/>tasks.total · log.total · revision"]
+  overview --> tasks["action: tasks"]
+  overview --> logs["action: logs (limit, cursor)<br/>ref · time · summary"]
+  overview --> task["action: task slug"]
+  overview --> checkpoint["action: checkpoint"]
+  logs --> log["action: log, ref #N<br/>that one entry in full"]
+```
+
+The same four actions exist as `rails-context` subcommands. Nothing returns the whole log by
+accident: the index is bounded, and a full entry needs its ref.
+
+```mermaid
+flowchart LR
+  init["todo_init / todo_add<br/>language: en or zh, default en"] --> langfile["_todo/context/language"]
+  langfile --> tmpl["template(lang)"]
+  tmpl --> written["headings · placeholders · index link label<br/>· delivery record fields"]
+  written --> files["ledger files"]
+  alias["alias table<br/>EN + legacy ZH"] --> read["snapshot · reader · CLI"]
+  files --> read
+```
+
+## Tools
+
+| Tool | Purpose |
+|---|---|
+| `todo_list` | List tasks and states (optionally filtered); call it before starting work |
+| `todo_show` | Show one task's details |
+| `todo_add` | Create a task (unique kebab-case slug); accepts an optional `description` — the one-line label the panel shows instead of the title — and optional `urgency` / `importance` scores (0–100 floats) for the matrix view |
+| `todo_edit` | Change a task's scheduling metadata in place — `line`, `deadline`, `judge`, `urgency`, `importance`, `files`, `title`, and the human `priority` override. Pass only the fields that change and `null` to clear one. This is the write path for a deadline that moved, a rail that got reclassified, or a matrix score that changed; hand-editing `tasks/<slug>.md` desyncs the index |
+| `todo_describe` | Change only that label (the task's `description`): rewrites the frontmatter field and the `tasks.md` index row so the panel picks it up on the next read; slug, state and `depends_on` are untouched |
+| `todo_material` | `add` / `list` / `remove` dated material references; the material date is independent of task deadlines, with an optional task slug, repository-relative local paths, and HTTP/HTTPS links only |
+| `todo_schedule` | `list` / `add` / `remove` recurring and one-off timetable entries (course, meeting, exam, event, block) stored in `_todo/schedule.md`. A schedule entry is not a task: it has no status and nothing to accept |
+| `todo_status` | Change state and sync the task frontmatter, index, and queue |
+| `todo_complete` | Close and archive a task; requires `evidence` + `signoff` |
+| `todo_archive` | Abandon a task; additionally requires `reason` |
+| `todo_remove` | Delete one entry outright — active or already archived — from the queue, the index and disk; requires `reason`. Nothing is kept, so prefer `todo_complete` or `todo_archive` when the work needs a record |
+| `todo_note` | Append to `context/log.md`; with `slug`, insert at the end of that task's `## Progress` section (the placeholder is removed on first write); with `state`, advance the state machine in the same call |
+| `todo_checkpoint` | Overwrite `context/now.md`: current goal / next step / key files |
+| `todo_snapshot` | Read-only: return the snapshot that would be injected into the prompt (check whether the ledger is stale) |
+| `todo_context` | Bounded reads for progressive disclosure: `overview` first, then `logs` (summaries with stable refs and a cursor), `log` (one entry in full), `task`, or `checkpoint` |
+| `todo_doctor` | Two-way consistency check; returns errors and warnings |
+| `todo_init` | Create the `_todo/` skeleton (only when the user asks) |
+
+Every tool accepts an optional `root`, so it can operate on repositories outside the workspace:
+
+`todo_doctor { root: "<repo-root>" }`.
+
+## Dated materials and source conversations
+
+`todo_material` attaches a file or link to an explicit `date`, defaulting to today. Do not substitute a task's `updated` day for the material date, and do not conflate that date with its `deadline`. Each record holds a title, target, optional note, optional task slug, creation time, and optional source session. The target remains in place; the daily file is only an index.
+
+When DSH exposes the current execution session id, new tasks and materials capture it automatically as `sourceSession`. Existing tasks without that optional frontmatter field remain valid, and a ledger without a materials directory projects an empty material list. Removing a material reference never deletes its target file.
+
+## Command line
+
+The package installs a `rails-context` binary for scripts, editors, and agents that prefer a shell
+over a tool call. It prints compact text by default; `--json` prints the same envelope the tool
+returns.
+
+```powershell
+rails-context --action overview --root <repo-root>
+rails-context --action logs --limit 5 --root <repo-root>
+rails-context --action log --ref "#42" --root <repo-root>
+rails-context --action task --slug <slug> --root <repo-root>
+rails-context --action checkpoint --root <repo-root>
+```
+
+`--action` is one of `overview` / `tasks` / `task` / `checkpoint` / `logs` / `log`. Exit codes:
+`0` success (a missing ledger also exits `0` and reports it), `1` inconsistent ledger or internal
+error, `2` invalid arguments. `--root` defaults to the current directory, and a ledger in a parent
+directory is found automatically.
+
+The binary and the tool share one implementation, so both apply the same bounded-detail rules: no
+command returns the whole log by accident.
+
+## Sidebar panel
+
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/sidebar-panel.png" width="420" alt="The sidebar ledger panel: in progress, to do, awaiting review with an Accept button, and blocked">
+
+The plugin also serves a sidebar panel for the global ledger: browsing is read-only, and accepting a
+review task is the panel's only ledger mutation. It is opt-in: nothing is injected into the layout until a user opens the panel from the
+right sidebar's guide capsule (named after the plugin); it then renders as a sidebar tab.
+
+Four views share one tab strip:
+
+| View | What it shows |
+|---|---|
+| **Calendar** (default) | The month grid. Solid coloured dots are task deadlines, coloured by rail; hollow dots are timetable entries, so a teaching week never looks like a deadline week. Each cell also carries the lunar date, solar term or festival. Click a day for that day, Shift-click to extend a range; double-click opens the full day page. Clicking the month title zooms out to the year grid (twelve months, year arrows); picking a month zooms back into it — the month and year views are one surface, Microsoft-calendar style. |
+| **Week** | A timetable grid: Monday–Sunday as columns, hours down the side. Each class is a block sized by its real start and end minutes (a 08:10–09:50 class is 100 minutes tall and starts 10 minutes below the 08:00 line), so the week reads like a printed course timetable. Each course keeps its own accent colour (a stable hash of the title), cards show `名称@地点`, the header shows the term week number when `termStart` is set, today's column is tinted, overlapping classes take side-by-side lanes, and tasks due that week sit in an all-day strip; the axis widens to whatever hours the week actually uses. Public holidays cancel that day's classes and are labelled in the column header. |
+| **All** | The status board: `doing`, `todo`, `review`, `blocked`, each with a count and an accept button on review rows. |
+| **Matrix** | The Eisenhower view: a scatter of every active task on urgency (x) and importance (y), both 0–100 floats, split at 50 into four quadrants (urgent & important, important only, urgent only, neither). Each dot is one task; clicking it opens a read-only detail card — the write path for scores is `todo_add` / `todo_edit`. Tasks with no scores are placed from their deadline (urgency) and rail (importance). |
+
+- Ordering on the board is fixed: `doing` first, then `todo`, `review`, `blocked`; an empty section still shows.
+- The panel reads; it does not write task content. Polling runs only while the panel is visible
+  (every 5 s), so a closed or backgrounded tab costs nothing.
+- When the global ledger has no `_todo/` yet, or the ledger files disagree, the panel says so instead
+  of guessing. Run `todo_doctor` to repair the latter.
+- Tasks and materials with a source expose a **Source** button. Materials are grouped by their own `date`, independent of task deadlines.
+- The month grid follows the WAI-ARIA grid pattern with a roving tabindex: one day is the tab stop, arrow keys move focus by a day or a week, Home/End jump to the week's bounds, PageUp/PageDown move a month (a year with Shift), and Enter/Space select the focused day (Shift+Space extends the range). Moving focus never changes the selection. Clicking the month title opens a month picker; Escape closes it.
+- Tasks and materials with a source expose a **Source** button that calls DSH's public `sessions.open(id)`. The button is disabled on hosts without that service; no private DOM selector or guessed URL is involved. HTTP/HTTPS materials open directly, while local paths remain references.
+
+Each row under `review` carries an **accept** action. Accepting a review task from the panel archives
+it through the same path as `todo_complete`, recording the panel click as both the evidence and the
+sign-off (`accepted from the ledger panel at <ISO timestamp>`). Only `review` tasks can be accepted
+this way; any other state is refused with an inline error rather than an alarm.
+
+### Floating panel
+
+A book launcher below the composer opens a movable, resizable Todo Ledger floating panel. Drag
+its header to move it and drag the bottom-right grip to resize it. It is an additional way to view
+the ledger; the original right-sidebar panel remains available. The floating panel's labels follow
+the host locale, and its body starts directly with the status counts because the window header
+already names it. Every surface, border and state colour comes from the host theme tokens, so the
+window follows the active theme — light, dark or a custom one — instead of carrying its own palette.
+
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/floating-panel.png" width="360" alt="The floating ledger window: the same four sections, with the header used to drag it and the bottom-right grip used to resize it">
+
+Each status group is collapsible: click a group header to fold it. Clicking a status count expands
+that group and scrolls its header to the top of the list, which is how a long queue stays
+navigable. Only the task list scrolls; the counts row and the footer stay put.
+
+The panel is bound to the session it is shown in: switching to a session in another workspace
+re-reads that workspace's ledger instead of keeping the previous one, and returning focus to the
+window re-reads it again. The floating panel follows the session in front, so it re-targets when
+the session changes instead of staying on the one that opened it.
+
+The viewport-clamped box (position plus size) is saved in browser local storage and restored when
+the panel opens again. Visibility and ledger content are not saved there: opening the panel reads
+the current ledger rather than restoring a previous view.
+
+The panel talks to two host routes, both read-only in intent and dispatched as `GET`:
+
+| Route | Purpose |
+|---|---|
+| `/rails/projection?sessionId=<id>` | The global ledger projection |
+| `/rails/complete?slug=<slug>&sessionId=<id>` | Accept one `review` task; the only side-effecting call |
+
+A host restart is required after installing or updating the host-side code; the panel itself is plain
+client JavaScript shipped by the package, so it needs no build step and appears after a page refresh.
+
+## Dependencies
+
+Tasks can wait for other tasks. Pass `depends_on` (a list of slugs) to `todo_add`, and the task is
+created `blocked` with `blocker_cause: dependency` until every predecessor is **formally completed**.
+If the predecessors are already completed, the task is created as `todo` straight away.
+
+```mermaid
+graph LR
+  spec["Design the API contract<br/>todo"] --> impl["Implement the endpoint<br/>blocked"]
+  spec --> form["Wire the form to it<br/>blocked"]
+  impl --> notes["Draft the release notes<br/>blocked"]
+  form --> notes
+  legacy["Migrate the legacy config loader<br/>blocked, manual"]
+```
+
+Completing `spec` promotes `impl` and `form` to `todo` in the same call. `notes` stays blocked until
+both of its predecessors are completed — one is not enough. `legacy` has no predecessor: its
+`blocker_cause: manual` means nothing unblocks it automatically.
+
+- **Completion only.** A predecessor in `review` does not count; neither does an archived task that
+  was dropped instead of completed. Only `todo_complete` — or the panel's accept — unblocks.
+- **Validated at creation.** Unknown, already-dropped, self-referential and circular predecessors are
+  rejected, as is a `dependency` blocker with no predecessor.
+- **Repairable.** `todo_doctor` reports dependency fields that disagree with the archives.
+
+## How context survives
+
+1. On each system-prompt assembly the plugin resolves the global ledger root (`$RAILS_ROOT`, else
+   `$DSH_HOME/rails`) and injects:
+   - **Ledger last written: N ago** (the newest mtime among `context/log.md`, `tasks.md`, and `now.md`);
+   - **Session staleness**: how many tool calls happened since the last `todo_*` write and how many
+     of them were writes; 3 or more writes adds a ⚠ telling the agent to update the ledger first;
+   - **Task totals** (four states), **review items** (with `(Nd)` days waiting) and **blocked** slugs;
+   - **Progress of doing tasks**: the last real line of the task's `## Progress` section (≤80 chars);
+     the whole line is omitted when there is no progress; a state unchanged for 2+ days is marked
+     `state Nd unchanged`; template placeholders are filtered out;
+   - The body of `context/now.md` and the last 6 log entries.
+2. At every turn end (`agent/turn-stopping`) the plugin counts write-class operations per **turn
+   boundary**. At 3 or more it appends a factual log entry (tool calls / writes / state changes)
+   without inventing semantics. If the turn only wrote notes and never advanced a state, the entry
+   says the state machine did not advance. It deliberately does **not** measure from the last
+   `todo_*` write, because a final `todo_note` would reset the counter and hide a turn that edited
+   many files but left a single note.
+3. `todo_checkpoint` records conclusions, not long excerpts; `todo_note` records small findings;
+   writes append a trace automatically.
+4. After compaction, a new session, or a DSH restart, the next prompt still carries the snapshot,
+   so work can continue.
+5. Without a `_todo/` directory the plugin only injects the rules and mentions `todo_init`; it never
+   creates the directory on its own.
+
+> The unsolved half: the semantic summary is still written by the model. The plugin turns "the
+> ledger is stale" into a visible fact and a ⚠ instead of inventing conclusions for the model.
+
+## Configuration
+
+This row in `cordis.patch.yml` can be adjusted:
+
+```yaml
+- id: rails
+  name: './lib/index.js'
+  config:
+    root: "<ledger-root>"              # optional: pin the ledger root (the dir holding `_todo/`)
+    sectionOrder: 180                  # prompt section order, default 180
+    maxSnapshotChars: 4000             # snapshot size limit, default 4000
+```
+
+Without `root`, every session uses one global ledger at `$DSH_HOME/rails` (`$RAILS_ROOT` overrides
+it; `~/.dsh/rails` when `DSH_HOME` is unset). The working directory no longer matters.
+
+## Verification
+
+No dependencies and no build step; the tests are plain `node` scripts and run without DSH.
+
+```powershell
+npm test                 # or: node test/all.mjs — runs every test/*.mjs
+node test/smoke.mjs      # one file
+node bin/rails-context.mjs --action overview   # read-only CLI smoke
+npm run preflight        # release gate: version, changelog, files, metadata, no personal paths, clean tree
+```
+
+`npm publish` runs `prepublishOnly` = `npm test && npm run preflight`, so a bad version, a missing
+CHANGELOG entry, a stray machine path or an uncommitted tree blocks the release instead of shipping.
+
+Coverage: prompt section registration and snapshot rendering, the schemas of all 17 tools, the full
+init → add → status → note → checkpoint → doctor → complete/archive flow, and rejection of a close
+without `signoff`; `depends_on` promotion, `todo_edit` metadata, dated materials, the schedule layer,
+panel accept, the panel projection and both `/rails/*` routes. When `TODO_CLI` points at an external
+ledger CLI, the smoke test also verifies `list`/`doctor` interoperability. The panel tests drive the
+sidebar with a re-rendering React shim: `calendar.mjs`, `tabs.mjs` and `keyboard.mjs` cover the month
+grid, the four views and range selection, and the grid's keyboard model with the month picker, the
+"+N" overflow marker and the relative day label; `floating-panel.mjs` covers the floating window.
+
+Tests only ever write to `$RAILS_ROOT` fixtures, never the global ledger.
+
+## Uninstall
+
+```powershell
+plugin_manager remove_bundle --target dsh-rails
+```
+
+The plugin removes only its own registrations; the `_todo/` directory (including `context/`) is left
+untouched.

@@ -1,0 +1,141 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+This file lists releases of this plugin only. Versions below `0.1.0` belonged to an earlier
+project this one was derived from and are not carried over; the LICENSE keeps the original notice.
+
+## [0.5.1] - 2026-12-03
+
+### Changed
+
+- **Month and year are one surface now, and the tab strip is down to four.** Clicking the month title
+  zooms out to a full year grid (twelve months, year arrows); picking a month zooms back into it, the
+  way Microsoft Calendar behaves. The standalone Year tab is gone. The zoom reuses one shared CSS
+  keyframe layer (`railsZoomIn`) injected once per page — no transition library, no bundler.
+
+### Added
+
+- **Public-holiday awareness for the schedule.** `lib/holidays.js` ships the State Council holiday
+  arrangement (2026–2027, from the public timor.tech API): recurring classes fall away on a rest day
+  (National Day, Mid-Autumn, New Year), make-up workdays (调休补班) keep theirs, the week view labels
+  the holiday in the day header, and the month cell shows the holiday name even on the second and
+  third day of a long break. `test/holidays.mjs` covers the skip/keep rules.
+
+## [0.5.0] - 2026-12-03
+
+### Changed
+
+- **The week view is a timetable now.** It used to be seven rows of text; it is a Monday-first grid
+  with hours down the side, like a printed course schedule. Each class is a block sized by its real
+  start and end minutes — a 08:10–09:50 lecture is 100 minutes tall and starts 10 minutes below the
+  08:00 line — so the position carries information. Overlapping classes split into side-by-side lanes,
+  the hour axis widens to whatever hours the week actually uses (never narrower than 08:00–22:00), a
+  "now" tint marks today's column, and dateless entries plus tasks due that week sit in an all-day
+  strip. The week grid expands the visible week from the raw entries and applies the same week-number
+  and `odd:`/`even:` rules as `occurrences()`, so navigating to another week is correct without
+  waiting for a projection refresh.
+- **The week grid looks like a real course timetable.** Each course gets a stable accent colour from a
+  hash of its title (drawn only from host theme tokens, so light, dark and custom themes follow), the
+  card reads `名称@地点`, the day header carries the month and date, the term week number shows when
+  `termStart` is set, and today's column gets a tint and underline.
+- **One global ledger instead of one per repository.** The root is now resolved as `config.root` →
+  `$RAILS_ROOT` → `$DSH_HOME/rails` (`~/.dsh/rails` when `DSH_HOME` is unset). The upward search from
+  the session working directory — and the `TODO_ROOT` variable that fed it — is gone. A task written
+  in any session belongs to the same queue, which is the whole point: the ledger tracks the person,
+  not the folder.
+- The ledger root is now a first-class concept: new `lib/home.js` owns `dshHome()` / `globalRoot()` and
+  is imported by the prompt section, the tools, the CLI and the sidebar panel alike. `lib/bridge.js`
+  no longer takes a session or a working directory; both route handlers share one `rootFor` getter, so
+  the panel and the tools can never disagree about which ledger they are reading.
+- `readProjection(ledgerRoot, { cwd })` takes the root directly instead of a working directory.
+- The CLI `--root` defaults to the global ledger; `--cwd` is accepted and ignored so old scripts do not
+  break on an unknown flag.
+- `AGENTS.md` now describes the repository as it actually is: the full `lib/` and `client.js` layout,
+  the development environment (Node 22+, no dependencies, no build step, host-free tests), the
+  `_todo/schedule.md` and `context/language` files, and what each of the thirteen test files covers.
+
+### Fixed
+
+- The `## [0.1.0]` heading had been dropped when 0.2.0 was inserted, so the 0.1.0 release notes sat
+  headless under 0.2.0.
+- `todo_schedule` no longer fails with `value is not lossless JSON` after a successful write. The
+  summary carried `place: undefined` and `weeks: undefined` for one-off entries, and the tool schema
+  rejects an explicitly-undefined field; `scheduleSummary()` now strips them.
+
+### Added
+
+- **Eisenhower matrix view** — the fifth panel tab is now a quadrant scatter instead of a recent list.
+  Every active task is plotted on urgency (x) and importance (y), both stored as 0–100 floats and split
+  at 50 into the four quadrants; each dot opens a read-only detail card. `todo_add` / `todo_edit` accept
+  `urgency` / `importance` (0–100, floats allowed), and a task with no scores is placed from its
+  deadline (urgency) and rail (importance), so old ledgers plot without migration. The write path is
+  the tools; the panel only reads.
+- `npm test` (via `test/all.mjs`) runs every host-free test file in order and fails the run on the
+  first non-zero exit; `npm run context` is the read-only CLI overview.
+- `test/schedule.mjs`: one-off and weekly entries round-trip through the summary without an undefined
+  field, expand into occurrences, and remove cleanly.
+
+## [0.1.0] - 2026-12-02
+
+First release. The ledger format stays the plain `_todo/` layout — `todo.md`, `tasks.md`,
+`tasks/*.md`, `archived/` and `context/` — so an existing ledger keeps working.
+
+### Added
+
+- **Four rails** — every task carries a `line`: `A` a hard judge (exam, submission, external score),
+  `B` the main line, `C` creative work with a real deliverable, `D` no judge at all. `D` is capped at
+  one concurrent task, and `todo_add` / `todo_edit` refuse a second one instead of silently allowing
+  a fourth side project.
+- **Deadline alarm** — `todo_add` and `todo_edit` accept a `deadline`. The snapshot that is injected
+  into every prompt now opens with a `[到期看板]` block listing what is overdue and what falls inside
+  the next seven days, with a rule that the agent has to name it in the reply even when the user
+  changed the subject. A plan the model wrote down and then forgot is the failure this addresses.
+- **Priority derived from the deadline** — overdue is `P0`, ≤2 days `P1`, ≤7 days `P2`, undated `P3`.
+  A `priority` passed to `todo_add` is stored only as `suggestedPriority`; an explicit human override
+  is stored with `prioritySource: human` and wins from then on.
+- **`todo_edit`** — rewrites `line` / `deadline` / `judge` / `files` / title / the human `priority`
+  override in place, passing only the fields that change and `null` to clear one. Moving a deadline is
+  this tool, never a hand edit of `tasks/<slug>.md`, which desyncs the index.
+- **Completion gate** — `todo_complete` and `todo_archive` refuse unless the owner confirmed closure.
+  An agent's job ends at moving the task to `review`; the owner accepts it from the panel
+  (`cmdAccept`) or by quoting their own sign-off. An agent can no longer close its own work.
+- **Schedule layer** — `_todo/schedule.md` holds timetable entries (course, meeting, exam, event,
+  block) as pipe-separated lines with weekly recurrence (`Mon,Wed 08:00-09:40`), a week range
+  (`1-16`, `odd:1-16`) or a single dated slot. `todo_schedule` lists, adds and removes them. Tasks and
+  schedule stay in separate files because their lifetimes differ: a task dies at sign-off, a lecture
+  stops after sixteen weeks, an exam happens once.
+- **Five views in the sidebar panel** — Calendar (month grid, lunar date and solar term per cell, day
+  and Shift-range selection, double-click for a day page), Week (classes and meetings with times, next
+  to tasks due that day), Year (twelve mini-months with counts), All (the status board), Recent
+  (ordered by last change).
+- **Calendar markers** — solid coloured dots are deadlines, coloured by rail; hollow dots are schedule
+  entries, so a teaching week never looks like a deadline week. A task with a `deadline` is grouped on
+  its deadline day; a material on its own `date`.
+- **`todo_remove` deletes one entry outright** — drops the queue line, the `tasks.md` row and the
+  detail file in one call, and deletes an archived record when that is where the entry lives. Requires
+  a `reason`, written to `context/log.md`.
+- **Dated materials and source-conversation routing** — `todo_material` adds, lists and removes
+  file/link references under `_todo/materials/YYYY-MM-DD.md` without copying their contents. New tasks
+  and materials retain the current DSH session as optional `sourceSession`; the panel routes through
+  the public `sessions.open(id)` API and disables the action when that service is unavailable.
+
+### Changed
+
+- **Local timestamps** — every write used `toISOString()`, which reports UTC, so a ledger written at
+  23:00 in UTC+8 was stamped `15:00`. `localDay()` / `localStamp()` now write local time. Entries
+  written before this fix are read as UTC and are eight hours early.
+- **Checkpoint parsing accepts the natural form** — `checkpointInfo` only matched `## Heading`, so a
+  hand-written `**目标**：…` was silently ignored and the injected snapshot showed an empty checkpoint.
+  It now falls back to the bold-label form and to a wider alias table.
+- **A parent agent's tasks are read-only without explicit confirmation** — reusing the entries of a
+  parent session or another session is allowed, but changing, closing, archiving or removing them
+  requires the user to confirm it in the conversation. A delegated task is explicitly not permission
+  to edit the parent ledger.
+
+### Fixed
+
+- The prompt section advertised the old CLI name `todo-context`; the binary is `rails-context`.
+- `[无裁判区]` in the snapshot reports the `D`-rail tasks and marks the rail full at the cap.

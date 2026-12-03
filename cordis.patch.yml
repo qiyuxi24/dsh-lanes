@@ -1,0 +1,14 @@
+# dsh-rails bundle patch
+#
+# Mounts a host-level plugin: an always-on prompt section (rules + current todo snapshot) plus native todo tools.
+# Relative paths resolve against this patch file, so they keep working after install into a profile's node_modules.
+- insert:
+    - id: rails
+      name: './lib/index.js'
+      config:
+        # Optional: pin the ledger root (the directory holding `_todo/`). Unset,
+        # every session uses the global ledger at `$DSH_HOME/rails`
+        # (`$RAILS_ROOT` overrides it; `~/.dsh/rails` if DSH_HOME is unset).
+        # root: <ledger-root>
+        sectionOrder: 180
+        maxSnapshotChars: 4000
