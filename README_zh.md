@@ -180,7 +180,7 @@ flowchart LR
 | `todo_describe` | 只改那行说明（任务的 `description`）：重写 frontmatter 字段与 `tasks.md` 索引行，面板下次读取即更新；slug、状态与 `depends_on` 一概不动 |
 | `todo_material` | `add` / `list` / `remove` 某天的资料引用；资料日期独立於任务截止日，可关联 slug，本地路径必须相对仓库，链接仅允许 HTTP/HTTPS |
 | `todo_schedule` | `list` / `add` / `remove` 课表与会议条目（course / meeting / exam / event / block），存在 `_todo/schedule.md`。日程不是任务：没有状态，也不用签收 |
-| `todo_profile` | 读取或更新 `_todo/profile.md`——本人的 About、目标权重表（派生重要度的判据）与信条。全部不传即读取；传 `goals` / `creed` / `about` 只替换对应段落。面板右上角齿轮（设置）编辑同一份文件 |
+| `todo_profile` | 读取或更新 `_todo/profile.md`——本人的 About、目标权重表（派生重要度的判据）、信条，以及 `Scoring` 评分系数（目标系数、依赖上限、未挂目标分、象限分界、每日专注小时、紧急度曲线）。全部不传即读取；传 `goals` / `creed` / `about` / `scoring` 只替换对应段落。面板右上角齿轮（设置）编辑同一份文件 |
 | `todo_status` | 改状态，同步详情 frontmatter / 索引 / 队列 |
 | `todo_complete` | 结案归档，必须 `evidence` + `signoff` |
 | `todo_archive` | 放弃归档，另需 `reason` |

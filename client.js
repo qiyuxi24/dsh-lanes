@@ -104,6 +104,13 @@ window.__ModuleLoader__.load({
         profileGoalHorizon: '期限',
         profileLoadFailed: '读取画像失败',
         profileSaveFailed: '保存失败',
+        profileScoring: '评分参数（高级）',
+        scoreGoalFactor: '目标系数',
+        scoreLeverageMax: '依赖上限',
+        scoreUnlinked: '未挂目标分',
+        scoreUrgentAt: '紧急分界',
+        scoreImportantAt: '重要分界',
+        scoreFocusHours: '每日专注小时',
         matrixEffort: '预计 人 {h}h · AI {a}h',
         matrixOverdue: '已过期',
         matrixQ1: '重要且紧急',
@@ -228,6 +235,13 @@ window.__ModuleLoader__.load({
         profileGoalHorizon: 'horizon',
         profileLoadFailed: 'Could not load the profile',
         profileSaveFailed: 'Could not save',
+        profileScoring: 'Scoring (advanced)',
+        scoreGoalFactor: 'Goal factor',
+        scoreLeverageMax: 'Leverage max',
+        scoreUnlinked: 'Unlinked score',
+        scoreUrgentAt: 'Urgent split',
+        scoreImportantAt: 'Important split',
+        scoreFocusHours: 'Focus h/day',
         matrixEffort: 'Est. human {h}h · AI {a}h',
         matrixOverdue: 'Overdue',
         matrixQ1: 'Urgent & important',
@@ -1792,9 +1806,17 @@ window.__ModuleLoader__.load({
       q3: { color: 'var(--dsw-alias-state-warning-primary, var(--dsw-alias-state-done-primary))', label: 'matrixQ3', hint: 'matrixQ3Hint' },
       q4: { color: 'var(--dsw-alias-label-tertiary)', label: 'matrixQ4', hint: 'matrixQ4Hint' },
     };
-    const URGENT_AT = 50;
-    const IMPORTANT_AT = 50;
+    const DEFAULT_SPLIT = { urgentAt: 50, importantAt: 50 };
     const clampScore = (n) => Math.max(2, Math.min(98, n));
+
+    function splitOf(scoring) {
+      const urgentAt = Number(scoring?.urgentAt);
+      const importantAt = Number(scoring?.importantAt);
+      return {
+        urgentAt: Number.isFinite(urgentAt) ? Math.max(5, Math.min(95, urgentAt)) : DEFAULT_SPLIT.urgentAt,
+        importantAt: Number.isFinite(importantAt) ? Math.max(5, Math.min(95, importantAt)) : DEFAULT_SPLIT.importantAt,
+      };
+    }
 
     /**
      * Every active task gets an (urgency, importance) pair in 0–100. A task from
@@ -1812,8 +1834,8 @@ window.__ModuleLoader__.load({
       return { u: Math.max(0, Math.min(100, u)), i: Math.max(0, Math.min(100, i)) };
     }
 
-    function quadrantOf(u, i) {
-      return u >= URGENT_AT ? (i >= IMPORTANT_AT ? 'q1' : 'q3') : (i >= IMPORTANT_AT ? 'q2' : 'q4');
+    function quadrantOf(u, i, split = DEFAULT_SPLIT) {
+      return u >= split.urgentAt ? (i >= split.importantAt ? 'q1' : 'q3') : (i >= split.importantAt ? 'q2' : 'q4');
     }
 
     // Deterministic nudge so two tasks at the same score do not hide each other.
@@ -1823,21 +1845,28 @@ window.__ModuleLoader__.load({
       return { dx: (h % 7) - 3, dy: ((h >> 3) % 7) - 3 };
     }
 
-    function MatrixView({ tasks, onAccept, pending }) {
+    function MatrixView({ tasks, onAccept, pending, scoring }) {
+      const split = splitOf(scoring);
       const [selected, setSelected] = React.useState(null);
       const plotted = tasks.map((task) => {
         const { u, i } = scoresFor(task);
         const jitter = hashJitter(task.slug);
-        return { task, u, i, q: quadrantOf(u, i), x: clampScore(u + jitter.dx), y: clampScore(i + jitter.dy) };
+        return { task, u, i, q: quadrantOf(u, i, split), x: clampScore(u + jitter.dx), y: clampScore(i + jitter.dy) };
       });
       const counts = { q1: 0, q2: 0, q3: 0, q4: 0 };
       for (const item of plotted) counts[item.q] += 1;
       const picked = plotted.find((item) => item.task.slug === selected) ?? null;
-      const boxStyle = (q) => ({
-        left: q === 'q2' || q === 'q4' ? 0 : '50%',
-        top: q === 'q1' || q === 'q2' ? 0 : '50%',
-        background: `color-mix(in srgb, ${QUADRANT[q].color} 8%, transparent)`,
-      });
+      const boxStyle = (q) => {
+        const right = q === 'q1' || q === 'q3';
+        const top = q === 'q1' || q === 'q2';
+        return {
+          left: right ? `${split.urgentAt}%` : 0,
+          top: top ? 0 : `${100 - split.importantAt}%`,
+          width: right ? `${100 - split.urgentAt}%` : `${split.urgentAt}%`,
+          height: top ? `${100 - split.importantAt}%` : `${split.importantAt}%`,
+          background: `color-mix(in srgb, ${QUADRANT[q].color} 8%, transparent)`,
+        };
+      };
       return h(
         'div',
         { style: styles.matrixWrap, 'data-rails-matrix': '' },
@@ -2002,6 +2031,7 @@ window.__ModuleLoader__.load({
       const [about, setAbout] = React.useState('');
       const [creed, setCreed] = React.useState('');
       const [goals, setGoals] = React.useState([]);
+      const [scoring, setScoring] = React.useState({});
       const [saving, setSaving] = React.useState(false);
 
       React.useEffect(() => {
@@ -2014,6 +2044,7 @@ window.__ModuleLoader__.load({
             setAbout(typeof data?.about === 'string' ? data.about : '');
             setCreed(Array.isArray(data?.creed) ? data.creed.join('\n') : '');
             setGoals(Array.isArray(data?.goals) ? data.goals : []);
+            setScoring(data?.scoring && typeof data.scoring === 'object' ? data.scoring : {});
             setLoading(false);
           })
           .catch((reason) => {
@@ -2039,6 +2070,7 @@ window.__ModuleLoader__.load({
             body: JSON.stringify({
               about,
               creed: creed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
+              scoring,
               goals: goals.map((goal) => ({
                 id: String(goal.id ?? '').trim(),
                 title: String(goal.title ?? '').trim(),
@@ -2116,6 +2148,37 @@ window.__ModuleLoader__.load({
                     ),
                   ),
                   h('button', { type: 'button', style: { ...styles.secondary, alignSelf: 'flex-start' }, 'data-rails-goal-add': '', onClick: addGoal }, translate('profileAddGoal')),
+                ),
+                h(
+                  'div',
+                  { style: styles.field },
+                  h('span', { style: styles.fieldLabel }, translate('profileScoring')),
+                  h(
+                    'div',
+                    { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' } },
+                    [
+                      ['goalFactor', 'scoreGoalFactor'],
+                      ['leverageMax', 'scoreLeverageMax'],
+                      ['unlinked', 'scoreUnlinked'],
+                      ['urgentAt', 'scoreUrgentAt'],
+                      ['importantAt', 'scoreImportantAt'],
+                      ['focusHoursPerDay', 'scoreFocusHours'],
+                    ].map(([key, label]) =>
+                      h(
+                        'label',
+                        { key, style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
+                        h('span', { style: styles.fieldLabel }, translate(label)),
+                        h('input', {
+                          style: styles.input,
+                          type: 'number',
+                          step: '0.05',
+                          value: scoring[key] ?? '',
+                          'data-rails-score': key,
+                          onChange: (event) => setScoring((rows) => ({ ...rows, [key]: event.target.value })),
+                        }),
+                      ),
+                    ),
+                  ),
                 ),
                 h(
                   'label',
@@ -2430,7 +2493,7 @@ window.__ModuleLoader__.load({
               note,
             )
           : view === 'matrix'
-            ? h(MatrixView, { tasks, onAccept: accept, pending })
+            ? h(MatrixView, { tasks, onAccept: accept, pending, scoring: data?.scoring })
             : view === 'week'
               ? h(WeekView, { anchor: selectedDay, timetable, tasks, onDayClick: pickDay, onShiftWeek: shiftWeek })
               : view === 'calendar'

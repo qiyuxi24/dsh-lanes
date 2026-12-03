@@ -20,8 +20,12 @@ project this one was derived from and are not carried over; the LICENSE keeps th
   the rail, and an unlinked task is deliberately unimportant. The matrix detail card shows the derivation
   (`importanceWhy`).
 - **An in-panel settings surface.** A gear in the tab strip opens the profile editor (About, goal rows,
-  Creed); it reads and writes `/rails/profile`, the same handler the tool uses, and refreshes the panel on
-  save. `todo_init` scaffolds an empty `profile.md`.
+  Creed and the scoring coefficients); it reads and writes `/rails/profile`, the same handler the tool
+  uses, and refreshes the panel on save. `todo_init` scaffolds an empty `profile.md`.
+- **No matrix coefficient is hard-coded.** `profile.md` carries a `## Scoring` block — goal factor,
+  leverage cap, unlinked score, the urgent/important splits, focus hours per day and the three urgency
+  curve coefficients — with defaults and validation. Changing them is a profile edit, not a rebuild, and
+  the quadrant geometry follows the splits.
 - `test/profile.mjs` covers the profile round-trip, validation, the derivation and the goal-tag flow.
 
 ### Changed

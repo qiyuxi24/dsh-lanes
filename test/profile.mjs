@@ -104,6 +104,18 @@ try {
   assert.equal(counts.c, 2, 'a chain counts transitively');
   assert.equal(counts.b, 1);
 
+  // Scoring policy lives in the profile too: changing a coefficient is an edit,
+  // not a code change, and the projection picks it up.
+  const tuned = writeProfile(L, { scoring: { goalFactor: 0.5, leverageMax: 10, unlinked: 10 } });
+  assert.equal(tuned.scoring.goalFactor, 0.5);
+  assert.equal(readProfile(L).scoring.leverageMax, 10);
+  const tunedScore = importanceOf({ goals: table, taskGoals: ['g-career'], scoring: readProfile(L).scoring });
+  assert.equal(tunedScore.score, Math.round(95 * 0.5 * 10) / 10, 'goalFactor must be configurable');
+  assert.throws(() => writeProfile(L, { scoring: { goalFactor: 2 } }), /within 0–1/);
+  const tunedProjection = readProjection(fixture);
+  assert.equal(tunedProjection.scoring.goalFactor, 0.5);
+  assert.equal(tunedProjection.scoring.importantAt, 50, 'missing scoring keys fall back to the default split');
+
   console.log('profile: ok');
 } finally {
   rmSync(fixture, { recursive: true, force: true });

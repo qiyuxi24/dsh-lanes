@@ -196,7 +196,7 @@ flowchart LR
 | `todo_describe` | Change only that label (the task's `description`): rewrites the frontmatter field and the `tasks.md` index row so the panel picks it up on the next read; slug, state and `depends_on` are untouched |
 | `todo_material` | `add` / `list` / `remove` dated material references; the material date is independent of task deadlines, with an optional task slug, repository-relative local paths, and HTTP/HTTPS links only |
 | `todo_schedule` | `list` / `add` / `remove` recurring and one-off timetable entries (course, meeting, exam, event, block) stored in `_todo/schedule.md`. A schedule entry is not a task: it has no status and nothing to accept |
-| `todo_profile` | Read or update `_todo/profile.md` — the owner's About, weighted goal table (the judge for derived importance) and Creed. Omit every field to read; passing `goals` / `creed` / `about` replaces only that section. The same file is editable from the panel's gear (Settings) |
+| `todo_profile` | Read or update `_todo/profile.md` — the owner's About, weighted goal table (the judge for derived importance), Creed, and the `Scoring` coefficients (goal factor, leverage cap, unlinked score, quadrant splits, focus hours, urgency curve). Omit every field to read; passing `goals` / `creed` / `about` / `scoring` replaces only that section. The same file is editable from the panel's gear (Settings) |
 | `todo_status` | Change state and sync the task frontmatter, index, and queue |
 | `todo_complete` | Close and archive a task; requires `evidence` + `signoff` |
 | `todo_archive` | Abandon a task; additionally requires `reason` |
