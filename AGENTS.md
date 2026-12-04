@@ -8,7 +8,7 @@ directory references nothing above it: no workspace, no parent config, no build 
 
 In scope: the prompt-section rules and snapshot injection, the `todo_*` tools, the read-only context
 CLI (`rails-context`), the ledger file format, dated material references, the schedule layer, the
-profile and its panel settings surface, the three panel routes, `client.js` (sidebar tab + floating
+profile and its panel settings surface, the panel routes, `client.js` (sidebar tab + floating
 window), and the turn-end auto-log.
 
 Out of scope: any external ledger tooling. The ledger is plain Markdown, so a format change must be
@@ -57,7 +57,7 @@ nothing until the bundle is reinstalled.
 ```
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
 cordis.patch.yml        one insert: rails -> ./lib/index.js (root optional, defaults to the global ledger)
-client.js               browser half: sidebar tab, floating window, four views (plain ESM, no build)
+client.js               browser half: sidebar tab, floating window, three views + the settings page (plain ESM, no build)
 lib/index.js            plugin entry: prompt section, 18 `todo_*` tools, /rails routes, turn-stopping log
 lib/home.js             dshHome() + globalRoot(): $RAILS_ROOT, else $DSH_HOME/rails
 lib/store.js            ledger read/write: queue, index, task detail, archive, context, snapshot
@@ -65,11 +65,12 @@ lib/format.js           the EN/ZH template table and alias map — single source
 lib/materials.js        dated material references, validation, and source-session metadata
 lib/schedule.js         `_todo/schedule.md` model: recurring and one-off timetable entries
 lib/holidays.js         Chinese public-holiday table (rest days cancel classes; 调休补班 kept)
+lib/defaults.js         the one copy of every shipped default: behaviour, scoring, priority ladder, rail cap, projection window, text budgets
 lib/urgency.js          derived urgency: focus hours left vs effortHuman/effortAi, smooth sigmoid, aiDoable
 lib/profile.js           `profile.md`: about / goals / creed / scoring — read, write, validate
 lib/importance.js       derived importance: goal weight × 0.85 + dependency leverage, time-invariant policy
 lib/projection.js       read-only task/material projection for the panel
-lib/bridge.js           the three panel routes; every handler takes one `rootFor` getter
+lib/bridge.js           the panel routes (projection / complete / profile / task / task-create); every handler takes one `rootFor` getter
 lib/context-contract.js envelope contract constants shared by the tool and the CLI
 lib/context-reader.js   read-only reader: dispatch() over overview/tasks/task/checkpoint/logs/log
 bin/rails-context.mjs   `rails-context` executable: flag parsing + text/JSON rendering
@@ -117,13 +118,15 @@ npm test
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
 | `projection.mjs` | panel projection: absent ledger, and an index/queue disagreement, are reported not guessed |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
-| `route.mjs` | the three `/rails/*` handlers over real `http` request/response objects |
+| `route.mjs` | the `/rails/*` handlers over real `http` request/response objects |
 | `calendar.mjs` | headless calendar render: month grid, lunar date, rail-coloured deadline dots |
 | `week.mjs` | the timetable week grid: seven day columns, the adaptive hour axis, minute-accurate block geometry, the all-day strip, and week-number parity filtering (`odd:`/`even:` drops out) |
 | `matrix.mjs` | the Eisenhower matrix: float urgency/importance placement, the configurable quadrant split (50/50 default), four distinct quadrant colours, and the read-only dot detail |
 | `urgency.mjs` | derived urgency: the focus-hour curve (far/near/walled/overdue), the `aiDoable: false` penalty, missing inputs, and the effort estimates round-tripping through `todo_add` / `todo_edit` / projection |
 | `profile.mjs` | `profile.md`: about/goals/creed round-trip, validation, goal tags rejected when unknown, the `/rails/profile` read+save handler; derived importance is time-invariant, takes the highest linked goal, adds dependency leverage, and falls back to the rail without a table |
-| `tabs.mjs` | the four views and range selection, through a React shim that re-renders on `setState` |
+| `tabs.mjs` | the three views and range selection, through a React shim that re-renders on `setState` |
+| `task.mjs` | task detail read/write: frontmatter, body sections, milestones and resources through the store and the bridge |
+| `editor.mjs` | the task board, the timeline mode, and the editor's load/save/create round-trip |
 | `keyboard.mjs` | the grid's WAI-ARIA keyboard model, month picker, `+N` overflow and relative day label |
 | `floating-panel.mjs` | the floating window: restore, drag/resize bounds, status groups |
 

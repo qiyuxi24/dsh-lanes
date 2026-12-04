@@ -17,6 +17,26 @@ assert.match(source, /function SettingsView\(/, 'the settings view is missing');
 assert.match(source, /fetch\('\/rails\/profile'/, 'the settings view must read the profile route');
 assert.match(source, /\/rails\/profile'[\s\S]{0,400}method: 'POST'/, 'the settings view must save through the profile route');
 
+// The entry is a bare gear, not a labelled tab: it must not eat a tab slot.
+assert.doesNotMatch(source, /`⚙ \$\{translate\('settings'\)\}`/, 'the settings entry must not be a text tab');
+assert.match(source, /'data-rails-settings-open': ''[\s\S]{0,500}?h\(GearIcon/, 'the settings entry must render the gear icon');
+assert.match(source, /title: translate\('settingsTitle'\)[\s\S]{0,120}?'aria-label': translate\('settingsTitle'\)/, 'the gear needs a title and an accessible name');
+
+// Settings replaces the panel surface instead of floating over it: a full page
+// with its own back control, not a modal sheet.
+assert.match(source, /if \(settingsOpen === true\) \{[\s\S]{0,300}?h\(SettingsView/, 'opening settings must swap the whole panel body');
+assert.match(source, /'data-rails-settings-back': ''/, 'the settings page needs a back control');
+assert.doesNotMatch(source, /style: styles\.overlay/, 'settings must not render as a floating modal any more');
+assert.match(source, /style: styles\.settingsPage, 'data-rails-settings': ''/, 'the settings page is missing its own surface');
+
+// Every stored coefficient is editable, including the three curve coefficients
+// that used to be tool-only, plus a reset that stages the Host default.
+assert.match(source, /\['urgencyA', 'scoreUrgencyA'\]/, 'curve coefficient urgencyA has no field');
+assert.match(source, /\['urgencyB', 'scoreUrgencyB'\]/, 'curve coefficient urgencyB has no field');
+assert.match(source, /\['urgencyC', 'scoreUrgencyC'\]/, 'curve coefficient urgencyC has no field');
+assert.match(source, /'data-rails-score-reset': ''/, 'the scoring block needs a reset control');
+assert.match(source, /setDefaults\(data\?\.defaults/, 'the page must take the default coefficients from the profile route');
+
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (at) => `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
 const today = new Date();
@@ -117,6 +137,12 @@ const payload = {
     { slug: 'beta', description: 'Beta task', status: 'doing', line: 'B', deadline: DAY_B, daysLeft: 9, updated: DAY_B },
     { slug: 'gamma', description: 'Gamma chore', status: 'todo', line: 'D', updated: '2026-01-05' },
   ],
+  timetable: {
+    termStart: '2026-09-01',
+    entries: [],
+    days: [{ date: DAY_A, items: [{ kind: 'course', title: 'Physics lab', start: '08:10', end: '09:50', place: 'B203' }] }],
+    holidays: [],
+  },
   materials: [
     { date: DAY_A, id: 'M1', title: 'Design notes', target: 'docs/design.md', note: 'From the planning discussion', slug: 'alpha', sourceSession: 'session-material-a', createdAt: `${DAY_A} 10:00:00` },
     { date: DAY_B, id: 'M1', title: 'External specification', target: 'https://example.com/spec', sourceSession: 'session-material-b', createdAt: `${DAY_B} 10:00:00` },
@@ -168,6 +194,11 @@ plugin.apply({
 
 const sidebar = slotEntries.find((entry) => entry.options.name === 'sidebar.right.pane.tab');
 assert.ok(sidebar, 'sidebar panel registration is missing');
+const settingsSection = slotEntries.find((entry) => entry.options.name === 'settings.section');
+assert.ok(settingsSection, 'the settings page must also register as a DSH Settings section');
+assert.equal(settingsSection.options.id, 'dsh-rails');
+assert.equal(typeof settingsSection.options.label, 'function', 'the section label must be a locale-following thunk');
+assert.equal(settingsSection.options.label(), 'Settings');
 
 function flatten(node, out = []) {
   if (Array.isArray(node)) {
@@ -218,23 +249,40 @@ for (const effect of pendingEffects.splice(0)) effect();
 
 // --- tabs ----------------------------------------------------------------
 const tabs = findAll(tree, (node) => node.props?.['data-rails-tab'] !== undefined);
-assert.equal(tabs.length, 4, `expected four view tabs, got ${tabs.length}`);
-assert.deepEqual(tabs.map((tab) => tab.props['data-rails-tab']), ['calendar', 'week', 'board', 'matrix']);
+assert.equal(tabs.length, 3, `expected three view tabs, got ${tabs.length}`);
+assert.deepEqual(tabs.map((tab) => tab.props['data-rails-tab']), ['calendar', 'board', 'matrix']);
 assert.equal(flatten(tabs[0]).join(''), 'Calendar');
-assert.equal(flatten(tabs[1]).join(''), 'Week');
-assert.equal(flatten(tabs[2]).join(''), 'All');
-assert.equal(flatten(tabs[3]).join(''), 'Matrix');
+assert.equal(flatten(tabs[1]).join(''), 'All');
+assert.equal(flatten(tabs[2]).join(''), 'Matrix');
 assert.equal(tabs[0].props['aria-selected'], 'true', 'the calendar tab must start selected');
 assert.match(JSON.stringify(tabs[0].props.style), /--dsw-alias-bg-layer-1/, 'the selected tab needs a raised surface');
-assert.doesNotMatch(JSON.stringify(tabs[2].props.style), /--dsw-alias-bg-layer-1/, 'the idle tab must stay flat');
+assert.doesNotMatch(JSON.stringify(tabs[1].props.style), /--dsw-alias-bg-layer-1/, 'the idle tab must stay flat');
 
 // The calendar is the default view: the month grid is on screen on first paint
 // and the status sections are not.
 assert.ok(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), 'calendar must render as the default view');
 assert.equal(findAll(tree, (node) => node.props?.['data-rails-section'] !== undefined).length, 0, 'the default calendar view must not render the status sections');
 
+// --- month / week are one tab, switched in place -------------------------
+const modes = findAll(tree, (node) => node.props?.['data-rails-calendar-mode'] !== undefined);
+assert.deepEqual(modes.map((node) => node.props['data-rails-calendar-mode']), ['month', 'week', 'timeline'], 'the calendar needs month/week/timeline switch');
+assert.equal(modes[0].props['aria-pressed'], 'true', 'the month mode must start selected');
+modes[1].props.onClick();
+for (const effect of pendingEffects.splice(0)) effect();
+dirty = false;
+tree = render(sidebar.component, { sessionId: 'session-tabs' });
+for (const effect of pendingEffects.splice(0)) effect();
+assert.ok(find(tree, (node) => node.props?.['data-rails-week'] !== undefined), 'week mode did not render the timetable');
+assert.equal(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), null, 'week mode must replace the month grid, not stack on it');
+find(tree, (node) => node.props?.['data-rails-calendar-mode'] === 'month').props.onClick();
+for (const effect of pendingEffects.splice(0)) effect();
+dirty = false;
+tree = render(sidebar.component, { sessionId: 'session-tabs' });
+for (const effect of pendingEffects.splice(0)) effect();
+assert.ok(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), 'switching back to month did not restore the grid');
+
 // --- switch to the board view -------------------------------------------
-tabs[2].props.onClick();
+tabs[1].props.onClick();
 assert.ok(dirty, 'clicking the board tab did not change state');
 for (const effect of pendingEffects.splice(0)) effect();
 dirty = false;
@@ -275,6 +323,7 @@ const detail = find(tree, (node) => node.props?.['data-rails-matrix-detail'] !==
 assert.ok(detail, 'clicking a dot did not open its detail card');
 assert.equal(detail.props['data-rails-matrix-detail'], 'alpha', 'the detail card shows the wrong task');
 assert.match(flatten(detail).join(' '), /Alpha task/, 'the detail card lost the task title');
+assert.ok(find(detail, (node) => node.props?.['data-rails-matrix-edit'] !== undefined), 'a matrix dot must offer an edit path, not only a read-only card');
 
 // --- open the calendar, pick one day, then extend it with Shift -----------
 find(tree, (node) => node.props?.['data-rails-tab'] === 'calendar').props.onClick();
@@ -313,6 +362,12 @@ const sourceButton = find(singleMaterials[0], (node) => node.props?.['data-rails
 assert.ok(sourceButton, 'the material source conversation action is missing');
 await sourceButton.props.onClick();
 assert.deepEqual(openedSessions, ['session-material-a'], 'the source action did not use DSH sessions.open with the stored session id');
+
+// A day that has a class must show it: the agenda is not tasks-only.
+const courseRows = findAll(tree, (node) => node.props?.['data-rails-course-row'] !== undefined);
+assert.deepEqual(courseRows.map((row) => row.props['data-rails-course-row']), [`${DAY_A}/Physics lab`], 'the day agenda must list that day’s classes');
+assert.match(flatten(courseRows[0]).join(' '), /08:10-09:50/, 'the class time is missing from the agenda');
+assert.match(flatten(courseRows[0]).join(' '), /@B203/, 'the class room is missing from the agenda');
 
 const secondCell = find(tree, (node) => node.props?.['data-rails-day'] === DAY_B);
 assert.ok(secondCell, 'the second day is missing from the calendar');
@@ -361,4 +416,61 @@ assert.deepEqual(restoredRows.map((row) => row.props['data-rails-range-row']), [
 assert.equal(findAll(tree, (node) => node.props?.['data-rails-material-row'] !== undefined).length, 1, 'returning to one day did not restore its material list');
 assert.ok(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), 'returning to one day left the calendar view');
 
-console.log('✓ task-first tabs, recent ordering, day agenda and Shift-range selection passed');
+// --- the settings page is a full panel surface, not a modal -----------------
+const gear = find(tree, (node) => node.props?.['data-rails-settings-open'] !== undefined);
+assert.ok(gear, 'the gear entry point is missing');
+assert.equal(flatten(gear).join(''), '', 'the gear must render as an icon with no text label');
+gear.props.onClick();
+for (const effect of pendingEffects.splice(0)) effect();
+dirty = false;
+tree = render(sidebar.component, { sessionId: 'session-tabs' });
+for (const effect of pendingEffects.splice(0)) effect();
+
+assert.ok(find(tree, (node) => node.props?.['data-rails-settings'] !== undefined), 'the gear did not open the settings page');
+assert.equal(findAll(tree, (node) => node.props?.['data-rails-tab'] !== undefined).length, 0, 'the settings page must replace the tabs, not sit beside them');
+// Rendering the page runs its load effect; drain it so the form leaves the
+// loading state before we inspect the fields.
+for (const effect of pendingEffects.splice(0)) effect();
+await new Promise((resolveTick) => setTimeout(resolveTick, 0));
+tree = render(sidebar.component, { sessionId: 'session-tabs' });
+
+// Goals are their own tab, not flattened beside the coefficients.
+assert.ok(find(tree, (node) => node.props?.['data-rails-goal-add'] !== undefined), 'the goals tab must show the add-goal control');
+assert.equal(findAll(tree, (node) => node.props?.['data-rails-score'] !== undefined).length, 0, 'goals must be a tab, not flattened with the scoring coefficients');
+const settingsTabs = findAll(tree, (node) => node.props?.['data-rails-settings-tab'] !== undefined);
+assert.deepEqual(settingsTabs.map((node) => node.props['data-rails-settings-tab']), ['goals', 'scoring', 'behavior', 'data'], 'the settings page needs four tabs');
+
+// Scoring tab: every stored coefficient, including the three curve values.
+find(tree, (node) => node.props?.['data-rails-settings-tab'] === 'scoring').props.onClick();
+assert.ok(dirty, 'switching the settings tab did not change state');
+dirty = false;
+tree = render(sidebar.component, { sessionId: 'session-tabs' });
+const scoreKeys = findAll(tree, (node) => node.props?.['data-rails-score'] !== undefined).map((node) => node.props['data-rails-score']);
+assert.deepEqual(
+  scoreKeys,
+  ['goalFactor', 'leverageMax', 'unlinked', 'urgentAt', 'importantAt', 'focusHoursPerDay', 'urgencyA', 'urgencyB', 'urgencyC'],
+  'every stored coefficient needs a field on the scoring tab',
+);
+
+// Behaviour tab: the prompt-injection, snapshot and deadline-alarm switches.
+find(tree, (node) => node.props?.['data-rails-settings-tab'] === 'behavior').props.onClick();
+dirty = false;
+tree = render(sidebar.component, { sessionId: 'session-tabs' });
+const toggles = findAll(tree, (node) => node.props?.['data-rails-behavior-toggle'] !== undefined);
+assert.deepEqual(toggles.map((node) => node.props['data-rails-behavior-toggle']), ['injectPrompt', 'includeSnapshot', 'deadlineAlarm'], 'the behaviour tab must expose the three switches');
+assert.ok(find(tree, (node) => node.props?.['data-rails-behavior-max'] !== undefined), 'the snapshot character cap field is missing');
+assert.ok(find(tree, (node) => node.props?.['data-rails-behavior-alarm-days'] !== undefined), 'the alarm look-ahead field is missing');
+toggles[0].props.onChange({ target: { checked: false } });
+assert.ok(dirty, 'flipping a switch must stage a change');
+
+const back = find(tree, (node) => node.props?.['data-rails-settings-back'] !== undefined);
+assert.ok(back, 'the settings page has no back control');
+back.props.onClick();
+for (const effect of pendingEffects.splice(0)) effect();
+dirty = false;
+tree = render(sidebar.component, { sessionId: 'session-tabs' });
+for (const effect of pendingEffects.splice(0)) effect();
+assert.equal(findAll(tree, (node) => node.props?.['data-rails-tab'] !== undefined).length, 3, 'the back control did not restore the three view tabs');
+assert.equal(find(tree, (node) => node.props?.['data-rails-settings'] !== undefined), null, 'the settings page did not close');
+
+console.log('✓ task-first tabs, recent ordering, day agenda, Shift-range selection and the tabbed settings surface passed');

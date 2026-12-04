@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readProfile, writeProfile } from '../lib/profile.js';
 import { dependencyCounts, importanceOf } from '../lib/importance.js';
-import { cmdAdd, cmdEdit, layout, readTask } from '../lib/store.js';
+import { cmdAdd, cmdEdit, layout, readTask, snapshot } from '../lib/store.js';
 import { readProjection } from '../lib/projection.js';
 import { profileBody, saveProfileBody } from '../lib/bridge.js';
 
@@ -46,6 +46,27 @@ try {
   assert.equal(after.goals.length, 3, 'goals survive a creed-only write');
   assert.equal(after.about, reread.about, 'about survives a creed-only write');
   assert.deepEqual(after.creed, ['只做减法']);
+
+  // Behaviour switches: on by default, written one at a time, validated, and
+  // read by the Host at prompt time (so `alarm:false` must silence the board).
+  assert.deepEqual(
+    after.behavior,
+    { injectPrompt: true, includeSnapshot: true, deadlineAlarm: true, alarmDays: 7, maxSnapshotChars: 4000 },
+    'a profile without a Behavior section must fall back to all-on defaults',
+  );
+  const toggled = writeProfile(L, { behavior: { deadlineAlarm: false } });
+  assert.equal(toggled.behavior.deadlineAlarm, false);
+  assert.equal(readProfile(L).behavior.injectPrompt, true, 'untouched switches keep their value');
+  assert.throws(() => writeProfile(L, { behavior: { maxSnapshotChars: 10 } }), /within 200–20000/);
+
+  const soon = new Date();
+  soon.setDate(soon.getDate() + 2);
+  const soonKey = `${soon.getFullYear()}-${String(soon.getMonth() + 1).padStart(2, '0')}-${String(soon.getDate()).padStart(2, '0')}`;
+  cmdAdd(L, { slug: 'due-soon', title: '临近截止', line: 'B', deadline: soonKey });
+  assert.match(snapshot(L, {}), /Deadline board/, 'the deadline board is on by default');
+  assert.doesNotMatch(snapshot(L, { alarm: false }), /Deadline board/, 'alarm:false must drop the deadline board');
+  assert.doesNotMatch(snapshot(L, { alarmDays: 1 }), /Deadline board/, 'a one-day window must not reach a task two days out');
+  assert.match(snapshot(L, { alarmDays: 3 }), /Deadline board/, 'widening the window brings the task back');
 
   // Importance is a deterministic policy, not a model opinion.
   const table = after.goals;
@@ -89,6 +110,11 @@ try {
   const read = profileBody(fixture);
   assert.equal(read.ok, true);
   assert.equal(read.goals.length, 3);
+  // The panel offers a reset from these, so the Host must publish the built-in
+  // table rather than letting the browser keep its own copy.
+  assert.equal(read.defaults.urgencyA, 2.2, 'the profile route must publish the default coefficients');
+  assert.equal(read.defaults.focusHoursPerDay, 8);
+  assert.equal(typeof read.root, 'string', 'the profile route must report the ledger root the settings page shows');
   const saved = saveProfileBody(fixture, { about: '新的简介', goals: table, creed: ['新信条'] });
   assert.equal(saved.ok, true);
   assert.equal(readProfile(L).about, '新的简介');

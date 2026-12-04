@@ -7,6 +7,8 @@ window.__ModuleLoader__.load({
     const TYPE_ID = 'dsh-rails:ledger';
     const KIND = 'rails';
     const ROUTE = '/rails/projection';
+    const TASK_ROUTE = '/rails/task';
+    const CREATE_ROUTE = '/rails/task-create';
     const ORDER = ['doing', 'todo', 'review', 'blocked'];
     const VISIBLE_REFRESH_MS = 5000;
 
@@ -27,7 +29,9 @@ window.__ModuleLoader__.load({
       C: 'var(--dsw-alias-state-done-primary)',
       D: 'var(--dsw-alias-state-idle-primary)',
     };
-    const RAIL_LABEL = { A: '硬裁判', B: '主线', C: '创作', D: '无裁判' };
+    // Rail labels go through the locale table so an English host does not show
+    // Chinese rail names (and a custom locale can rename the rails).
+    const RAIL_LABEL_KEY = { A: 'railA', B: 'railB', C: 'railC', D: 'railD' };
 
     const LOCALE_NAMESPACE = 'rails-panel';
     const MESSAGES = {
@@ -65,6 +69,11 @@ window.__ModuleLoader__.load({
         pickerLabel: '选择月份',
         prevYear: '上一年',
         nextYear: '下一年',
+        yearView: '切换到年视图',
+        backToMonth: '返回月视图',
+        yearLabel: '{year}年',
+        thisYear: '今年',
+        calendarYearHint: '点某个月回到月历 · Esc 返回',
         agendaToday: '今天',
         agendaTomorrow: '明天',
         agendaYesterday: '昨天',
@@ -77,11 +86,86 @@ window.__ModuleLoader__.load({
         dateLocale: 'zh-CN',
         monthNames: '1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月',
         rail: '轨',
+        railA: '硬裁判',
+        railB: '主线',
+        railC: '创作',
+        railD: '无裁判',
         tabBoard: '全部',
         tabRecent: '最近',
         tabMatrix: '四象限',
+        tabTimeline: '时间线',
+        calMonth: '月',
+        calWeek: '周',
+        calTimeline: '时间线',
+        coursesLabel: '课程与日程',
+        coursesEmpty: '这一天没有课',
+        timelineHint: '每条轨道是一个长任务；圆点是里程碑，竖线是截止日，点开可编辑',
+        timelineEmpty: '还没有带里程碑或截止日的任务',
+        timelineToday: '今天',
+        milestoneCount: '{done}/{total} 里程碑',
+        editTask: '编辑',
+        newTask: '新建任务',
+        editorEditTitle: '编辑任务',
+        editorCreateTitle: '新建任务',
+        editorBack: '返回',
+        editorSave: '保存',
+        editorSaving: '保存中…',
+        editorSaved: '已保存',
+        editorSlug: 'slug（创建后不可改）',
+        editorTitleField: '标题',
+        editorDescription: '一句话描述',
+        editorStatus: '状态',
+        editorLine: '轨道',
+        editorDeadline: '截止日',
+        editorJudge: '裁判',
+        editorPriority: '优先级（留空=按截止日算）',
+        editorUrgency: '紧急度 0–100',
+        editorImportance: '重要度 0–100',
+        editorEffortHuman: '人工工时',
+        editorEffortAi: 'AI 工时',
+        editorAiDoable: 'AI 可做',
+        editorMatrixHidden: '四象限不显示',
+        boardTitle: '任务看板',
+        boardEdit: '编辑',
+        boardStatus: '状态',
+        boardTimeline: '时间线',
+        boardResources: '资料与资源',
+        boardNoResources: '还没有资料。可以加网页链接、本地文件或 DSH 对话。',
+        boardAddLink: '加链接',
+        boardAddFile: '加文件',
+        boardAddSession: '加对话',
+        boardResourceTarget: '地址 / 路径 / 会话 id',
+        boardResourceTitle: '标题（可空）',
+        boardSource: '来源对话',
+        boardCopySlug: '复制 slug',
+        boardCopied: '已复制',
+        boardProgress: '进度',
+        boardNoMilestones: '这个任务还没有里程碑',
+        boardDaysLeft: '还剩 {n} 天',
+        boardOverdue: '逾期 {n} 天',
+        boardNoTitle: '（无标题）',
+        editorGoals: '目标 id（逗号分隔）',
+        editorFiles: '相关文件（每行一个）',
+        editorGoal: '目标',
+        editorSubtasks: '子项',
+        editorAcceptance: '验收标准',
+        editorBlocker: '阻塞',
+        editorMilestones: '里程碑',
+        editorProgress: '进度（只读，由 todo_note 追加）',
+        editorAddRow: '+ 加一行',
+        editorRemove: '删除',
+        editorMilestoneDate: '日期',
+        editorMilestoneTitle: '里程碑标题',
+        editorNoPriority: '自动',
+        editorLoadFailed: '读取任务失败',
+        editorSaveFailed: '保存失败',
+        editorCreateFailed: '创建失败',
         matrixEmpty: '还没有可画的任务',
         matrixHint: '每个圆点是一个待办，点开看详情',
+        matrixHide: '四象限不显示',
+        matrixUnhide: '放回四象限',
+        matrixShowHidden: '显示已隐藏 {n} 个',
+        matrixHideHidden: '收起已隐藏 {n} 个',
         matrixAxisX: '紧急 →',
         matrixAxisY: '↑ 重要',
         matrixUrgency: '紧急',
@@ -111,6 +195,35 @@ window.__ModuleLoader__.load({
         scoreUrgentAt: '紧急分界',
         scoreImportantAt: '重要分界',
         scoreFocusHours: '每日专注小时',
+        scoreUrgencyA: '曲线 A（锐度）',
+        scoreUrgencyB: '曲线 B（人机切换）',
+        scoreUrgencyC: '曲线 C（偏移）',
+        settingsTitle: '设置',
+        settingsBack: '返回',
+        settingsPolicy: '判据',
+        settingsPolicyHint: '目标权重决定重要度，评分参数决定四象限的坐标；保存后对所有会话生效。',
+        settingsAdvanced: '曲线参数（高级）',
+        settingsData: '数据',
+        settingsLedgerRoot: '账本目录',
+        settingsReload: '重新读取',
+        settingsResetScoring: '恢复默认值',
+        settingsSaved: '已保存',
+        settingsTabGoals: '目标',
+        settingsTabScoring: '评分',
+        settingsTabBehavior: '行为',
+        settingsTabData: '数据',
+        settingsGoalsHint: '重要度取自任务所挂目标里的最高权重，所以这张表要少而真。',
+        settingsBehaviorInject: '注入提示词',
+        settingsBehaviorInjectHint: '关掉后 rails 规则与快照都不再进入上下文；工具和面板照常可用。',
+        settingsBehaviorSnapshot: '每轮快照',
+        settingsBehaviorSnapshotHint: '在规则之后附上当前账本状态（到期看板、待复核、进行中）。',
+        settingsBehaviorAlarm: '到期提醒',
+        settingsBehaviorAlarmHint: '快照开头的 [Deadline board]：逾期或临近到期时提醒我。',
+        settingsBehaviorAlarmDays: '提前天数',
+        settingsBehaviorAlarmDaysHint: '看板向前看多少天，0 表示只看今天与逾期，范围 0–30。',
+        settingsBehaviorCap: '快照字符上限',
+        settingsBehaviorCapHint: '超出会截断较旧的内容，范围 200–20000。',
+        settingsBehaviorNote: '开关在保存后从下一轮对话开始生效，不用重启。',
         matrixEffort: '预计 人 {h}h · AI {a}h',
         matrixOverdue: '已过期',
         matrixQ1: '重要且紧急',
@@ -148,6 +261,7 @@ window.__ModuleLoader__.load({
         nextWeek: '下一周',
         thisWeek: '本周',
         weekAllDay: '全天',
+        weekDeadline: '截止',
         weekOfTerm: '第 {n} 周',
         weekNoClass: '这一周没有课',
         weekGridLabel: '周视图课表',
@@ -196,6 +310,10 @@ window.__ModuleLoader__.load({
         pickerLabel: 'Choose month',
         prevYear: 'Previous year',
         nextYear: 'Next year',
+        yearView: 'Switch to the year view',
+        backToMonth: 'Back to the month view',
+        yearLabel: '{year}',
+        calendarYearHint: 'Pick a month to zoom back · Esc to leave',
         agendaToday: 'Today',
         agendaTomorrow: 'Tomorrow',
         agendaYesterday: 'Yesterday',
@@ -208,11 +326,86 @@ window.__ModuleLoader__.load({
         dateLocale: 'en-US',
         monthNames: 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec',
         rail: 'Rail',
+        railA: 'Judge',
+        railB: 'Main',
+        railC: 'Craft',
+        railD: 'No judge',
         tabBoard: 'All',
         tabRecent: 'Recent',
         tabMatrix: 'Matrix',
+        tabTimeline: 'Timeline',
+        calMonth: 'Month',
+        calWeek: 'Week',
+        calTimeline: 'Timeline',
+        coursesLabel: 'Schedule',
+        coursesEmpty: 'No classes this day',
+        timelineHint: 'One track per long task; dots are milestones, the bar is the deadline. Click to edit.',
+        timelineEmpty: 'No task has a milestone or a deadline yet',
+        timelineToday: 'today',
+        milestoneCount: '{done}/{total} milestones',
+        editTask: 'Edit',
+        newTask: 'New task',
+        editorEditTitle: 'Edit task',
+        editorCreateTitle: 'New task',
+        editorBack: 'Back',
+        editorSave: 'Save',
+        editorSaving: 'Saving…',
+        editorSaved: 'Saved',
+        editorSlug: 'slug (fixed after creation)',
+        editorTitleField: 'Title',
+        editorDescription: 'One-line description',
+        editorStatus: 'Status',
+        editorLine: 'Rail',
+        editorDeadline: 'Deadline',
+        editorJudge: 'Judge',
+        editorPriority: 'Priority (blank = from deadline)',
+        editorUrgency: 'Urgency 0–100',
+        editorImportance: 'Importance 0–100',
+        editorEffortHuman: 'Human hours',
+        editorEffortAi: 'AI hours',
+        editorAiDoable: 'AI can do it',
+        editorMatrixHidden: 'Hide from matrix',
+        boardTitle: 'Task board',
+        boardEdit: 'Edit',
+        boardStatus: 'Status',
+        boardTimeline: 'Timeline',
+        boardResources: 'Resources',
+        boardNoResources: 'No resources yet. Add a web link, a local file or a DSH conversation.',
+        boardAddLink: 'Add link',
+        boardAddFile: 'Add file',
+        boardAddSession: 'Add conversation',
+        boardResourceTarget: 'URL / path / session id',
+        boardResourceTitle: 'Title (optional)',
+        boardSource: 'Source conversation',
+        boardCopySlug: 'Copy slug',
+        boardCopied: 'Copied',
+        boardProgress: 'Progress',
+        boardNoMilestones: 'No milestones on this task yet',
+        boardDaysLeft: '{n} days left',
+        boardOverdue: 'overdue {n} days',
+        boardNoTitle: '(untitled)',
+        editorGoals: 'Goal ids (comma separated)',
+        editorFiles: 'Related files (one per line)',
+        editorGoal: 'Goal',
+        editorSubtasks: 'Subtasks',
+        editorAcceptance: 'Acceptance criteria',
+        editorBlocker: 'Blocker',
+        editorMilestones: 'Milestones',
+        editorProgress: 'Progress (read-only, appended by todo_note)',
+        editorAddRow: '+ Add row',
+        editorRemove: 'Remove',
+        editorMilestoneDate: 'Date',
+        editorMilestoneTitle: 'Milestone title',
+        editorNoPriority: 'auto',
+        editorLoadFailed: 'Could not load the task',
+        editorSaveFailed: 'Save failed',
+        editorCreateFailed: 'Create failed',
         matrixEmpty: 'No tasks to plot yet',
         matrixHint: 'Each dot is one task — tap it for details',
+        matrixHide: 'Hide from matrix',
+        matrixUnhide: 'Show in matrix',
+        matrixShowHidden: 'Show {n} hidden',
+        matrixHideHidden: 'Hide {n} hidden',
         matrixAxisX: 'Urgency →',
         matrixAxisY: '↑ Importance',
         matrixUrgency: 'Urgency',
@@ -242,6 +435,35 @@ window.__ModuleLoader__.load({
         scoreUrgentAt: 'Urgent split',
         scoreImportantAt: 'Important split',
         scoreFocusHours: 'Focus h/day',
+        scoreUrgencyA: 'Curve A (sharpness)',
+        scoreUrgencyB: 'Curve B (AI blend)',
+        scoreUrgencyC: 'Curve C (offset)',
+        settingsTitle: 'Settings',
+        settingsBack: 'Back',
+        settingsPolicy: 'Judgement',
+        settingsPolicyHint: 'Goal weights decide importance; the scoring coefficients place tasks on the matrix. Saved values apply to every session.',
+        settingsAdvanced: 'Curve coefficients (advanced)',
+        settingsData: 'Data',
+        settingsLedgerRoot: 'Ledger root',
+        settingsReload: 'Reload',
+        settingsResetScoring: 'Reset to defaults',
+        settingsSaved: 'Saved',
+        settingsTabGoals: 'Goals',
+        settingsTabScoring: 'Scoring',
+        settingsTabBehavior: 'Behaviour',
+        settingsTabData: 'Data',
+        settingsGoalsHint: 'Importance takes the highest weight among the goals a task serves, so keep this table short and honest.',
+        settingsBehaviorInject: 'Inject prompt',
+        settingsBehaviorInjectHint: 'Off removes both the rails rules and the snapshot from context; tools and the panel keep working.',
+        settingsBehaviorSnapshot: 'Per-turn snapshot',
+        settingsBehaviorSnapshotHint: 'Append the current ledger state (deadline board, review, in progress) after the rules.',
+        settingsBehaviorAlarm: 'Deadline alarm',
+        settingsBehaviorAlarmHint: 'The [Deadline board] block that opens the snapshot when something is overdue or due soon.',
+        settingsBehaviorAlarmDays: 'Days ahead',
+        settingsBehaviorAlarmDaysHint: 'How far the board looks ahead; 0 shows only today and overdue, range 0–30.',
+        settingsBehaviorCap: 'Snapshot character cap',
+        settingsBehaviorCapHint: 'Longer snapshots drop the oldest parts; 200–20000.',
+        settingsBehaviorNote: 'Changes apply from the next turn after saving; no restart needed.',
         matrixEffort: 'Est. human {h}h · AI {a}h',
         matrixOverdue: 'Overdue',
         matrixQ1: 'Urgent & important',
@@ -279,6 +501,7 @@ window.__ModuleLoader__.load({
         nextWeek: 'Next week',
         thisWeek: 'This week',
         weekAllDay: 'All day',
+        weekDeadline: 'Due',
         weekOfTerm: 'Week {n}',
         weekNoClass: 'No classes this week',
         weekGridLabel: 'Week timetable',
@@ -328,36 +551,30 @@ window.__ModuleLoader__.load({
     }
 
     const styles = {
-      shell: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', minHeight: 0, minWidth: 0, flex: '1 1 auto', fontSize: '12px', color: 'var(--dsw-alias-label-primary)' },
+      shell: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', minHeight: 0, minWidth: 0, flex: '1 1 auto', fontSize: '12px', lineHeight: 1.4, color: 'var(--dsw-alias-label-primary)', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' },
       header: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
       counts: { display: 'flex', gap: '6px', flexWrap: 'wrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums' },
       chip: { padding: '1px 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)' },
       body: { display: 'flex', flexDirection: 'column', gap: '10px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarGutter: 'stable', paddingRight: 4 },
-      sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', textTransform: 'uppercase', letterSpacing: '.04em', fontSize: '10px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)' },
+      sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', textTransform: 'uppercase', letterSpacing: '.04em', fontSize: '10px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', padding: '3px 2px' },
       sectionToggle: { width: '100%', background: 'transparent', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', textAlign: 'left' },
       chevron: { width: '10px', flexShrink: 0, opacity: 0.8 },
       sectionLabel: { display: 'flex', alignItems: 'center', gap: '5px', flex: '1 1 auto', minWidth: 0 },
       dot: { width: '7px', height: '7px', borderRadius: '50%', display: 'inline-block' },
       countPill: { padding: '0 6px', borderRadius: '999px', fontSize: '10px', fontWeight: 600, background: 'var(--dsw-alias-bg-layer-2)' },
       list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '4px' },
-      item: { display: 'flex', flexDirection: 'column', gap: '1px', padding: '3px 6px', borderRadius: '6px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)' },
-      itemTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-      itemMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' },
-      accept: { background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', padding: '0 8px', font: 'inherit', fontSize: '10px', cursor: 'pointer' },
+      item: { display: 'flex', flexDirection: 'column', gap: '2px', padding: '5px 8px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)', lineHeight: 1.35 },
+      itemTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.35 },
+      itemMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginTop: '1px' },
+      accept: { background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', padding: '2px 10px', font: 'inherit', fontSize: '10px', fontWeight: 600, cursor: 'pointer' },
       slug: { color: 'var(--dsw-alias-label-secondary)', fontSize: '10px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' },
       note: { color: 'var(--dsw-alias-label-secondary)', padding: '6px 0', flexShrink: 0 },
       footer: { display: 'flex', justifyContent: 'space-between', gap: '8px', color: 'var(--dsw-alias-label-secondary)', fontSize: '10px', flexShrink: 0, paddingRight: 16 },
       path: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left' },
       action: { background: 'transparent', border: '0', padding: 0, color: 'inherit', font: 'inherit', textDecoration: 'underline', cursor: 'pointer' },
-      calendar: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '6px', flexShrink: 0, padding: '10px 10px 8px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '12px', background: 'var(--dsw-alias-bg-layer-2)' },
+      calendar: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0, padding: '12px 12px 10px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '14px', background: 'var(--dsw-alias-bg-layer-2)' },
       monthTrigger: { display: 'inline-flex', alignItems: 'baseline', gap: '6px', minWidth: 0, padding: '0 4px', margin: '0 -4px', border: 0, borderRadius: '6px', background: 'transparent', font: 'inherit', cursor: 'pointer', outlineOffset: '1px' },
       monthTriggerHover: { background: 'var(--dsw-alias-interactive-bg-hover)' },
-      monthPicker: { position: 'absolute', top: '42px', left: '0', right: '0', bottom: '4px', zIndex: 20, display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '12px', background: 'var(--dsw-alias-bg-layer-1)', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.28)', animation: 'railsZoomIn 0.18s ease-out' },
-      pickerYearRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 2px' },
-      pickerYear: { fontVariantNumeric: 'tabular-nums', fontSize: '13px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)' },
-      pickerGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridTemplateRows: 'repeat(4, minmax(0, 1fr))', gap: '6px', flex: '1 1 auto' },
-      pickerMonth: { padding: '6px 0', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-2)', font: 'inherit', fontSize: '12px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', outlineOffset: '1px' },
-      pickerMonthActive: { background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color)', fontWeight: 600 },
       gridRow: { display: 'contents' },
       cellMore: { fontSize: '8px', lineHeight: '10px', fontWeight: 600, color: 'var(--dsw-alias-label-tertiary)' },
       agendaRel: { fontSize: '10px', fontWeight: 500, color: 'var(--dsw-alias-label-tertiary)', whiteSpace: 'nowrap' },
@@ -397,7 +614,7 @@ window.__ModuleLoader__.load({
       dueText: { flexShrink: 0, fontSize: '10px', fontVariantNumeric: 'tabular-nums' },
       tabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '2px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)' },
       tab: { flex: '1 1 auto', padding: '3px 8px', background: 'transparent', border: 0, borderRadius: '6px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
-      tabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.12)' },
+      tabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
       rangeClear: { flexShrink: 0, padding: '0 6px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
       cellPicked: { background: 'var(--dsw-alias-state-business-tertiary)', color: 'var(--dsw-alias-label-primary)' },
       cellAnchor: { boxShadow: 'inset 0 0 0 1px var(--dsw-alias-state-business-primary)' },
@@ -413,7 +630,7 @@ window.__ModuleLoader__.load({
       sourceButton: { flexShrink: 0, padding: '0 5px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '9px', lineHeight: '14px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
       cellMaterialDot: { width: '4px', height: '4px', borderRadius: '1px', display: 'inline-block', background: 'var(--dsw-alias-state-business-primary)', transform: 'rotate(45deg)' },
       cellScheduleDot: { width: '4px', height: '4px', borderRadius: '50%', display: 'inline-block', background: 'transparent', border: '1px solid var(--dsw-alias-label-tertiary)', boxSizing: 'border-box' },
-      recentRow: { display: 'flex', flexDirection: 'column', gap: '1px', padding: '4px 6px', borderRadius: '6px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)' },
+      recentRow: { display: 'flex', flexDirection: 'column', gap: '2px', padding: '5px 8px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)' },
       recentHead: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
       recentMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
       matrixWrap: { display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
@@ -424,7 +641,7 @@ window.__ModuleLoader__.load({
       matrixQuad: { position: 'absolute', width: '50%', height: '50%', pointerEvents: 'none' },
       matrixMidV: { position: 'absolute', left: '50%', top: 0, bottom: 0, borderLeft: '1px dashed var(--dsw-alias-border-l1)', pointerEvents: 'none', zIndex: 1 },
       matrixMidH: { position: 'absolute', top: '50%', left: 0, right: 0, borderTop: '1px dashed var(--dsw-alias-border-l1)', pointerEvents: 'none', zIndex: 1 },
-      matrixDot: { position: 'absolute', width: '12px', height: '12px', padding: 0, borderRadius: '50%', border: '1px solid', transform: 'translate(-50%, 50%)', cursor: 'pointer', boxSizing: 'border-box', zIndex: 3 },
+      matrixDot: { position: 'absolute', width: '11px', height: '11px', padding: 0, borderRadius: '50%', border: '1px solid', transform: 'translate(-50%, 50%)', cursor: 'pointer', boxSizing: 'border-box', zIndex: 3 },
       matrixDotActive: { boxShadow: '0 0 0 2px var(--dsw-alias-label-primary)' },
       matrixAxisX: { position: 'absolute', right: '6px', bottom: '2px', fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', pointerEvents: 'none', zIndex: 2 },
       matrixAxisY: { position: 'absolute', left: '4px', top: '3px', fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', pointerEvents: 'none', zIndex: 2 },
@@ -433,17 +650,35 @@ window.__ModuleLoader__.load({
       matrixDetailHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
       matrixDetailTitle: { fontSize: '12px', fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
       matrixDetailRow: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
-      overlay: { position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20, padding: '10px' },
-      sheet: { width: '100%', maxWidth: '520px', maxHeight: '100%', overflowY: 'auto', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '14px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' },
-      sheetHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
-      sheetTitle: { fontSize: '14px', fontWeight: 650 },
       field: { display: 'flex', flexDirection: 'column', gap: '4px' },
       fieldLabel: { fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' },
       input: { width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: '12px', padding: '5px 7px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit' },
-      goalRow: { display: 'grid', gridTemplateColumns: '78px 1fr 52px 74px 24px', gap: '4px', alignItems: 'center' },
-      goalHead: { display: 'grid', gridTemplateColumns: '78px 1fr 52px 74px 24px', gap: '4px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
       danger: { border: 'none', background: 'transparent', color: TONE.error, cursor: 'pointer', fontSize: '14px', lineHeight: 1 },
-      sheetActions: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '2px' },
+      // The settings surface is a full page inside the panel, not a floating
+      // sheet: the header pins, the body scrolls, and the save bar stays put.
+      iconButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', padding: 0, marginLeft: 'auto', background: 'transparent', border: 0, borderRadius: '6px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', outlineOffset: '1px' },
+      iconButtonActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
+      settingsPage: { display: 'flex', flexDirection: 'column', gap: '10px', flex: '1 1 auto', minHeight: 0, minWidth: 0 },
+      settingsHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
+      settingsTitle: { fontSize: '14px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)' },
+      settingsBody: { display: 'flex', flexDirection: 'column', gap: '12px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
+      settingsSection: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)' },
+      settingsSectionTitle: { fontSize: '11px', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--dsw-alias-label-secondary)' },
+      settingsHint: { fontSize: '10px', lineHeight: '15px', color: 'var(--dsw-alias-label-tertiary)' },
+      settingsSubhead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      settingsActions: { display: 'flex', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 },
+      settingsTabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '2px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)' },
+      settingsTab: { flex: '1 1 auto', padding: '3px 6px', background: 'transparent', border: 0, borderRadius: '6px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
+      settingsTabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
+      switchRow: { display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '6px 0', borderTop: '1px solid var(--dsw-alias-border-l1)', cursor: 'pointer' },
+      switchText: { display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 },
+      switchLabel: { fontSize: '12px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)' },
+      goalCard: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', padding: '8px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)' },
+      goalCardHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', gridColumn: '1 / -1' },
+      goalSpan: { gridColumn: '1 / -1' },
+      scoreGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' },
+      dataRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
+      mono: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontSize: '10px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', color: 'var(--dsw-alias-label-secondary)' },
       primary: { font: 'inherit', fontSize: '12px', padding: '5px 12px', borderRadius: '7px', border: '1px solid transparent', background: 'var(--dsw-alias-state-business-primary)', color: '#fff', cursor: 'pointer' },
       secondary: { font: 'inherit', fontSize: '12px', padding: '5px 12px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'inherit', cursor: 'pointer' },
       matrixQuadPill: { fontSize: '10px', padding: '0 6px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)' },
@@ -462,6 +697,9 @@ window.__ModuleLoader__.load({
       weekAllDay: { display: 'flex', alignItems: 'stretch', flexShrink: 0, gap: 0, paddingBottom: '2px', borderBottom: '1px solid var(--dsw-alias-border-l1)' },
       weekAllDayCell: { flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px', padding: '0 1px' },
       weekAllDayChip: { fontSize: '9px', lineHeight: '13px', padding: '0 4px', borderRadius: '4px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      weekDeadlineBand: { display: 'flex', alignItems: 'stretch', flexShrink: 0, gap: 0, paddingBottom: '2px', borderBottom: '1px solid var(--dsw-alias-border-l1)' },
+      weekDeadlineLine: { position: 'absolute', left: '4px', right: '4px', borderTop: '1px dashed var(--dsw-alias-state-error-primary)', zIndex: 4, pointerEvents: 'none' },
+      weekDeadlineLabel: { position: 'absolute', right: 0, top: '-10px', fontSize: '8px', lineHeight: '9px', padding: '0 3px', borderRadius: '3px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-state-error-primary)', color: 'var(--dsw-alias-state-error-primary)', whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' },
       weekCanvas: { position: 'relative', flexShrink: 0, marginTop: '2px' },
       weekHourLabel: { position: 'absolute', left: 0, width: '30px', paddingRight: '4px', textAlign: 'right', fontSize: '9px', lineHeight: '10px', color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums', transform: 'translateY(-50%)' },
       weekLine: { position: 'absolute', left: '32px', right: 0, borderTop: '1px solid var(--dsw-alias-border-l1)', pointerEvents: 'none' },
@@ -473,17 +711,76 @@ window.__ModuleLoader__.load({
       weekBlockTitle: { fontSize: '10px', fontWeight: 600, whiteSpace: 'normal', overflow: 'hidden', color: 'var(--dsw-alias-label-primary)' },
       weekBlockTime: { fontSize: '8px', color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', marginTop: '1px' },
       weekBlockPlace: { fontSize: '9px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'normal', overflow: 'hidden' },
-      yearTop: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, padding: '0 2px 4px' },
-      yearTitle: { fontSize: '15px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums' },
-      yearCell: { display: 'flex', flexDirection: 'column', gap: '3px', padding: '4px 3px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', font: 'inherit', cursor: 'pointer' },
-      yearMonth: { fontSize: '10px', fontWeight: 600, textAlign: 'center', color: 'var(--dsw-alias-label-secondary)' },
-      yearGrid: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '1px' },
-      yearDot: { aspectRatio: '1 / 1', borderRadius: '1px', background: 'var(--dsw-alias-bg-layer-1)' },
-      yearDotBusy: { background: 'var(--dsw-alias-state-business-primary)' },
-      yearDotDim: { background: 'transparent' },
+      // The year view is navigation, not a second calendar: twelve bare month
+      // labels in three tight rows, one small dot when a month has anything on
+      // it. It has to read as a zoomed-out version of the month, not as a new
+      // panel that happens to be full of boxes.
+      yearMonths: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '2px', flex: '0 0 auto', minHeight: '184px', alignContent: 'space-between' },
+      yearCell: { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px 2px 7px', border: '1px solid transparent', borderRadius: '7px', background: 'transparent', font: 'inherit', fontSize: '12px', fontWeight: 600, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums', cursor: 'pointer', outlineOffset: '-1px', transition: 'background-color .12s ease, color .12s ease, border-color .12s ease' },
+      yearCellActive: { background: 'var(--dsw-alias-state-business-primary)', borderColor: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color)' },
+      yearCellNow: { borderColor: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-state-business-primary)' },
+      yearBusyDot: { position: 'absolute', left: '50%', bottom: '1px', width: '3px', height: '3px', marginLeft: '-1.5px', borderRadius: '50%', background: 'currentColor', opacity: 0.5, pointerEvents: 'none' },
       detailBar: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 },
+      // Month / week are one calendar surface: a two-button segmented control,
+      // the way Google Calendar and Outlook switch density inside one view.
+      calModeRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0 },
+      calMode: { display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '2px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)' },
+      calModeBtn: { padding: '2px 10px', background: 'transparent', border: 0, borderRadius: '6px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      calModeBtnActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
+      courseTime: { flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontSize: '10px', color: 'var(--dsw-alias-label-secondary)' },
       detailBack: { padding: '1px 7px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '6px', font: 'inherit', fontSize: '10px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
       detailDay: { fontSize: '14px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums' },
+      // Task editor: the same full-page pattern as settings — pinned head,
+      // scrolling body, pinned save bar.
+      editorHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
+      editorTitle: { fontSize: '14px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      editorBody: { display: 'flex', flexDirection: 'column', gap: '10px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
+      editorGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' },
+      editorSpan: { gridColumn: '1 / -1' },
+      editorSection: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '9px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)' },
+      editorSectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '11px', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--dsw-alias-label-secondary)' },
+      editorRow: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 },
+      editorCheck: { width: '13px', height: '13px', flexShrink: 0, margin: 0, accentColor: 'var(--dsw-alias-state-business-primary)' },
+      editorCheckText: { flex: '1 1 auto', minWidth: 0 },
+      editorDate: { width: '116px', flexShrink: 0, boxSizing: 'border-box', font: 'inherit', fontSize: '11px', padding: '3px 5px', borderRadius: '6px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit' },
+      editorMini: { padding: '1px 7px', background: 'transparent', border: '1px dashed var(--dsw-alias-border-l1)', borderRadius: '6px', font: 'inherit', fontSize: '10px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', alignSelf: 'flex-start' },
+      editorBar: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, paddingTop: '2px' },
+      editorNotice: { fontSize: '10px', color: 'var(--dsw-alias-state-success-primary)' },
+      editorError: { fontSize: '10px', color: TONE.error },
+      editorProgress: { margin: 0, padding: '6px 8px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', fontSize: '10px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'pre-wrap', maxHeight: '120px', overflowY: 'auto' },
+      // Task board: read-first summary; editing is one action among several.
+      boardHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
+      boardTitle: { flex: '1 1 auto', minWidth: 0, fontSize: '14px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      boardStatus: { fontSize: '10px', padding: '1px 7px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', flexShrink: 0 },
+      boardMeta: { display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      boardActions: { display: 'flex', flexWrap: 'wrap', gap: '6px', flexShrink: 0 },
+      boardMiniTrack: { position: 'relative', height: '26px', margin: '2px 8px 4px' },
+      boardResRow: { display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' },
+      boardResTarget: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-state-business-primary)', textDecoration: 'none', fontSize: '11px' },
+      boardResKind: { fontSize: '9px', padding: '0 5px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 },
+      // Timeline: one horizontal track per long task, nodes on the day of each
+      // milestone, a dashed marker for the deadline and a full-height today line.
+      timelineWrap: { display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
+      timelineHint: { fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 },
+      timelineScale: { display: 'flex', justifyContent: 'space-between', fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 },
+      timelineCanvas: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', flexShrink: 0 },
+      timelineToday: { position: 'absolute', top: 0, bottom: 0, borderLeft: '1px dashed var(--dsw-alias-state-business-primary)', opacity: 0.55, pointerEvents: 'none', zIndex: 2 },
+      timelineRow: { display: 'flex', flexDirection: 'column', gap: '3px', padding: '5px 6px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', cursor: 'pointer' },
+      timelineRowHead: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', minWidth: 0 },
+      timelineRowTitle: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-label-primary)' },
+      timelineCount: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 },
+      timelineTrack: { position: 'relative', height: '16px', margin: '0 6px' },
+      timelineLine: { position: 'absolute', top: '7px', height: '2px', borderRadius: '1px', background: 'var(--dsw-alias-border-l2)' },
+      timelineNode: { position: 'absolute', top: '3px', width: '10px', height: '10px', marginLeft: '-5px', borderRadius: '50%', boxSizing: 'border-box', border: '1px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-bg-layer-1)', zIndex: 3 },
+      timelineNodeDone: { background: 'var(--dsw-alias-state-done-primary)', borderColor: 'var(--dsw-alias-state-done-primary)' },
+      timelineNodeOverdue: { borderColor: 'var(--dsw-alias-state-error-primary)', background: 'var(--dsw-alias-state-error-primary)' },
+      timelineDeadline: { position: 'absolute', top: '1px', width: '2px', height: '14px', marginLeft: '-1px', background: 'var(--dsw-alias-state-error-primary)', opacity: 0.8, zIndex: 3 },
+      timelineEmpty: { padding: '14px', borderRadius: '10px', border: '1px dashed var(--dsw-alias-border-l1)', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)', textAlign: 'center' },
+      timelineWide: { display: 'flex', flexDirection: 'column', gap: '4px', flex: '1 1 auto', minHeight: 0 },
+      timelineRulerRow: { display: 'flex', alignItems: 'flex-end', gap: '0', flexShrink: 0 },
+      timelineRuler: { position: 'relative', display: 'flex', flex: '1 1 auto', borderBottom: '1px solid var(--dsw-alias-border-l1)', paddingBottom: '2px' },
+      timelineScroller: { flex: '1 1 auto', minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' },
+      timelineWideInner: { minWidth: '1100px', display: 'flex', flexDirection: 'column', gap: '10px', paddingBottom: '4px' },
     };
 
     const LAYOUT_KEY = 'dsh-rails:floating-layout';
@@ -530,6 +827,14 @@ window.__ModuleLoader__.load({
       return h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
         h('path', { d: 'M12 6c-2.4-1.5-5.3-1.8-9-1v13c3.7-.8 6.6-.5 9 1 2.4-1.5 5.3-1.8 9-1V5c-3.7-.8-6.6-.5-9 1Z' }),
         h('path', { d: 'M12 6v13' }));
+    }
+
+    // Settings entry: a bare gear, not a tab. It sits at the end of the tab row
+    // and carries no label, so the row still reads as four views plus one action.
+    function GearIcon({ size = 14 }) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        h('circle', { cx: 12, cy: 12, r: 3 }),
+        h('path', { d: 'M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z' }));
     }
 
     const ledgerResources = new Map();
@@ -742,10 +1047,17 @@ window.__ModuleLoader__.load({
       '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
       '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十',
     ];
-    // Zoom animation for the month ↔ year switch. One shared keyframe layer,
-    // injected once per page, so every view that wants it reuses the same CSS
-    // instead of shipping a transition library.
-    const RAILS_CSS = '@keyframes railsZoomIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}@keyframes railsFadeIn{from{opacity:0}to{opacity:1}}';
+    // Zoom animation for the month <-> year switch, injected once per page so
+    // every calendar reuses the same CSS instead of shipping a transition
+    // library. The swap has to read as the card pulling back rather than as
+    // content being replaced: the year grid settles in from slightly larger
+    // (we zoomed out), the month grid from slightly smaller (we zoomed back
+    // in). The selectors hang off the container attribute so the animation
+    // replays exactly when that attribute flips.
+    const RAILS_CSS = '@keyframes railsZoomIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}@keyframes railsZoomOut{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}@keyframes railsFadeIn{from{opacity:0}to{opacity:1}}'
+      + '[data-rails-zoom="year"] [data-rails-year-grid]{animation:railsZoomOut .2s cubic-bezier(.2,.8,.3,1) both}'
+      + '[data-rails-zoom="month"] [data-rails-grid-body]{animation:railsZoomIn .18s cubic-bezier(.2,.8,.3,1) both}'
+      + '@media (prefers-reduced-motion: reduce){[data-rails-year-grid],[data-rails-grid-body]{animation:none!important}}';
     function ensureRailsCss() {
       try {
         if (typeof document === 'undefined' || document.getElementById('rails-anim')) return;
@@ -850,6 +1162,15 @@ window.__ModuleLoader__.load({
       return translate('dueIn').replace('{n}', String(days));
     }
 
+    // A deadline may carry a minute; every day-key comparison uses the day part.
+    const taskDueDate = (task) => (typeof task?.dueDate === 'string' ? task.dueDate : typeof task?.deadline === 'string' ? task.deadline.slice(0, 10) : undefined);
+    const taskDueTime = (task) => (typeof task?.dueTime === 'string' ? task.dueTime : undefined);
+    const taskDeadlineText = (task) => {
+      const day = taskDueDate(task);
+      const time = taskDueTime(task);
+      return `${day ?? ''}${time ? ` ${time}` : ''}`.trim();
+    };
+
     // Whole days from today to a YYYY-MM-DD key; negative means past.
     function daysFromToday(key) {
       if (typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return undefined;
@@ -915,7 +1236,7 @@ window.__ModuleLoader__.load({
     }
 
     function Calendar({ tasks, materials = [], timetable = null, onDayClick, onDayOpen, range, selectedDay }) {
-      const dated = tasks.filter((task) => typeof task.deadline === 'string' && task.deadline.length === 10);
+      const dated = tasks.filter((task) => typeof taskDueDate(task) === 'string');
       const datedMaterials = materials.filter((material) => typeof material.date === 'string' && material.date.length === 10);
       const [cursor, setCursor] = React.useState(() => {
         const at = typeof selectedDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(selectedDay)
@@ -929,9 +1250,11 @@ window.__ModuleLoader__.load({
       const [focusedDay, setFocusedDay] = React.useState(() => (typeof selectedDay === 'string' ? selectedDay : null));
       const pendingFocus = React.useRef(null);
       const cellRefs = React.useRef(new Map());
-      const [pickerOpen, setPickerOpen] = React.useState(false);
-      const [pickerYear, setPickerYear] = React.useState(cursor.year);
-      const pickerRef = React.useRef(null);
+      // Month ↔ year is one surface, not two: clicking the month title zooms out
+      // to a twelve-month grid in place, and picking a month zooms back into it.
+      // Nothing is drawn over the panel, so the calendar never looks like a
+      // window that opened on top of the sidebar.
+      const [yearView, setYearView] = React.useState(null);
 
       const lastSelected = React.useRef(selectedDay);
       React.useEffect(() => {
@@ -954,7 +1277,7 @@ window.__ModuleLoader__.load({
 
       const byDay = React.useMemo(() => {
         const map = new Map();
-        for (const task of dated) map.set(task.deadline, [...(map.get(task.deadline) ?? []), task]);
+        for (const task of dated) map.set(taskDueDate(task), [...(map.get(taskDueDate(task)) ?? []), task]);
         return map;
       }, [dated]);
       const materialsByDay = React.useMemo(() => {
@@ -986,6 +1309,15 @@ window.__ModuleLoader__.load({
         }
         return map;
       }, [timetable]);
+
+      // Which days carry anything at all, for the year view's mini dot grid.
+      const busyKeys = React.useMemo(() => {
+        const keys = new Set();
+        for (const key of byDay.keys()) keys.add(key);
+        for (const key of materialsByDay.keys()) keys.add(key);
+        for (const key of scheduleByDay.keys()) keys.add(key);
+        return keys;
+      }, [byDay, materialsByDay, scheduleByDay]);
 
       const first = new Date(cursor.year, cursor.month, 1);
       const lead = (first.getDay() + 6) % 7; // Monday-first grid
@@ -1029,7 +1361,17 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { style: styles.calendar, 'data-rails-calendar': '' },
+        {
+          style: styles.calendar,
+          'data-rails-calendar': '',
+          'data-rails-zoom': yearView === null ? 'month' : 'year',
+          onKeyDown: (event) => {
+            if (event.key !== 'Escape' || yearView === null) return;
+            event.preventDefault();
+            event.stopPropagation();
+            setYearView(null);
+          },
+        },
         h(
           'div',
           { style: styles.calendarTop },
@@ -1041,27 +1383,35 @@ window.__ModuleLoader__.load({
               {
                 type: 'button',
                 style: styles.monthTrigger,
-                title: translate('pickerLabel'),
-                'aria-label': `${translate('pickerLabel')}: ${monthName} ${cursor.year}`,
-                'aria-haspopup': 'dialog',
-                'aria-expanded': pickerOpen ? 'true' : 'false',
+                title: yearView === null ? translate('yearView') : translate('backToMonth'),
+                'aria-label':
+                  yearView === null
+                    ? `${translate('yearView')}: ${monthName} ${cursor.year}`
+                    : `${translate('backToMonth')}: ${(translate('yearLabel') || '').replace('{year}', String(yearView))}`,
+                'aria-pressed': yearView === null ? 'false' : 'true',
                 'data-rails-month-trigger': '',
-                onClick: () => {
-                  setPickerYear(cursor.year);
-                  setPickerOpen((open) => !open);
-                },
+                onClick: () => setYearView((current) => (current === null ? cursor.year : null)),
               },
-              h('span', { style: styles.calendarMonth }, monthName),
-              h('span', { style: styles.calendarYear }, String(cursor.year)),
+              h('span', { style: styles.calendarMonth }, yearView === null ? monthName : (translate('yearLabel') || '').replace('{year}', String(yearView))),
+              yearView === null ? h('span', { style: styles.calendarYear }, String(cursor.year)) : null,
             ),
-            headline === '' ? null : h('div', { style: styles.calendarLunar }, headline),
+            yearView !== null || headline === '' ? null : h('div', { style: styles.calendarLunar }, headline),
           ),
           h(
             'span',
             { style: styles.calendarNav },
             h(
               'button',
-              { type: 'button', style: styles.navButton, title: translate('prevMonth'), 'aria-label': translate('prevMonth'), onClick: () => shift(-1) },
+              yearView === null
+                ? { type: 'button', style: styles.navButton, title: translate('prevMonth'), 'aria-label': translate('prevMonth'), onClick: () => shift(-1) }
+                : {
+                    type: 'button',
+                    style: styles.navButton,
+                    title: translate('prevYear'),
+                    'aria-label': translate('prevYear'),
+                    'data-rails-year-step': '-1',
+                    onClick: () => setYearView((year) => (year === null ? null : year - 1)),
+                  },
               '‹',
             ),
             h(
@@ -1069,25 +1419,84 @@ window.__ModuleLoader__.load({
               {
                 type: 'button',
                 style: styles.todayButton,
-                title: translate('thisMonth'),
+                title: yearView === null ? translate('thisMonth') : translate('thisYear'),
                 onClick: () => {
                   const today = new Date();
                   setCursor({ year: today.getFullYear(), month: today.getMonth() });
+                  if (yearView !== null) {
+                    setYearView(today.getFullYear());
+                    return;
+                  }
                   if (typeof onDayClick === 'function') onDayClick(keyOf(today.getFullYear(), today.getMonth(), today.getDate()), false);
                 },
               },
-              translate('thisMonth'),
+              yearView === null ? translate('thisMonth') : translate('thisYear'),
             ),
             h(
               'button',
-              { type: 'button', style: styles.navButton, title: translate('nextMonth'), 'aria-label': translate('nextMonth'), onClick: () => shift(1) },
+              yearView === null
+                ? { type: 'button', style: styles.navButton, title: translate('nextMonth'), 'aria-label': translate('nextMonth'), onClick: () => shift(1) }
+                : {
+                    type: 'button',
+                    style: styles.navButton,
+                    title: translate('nextYear'),
+                    'aria-label': translate('nextYear'),
+                    'data-rails-year-step': '1',
+                    onClick: () => setYearView((year) => (year === null ? null : year + 1)),
+                  },
               '›',
             ),
           ),
         ),
-        h(
+        yearView !== null
+          ? h(
+              'div',
+              { style: styles.yearMonths, role: 'group', 'aria-label': (translate('yearLabel') || '').replace('{year}', String(yearView)), 'data-rails-year-grid': '' },
+              Array.from({ length: 12 }, (_, month) => {
+                // Twelve labels, not twelve calendars. A month earns one dot
+                // when anything at all lands inside it, which is enough to see
+                // where the year is crowded without turning the zoom into a
+                // second month grid.
+                const monthFirst = new Date(yearView, month, 1);
+                const monthTotal = new Date(yearView, month + 1, 0).getDate();
+                let busyDays = 0;
+                for (let day = 1; day <= monthTotal; day += 1) {
+                  if (busyKeys.has(keyOf(yearView, month, day))) busyDays += 1;
+                }
+                const active = yearView === cursor.year && month === cursor.month;
+                const isNowMonth = yearView === now.getFullYear() && month === now.getMonth();
+                return h(
+                  'button',
+                  {
+                    key: month,
+                    type: 'button',
+                    style: {
+                      ...styles.yearCell,
+                      ...(isNowMonth && !active ? styles.yearCellNow : null),
+                      ...(active ? styles.yearCellActive : null),
+                    },
+                    'aria-pressed': active ? 'true' : 'false',
+                    'aria-label': `${monthList[month] ?? String(month + 1)} ${yearView}${busyDays > 0 ? ` · ${busyDays}` : ''}${isNowMonth ? ` · ${translate('thisMonth')}` : ''}`,
+                    'data-rails-year-month': String(month),
+                    'data-rails-year-busy': busyDays > 0 ? String(busyDays) : undefined,
+                    onClick: () => {
+                      const lastDay = new Date(yearView, month + 1, 0).getDate();
+                      const anchor = typeof focusedDay === 'string' ? Number(focusedDay.slice(8, 10)) : 1;
+                      const next = keyOf(yearView, month, Math.min(Number.isFinite(anchor) ? anchor : 1, lastDay));
+                      setCursor({ year: yearView, month });
+                      setFocusedDay(next);
+                      setYearView(null);
+                      pendingFocus.current = next;
+                    },
+                  },
+                  h('span', { style: styles.yearMonth }, monthList[month] ?? String(month + 1)),
+                  busyDays > 0 ? h('span', { style: styles.yearBusyDot, 'aria-hidden': 'true' }) : null,
+                );
+              }),
+            )
+          : h(
           'div',
-          { style: styles.grid, role: 'grid', 'aria-label': `${monthName} ${cursor.year}`, 'aria-colcount': '7' },
+          { style: styles.grid, role: 'grid', 'aria-label': `${monthName} ${cursor.year}`, 'aria-colcount': '7', 'data-rails-grid-body': '' },
           h(
             'div',
             { role: 'row', style: styles.gridRow },
@@ -1244,69 +1653,20 @@ window.__ModuleLoader__.load({
           ),
           ),
         ),
-        pickerOpen
-          ? h(
-              'div',
-              {
-                ref: pickerRef,
-                role: 'dialog',
-                'aria-label': translate('pickerLabel'),
-                style: styles.monthPicker,
-                'data-rails-month-picker': '',
-                onKeyDown: (event) => {
-                  if (event.key !== 'Escape') return;
-                  event.preventDefault();
-                  setPickerOpen(false);
-                },
-                onBlur: (event) => {
-                  if (event.relatedTarget && pickerRef.current?.contains(event.relatedTarget)) return;
-                  setPickerOpen(false);
-                },
-              },
-              h(
-                'div',
-                { style: styles.pickerYearRow },
-                h('button', { type: 'button', style: styles.navButton, 'aria-label': translate('prevYear'), onClick: () => setPickerYear((year) => year - 1) }, '‹'),
-                h('span', { style: styles.pickerYear }, String(pickerYear)),
-                h('button', { type: 'button', style: styles.navButton, 'aria-label': translate('nextYear'), onClick: () => setPickerYear((year) => year + 1) }, '›'),
-              ),
-              h(
-                'div',
-                { style: styles.pickerGrid },
-                monthList.map((label, month) =>
-                  h(
-                    'button',
-                    {
-                      key: month,
-                      type: 'button',
-                      style: {
-                        ...styles.pickerMonth,
-                        ...(month === cursor.month && pickerYear === cursor.year ? styles.pickerMonthActive : null),
-                      },
-                      'aria-pressed': month === cursor.month && pickerYear === cursor.year ? 'true' : 'false',
-                      'data-rails-picker-month': String(month),
-                      onClick: () => {
-                        const lastDay = new Date(pickerYear, month + 1, 0).getDate();
-                        const anchor = typeof focusedDay === 'string' ? Number(focusedDay.slice(8, 10)) : 1;
-                        const next = `${pickerYear}-${String(month + 1).padStart(2, '0')}-${String(Math.min(anchor, lastDay)).padStart(2, '0')}`;
-                        setCursor({ year: pickerYear, month });
-                        setFocusedDay(next);
-                        setPickerOpen(false);
-                        pendingFocus.current = next;
-                      },
-                    },
-                    label,
-                  ),
-                ),
-              ),
-            )
-          : null,
         h(
           'div',
           { style: styles.calendarHint, 'data-rails-calendar-hint': '' },
-          h('span', null, translate('calendarClickHint')),
-          h('span', { style: styles.hintKey }, 'Shift'),
-          h('span', null, translate('calendarHint')),
+          yearView === null
+            ? [
+                h('span', { key: 'click' }, translate('calendarClickHint')),
+                h('span', { key: 'key', style: styles.hintKey }, 'Shift'),
+                h('span', { key: 'hint' }, translate('calendarHint')),
+              ]
+            : [
+                h('span', { key: 'zoom' }, translate('calendarYearHint')),
+                h('span', { key: 'key', style: styles.hintKey }, 'Esc'),
+                h('span', { key: 'back' }, translate('backToMonth')),
+              ],
         ),
       );
     }
@@ -1329,17 +1689,29 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function TaskAgendaRow({ task, onOpenSource }) {
+    function TaskAgendaRow({ task, onOpenSource, onOpenTask }) {
       return h(
         'div',
         {
-          style: { ...styles.recentRow, borderLeft: `2px solid ${RAIL_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}` },
+          style: { ...styles.recentRow, borderLeft: `2px solid ${RAIL_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}`, cursor: 'pointer' },
           'data-rails-range-row': task.slug,
+          role: 'button',
+          tabIndex: 0,
+          onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
+          onKeyDown: (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              if (typeof onOpenTask === 'function') onOpenTask(task.slug);
+            }
+          },
         },
         h(
           'span',
           { style: styles.recentHead },
           h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', fontWeight: 500 }, title: task.description }, task.description),
+          task.milestoneTotal
+            ? h('span', { style: { ...styles.slug, flexShrink: 0 }, title: translate('editorMilestones') }, `${task.milestoneDone ?? 0}/${task.milestoneTotal}`)
+            : null,
           h(SourceButton, { sourceSession: task.sourceSession, onOpenSource }),
         ),
         h(
@@ -1357,7 +1729,7 @@ window.__ModuleLoader__.load({
                   borderColor: RAIL_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
                 },
               },
-              task.line ? `${task.line}·${RAIL_LABEL[task.line] ?? ''}` : '—',
+              task.line ? `${task.line}·${RAIL_LABEL_KEY[task.line] ? translate(RAIL_LABEL_KEY[task.line]) : ''}` : '—',
             ),
             h('span', null, translate(task.status)),
           ),
@@ -1398,7 +1770,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function DateDetails({ tasks, materials, singleDay, onOpenSource }) {
+    function DateDetails({ tasks, materials, courses = [], singleDay, onOpenSource, onOpenTask }) {
       return h(
         'div',
         { style: styles.body, 'data-rails-date-details': '' },
@@ -1414,7 +1786,30 @@ window.__ModuleLoader__.load({
                 h('span', null, singleDay ? translate('dayEmpty') : translate('rangeEmpty')),
                 singleDay ? h('span', { style: styles.emptyHint }, translate('dayEmptyHint')) : null,
               )
-            : tasks.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))).map((task) => h(TaskAgendaRow, { key: task.slug, task, onOpenSource })),
+            : tasks.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))).map((task) => h(TaskAgendaRow, { key: task.slug, task, onOpenSource, onOpenTask })),
+        ),
+        h(
+          'section',
+          { style: styles.detailSection, 'data-rails-date-courses': '' },
+          h('div', { style: styles.detailHeading }, h('span', null, translate('coursesLabel')), h('span', { style: styles.detailCount }, String(courses.length))),
+          courses.length === 0
+            ? h('div', { style: styles.note, 'data-rails-courses-empty': '' }, translate('coursesEmpty'))
+            : courses
+                .slice()
+                .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.start ?? '').localeCompare(String(b.start ?? '')))
+                .map((item, index) =>
+                  h(
+                    'div',
+                    { key: `${item.date}/${item.title}/${index}`, style: { ...styles.recentRow, borderLeft: `2px solid ${toneFor(item)}` }, 'data-rails-course-row': `${item.date}/${item.title}` },
+                    h(
+                      'span',
+                      { style: styles.recentHead },
+                      h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', fontWeight: 500 }, title: item.title }, item.title),
+                      h('span', { style: styles.courseTime }, `${singleDay ? '' : `${item.date.slice(5)} `}${item.start ?? ''}${item.end ? `-${item.end}` : ''}`),
+                    ),
+                    item.place ? h('span', { style: styles.recentMeta }, h('span', null, `@${item.place}`)) : null,
+                  ),
+                ),
         ),
         h(
           'section',
@@ -1620,9 +2015,12 @@ window.__ModuleLoader__.load({
       const days = weekScheduleDays(timetable, keys, holidays);
       const dueByDay = new Map();
       for (const task of tasks) {
-        if (typeof task.deadline !== 'string' || task.deadline.length !== 10) continue;
-        dueByDay.set(task.deadline, [...(dueByDay.get(task.deadline) ?? []), task]);
+        const day = taskDueDate(task);
+        if (!day) continue;
+        dueByDay.set(day, [...(dueByDay.get(day) ?? []), task]);
       }
+      const timedDue = (key) => (dueByDay.get(key) ?? []).filter((task) => typeof taskDueTime(task) === 'string');
+      const allDayDue = (key) => (dueByDay.get(key) ?? []).filter((task) => typeof taskDueTime(task) !== 'string');
       const weekdays = (translate('weekday') || '').split(',');
       const head = keys[0] ?? anchor;
       const tail = keys[6] ?? anchor;
@@ -1708,7 +2106,7 @@ window.__ModuleLoader__.load({
                   .map((item) =>
                     h('span', { key: `a-${item.id}`, style: styles.weekAllDayChip, title: item.title, 'data-rails-week-allday-item': item.title }, item.title),
                   ),
-                ...(dueByDay.get(key) ?? []).map((task) =>
+                ...allDayDue(key).map((task) =>
                   h(
                     'span',
                     {
@@ -1717,7 +2115,7 @@ window.__ModuleLoader__.load({
                       title: `${task.description} · ${task.slug}`,
                       'data-rails-week-due': task.slug,
                     },
-                    `${task.line ?? '·'} ${task.description}`,
+                    `⚑ ${task.line ?? '·'} ${task.description}`,
                   ),
                 ),
               ],
@@ -1725,6 +2123,29 @@ window.__ModuleLoader__.load({
           ),
         ),
         hasAny ? null : h('div', { style: styles.note, 'data-rails-week-empty': '' }, translate('weekNoClass')),
+        h(
+          'div',
+          { style: styles.weekDeadlineBand, role: 'row', 'data-rails-week-deadline-band': '' },
+          h('span', { style: styles.weekGutterCell, role: 'rowheader' }, translate('weekDeadline')),
+          keys.map((key) =>
+            h(
+              'div',
+              { key, style: styles.weekAllDayCell, role: 'gridcell' },
+              timedDue(key).map((task) =>
+                h(
+                  'span',
+                  {
+                    key: `d-${task.slug}`,
+                    style: { ...styles.weekAllDayChip, borderColor: 'var(--dsw-alias-state-error-primary)', color: 'var(--dsw-alias-state-error-primary)' },
+                    title: `${taskDueTime(task)} ${task.description} · ${task.slug}`,
+                    'data-rails-week-deadline-chip': task.slug,
+                  },
+                  `⚑ ${taskDueTime(task)} ${task.description}`,
+                ),
+              ),
+            ),
+          ),
+        ),
         h(
           'div',
           { style: { ...styles.weekCanvas, height: `${canvasHeight}px` }, role: 'row', 'data-rails-week-canvas': `${fromHour}-${toHour}` },
@@ -1790,6 +2211,21 @@ window.__ModuleLoader__.load({
                     height >= 52 ? h('span', { style: styles.weekBlockTime }, `${clock(item.startMin)}-${clock(item.endMin)}`) : null,
                   );
                 }),
+                timedDue(key).map((task) => {
+                  const [hh, mm] = String(taskDueTime(task)).split(':').map(Number);
+                  const at = snap(Math.max(0, hh * 60 + mm - fromHour * 60) * pxPerMin);
+                  const top = Math.max(0, Math.min(canvasHeight - 12, at));
+                  return h(
+                    'div',
+                    {
+                      key: `due-${task.slug}`,
+                      style: { ...styles.weekDeadlineLine, top: `${top}px` },
+                      title: `${taskDueTime(task)} ${task.description} · ${task.slug}`,
+                      'data-rails-week-deadline': task.slug,
+                    },
+                    h('span', { style: styles.weekDeadlineLabel }, `⚑ ${taskDueTime(task)} ${task.description}`),
+                  );
+                }),
               ),
             ),
           ),
@@ -1845,12 +2281,15 @@ window.__ModuleLoader__.load({
       return { dx: (h % 7) - 3, dy: ((h >> 3) % 7) - 3 };
     }
 
-    function MatrixView({ tasks, onAccept, pending, scoring }) {
+    function MatrixView({ tasks, onAccept, pending, scoring, onOpenTask, onSaved }) {
       const split = splitOf(scoring);
       const [selected, setSelected] = React.useState(null);
+      const [showHidden, setShowHidden] = React.useState(false);
       // A finished task (review = done, awaiting signoff) is no longer outstanding
       // work: its dot leaves the matrix instead of sitting in a quadrant forever.
-      const visible = tasks.filter((task) => task.status !== 'review');
+      // A task the owner hid (matrixHidden) leaves it too, unless revealed.
+      const hiddenCount = tasks.filter((task) => task.status !== 'review' && task.matrixHidden === true).length;
+      const visible = tasks.filter((task) => task.status !== 'review' && (showHidden === true || task.matrixHidden !== true));
       const plotted = visible.map((task) => {
         const { u, i } = scoresFor(task);
         const jitter = hashJitter(task.slug);
@@ -1859,6 +2298,21 @@ window.__ModuleLoader__.load({
       const counts = { q1: 0, q2: 0, q3: 0, q4: 0 };
       for (const item of plotted) counts[item.q] += 1;
       const picked = plotted.find((item) => item.task.slug === selected) ?? null;
+      const toggleHidden = async (task) => {
+        try {
+          const response = await fetch(TASK_ROUTE, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ slug: task.slug, matrixHidden: task.matrixHidden !== true }),
+          });
+          const body = await response.json().catch(() => ({}));
+          if (body?.ok !== true) throw new Error(body?.message || translate('editorSaveFailed'));
+          setSelected(null);
+          if (typeof onSaved === 'function') onSaved();
+        } catch {
+          // Leave the dot where it is; the panel's next refresh reflects the truth.
+        }
+      };
       const boxStyle = (q) => {
         const right = q === 'q1' || q === 'q3';
         const top = q === 'q1' || q === 'q2';
@@ -1884,6 +2338,19 @@ window.__ModuleLoader__.load({
               `${translate(QUADRANT[q].label)} ${counts[q]}`,
             ),
           ),
+          hiddenCount > 0
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  style: { ...styles.matrixCount, cursor: 'pointer', border: 0, background: 'transparent', font: 'inherit', padding: 0, color: 'var(--dsw-alias-label-tertiary)' },
+                  'data-rails-matrix-hidden-toggle': '',
+                  'aria-pressed': showHidden === true ? 'true' : 'false',
+                  onClick: () => setShowHidden((current) => current !== true),
+                },
+                translate(showHidden === true ? 'matrixHideHidden' : 'matrixShowHidden').replace('{n}', String(hiddenCount)),
+              )
+            : null,
         ),
         plotted.length === 0
           ? h('div', { style: styles.note, 'data-rails-matrix-empty': '' }, translate('matrixEmpty'))
@@ -1955,18 +2422,42 @@ window.__ModuleLoader__.load({
                   ? h('span', { style: { opacity: 0.8 } }, `${translate('matrixWhy')}: ${picked.task.importanceWhy}`)
                   : null,
               ),
-              picked.task.status === 'review' && typeof onAccept === 'function'
-                ? h(
-                    'button',
-                    { type: 'button', style: { ...styles.accept, alignSelf: 'flex-start', color: TONE.accept, opacity: pending === true ? 0.6 : 1 }, disabled: pending === true, onClick: () => onAccept(picked.task.slug) },
-                    pending === true ? translate('accepting') : translate('accept'),
-                  )
-                : null,
+              h(
+                'div',
+                { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' },
+                    'data-rails-matrix-edit': picked.task.slug,
+                    onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(picked.task.slug); },
+                  },
+                  translate('editTask'),
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' },
+                    'data-rails-matrix-hide': picked.task.slug,
+                    onClick: () => toggleHidden(picked.task),
+                  },
+                  translate(picked.task.matrixHidden === true ? 'matrixUnhide' : 'matrixHide'),
+                ),
+                picked.task.status === 'review' && typeof onAccept === 'function'
+                  ? h(
+                      'button',
+                      { type: 'button', style: { ...styles.accept, color: TONE.accept, opacity: pending === true ? 0.6 : 1 }, disabled: pending === true, onClick: () => onAccept(picked.task.slug) },
+                      pending === true ? translate('accepting') : translate('accept'),
+                    )
+                  : null,
+              ),
             ),
       );
     }
 
-    function Section({ status, tasks, onAccept, pending, collapsed, onToggle, headerRef }) {
+    function Section({ status, tasks, onAccept, pending, collapsed, onToggle, headerRef, onOpenTask }) {
       if (tasks.length === 0) return null;
       const tone = TONE[status] ?? TONE.todo;
       return h(
@@ -1998,14 +2489,35 @@ window.__ModuleLoader__.load({
                   'li',
                   {
                     key: task.slug,
-                    style: { ...styles.item, borderLeft: `2px solid ${tone}` },
+                    style: { ...styles.item, borderLeft: `2px solid ${tone}`, cursor: 'pointer' },
                     title: `${task.description} · ${task.slug}`,
+                    role: 'button',
+                    tabIndex: 0,
+                    'data-rails-task-row': task.slug,
+                    onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
+                    onKeyDown: (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        if (typeof onOpenTask === 'function') onOpenTask(task.slug);
+                      }
+                    },
                   },
                   h('span', { style: styles.itemTitle }, task.description),
                   h(
                     'span',
                     { style: styles.itemMeta },
-                    h('span', { style: styles.slug }, task.slug),
+                    h(
+                      'span',
+                      { style: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 } },
+                      h('span', { style: styles.slug }, task.slug),
+                      task.milestoneTotal
+                        ? h(
+                            'span',
+                            { style: { ...styles.slug, color: 'var(--dsw-alias-label-tertiary)' }, title: translate('editorMilestones'), 'data-rails-milestone-count': task.slug },
+                            `${task.milestoneDone ?? 0}/${task.milestoneTotal}`,
+                          )
+                        : null,
+                    ),
                     status === 'review' && typeof onAccept === 'function'
                       ? h(
                           'button',
@@ -2028,14 +2540,20 @@ window.__ModuleLoader__.load({
     // The profile is the owner's policy: goals weight importance; about and
     // creed shape how the agent talks. Editing it here is the only in-panel
     // write path, and it goes through the same /rails/profile handler the tool uses.
-    function SettingsView({ onClose, onSaved }) {
+    function SettingsView({ root, onClose, onSaved, onRefresh, embedded }) {
       const [loading, setLoading] = React.useState(true);
       const [error, setError] = React.useState(null);
+      const [notice, setNotice] = React.useState(null);
       const [about, setAbout] = React.useState('');
       const [creed, setCreed] = React.useState('');
       const [goals, setGoals] = React.useState([]);
       const [scoring, setScoring] = React.useState({});
+      const [behavior, setBehavior] = React.useState({});
+      const [defaults, setDefaults] = React.useState({});
+      const [ledgerRoot, setLedgerRoot] = React.useState('');
+      const [tab, setTab] = React.useState('goals');
       const [saving, setSaving] = React.useState(false);
+      const [reloadTick, setReloadTick] = React.useState(0);
 
       React.useEffect(() => {
         let alive = true;
@@ -2048,6 +2566,9 @@ window.__ModuleLoader__.load({
             setCreed(Array.isArray(data?.creed) ? data.creed.join('\n') : '');
             setGoals(Array.isArray(data?.goals) ? data.goals : []);
             setScoring(data?.scoring && typeof data.scoring === 'object' ? data.scoring : {});
+            setBehavior(data?.behavior && typeof data.behavior === 'object' ? data.behavior : {});
+            setDefaults(data?.defaults && typeof data.defaults === 'object' ? data.defaults : {});
+            setLedgerRoot(typeof data?.root === 'string' ? data.root : '');
             setLoading(false);
           })
           .catch((reason) => {
@@ -2056,7 +2577,7 @@ window.__ModuleLoader__.load({
             setLoading(false);
           });
         return () => { alive = false; };
-      }, []);
+      }, [reloadTick]);
 
       const updateGoal = (index, patch) =>
         setGoals((rows) => rows.map((row, at) => (at === index ? { ...row, ...patch } : row)));
@@ -2066,6 +2587,7 @@ window.__ModuleLoader__.load({
       async function save() {
         setSaving(true);
         setError(null);
+        setNotice(null);
         try {
           const response = await fetch('/rails/profile', {
             method: 'POST',
@@ -2074,6 +2596,7 @@ window.__ModuleLoader__.load({
               about,
               creed: creed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
               scoring,
+              behavior,
               goals: goals.map((goal) => ({
                 id: String(goal.id ?? '').trim(),
                 title: String(goal.title ?? '').trim(),
@@ -2084,8 +2607,8 @@ window.__ModuleLoader__.load({
           });
           const data = await response.json();
           if (data?.ok !== true) throw new Error(data?.message || 'save failed');
+          setNotice(translate('settingsSaved'));
           if (typeof onSaved === 'function') onSaved();
-          onClose();
         } catch (reason) {
           setError(String(reason?.message || reason));
         } finally {
@@ -2093,115 +2616,1060 @@ window.__ModuleLoader__.load({
         }
       }
 
-      return h(
-        'div',
-        { style: styles.overlay, 'data-rails-settings': '' },
+      // Reset every coefficient to the built-in default the Host reports. It is
+      // staged only — the write still goes through Save, like any other edit.
+      const resetScoring = () => {
+        if (defaults && Object.keys(defaults).length) setScoring({ ...defaults });
+        setNotice(null);
+      };
+
+      const scoreFields = [
+        ['goalFactor', 'scoreGoalFactor'],
+        ['leverageMax', 'scoreLeverageMax'],
+        ['unlinked', 'scoreUnlinked'],
+        ['urgentAt', 'scoreUrgentAt'],
+        ['importantAt', 'scoreImportantAt'],
+        ['focusHoursPerDay', 'scoreFocusHours'],
+      ];
+      const curveFields = [
+        ['urgencyA', 'scoreUrgencyA'],
+        ['urgencyB', 'scoreUrgencyB'],
+        ['urgencyC', 'scoreUrgencyC'],
+      ];
+      const scoreInput = ([key, label]) =>
         h(
-          'div',
-          { style: styles.sheet, role: 'dialog', 'aria-modal': 'true', 'aria-label': translate('profileTitle') },
+          'label',
+          { key, style: styles.field },
+          h('span', { style: styles.fieldLabel }, translate(label)),
+          h('input', {
+            style: styles.input,
+            type: 'number',
+            step: '0.05',
+            value: scoring[key] ?? '',
+            'data-rails-score': key,
+            onChange: (event) => setScoring((rows) => ({ ...rows, [key]: event.target.value })),
+          }),
+        );
+
+      // Behaviour switches default to on when the profile has not written them.
+      const behaviorFields = [
+        ['injectPrompt', 'settingsBehaviorInject', 'settingsBehaviorInjectHint'],
+        ['includeSnapshot', 'settingsBehaviorSnapshot', 'settingsBehaviorSnapshotHint'],
+        ['deadlineAlarm', 'settingsBehaviorAlarm', 'settingsBehaviorAlarmHint'],
+      ];
+      const behaviorOn = (key) => behavior[key] !== false;
+      const setBehaviorFlag = (key, on) => setBehavior((rows) => ({ ...rows, [key]: on === true }));
+      const shownRoot = ledgerRoot || (typeof root === 'string' ? root : '');
+
+      const tabButton = (id, label) =>
+        h(
+          'button',
+          {
+            key: id,
+            type: 'button',
+            role: 'tab',
+            'aria-selected': tab === id ? 'true' : 'false',
+            'data-rails-settings-tab': id,
+            style: { ...styles.settingsTab, ...(tab === id ? styles.settingsTabActive : null) },
+            onClick: () => setTab(id),
+          },
+          translate(label),
+        );
+
+      const goalsPanel = h(
+        'div',
+        { style: styles.settingsSection, 'data-rails-settings-panel': 'goals' },
+        h('span', { style: styles.settingsSectionTitle }, translate('profileGoals')),
+        h('div', { style: styles.settingsHint }, translate('settingsGoalsHint')),
+        goals.map((goal, index) =>
           h(
             'div',
-            { style: styles.sheetHead },
-            h('span', { style: styles.sheetTitle }, translate('profileTitle')),
-            h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('profileCancel')),
+            { key: index, style: styles.goalCard, 'data-rails-profile-goal': String(index) },
+            h(
+              'div',
+              { style: styles.goalCardHead },
+              h('span', { style: styles.fieldLabel }, `#${index + 1} · ${translate('profileGoalTitle')}`),
+              h('button', { type: 'button', style: styles.danger, title: translate('profileRemove'), 'data-rails-goal-remove': String(index), onClick: () => removeGoal(index) }, '×'),
+            ),
+            h(
+              'label',
+              { style: styles.field },
+              h('span', { style: styles.fieldLabel }, translate('profileGoalId')),
+              h('input', { style: styles.input, value: goal.id ?? '', placeholder: 'g-career', 'data-rails-goal-id': String(index), onChange: (event) => updateGoal(index, { id: event.target.value }) }),
+            ),
+            h(
+              'label',
+              { style: styles.field },
+              h('span', { style: styles.fieldLabel }, translate('profileGoalWeight')),
+              h('input', { style: styles.input, type: 'number', min: 0, max: 100, value: goal.weight ?? 50, 'data-rails-goal-weight': String(index), onChange: (event) => updateGoal(index, { weight: event.target.value }) }),
+            ),
+            h(
+              'label',
+              { style: styles.goalSpan },
+              h('span', { style: styles.fieldLabel }, translate('profileGoalTitle')),
+              h('input', { style: styles.input, value: goal.title ?? '', 'data-rails-goal-title': String(index), onChange: (event) => updateGoal(index, { title: event.target.value }) }),
+            ),
+            h(
+              'label',
+              { style: styles.goalSpan },
+              h('span', { style: styles.fieldLabel }, translate('profileGoalHorizon')),
+              h('input', { style: styles.input, value: goal.horizon ?? '', placeholder: '6 months', 'data-rails-goal-horizon': String(index), onChange: (event) => updateGoal(index, { horizon: event.target.value }) }),
+            ),
           ),
-          error !== null
-            ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-rails-settings-error': '' }, `${translate('profileSaveFailed')}: ${error}`)
-            : null,
-          loading
-            ? h('div', { style: styles.note }, translate('loading'))
-            : h(
-                React.Fragment,
-                null,
-                h(
+        ),
+        h('button', { type: 'button', style: { ...styles.secondary, alignSelf: 'flex-start' }, 'data-rails-goal-add': '', onClick: addGoal }, translate('profileAddGoal')),
+      );
+
+      const scoringPanel = h(
+        'div',
+        { style: styles.settingsSection, 'data-rails-settings-panel': 'scoring' },
+        h('span', { style: styles.settingsSectionTitle }, translate('settingsPolicy')),
+        h('div', { style: styles.settingsHint }, translate('settingsPolicyHint')),
+        h(
+          'label',
+          { style: styles.field },
+          h('span', { style: styles.fieldLabel }, translate('profileAbout')),
+          h('textarea', {
+            style: { ...styles.input, minHeight: '52px', resize: 'vertical' },
+            value: about,
+            'data-rails-profile-about': '',
+            onChange: (event) => setAbout(event.target.value),
+          }),
+        ),
+        h(
+          'div',
+          { style: styles.field },
+          h(
+            'div',
+            { style: styles.settingsSubhead },
+            h('span', null, translate('profileScoring')),
+            h('button', { type: 'button', style: styles.detailBack, 'data-rails-score-reset': '', onClick: resetScoring }, translate('settingsResetScoring')),
+          ),
+          h('div', { style: styles.scoreGrid }, scoreFields.map(scoreInput)),
+          h('span', { style: styles.fieldLabel }, translate('settingsAdvanced')),
+          h('div', { style: styles.scoreGrid }, curveFields.map(scoreInput)),
+        ),
+        h(
+          'label',
+          { style: styles.field },
+          h('span', { style: styles.fieldLabel }, translate('profileCreed')),
+          h('textarea', {
+            style: { ...styles.input, minHeight: '76px', resize: 'vertical' },
+            value: creed,
+            'data-rails-profile-creed': '',
+            onChange: (event) => setCreed(event.target.value),
+          }),
+        ),
+      );
+
+      const behaviorPanel = h(
+        'div',
+        { style: styles.settingsSection, 'data-rails-settings-panel': 'behavior' },
+        h('span', { style: styles.settingsSectionTitle }, translate('settingsTabBehavior')),
+        h('div', { style: styles.settingsHint }, translate('settingsBehaviorNote')),
+        behaviorFields.map(([key, label, hint]) =>
+          h(
+            'label',
+            { key, style: styles.switchRow, 'data-rails-behavior': key },
+            h('input', {
+              type: 'checkbox',
+              role: 'switch',
+              checked: behaviorOn(key),
+              'data-rails-behavior-toggle': key,
+              onChange: (event) => setBehaviorFlag(key, event.target.checked),
+            }),
+            h(
+              'span',
+              { style: styles.switchText },
+              h('span', { style: styles.switchLabel }, translate(label)),
+              h('span', { style: styles.settingsHint }, translate(hint)),
+            ),
+          ),
+        ),
+        h(
+          'label',
+          { style: styles.field, 'data-rails-behavior-alarm-days-label': '' },
+          h('span', { style: styles.fieldLabel }, translate('settingsBehaviorAlarmDays')),
+          h('input', {
+            style: styles.input,
+            type: 'number',
+            min: 0,
+            max: 30,
+            step: 1,
+            value: behavior.alarmDays ?? 7,
+            'data-rails-behavior-alarm-days': '',
+            onChange: (event) => setBehavior((rows) => ({ ...rows, alarmDays: event.target.value })),
+          }),
+          h('span', { style: styles.settingsHint }, translate('settingsBehaviorAlarmDaysHint')),
+        ),
+        h(
+          'label',
+          { style: styles.field, 'data-rails-behavior-max-label': '' },
+          h('span', { style: styles.fieldLabel }, translate('settingsBehaviorCap')),
+          h('input', {
+            style: styles.input,
+            type: 'number',
+            min: 200,
+            max: 20000,
+            step: 100,
+            value: behavior.maxSnapshotChars ?? 4000,
+            'data-rails-behavior-max': '',
+            onChange: (event) => setBehavior((rows) => ({ ...rows, maxSnapshotChars: event.target.value })),
+          }),
+          h('span', { style: styles.settingsHint }, translate('settingsBehaviorCapHint')),
+        ),
+      );
+
+      const dataPanel = h(
+        'div',
+        { style: styles.settingsSection, 'data-rails-settings-panel': 'data' },
+        h('span', { style: styles.settingsSectionTitle }, translate('settingsData')),
+        h(
+          'div',
+          { style: styles.dataRow },
+          h('span', { style: styles.fieldLabel }, translate('settingsLedgerRoot')),
+          h('span', { style: styles.mono, title: shownRoot }, shownRoot || '—'),
+          h(
+            'button',
+            {
+              type: 'button',
+              style: styles.detailBack,
+              'data-rails-settings-reload': '',
+              onClick: () => {
+                setReloadTick((tick) => tick + 1);
+                if (typeof onRefresh === 'function') onRefresh();
+              },
+            },
+            translate('settingsReload'),
+          ),
+        ),
+      );
+
+      const activePanel = tab === 'goals' ? goalsPanel : tab === 'scoring' ? scoringPanel : tab === 'behavior' ? behaviorPanel : dataPanel;
+
+      return h(
+        'div',
+        { style: styles.settingsPage, 'data-rails-settings': '' },
+        h(
+          'div',
+          { style: styles.settingsHead },
+          embedded === true
+            ? null
+            : h('button', { type: 'button', style: styles.detailBack, 'data-rails-settings-back': '', onClick: onClose }, `‹ ${translate('settingsBack')}`),
+          h('span', { style: styles.settingsTitle }, translate('settingsTitle')),
+        ),
+        error !== null
+          ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-rails-settings-error': '' }, `${translate('profileSaveFailed')}: ${error}`)
+          : null,
+        notice !== null
+          ? h('div', { style: styles.note, 'data-rails-settings-saved': '' }, notice)
+          : null,
+        h(
+          'div',
+          { style: styles.settingsTabs, role: 'tablist', 'data-rails-settings-tabs': '' },
+          tabButton('goals', 'settingsTabGoals'),
+          tabButton('scoring', 'settingsTabScoring'),
+          tabButton('behavior', 'settingsTabBehavior'),
+          tabButton('data', 'settingsTabData'),
+        ),
+        h(
+          'div',
+          { style: styles.settingsBody },
+          loading ? h('div', { style: styles.note }, translate('loading')) : activePanel,
+        ),
+        h(
+          'div',
+          { style: styles.settingsActions },
+          embedded === true
+            ? null
+            : h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('profileCancel')),
+          h('button', { type: 'button', style: { ...styles.primary, opacity: saving ? 0.6 : 1 }, disabled: saving, 'data-rails-profile-save': '', onClick: save }, saving ? translate('profileSaving') : translate('profileSave')),
+        ),
+      );
+    }
+
+    // The same settings page is also a section in DSH's own Settings dialog, so
+    // the ledger's parameters are reachable without opening the sidebar panel.
+    // The shell renders it with a `close` callback and owns the surrounding chrome.
+    function RailsSettingsSection({ close }) {
+      return h(SettingsView, { embedded: true, onClose: typeof close === 'function' ? close : () => {} });
+    }
+
+    // Task editor: the only in-panel path that rewrites a task's frontmatter and
+    // its body sections. Every write goes through the same store functions the
+    // tools use, so the index and queue never drift from the files.
+    function TaskEditorView({ slug, onClose, onSaved }) {
+      const create = !slug;
+      const [loading, setLoading] = React.useState(create === false);
+      const [error, setError] = React.useState(null);
+      const [notice, setNotice] = React.useState(null);
+      const [saving, setSaving] = React.useState(false);
+      const [form, setForm] = React.useState({
+        slug: '', title: '', description: '', status: 'todo', line: '', deadline: '', dueTime: '', judge: '',
+        priority: '', urgency: '', importance: '', effortHuman: '', effortAi: '', aiDoable: true, matrixHidden: false,
+        goals: '', files: '',
+      });
+      const [sections, setSections] = React.useState({ goal: '', subtasks: [], acceptance: '', blocker: '', progress: '' });
+      const [milestones, setMilestones] = React.useState([]);
+      const [derived, setDerived] = React.useState(null);
+
+      React.useEffect(() => {
+        if (create) {
+          setLoading(false);
+          return undefined;
+        }
+        let alive = true;
+        fetch(`${TASK_ROUTE}?slug=${encodeURIComponent(slug)}`, { headers: { accept: 'application/json' } })
+          .then((response) => response.json())
+          .then((data) => {
+            if (!alive) return;
+            if (data?.ok !== true) throw new Error(data?.message || translate('editorLoadFailed'));
+            const meta = data.meta ?? {};
+            const [dueDay, dueClock] = String(meta.deadline ?? '').split(/[ T]/);
+            setForm({
+              slug: data.slug ?? slug,
+              title: meta.title ?? '',
+              description: meta.description ?? '',
+              status: meta.status ?? 'todo',
+              line: meta.line ?? '',
+              deadline: dueDay ?? '',
+              dueTime: dueClock ?? '',
+              judge: meta.judge ?? '',
+              priority: meta.priority ?? '',
+              urgency: meta.urgency ?? '',
+              importance: meta.importance ?? '',
+              effortHuman: meta.effortHuman ?? '',
+              effortAi: meta.effortAi ?? '',
+              aiDoable: meta.aiDoable !== false,
+              matrixHidden: meta.matrixHidden === true,
+              goals: Array.isArray(meta.goals) ? meta.goals.join(', ') : '',
+              files: Array.isArray(meta.files) ? meta.files.join('\n') : '',
+            });
+            setSections({
+              goal: data.sections?.goal ?? '',
+              subtasks: Array.isArray(data.sections?.subtasks) ? data.sections.subtasks : [],
+              acceptance: data.sections?.acceptance ?? '',
+              blocker: data.sections?.blocker ?? '',
+              progress: data.sections?.progress ?? '',
+            });
+            setMilestones(Array.isArray(data.sections?.milestones) ? data.sections.milestones : []);
+            setDerived(data.derived ?? null);
+            setLoading(false);
+          })
+          .catch((reason) => {
+            if (!alive) return;
+            setError(String(reason?.message || reason));
+            setLoading(false);
+          });
+        return () => { alive = false; };
+      }, [slug, create]);
+
+      const setField = (key, value) => setForm((rows) => ({ ...rows, [key]: value }));
+      const setSection = (key, value) => setSections((rows) => ({ ...rows, [key]: value }));
+      const setSubtask = (index, patch) => setSections((rows) => ({ ...rows, subtasks: rows.subtasks.map((item, at) => (at === index ? { ...item, ...patch } : item)) }));
+      const addSubtask = () => setSections((rows) => ({ ...rows, subtasks: [...rows.subtasks, { done: false, text: '' }] }));
+      const removeSubtask = (index) => setSections((rows) => ({ ...rows, subtasks: rows.subtasks.filter((_, at) => at !== index) }));
+      const setMilestone = (index, patch) => setMilestones((rows) => rows.map((m, at) => (at === index ? { ...m, ...patch } : m)));
+      const addMilestone = () => setMilestones((rows) => [...rows, { date: '', title: '', done: false }]);
+      const removeMilestone = (index) => setMilestones((rows) => rows.filter((_, at) => at !== index));
+
+      async function save() {
+        setSaving(true);
+        setError(null);
+        setNotice(null);
+        try {
+          const num = (value) => (value === '' || value === null || value === undefined ? null : Number(value));
+          const meta = {
+            title: form.title.trim(),
+            description: form.description.trim() || null,
+            line: form.line || null,
+            deadline: form.deadline.trim() ? `${form.deadline.trim()}${form.dueTime ? ` ${form.dueTime}` : ''}` : null,
+            judge: form.judge.trim() || null,
+            priority: form.priority || null,
+            urgency: num(form.urgency),
+            importance: num(form.importance),
+            effortHuman: num(form.effortHuman),
+            effortAi: num(form.effortAi),
+            aiDoable: form.aiDoable === true,
+            matrixHidden: form.matrixHidden === true,
+            goals: form.goals.split(',').map((s) => s.trim()).filter(Boolean),
+            files: form.files.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+          };
+          const list = milestones
+            .filter((m) => String(m.date ?? '').trim() || String(m.title ?? '').trim())
+            .map((m) => ({ date: String(m.date).trim(), title: String(m.title).trim(), done: m.done === true }));
+          const payload = {
+            slug: create ? form.slug.trim() : slug,
+            meta,
+            status: form.status,
+            sections: { goal: sections.goal, acceptance: sections.acceptance, blocker: sections.blocker, subtasks: sections.subtasks },
+            milestones: list,
+          };
+          const response = await fetch(create ? CREATE_ROUTE : TASK_ROUTE, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (data?.ok !== true) throw new Error(data?.message || (create ? translate('editorCreateFailed') : translate('editorSaveFailed')));
+          setNotice(translate('editorSaved'));
+          if (typeof onSaved === 'function') onSaved();
+          if (create) {
+            if (typeof onClose === 'function') onClose();
+          } else if (data.task) {
+            setDerived(data.task.derived ?? null);
+            setMilestones(Array.isArray(data.task.sections?.milestones) ? data.task.sections.milestones : []);
+            setForm((rows) => ({ ...rows, status: data.task.meta?.status ?? rows.status }));
+          }
+        } catch (reason) {
+          setError(String(reason?.message || reason));
+        } finally {
+          setSaving(false);
+        }
+      }
+
+      const field = (key, labelKey, extra = {}) =>
+        h(
+          'label',
+          { key, style: { ...styles.field, ...(extra.span ? styles.editorSpan : null) } },
+          h('span', { style: styles.fieldLabel }, translate(labelKey)),
+          h('input', {
+            style: styles.input,
+            type: extra.type ?? 'text',
+            value: form[key] ?? '',
+            placeholder: extra.placeholder ?? '',
+            step: extra.step,
+            onChange: (event) => setField(key, event.target.value),
+            'data-rails-field': key,
+          }),
+        );
+
+      const select = (key, labelKey, options) =>
+        h(
+          'label',
+          { key, style: styles.field },
+          h('span', { style: styles.fieldLabel }, translate(labelKey)),
+          h(
+            'select',
+            { style: styles.input, value: form[key] ?? '', onChange: (event) => setField(key, event.target.value), 'data-rails-field': key },
+            options.map(([value, text]) => h('option', { key: value, value }, text)),
+          ),
+        );
+
+      const area = (key, labelKey, rowsN = 3) =>
+        h(
+          'label',
+          { key, style: styles.field },
+          h('span', { style: styles.fieldLabel }, translate(labelKey)),
+          h('textarea', {
+            style: { ...styles.input, minHeight: `${rowsN * 16}px`, resize: 'vertical', fontFamily: 'inherit', lineHeight: '1.45' },
+            value: sections[key] ?? '',
+            onChange: (event) => setSection(key, event.target.value),
+            'data-rails-section-field': key,
+          }),
+        );
+
+      const head = h(
+        'div',
+        { style: styles.editorHead },
+        h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-rails-editor-back': '' }, `‹ ${translate('editorBack')}`),
+        h('span', { style: styles.editorTitle }, translate(create ? 'editorCreateTitle' : 'editorEditTitle')),
+        h(
+          'button',
+          { type: 'button', style: { ...styles.primary, marginLeft: 'auto' }, onClick: save, disabled: saving === true, 'data-rails-editor-save': '' },
+          saving === true ? translate('editorSaving') : translate('editorSave'),
+        ),
+      );
+
+      if (loading) return h('div', { style: styles.shell, 'data-rails-panel': '' }, head, h('div', { style: styles.note }, translate('loading')));
+
+      const derivedText = derived
+        ? [derived.priority, typeof derived.daysLeft === 'number' ? relativeDue(derived.daysLeft) : ''].filter(Boolean).join(' · ')
+        : '';
+
+      return h(
+        'div',
+        { style: styles.shell, 'data-rails-panel': '', 'data-rails-editor': create ? 'new' : slug },
+        head,
+        notice ? h('div', { style: styles.editorNotice, 'data-rails-editor-notice': '' }, notice) : null,
+        error ? h('div', { style: styles.editorError, 'data-rails-editor-error': '' }, error) : null,
+        h(
+          'div',
+          { style: styles.editorBody },
+          h(
+            'div',
+            { style: styles.editorGrid },
+            create
+              ? field('slug', 'editorSlug', { span: true, placeholder: 'rebuild-store' })
+              : h(
                   'label',
-                  { style: styles.field },
-                  h('span', { style: styles.fieldLabel }, translate('profileAbout')),
-                  h('textarea', {
-                    style: { ...styles.input, minHeight: '58px', resize: 'vertical' },
-                    value: about,
-                    'data-rails-profile-about': '',
-                    onChange: (event) => setAbout(event.target.value),
-                  }),
+                  { style: { ...styles.field, ...styles.editorSpan } },
+                  h('span', { style: styles.fieldLabel }, translate('editorSlug')),
+                  h('span', { style: styles.mono, title: form.slug }, form.slug),
                 ),
-                h(
+            field('title', 'editorTitleField', { span: true }),
+            field('description', 'editorDescription', { span: true }),
+            select('status', 'editorStatus', ORDER.map((state) => [state, translate(state)])),
+            select('line', 'editorLine', [['', '—'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']]),
+            h(
+              'label',
+              { style: styles.field },
+              h('span', { style: styles.fieldLabel }, translate('editorDeadline')),
+              h(
+                'span',
+                { style: { display: 'flex', gap: '4px', alignItems: 'center' } },
+                h('input', {
+                  style: { ...styles.input, flex: '1 1 auto', minWidth: 0 },
+                  type: 'date',
+                  value: form.deadline ?? '',
+                  onChange: (event) => setField('deadline', event.target.value),
+                  'data-rails-field': 'deadline',
+                }),
+                h('input', {
+                  style: { ...styles.input, width: '92px', flexShrink: 0 },
+                  type: 'time',
+                  value: form.dueTime ?? '',
+                  onChange: (event) => setField('dueTime', event.target.value),
+                  'data-rails-field': 'dueTime',
+                }),
+              ),
+            ),
+            field('judge', 'editorJudge'),
+            field('priority', 'editorPriority', { placeholder: translate('editorNoPriority') }),
+            h(
+              'label',
+              { style: styles.field },
+              h('span', { style: styles.fieldLabel }, translate('editorAiDoable')),
+              h('input', {
+                type: 'checkbox',
+                style: { ...styles.editorCheck, marginTop: '4px' },
+                checked: form.aiDoable !== false,
+                onChange: (event) => setField('aiDoable', event.target.checked),
+                'data-rails-field': 'aiDoable',
+              }),
+            ),
+            h(
+              'label',
+              { style: styles.field },
+              h('span', { style: styles.fieldLabel }, translate('editorMatrixHidden')),
+              h('input', {
+                type: 'checkbox',
+                style: { ...styles.editorCheck, marginTop: '4px' },
+                checked: form.matrixHidden === true,
+                onChange: (event) => setField('matrixHidden', event.target.checked),
+                'data-rails-field': 'matrixHidden',
+              }),
+            ),
+            field('urgency', 'editorUrgency', { type: 'number', step: '1' }),
+            field('importance', 'editorImportance', { type: 'number', step: '1' }),
+            field('effortHuman', 'editorEffortHuman', { type: 'number', step: '0.5' }),
+            field('effortAi', 'editorEffortAi', { type: 'number', step: '0.5' }),
+            field('goals', 'editorGoals', { span: true }),
+            h(
+              'label',
+              { style: { ...styles.field, ...styles.editorSpan } },
+              h('span', { style: styles.fieldLabel }, translate('editorFiles')),
+              h('textarea', {
+                style: { ...styles.input, minHeight: '48px', resize: 'vertical', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' },
+                value: form.files ?? '',
+                onChange: (event) => setField('files', event.target.value),
+                'data-rails-field': 'files',
+              }),
+            ),
+          ),
+          derivedText ? h('div', { style: styles.settingsHint, 'data-rails-derived': '' }, derivedText) : null,
+          area('goal', 'editorGoal', 2),
+          h(
+            'div',
+            { style: styles.editorSection },
+            h('div', { style: styles.editorSectionTitle }, h('span', null, translate('editorSubtasks'))),
+            sections.subtasks.map((item, index) =>
+              h(
+                'div',
+                { key: `s-${index}`, style: styles.editorRow },
+                h('input', {
+                  type: 'checkbox',
+                  style: styles.editorCheck,
+                  checked: item.done === true,
+                  onChange: (event) => setSubtask(index, { done: event.target.checked }),
+                  'data-rails-subtask-done': index,
+                }),
+                h('input', {
+                  type: 'text',
+                  style: { ...styles.input, flex: '1 1 auto', minWidth: 0 },
+                  value: item.text ?? '',
+                  onChange: (event) => setSubtask(index, { text: event.target.value }),
+                  'data-rails-subtask-text': index,
+                }),
+                h('button', { type: 'button', style: styles.danger, title: translate('editorRemove'), onClick: () => removeSubtask(index) }, '×'),
+              ),
+            ),
+            h('button', { type: 'button', style: styles.editorMini, onClick: addSubtask, 'data-rails-subtask-add': '' }, translate('editorAddRow')),
+          ),
+          area('acceptance', 'editorAcceptance', 3),
+          area('blocker', 'editorBlocker', 2),
+          h(
+            'div',
+            { style: styles.editorSection, 'data-rails-milestones': '' },
+            h('div', { style: styles.editorSectionTitle }, h('span', null, translate('editorMilestones'))),
+            milestones.map((m, index) =>
+              h(
+                'div',
+                { key: `m-${index}`, style: styles.editorRow },
+                h('input', {
+                  type: 'checkbox',
+                  style: styles.editorCheck,
+                  checked: m.done === true,
+                  onChange: (event) => setMilestone(index, { done: event.target.checked }),
+                  'data-rails-milestone-done': index,
+                }),
+                h('input', {
+                  type: 'date',
+                  style: styles.editorDate,
+                  value: m.date ?? '',
+                  onChange: (event) => setMilestone(index, { date: event.target.value }),
+                  'data-rails-milestone-date': index,
+                }),
+                h('input', {
+                  type: 'text',
+                  style: { ...styles.input, flex: '1 1 auto', minWidth: 0 },
+                  value: m.title ?? '',
+                  placeholder: translate('editorMilestoneTitle'),
+                  onChange: (event) => setMilestone(index, { title: event.target.value }),
+                  'data-rails-milestone-title': index,
+                }),
+                h('button', { type: 'button', style: styles.danger, title: translate('editorRemove'), onClick: () => removeMilestone(index) }, '×'),
+              ),
+            ),
+            h('button', { type: 'button', style: styles.editorMini, onClick: addMilestone, 'data-rails-milestone-add': '' }, translate('editorAddRow')),
+          ),
+          h(
+            'div',
+            { style: styles.editorSection },
+            h('div', { style: styles.editorSectionTitle }, h('span', null, translate('editorProgress'))),
+            h('pre', { style: styles.editorProgress, 'data-rails-progress': '' }, sections.progress || '—'),
+          ),
+        ),
+      );
+    }
+
+    // Task board: what a task actually is — when its nodes are, what it links to,
+    // where it came from and how far it has come. Editing is one action in the
+    // header, not the only thing you can do with a task.
+    function TaskBoardView({ slug, onClose, onEdit, onSaved, onOpenSource }) {
+      const [loading, setLoading] = React.useState(true);
+      const [error, setError] = React.useState(null);
+      const [notice, setNotice] = React.useState(null);
+      const [task, setTask] = React.useState(null);
+      const [saving, setSaving] = React.useState(false);
+      const [draft, setDraft] = React.useState({ kind: 'link', target: '', title: '' });
+
+      const load = React.useCallback(() => {
+        if (typeof slug !== 'string' || !slug) return;
+        fetch(`${TASK_ROUTE}?slug=${encodeURIComponent(slug)}`, { headers: { accept: 'application/json' } })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data?.ok !== true) throw new Error(data?.message || translate('editorLoadFailed'));
+            setTask(data);
+            setLoading(false);
+          })
+          .catch((reason) => {
+            setError(String(reason?.message || reason));
+            setLoading(false);
+          });
+      }, [slug]);
+
+      React.useEffect(() => {
+        setLoading(true);
+        setError(null);
+        setNotice(null);
+        load();
+      }, [load]);
+
+      const save = async (patch) => {
+        setSaving(true);
+        setError(null);
+        setNotice(null);
+        try {
+          const response = await fetch(TASK_ROUTE, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ slug, ...patch }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (data?.ok !== true) throw new Error(data?.message || translate('editorSaveFailed'));
+          if (data.task) setTask(data.task);
+          setNotice(translate('editorSaved'));
+          if (typeof onSaved === 'function') onSaved();
+        } catch (reason) {
+          setError(String(reason?.message || reason));
+        } finally {
+          setSaving(false);
+        }
+      };
+
+      const meta = task?.meta ?? {};
+      const sections = task?.sections ?? {};
+      const milestones = Array.isArray(sections.milestones) ? sections.milestones : [];
+      const resources = Array.isArray(sections.resources) ? sections.resources : [];
+      const dueDay = typeof meta.deadline === 'string' ? meta.deadline.slice(0, 10) : undefined;
+      const dueTime = typeof meta.deadline === 'string' && meta.deadline.length > 10 ? meta.deadline.slice(11, 16) : undefined;
+      const days = task?.derived?.daysLeft;
+
+      const toggleMilestone = (index) => {
+        const next = milestones.map((m, at) => (at === index ? { ...m, done: m.done !== true } : m));
+        save({ milestones: next });
+      };
+      const addResource = () => {
+        const target = String(draft.target ?? '').trim();
+        if (!target) return;
+        save({ resources: [...resources, { kind: draft.kind, target, title: String(draft.title ?? '').trim() || undefined }] });
+        setDraft((rows) => ({ ...rows, target: '', title: '' }));
+      };
+      const removeResource = (index) => save({ resources: resources.filter((_, at) => at !== index) });
+      const copySlug = async () => {
+        try {
+          await navigator.clipboard.writeText(slug);
+          setNotice(translate('boardCopied'));
+        } catch {
+          setNotice(slug);
+        }
+      };
+
+      const keyAt = (key) => {
+        const [y, m, d] = String(key).split('-').map(Number);
+        const at = new Date(y, m - 1, d);
+        return Number.isNaN(at.getTime()) ? undefined : at.getTime();
+      };
+      const dates = milestones.map((m) => m.date).filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(String(key)));
+      if (dueDay) dates.push(dueDay);
+      dates.sort();
+      const t0 = dates.length ? keyAt(dates[0]) : undefined;
+      const t1 = dates.length ? keyAt(dates[dates.length - 1]) : undefined;
+      const pctOf = (key) => {
+        const at = keyAt(key);
+        if (!Number.isFinite(at) || !Number.isFinite(t0) || !Number.isFinite(t1)) return 50;
+        if (t1 === t0) return 50;
+        return Math.max(2, Math.min(98, ((at - t0) / (t1 - t0)) * 100));
+      };
+      const todayPct = (() => {
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        if (!Number.isFinite(t0) || !Number.isFinite(t1) || t1 === t0) return 50;
+        return Math.max(0, Math.min(100, ((now.getTime() - t0) / (t1 - t0)) * 100));
+      })();
+
+      if (loading) return h('div', { style: styles.shell, 'data-rails-panel': '' }, h('div', { style: styles.note }, translate('loading')));
+      if (!task) {
+        return h(
+          'div',
+          { style: styles.shell, 'data-rails-panel': '', 'data-rails-board': slug },
+          h('div', { style: styles.boardHead }, h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-rails-board-back': '' }, `‹ ${translate('editorBack')}`)),
+          h('div', { style: styles.editorError }, error || translate('editorLoadFailed')),
+        );
+      }
+
+      return h(
+        'div',
+        { style: styles.shell, 'data-rails-panel': '', 'data-rails-board': slug },
+        h(
+          'div',
+          { style: styles.boardHead },
+          h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-rails-board-back': '' }, `‹ ${translate('editorBack')}`),
+          h('span', { style: styles.boardTitle, title: meta.description || meta.title }, meta.description || meta.title || slug),
+          h('span', { style: styles.boardStatus }, translate(meta.status ?? 'todo')),
+          h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' }, 'data-rails-board-edit': '', onClick: () => { if (typeof onEdit === 'function') onEdit(slug); } }, translate('boardEdit')),
+        ),
+        notice ? h('div', { style: styles.editorNotice, 'data-rails-board-notice': '' }, notice) : null,
+        error ? h('div', { style: styles.editorError, 'data-rails-board-error': '' }, error) : null,
+        h(
+          'div',
+          { style: styles.editorBody },
+          h(
+            'div',
+            { style: styles.boardMeta },
+            h('span', { style: styles.slug }, slug),
+            meta.line ? h('span', null, `${meta.line} · ${translate('rail')}`) : null,
+            dueDay ? h('span', null, `${translate('editorDeadline')} ${dueDay}${dueTime ? ` ${dueTime}` : ''}`) : null,
+            typeof days === 'number' ? h('span', { style: { color: days < 0 ? 'var(--dsw-alias-state-error-primary)' : 'inherit' } }, days < 0 ? translate('boardOverdue').replace('{n}', String(-days)) : translate('boardDaysLeft').replace('{n}', String(days))) : null,
+            task.derived?.priority ? h('span', null, task.derived.priority) : null,
+            Array.isArray(meta.goals) && meta.goals.length ? h('span', null, `goals: ${meta.goals.join(', ')}`) : null,
+            meta.judge ? h('span', null, `${translate('editorJudge')}: ${meta.judge}`) : null,
+          ),
+          h(
+            'div',
+            { style: styles.boardActions },
+            h(
+              'select',
+              {
+                style: { ...styles.input, width: 'auto', fontSize: '11px', padding: '3px 6px' },
+                value: meta.status ?? 'todo',
+                disabled: saving === true,
+                'data-rails-board-status': '',
+                onChange: (event) => save({ status: event.target.value }),
+              },
+              ORDER.map((state) => h('option', { key: state, value: state }, translate(state))),
+            ),
+            h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-rails-board-copy': '', onClick: copySlug }, translate('boardCopySlug')),
+            typeof meta.sourceSession === 'string' && meta.sourceSession
+              ? h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-rails-board-source': '', onClick: () => { if (typeof onOpenSource === 'function') onOpenSource(meta.sourceSession); } }, translate('boardSource'))
+              : null,
+          ),
+          h(
+            'div',
+            { style: styles.editorSection, 'data-rails-board-timeline': '' },
+            h('div', { style: styles.editorSectionTitle }, h('span', null, translate('boardTimeline')), h('span', { style: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)' } }, `${milestones.filter((m) => m.done).length}/${milestones.length}`)),
+            dates.length === 0
+              ? h('div', { style: styles.settingsHint }, translate('boardNoMilestones'))
+              : h(
                   'div',
-                  { style: styles.field },
-                  h('span', { style: styles.fieldLabel }, translate('profileGoals')),
-                  goals.length
-                    ? h(
-                        'div',
-                        { style: styles.goalHead },
-                        h('span', null, translate('profileGoalId')),
-                        h('span', null, translate('profileGoalTitle')),
-                        h('span', null, translate('profileGoalWeight')),
-                        h('span', null, translate('profileGoalHorizon')),
-                        h('span'),
-                      )
-                    : null,
-                  goals.map((goal, index) =>
-                    h(
-                      'div',
-                      { key: index, style: styles.goalRow, 'data-rails-profile-goal': String(index) },
-                      h('input', { style: styles.input, value: goal.id ?? '', placeholder: 'g-career', 'data-rails-goal-id': String(index), onChange: (event) => updateGoal(index, { id: event.target.value }) }),
-                      h('input', { style: styles.input, value: goal.title ?? '', 'data-rails-goal-title': String(index), onChange: (event) => updateGoal(index, { title: event.target.value }) }),
-                      h('input', { style: styles.input, type: 'number', min: 0, max: 100, value: goal.weight ?? 50, 'data-rails-goal-weight': String(index), onChange: (event) => updateGoal(index, { weight: event.target.value }) }),
-                      h('input', { style: styles.input, value: goal.horizon ?? '', placeholder: '6 months', 'data-rails-goal-horizon': String(index), onChange: (event) => updateGoal(index, { horizon: event.target.value }) }),
-                      h('button', { type: 'button', style: styles.danger, title: translate('profileRemove'), 'data-rails-goal-remove': String(index), onClick: () => removeGoal(index) }, '×'),
-                    ),
+                  { style: styles.boardMiniTrack },
+                  h('div', { style: { position: 'absolute', left: `${pctOf(dates[0])}%`, right: `${100 - pctOf(dates[dates.length - 1])}%`, top: '11px', height: '2px', background: 'var(--dsw-alias-border-l2)' } }),
+                  h('div', { style: { position: 'absolute', top: 0, bottom: 0, left: `${todayPct}%`, borderLeft: '1px dashed var(--dsw-alias-state-business-primary)', opacity: 0.5 } }),
+                  milestones.map((m, index) =>
+                    /^\d{4}-\d{2}-\d{2}$/.test(String(m.date))
+                      ? h('span', {
+                          key: `bm-${index}`,
+                          style: { position: 'absolute', top: '7px', left: `${pctOf(m.date)}%`, width: '10px', height: '10px', marginLeft: '-5px', borderRadius: '50%', boxSizing: 'border-box', border: '1px solid var(--dsw-alias-state-business-primary)', background: m.done ? 'var(--dsw-alias-state-done-primary)' : 'var(--dsw-alias-bg-layer-1)', zIndex: 2 },
+                          title: `${m.date} ${m.title}`,
+                        })
+                      : null,
                   ),
-                  h('button', { type: 'button', style: { ...styles.secondary, alignSelf: 'flex-start' }, 'data-rails-goal-add': '', onClick: addGoal }, translate('profileAddGoal')),
+                  dueDay ? h('span', { style: { position: 'absolute', top: '3px', left: `${pctOf(dueDay)}%`, width: '2px', height: '18px', marginLeft: '-1px', background: 'var(--dsw-alias-state-error-primary)' }, title: `${translate('editorDeadline')} ${dueDay}` }) : null,
                 ),
-                h(
-                  'div',
-                  { style: styles.field },
-                  h('span', { style: styles.fieldLabel }, translate('profileScoring')),
+          ),
+          h(
+            'div',
+            { style: styles.editorSection },
+            h('div', { style: styles.editorSectionTitle }, h('span', null, translate('editorMilestones'))),
+            milestones.length === 0
+              ? h('div', { style: styles.settingsHint }, translate('boardNoMilestones'))
+              : milestones.map((m, index) =>
+                  h(
+                    'label',
+                    { key: `bms-${index}`, style: styles.editorRow },
+                    h('input', { type: 'checkbox', style: styles.editorCheck, checked: m.done === true, disabled: saving === true, onChange: () => toggleMilestone(index), 'data-rails-board-milestone': index }),
+                    h('span', { style: styles.editorDate, fontSize: '11px', padding: '2px 4px' }, m.date),
+                    h('span', { style: { flex: '1 1 auto', minWidth: 0, fontSize: '11px' } }, m.title),
+                  ),
+                ),
+          ),
+          h(
+            'div',
+            { style: styles.editorSection, 'data-rails-board-resources': '' },
+            h('div', { style: styles.editorSectionTitle }, h('span', null, translate('boardResources')), h('span', { style: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)' } }, String(resources.length))),
+            resources.length === 0
+              ? h('div', { style: styles.settingsHint }, translate('boardNoResources'))
+              : resources.map((item, index) =>
                   h(
                     'div',
-                    { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' } },
-                    [
-                      ['goalFactor', 'scoreGoalFactor'],
-                      ['leverageMax', 'scoreLeverageMax'],
-                      ['unlinked', 'scoreUnlinked'],
-                      ['urgentAt', 'scoreUrgentAt'],
-                      ['importantAt', 'scoreImportantAt'],
-                      ['focusHoursPerDay', 'scoreFocusHours'],
-                    ].map(([key, label]) =>
-                      h(
-                        'label',
-                        { key, style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
-                        h('span', { style: styles.fieldLabel }, translate(label)),
-                        h('input', {
-                          style: styles.input,
-                          type: 'number',
-                          step: '0.05',
-                          value: scoring[key] ?? '',
-                          'data-rails-score': key,
-                          onChange: (event) => setScoring((rows) => ({ ...rows, [key]: event.target.value })),
-                        }),
-                      ),
-                    ),
+                    { key: `br-${index}`, style: styles.boardResRow },
+                    h('span', { style: styles.boardResKind }, item.kind),
+                    item.kind === 'link'
+                      ? h('a', { href: item.target, target: '_blank', rel: 'noreferrer', style: styles.boardResTarget, title: item.target }, item.title || item.target)
+                      : h('span', { style: { ...styles.boardResTarget, color: 'inherit' }, title: item.target }, item.title && item.title !== item.target ? `${item.title} · ${item.target}` : item.target),
+                    item.kind === 'session' && typeof onOpenSource === 'function'
+                      ? h('button', { type: 'button', style: styles.sourceButton, onClick: () => onOpenSource(item.target) }, translate('source'))
+                      : null,
+                    h('button', { type: 'button', style: styles.danger, title: translate('editorRemove'), disabled: saving === true, onClick: () => removeResource(index) }, '×'),
                   ),
                 ),
+            h(
+              'div',
+              { style: { ...styles.editorRow, marginTop: '4px' } },
+              h(
+                'select',
+                { style: { ...styles.input, width: '72px', fontSize: '11px', padding: '3px 4px', flexShrink: 0 }, value: draft.kind, 'data-rails-resource-kind': '', onChange: (event) => setDraft((rows) => ({ ...rows, kind: event.target.value })) },
+                h('option', { value: 'link' }, translate('boardAddLink')),
+                h('option', { value: 'file' }, translate('boardAddFile')),
+                h('option', { value: 'session' }, translate('boardAddSession')),
+              ),
+              h('input', { style: { ...styles.input, flex: '1 1 auto', minWidth: 0, fontSize: '11px' }, placeholder: translate('boardResourceTarget'), value: draft.target, 'data-rails-resource-target': '', onChange: (event) => setDraft((rows) => ({ ...rows, target: event.target.value })) }),
+              h('input', { style: { ...styles.input, width: '96px', fontSize: '11px', flexShrink: 0 }, placeholder: translate('boardResourceTitle'), value: draft.title, 'data-rails-resource-title': '', onChange: (event) => setDraft((rows) => ({ ...rows, title: event.target.value })) }),
+              h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 8px' }, disabled: saving === true, 'data-rails-resource-add': '', onClick: addResource }, '+'),
+            ),
+          ),
+          h(
+            'div',
+            { style: styles.editorSection },
+            h('div', { style: styles.editorSectionTitle }, h('span', null, translate('boardProgress'))),
+            h('pre', { style: styles.editorProgress, 'data-rails-board-progress': '' }, sections.progress || '—'),
+          ),
+        ),
+      );
+    }
+
+    // Timeline: every long task becomes one horizontal track from its first node
+    // to its deadline. This is where "select a task and see its milestones as a
+    // line across time" lives; the month grid only carries small markers.
+    function TimelineView({ tasks, onOpenTask, wide }) {
+      const rows = React.useMemo(
+        () =>
+          tasks
+            .map((task) => {
+              const milestones = (Array.isArray(task.milestones) ? task.milestones.slice() : [])
+                .filter((m) => /^\d{4}-\d{2}-\d{2}$/.test(String(m?.date ?? '')))
+                .sort((a, b) => a.date.localeCompare(b.date));
+              const dates = milestones.map((m) => m.date);
+              const due = taskDueDate(task);
+              if (/^\d{4}-\d{2}-\d{2}$/.test(String(due ?? ''))) dates.push(due);
+              if (!dates.length) return null;
+              dates.sort();
+              return { task, milestones, start: dates[0], end: dates[dates.length - 1] };
+            })
+            .filter(Boolean)
+            .sort((a, b) => a.start.localeCompare(b.start) || String(a.task.slug).localeCompare(String(b.task.slug))),
+        [tasks],
+      );
+
+      const keyAt = (key) => {
+        const [y, m, d] = String(key).split('-').map(Number);
+        const at = new Date(y, m - 1, d);
+        return Number.isNaN(at.getTime()) ? undefined : at.getTime();
+      };
+      const DAY = 86400000;
+      const bounds = React.useMemo(() => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        let min = today.getTime();
+        let max = today.getTime();
+        for (const row of rows) {
+          for (const key of [row.start, row.end]) {
+            const at = keyAt(key);
+            if (!Number.isFinite(at)) continue;
+            if (at < min) min = at;
+            if (at > max) max = at;
+          }
+        }
+        min -= 5 * DAY;
+        max += 5 * DAY;
+        if (max - min < 28 * DAY) max = min + 28 * DAY;
+        return { from: min, to: max };
+      }, [rows]);
+
+      const pct = (key) => {
+        const at = keyAt(key);
+        if (!Number.isFinite(at)) return 0;
+        const value = ((at - bounds.from) / (bounds.to - bounds.from)) * 100;
+        return Math.max(0, Math.min(100, value));
+      };
+      const todayPct = (() => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return Math.max(0, Math.min(100, ((today.getTime() - bounds.from) / (bounds.to - bounds.from)) * 100));
+      })();
+      const keyText = (ms) => {
+        const at = new Date(ms);
+        return `${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+      };
+
+      if (!rows.length) {
+        return h('div', { style: styles.timelineWrap, 'data-rails-timeline': '' }, h('div', { style: styles.timelineEmpty, 'data-rails-timeline-empty': '' }, translate('timelineEmpty')));
+      }
+
+      // Calendar mode gets a real ruler across the top and a horizontally
+      // scrollable canvas, so a half-year of milestones stays legible instead
+      // of being squeezed into one panel width.
+      const ticks = React.useMemo(() => {
+        const out = [];
+        const at = new Date(bounds.from);
+        at.setDate(1);
+        at.setHours(0, 0, 0, 0);
+        while (at.getTime() <= bounds.to) {
+          out.push({ key: `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-01`, label: `${at.getMonth() + 1}月` });
+          at.setMonth(at.getMonth() + 1);
+        }
+        return out;
+      }, [bounds]);
+
+      const canvas = h(
+        'div',
+        { style: styles.timelineCanvas },
+        h('div', { style: { ...styles.timelineToday, left: `${todayPct}%` }, 'data-rails-timeline-today': '' }),
+        rows.map(({ task, milestones, start }) =>
+            h(
+              'div',
+              {
+                key: task.slug,
+                style: styles.timelineRow,
+                role: 'button',
+                tabIndex: 0,
+                'data-rails-timeline-row': task.slug,
+                onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
+                onKeyDown: (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    if (typeof onOpenTask === 'function') onOpenTask(task.slug);
+                  }
+                },
+              },
+              h(
+                'div',
+                { style: styles.timelineRowHead },
+                h('span', { style: { ...styles.dot, background: RAIL_TONE[task.line] ?? TONE.todo } }),
+                h('span', { style: styles.timelineRowTitle, title: task.description }, task.description || task.slug),
                 h(
-                  'label',
-                  { style: styles.field },
-                  h('span', { style: styles.fieldLabel }, translate('profileCreed')),
-                  h('textarea', {
-                    style: { ...styles.input, minHeight: '90px', resize: 'vertical' },
-                    value: creed,
-                    'data-rails-profile-creed': '',
-                    onChange: (event) => setCreed(event.target.value),
-                  }),
-                ),
-                h(
-                  'div',
-                  { style: styles.sheetActions },
-                  h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('profileCancel')),
-                  h('button', { type: 'button', style: { ...styles.primary, opacity: saving ? 0.6 : 1 }, disabled: saving, 'data-rails-profile-save': '', onClick: save }, saving ? translate('profileSaving') : translate('profileSave')),
+                  'span',
+                  { style: styles.timelineCount },
+                  task.milestoneTotal
+                    ? translate('milestoneCount').replace('{done}', String(task.milestoneDone ?? 0)).replace('{total}', String(task.milestoneTotal))
+                    : '',
                 ),
               ),
+              h(
+                'div',
+                { style: styles.timelineTrack },
+                h('div', { style: { ...styles.timelineLine, left: `${pct(start)}%`, width: `${Math.max(0, pct(taskDueDate(task) ?? start) - pct(start))}%` } }),
+                milestones.map((m, index) => {
+                  const days = daysFromToday(m.date);
+                  const late = m.done !== true && typeof days === 'number' && days < 0;
+                  return h('span', {
+                    key: `${m.date}-${index}`,
+                    style: { ...styles.timelineNode, left: `${pct(m.date)}%`, ...(m.done === true ? styles.timelineNodeDone : null), ...(late ? styles.timelineNodeOverdue : null) },
+                    title: `${m.date} ${m.title}`,
+                  });
+                }),
+                /^\d{4}-\d{2}-\d{2}$/.test(String(taskDueDate(task) ?? ''))
+                  ? h('span', { style: { ...styles.timelineDeadline, left: `${pct(taskDueDate(task))}%` }, title: `${translate('editorDeadline')} ${taskDeadlineText(task)}` })
+                  : null,
+              ),
+            ),
+          ),
+      );
+
+      const ruler = h(
+        'div',
+        { style: styles.timelineRuler, 'data-rails-timeline-ruler': '' },
+        h(
+          'div',
+          { style: { position: 'relative', flex: '1 1 auto', height: '14px' } },
+          ticks.map((tick) =>
+            h(
+              'span',
+              { key: tick.key, style: { position: 'absolute', left: `${pct(tick.key)}%`, transform: 'translateX(-50%)', fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', whiteSpace: 'nowrap' } },
+              tick.label,
+            ),
+          ),
         ),
+      );
+
+      if (wide === true) {
+        return h(
+          'div',
+          { style: styles.timelineWide, 'data-rails-timeline': '' },
+          h('div', { style: styles.timelineHint }, translate('timelineHint')),
+          h('div', { style: styles.timelineRulerRow }, h('span', { style: { width: '150px', flexShrink: 0 } }), ruler),
+          h('div', { style: styles.timelineScroller }, h('div', { style: styles.timelineWideInner }, canvas)),
+        );
+      }
+
+      return h(
+        'div',
+        { style: styles.timelineWrap, 'data-rails-timeline': '' },
+        h('div', { style: styles.timelineHint }, translate('timelineHint')),
+        h('div', { style: styles.timelineScale }, h('span', null, keyText(bounds.from)), h('span', null, translate('timelineToday')), h('span', null, keyText(bounds.to))),
+        h('div', { style: styles.timelineRulerRow }, h('span', { style: { width: '150px', flexShrink: 0 } }), ruler),
+        canvas,
       );
     }
 
@@ -2211,6 +3679,7 @@ window.__ModuleLoader__.load({
       const [collapsed, setCollapsed] = React.useState({});
       const [actionError, setActionError] = React.useState(null);
       const [view, setView] = React.useState('calendar');
+      const [calMode, setCalMode] = React.useState('month');
       const [selectedDay, setSelectedDay] = React.useState(() => {
         const now = new Date();
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -2218,6 +3687,8 @@ window.__ModuleLoader__.load({
       const [range, setRange] = React.useState(null);
       const [detailDay, setDetailDay] = React.useState(null);
       const [settingsOpen, setSettingsOpen] = React.useState(false);
+      const [boardSlug, setBoardSlug] = React.useState(null);
+      const [editorSlug, setEditorSlug] = React.useState(null);
       const bodyRef = React.useRef(null);
       const headerRefs = React.useRef({});
       const sessionId = typeof props?.sessionId === 'string' ? props.sessionId : undefined;
@@ -2254,6 +3725,13 @@ window.__ModuleLoader__.load({
         setView('calendar');
       }, []);
 
+      // Opening a task shows its board first: what it links to, its timeline,
+      // its milestones and its history. Editing is one action in the board
+      // header, not the only thing a task can do.
+      const openTask = React.useCallback((slug) => {
+        setBoardSlug(typeof slug === 'string' && slug ? slug : '');
+      }, []);
+
       const shiftWeek = React.useCallback(
         (delta) => {
           const at = new Date(`${selectedDay}T00:00:00`);
@@ -2268,7 +3746,7 @@ window.__ModuleLoader__.load({
         const from = range?.from ?? selectedDay;
         const to = range?.to ?? selectedDay;
         return tasks.filter((task) => {
-          const key = task.deadline;
+          const key = taskDueDate(task);
           if (typeof key !== 'string' || key.length !== 10) return false;
           return key >= from && key <= to;
         });
@@ -2283,6 +3761,28 @@ window.__ModuleLoader__.load({
           return key >= from && key <= to;
         });
       }, [materials, range, selectedDay]);
+
+      const calendarCourses = React.useMemo(() => {
+        const from = range?.from ?? selectedDay;
+        const to = range?.to ?? selectedDay;
+        const days = Array.isArray(timetable?.days) ? timetable.days : [];
+        const out = [];
+        for (const day of days) {
+          if (typeof day?.date !== 'string' || day.date < from || day.date > to) continue;
+          for (const item of day.items ?? []) out.push({ ...item, date: day.date });
+        }
+        return out;
+      }, [timetable, range, selectedDay]);
+
+      const coursesOn = React.useCallback((key) => {
+        const days = Array.isArray(timetable?.days) ? timetable.days : [];
+        const out = [];
+        for (const day of days) {
+          if (day?.date !== key) continue;
+          for (const item of day.items ?? []) out.push({ ...item, date: key });
+        }
+        return out;
+      }, [timetable]);
 
       const openSource = React.useCallback(async (sourceSession) => {
         setActionError(null);
@@ -2355,12 +3855,51 @@ window.__ModuleLoader__.load({
         return null;
       }, [state, data, tasks.length, materials.length]);
 
+      // Settings replaces the whole panel surface rather than floating over it:
+      // the gear swaps the panel body for the settings page and the back control
+      // returns to the view that was open.
+      if (editorSlug !== null) {
+        return h(
+          'div',
+          { style: styles.shell, 'data-rails-panel': '' },
+          h(TaskEditorView, {
+            slug: editorSlug,
+            onClose: () => setEditorSlug(null),
+            onSaved: () => { if (typeof refresh === 'function') refresh(); },
+          }),
+        );
+      }
+
+      if (boardSlug !== null) {
+        return h(
+          'div',
+          { style: styles.shell, 'data-rails-panel': '' },
+          h(TaskBoardView, {
+            slug: boardSlug,
+            onClose: () => setBoardSlug(null),
+            onEdit: (slug) => setEditorSlug(slug),
+            onSaved: () => { if (typeof refresh === 'function') refresh(); },
+            onOpenSource: openSource,
+          }),
+        );
+      }
+
+      if (settingsOpen === true) {
+        return h(
+          'div',
+          { style: styles.shell, 'data-rails-panel': '' },
+          h(SettingsView, {
+            root: data?.root ?? '',
+            onClose: () => setSettingsOpen(false),
+            onSaved: () => { if (typeof refresh === 'function') refresh(); },
+            onRefresh: () => { if (typeof refresh === 'function') refresh(); },
+          }),
+        );
+      }
+
       return h(
         'div',
         { style: styles.shell, 'data-rails-panel': '' },
-        settingsOpen
-          ? h(SettingsView, { onClose: () => setSettingsOpen(false), onSaved: () => { if (typeof refresh === 'function') refresh(); } })
-          : null,
         view === 'calendar' || data?.kind !== 'ready'
           ? null
           : h(
@@ -2377,9 +3916,12 @@ window.__ModuleLoader__.load({
                       style: {
                         ...styles.chip,
                         color: TONE[status] ?? TONE.todo,
+                        background: 'var(--dsw-alias-interactive-bg-hover)',
                         cursor: 'pointer',
                         font: 'inherit',
-                        fontSize: '12px',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        padding: '2px 8px',
                       },
                       title: `${translate('jumpTo')} ${translate(status)}`,
                       'aria-label': `${translate('jumpTo')} ${translate(status)}`,
@@ -2416,18 +3958,6 @@ window.__ModuleLoader__.load({
                 {
                   type: 'button',
                   role: 'tab',
-                  'aria-selected': view === 'week' ? 'true' : 'false',
-                  'data-rails-tab': 'week',
-                  style: { ...styles.tab, ...(view === 'week' ? styles.tabActive : null) },
-                  onClick: () => setView('week'),
-                },
-                translate('tabWeek'),
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  role: 'tab',
                   'aria-selected': view === 'board' ? 'true' : 'false',
                   'data-rails-tab': 'board',
                   style: { ...styles.tab, ...(view === 'board' ? styles.tabActive : null) },
@@ -2451,18 +3981,55 @@ window.__ModuleLoader__.load({
                 'button',
                 {
                   type: 'button',
-                  style: { ...styles.tab, marginLeft: 'auto' },
+                  style: styles.iconButton,
+                  'data-rails-task-new': '',
+                  title: translate('newTask'),
+                  'aria-label': translate('newTask'),
+                  onClick: () => setEditorSlug(''),
+                },
+                h('span', { style: { fontSize: '15px', lineHeight: 1, marginTop: '-2px' } }, '+'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  style: styles.iconButton,
                   'data-rails-settings-open': '',
-                  title: translate('profileTitle'),
+                  title: translate('settingsTitle'),
+                  'aria-label': translate('settingsTitle'),
                   onClick: () => setSettingsOpen(true),
                 },
-                `⚙ ${translate('settings')}`,
+                h(GearIcon, { size: 14 }),
               ),
             ),
         data === null || data.kind !== 'ready' || view !== 'calendar'
           ? null
+          : h(
+              'div',
+              { style: styles.calModeRow, 'data-rails-calendar-modes': '' },
+              h(
+                'div',
+                { style: styles.calMode, role: 'group', 'aria-label': translate('calendar') },
+                ['month', 'week', 'timeline'].map((mode) =>
+                  h(
+                    'button',
+                    {
+                      key: mode,
+                      type: 'button',
+                      'data-rails-calendar-mode': mode,
+                      'aria-pressed': calMode === mode ? 'true' : 'false',
+                      style: { ...styles.calModeBtn, ...(calMode === mode ? styles.calModeBtnActive : null) },
+                      onClick: () => setCalMode(mode),
+                    },
+                    translate(mode === 'month' ? 'calMonth' : mode === 'week' ? 'calWeek' : 'calTimeline'),
+                  ),
+                ),
+              ),
+            ),
+        data === null || data.kind !== 'ready' || view !== 'calendar' || calMode !== 'month'
+          ? null
           : h(Calendar, { tasks, materials, timetable, onDayClick: pickDay, onDayOpen: openDay, range, selectedDay }),
-        data === null || data.kind !== 'ready' || view !== 'calendar'
+        data === null || data.kind !== 'ready' || view !== 'calendar' || calMode !== 'month'
           ? null
           : h(
               'div',
@@ -2496,15 +4063,19 @@ window.__ModuleLoader__.load({
               note,
             )
           : view === 'matrix'
-            ? h(MatrixView, { tasks, onAccept: accept, pending, scoring: data?.scoring })
-            : view === 'week'
-              ? h(WeekView, { anchor: selectedDay, timetable, tasks, onDayClick: pickDay, onShiftWeek: shiftWeek })
-              : view === 'calendar'
-                ? h(DateDetails, {
+            ? h(MatrixView, { tasks, onAccept: accept, pending, scoring: data?.scoring, onOpenTask: openTask, onSaved: () => { if (typeof refresh === 'function') refresh(); } })
+            : view === 'calendar'
+              ? calMode === 'week'
+                ? h(WeekView, { anchor: selectedDay, timetable, tasks, onDayClick: pickDay, onShiftWeek: shiftWeek })
+                : calMode === 'timeline'
+                  ? h(TimelineView, { tasks, onOpenTask: openTask, wide: true })
+                  : h(DateDetails, {
                       tasks: calendarTasks,
                       materials: calendarMaterials,
+                      courses: calendarCourses,
                       singleDay: range === null,
                       onOpenSource: openSource,
+                      onOpenTask: openTask,
                     })
                   : view === 'day'
                     ? h(
@@ -2518,10 +4089,12 @@ window.__ModuleLoader__.load({
                           h('span', { style: styles.agendaRel }, relativeDayLabel(detailDay ?? selectedDay)),
                         ),
                         h(DateDetails, {
-                          tasks: tasks.filter((task) => task.deadline === (detailDay ?? selectedDay)),
+                          tasks: tasks.filter((task) => taskDueDate(task) === (detailDay ?? selectedDay)),
                           materials: materials.filter((material) => material.date === (detailDay ?? selectedDay)),
+                          courses: coursesOn(detailDay ?? selectedDay),
                           singleDay: true,
                           onOpenSource: openSource,
+                          onOpenTask: openTask,
                         }),
                       )
                     : h(
@@ -2536,6 +4109,7 @@ window.__ModuleLoader__.load({
                             pending,
                             collapsed: collapsed[status] === true,
                             onToggle: toggleSection,
+                            onOpenTask: openTask,
                             headerRef: (node) => {
                               headerRefs.current[status] = node;
                             },
@@ -2766,6 +4340,21 @@ window.__ModuleLoader__.load({
               key: TYPE_ID,
             },
             Panel,
+          ),
+        );
+
+        // Appears as a section in DSH's Settings dialog. `ctx.slots.inject`
+        // only runs while the settings shell declares the slot, so a deployment
+        // without that shell stays untouched.
+        ctx.slots.inject('settings.section', () =>
+          ctx.slots.register(
+            {
+              name: 'settings.section',
+              id: 'dsh-rails',
+              order: 40,
+              label: () => translate('settingsTitle'),
+            },
+            RailsSettingsSection,
           ),
         );
       },

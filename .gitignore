@@ -13,3 +13,5 @@ tmp-sched/
 # local scratch / previews
 .tmp-*
 docs/week-preview.*
+# local browser debug harness
+debug/

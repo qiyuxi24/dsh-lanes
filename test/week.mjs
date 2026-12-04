@@ -243,14 +243,19 @@ await new Promise((resolveTick) => setTimeout(resolveTick, 0));
 tree = render(sidebar.component, { sessionId: 'session-week' });
 settle();
 
-find(tree, (node) => node.props?.['data-rails-tab'] === 'week').props.onClick();
+find(tree, (node) => node.props?.['data-rails-tab'] === 'calendar').props.onClick();
+settle();
+dirty = false;
+tree = render(sidebar.component, { sessionId: 'session-week' });
+settle();
+find(tree, (node) => node.props?.['data-rails-calendar-mode'] === 'week').props.onClick();
 settle();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-week' });
 settle();
 
 // --- the grid -------------------------------------------------------------
-assert.ok(find(tree, (node) => node.props?.['data-rails-week'] !== undefined), 'the week tab did not render the timetable grid');
+assert.ok(find(tree, (node) => node.props?.['data-rails-week'] !== undefined), 'the week mode did not render the timetable grid');
 const columns = findAll(tree, (node) => node.props?.['data-rails-week-col'] !== undefined);
 assert.equal(columns.length, 7, `the timetable needs seven day columns, got ${columns.length}`);
 assert.deepEqual(columns.map((column) => column.props['data-rails-week-col']), [MON, TUE, WED, THU, day(4), day(5), day(6)]);

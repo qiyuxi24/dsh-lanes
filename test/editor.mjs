@@ -1,0 +1,340 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
+
+// Headless check for the two surfaces added on top of the month grid: the task
+// editor (reads /rails/task, writes /rails/task and /rails/task-create) and the
+// timeline view (one track per long task, milestones as nodes). The React shim
+// re-renders on setState so a click can be followed by another click.
+const root = dirname(fileURLToPath(import.meta.url));
+const source = readFileSync(resolve(root, '../client.js'), 'utf8');
+
+const pad = (n) => String(n).padStart(2, '0');
+const keyOf = (at) => `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
+const today = new Date();
+const DAY_A = keyOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2));
+const DAY_B = keyOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 9));
+
+const slotEntries = [];
+const tabTypes = [];
+const dictionaries = new Map();
+const posts = [];
+
+let hookStore = new WeakMap();
+let renderingType = null;
+let cursor = 0;
+let dirty = false;
+const pendingEffects = [];
+
+function render(component, props) {
+  const savedType = renderingType;
+  const savedCursor = cursor;
+  renderingType = component;
+  cursor = 0;
+  try {
+    return component(props);
+  } finally {
+    renderingType = savedType;
+    cursor = savedCursor;
+  }
+}
+
+const React = {
+  createElement(type, props, ...children) {
+    return { type, props: props ?? {}, children };
+  },
+  useState(initial) {
+    const store = hookStore.get(renderingType) ?? [];
+    const index = cursor++;
+    if (!(index in store)) {
+      store[index] = { value: typeof initial === 'function' ? initial() : initial };
+      hookStore.set(renderingType, store);
+    } else if (store[index].next !== undefined) {
+      store[index].value = store[index].next;
+      delete store[index].next;
+    }
+    const slot = store[index];
+    const setter = (next) => {
+      slot.next = typeof next === 'function' ? next(slot.value) : next;
+      dirty = true;
+    };
+    return [slot.value, setter];
+  },
+  useEffect(effect) {
+    pendingEffects.push(effect);
+    return undefined;
+  },
+  useCallback(callback) {
+    return callback;
+  },
+  useMemo(factory) {
+    return factory();
+  },
+  useRef(initial) {
+    const store = hookStore.get(renderingType) ?? [];
+    const index = cursor++;
+    if (!(index in store)) store[index] = { value: { current: initial } };
+    return store[index].value;
+  },
+};
+
+const locale = {
+  register(namespace, id, dictionary) {
+    dictionaries.set(`${namespace}:${id}`, dictionary);
+    return () => dictionaries.delete(`${namespace}:${id}`);
+  },
+  bind(namespace) {
+    return (key) => dictionaries.get(`${namespace}:en`)?.[key] ?? key;
+  },
+  getSnapshot() {
+    return { active: 'en', revision: 0 };
+  },
+  subscribe() {
+    return () => {};
+  },
+};
+
+const milestones = [
+  { date: DAY_A, title: 'Lab 8 pre-work', done: false },
+  { date: DAY_B, title: 'Lab 9 pre-work', done: true },
+];
+
+const projection = {
+  kind: 'ready',
+  root: '/repo',
+  counts: { todo: 1, doing: 1 },
+  tasks: [
+    {
+      slug: 'lab',
+      description: 'Physics lab report',
+      status: 'todo',
+      line: 'A',
+      deadline: DAY_B,
+      daysLeft: 9,
+      milestoneTotal: 2,
+      milestoneDone: 1,
+      milestones,
+      nextMilestone: milestones[1],
+    },
+    { slug: 'plain', description: 'Plain chore', status: 'doing', line: 'B', deadline: DAY_A, daysLeft: 2 },
+    { slug: 'undated', description: 'No date no node', status: 'todo' },
+  ],
+  materials: [],
+};
+
+const detail = {
+  ok: true,
+  kind: 'task',
+  slug: 'lab',
+  root: '/repo',
+  meta: {
+    slug: 'lab',
+    title: 'Physics lab report',
+    description: 'Physics lab report',
+    status: 'todo',
+    line: 'A',
+    deadline: DAY_B,
+    judge: 'Teacher',
+    goals: ['g-degree'],
+    files: ['reports/lab.md'],
+    urgency: 40,
+  },
+  derived: { priority: 'P2', daysLeft: 9, staleDays: 0 },
+  sections: {
+    goal: 'Hand in all 16 lab reports',
+    subtasks: [
+      { done: true, text: 'Resubmit lab 7' },
+      { done: false, text: 'Write lab 8' },
+    ],
+    acceptance: '- every report on time',
+    progress: '2026-12-01 wrote lab 7',
+    blocker: '',
+    files: '',
+    milestones,
+  },
+};
+
+const fetch = async (url, init = {}) => {
+  if (init.method === 'POST') {
+    posts.push({ url, body: JSON.parse(init.body) });
+    return {
+      ok: true,
+      json: async () => ({
+        ok: true,
+        kind: url === '/rails/task-create' ? 'created' : 'saved',
+        task: { meta: { status: 'todo' }, derived: {}, sections: { milestones } },
+      }),
+    };
+  }
+  if (String(url).startsWith('/rails/task')) return { ok: true, json: async () => detail };
+  return { ok: true, json: async () => projection };
+};
+
+let moduleDefinition;
+runInNewContext(source, {
+  window: {
+    __ModuleLoader__: { load(definition) { moduleDefinition = definition; } },
+    localStorage: { getItem: () => null, setItem() {} },
+    innerWidth: 1280,
+    innerHeight: 800,
+    addEventListener() {},
+    removeEventListener() {},
+  },
+  document: { documentElement: { lang: 'en' }, visibilityState: 'visible' },
+  fetch,
+  setInterval: () => 1,
+  clearInterval() {},
+  AbortController,
+  URLSearchParams,
+});
+
+assert.ok(moduleDefinition, 'client module did not register');
+const plugin = moduleDefinition.factory((name) => (name === 'react' ? React : undefined));
+plugin.apply({
+  inject(_names, callback) {
+    return callback({
+      get: (name) => ({ locale, sessions: { open: async () => {} }, sidebarRightTabs: { register: (d) => (tabTypes.push(d), () => {}) } })[name],
+      effect: (effect) => effect(),
+    });
+  },
+  slots: {
+    inject(_name, callback) {
+      return callback();
+    },
+    register(options, component) {
+      slotEntries.push({ options, component });
+      return () => {};
+    },
+  },
+});
+
+const sidebar = slotEntries.find((entry) => entry.options.name === 'sidebar.right.pane.tab');
+assert.ok(sidebar, 'sidebar panel registration is missing');
+
+function flatten(node, out = []) {
+  if (Array.isArray(node)) {
+    node.forEach((child) => flatten(child, out));
+    return out;
+  }
+  if (node === null || node === undefined) return out;
+  if (typeof node !== 'object') {
+    out.push(String(node));
+    return out;
+  }
+  if (typeof node.type === 'function') return flatten(render(node.type, node.props), out);
+  return flatten(node.children, out);
+}
+
+function find(node, predicate) {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const hit = find(child, predicate);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  if (!node || typeof node !== 'object') return null;
+  if (predicate(node)) return node;
+  if (typeof node.type === 'function') return find(render(node.type, node.props), predicate);
+  return find(node.children, predicate);
+}
+
+function findAll(node, predicate, out = []) {
+  if (Array.isArray(node)) {
+    node.forEach((child) => findAll(child, predicate, out));
+    return out;
+  }
+  if (!node || typeof node !== 'object') return out;
+  if (predicate(node)) out.push(node);
+  if (typeof node.type === 'function') return findAll(render(node.type, node.props), predicate, out);
+  return findAll(node.children, predicate, out);
+}
+
+async function settle(renderOnce) {
+  let treeNext = renderOnce();
+  // Components below the panel are only reached when a traversal renders them,
+  // so walk the tree to queue their effects, drain, tick, and repeat.
+  for (let round = 0; round < 4; round += 1) {
+    flatten(treeNext);
+    for (const effect of pendingEffects.splice(0)) effect();
+    await new Promise((resolveTick) => setTimeout(resolveTick, 0));
+    treeNext = renderOnce();
+  }
+  return treeNext;
+}
+
+let tree = render(sidebar.component, { sessionId: 'session-editor' });
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+
+// --- timeline (a mode of the calendar, not its own tab) -------------------
+find(tree, (node) => node.props?.['data-rails-calendar-mode'] === 'timeline').props.onClick();
+tree = render(sidebar.component, { sessionId: 'session-editor' });
+const rows = findAll(tree, (node) => node.props?.['data-rails-timeline-row'] !== undefined);
+assert.deepEqual(rows.map((row) => row.props['data-rails-timeline-row']), ['lab', 'plain'], 'the timeline must draw one track per dated task and skip undated ones');
+const nodes = findAll(tree, (node) => node.props?.title?.includes('Lab 8 pre-work'));
+assert.equal(nodes.length, 1, 'a milestone must render as a node on the track');
+
+// Clicking a track opens that task's board, and the board's Edit action opens
+// the editor — a task is more than its edit form.
+rows[0].props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+let board = find(tree, (node) => node.props?.['data-rails-board'] !== undefined);
+assert.ok(board, 'clicking a timeline row must open the task board');
+assert.equal(board.props['data-rails-board'], 'lab');
+find(tree, (node) => node.props?.['data-rails-board-edit'] !== undefined).props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+let editor = find(tree, (node) => node.props?.['data-rails-editor'] !== undefined);
+assert.ok(editor, 'the board Edit action must open the task editor');
+assert.equal(editor.props['data-rails-editor'], 'lab');
+
+const milestoneDates = findAll(tree, (node) => node.props?.['data-rails-milestone-date'] !== undefined);
+assert.equal(milestoneDates.length, 2, 'the editor must show one row per milestone');
+const subtaskTexts = findAll(tree, (node) => node.props?.['data-rails-subtask-text'] !== undefined);
+assert.equal(subtaskTexts.length, 2, 'the editor must show the subtask checkboxes');
+assert.equal(flatten(find(tree, (node) => node.props?.['data-rails-progress'] !== undefined)).join(''), '2026-12-01 wrote lab 7', 'progress must be shown read-only');
+
+// Toggling a milestone and saving posts the whole list to the task route.
+find(tree, (node) => node.props?.['data-rails-milestone-done'] === 0).props.onChange({ target: { checked: true } });
+tree = render(sidebar.component, { sessionId: 'session-editor' });
+find(tree, (node) => node.props?.['data-rails-editor-save'] !== undefined).props.onClick();
+await new Promise((resolveTick) => setTimeout(resolveTick, 0));
+assert.equal(posts.length, 1, 'save must send exactly one request');
+assert.equal(posts[0].url, '/rails/task');
+assert.equal(posts[0].body.slug, 'lab');
+assert.equal(posts[0].body.milestones.length, 2);
+assert.equal(posts[0].body.milestones[0].done, true, 'the toggled milestone must be sent as done');
+assert.equal(posts[0].body.meta.judge, 'Teacher');
+assert.deepEqual(posts[0].body.meta.goals, ['g-degree']);
+
+// Back, then a new task goes to the create route with the typed slug.
+// A real unmount drops the editor state; the shim keeps every component's
+// slot store alive, so reset it to simulate closing the editor.
+hookStore = new WeakMap();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+assert.equal(findAll(tree, (node) => node.props?.['data-rails-tab'] !== undefined).length, 3, 'the back control must restore the view tabs');
+
+find(tree, (node) => node.props?.['data-rails-task-new'] !== undefined).props.onClick();
+tree = render(sidebar.component, { sessionId: 'session-editor' });
+editor = find(tree, (node) => node.props?.['data-rails-editor'] !== undefined);
+assert.equal(editor.props['data-rails-editor'], 'new');
+find(tree, (node) => node.props?.['data-rails-field'] === 'slug').props.onChange({ target: { value: 'mock-exam' } });
+find(tree, (node) => node.props?.['data-rails-field'] === 'title').props.onChange({ target: { value: 'Mock exam one' } });
+find(tree, (node) => node.props?.['data-rails-milestone-add'] !== undefined).props.onClick();
+tree = render(sidebar.component, { sessionId: 'session-editor' });
+find(tree, (node) => node.props?.['data-rails-milestone-date'] === 0).props.onChange({ target: { value: DAY_A } });
+find(tree, (node) => node.props?.['data-rails-milestone-title'] === 0).props.onChange({ target: { value: 'Paper 1' } });
+tree = render(sidebar.component, { sessionId: 'session-editor' });
+find(tree, (node) => node.props?.['data-rails-editor-save'] !== undefined).props.onClick();
+await new Promise((resolveTick) => setTimeout(resolveTick, 0));
+assert.equal(posts.length, 2, 'creating a task must send a second request');
+assert.equal(posts[1].url, '/rails/task-create');
+assert.equal(posts[1].body.slug, 'mock-exam');
+assert.equal(posts[1].body.meta.title, 'Mock exam one');
+assert.equal(posts[1].body.milestones.length, 1);
+assert.equal(posts[1].body.milestones[0].title, 'Paper 1');
+
+console.log('editor: ok');

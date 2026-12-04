@@ -57,6 +57,11 @@ const exec = { agent: { session: { id: 'session-source' } } };
 const run = async (name, args = {}) => tools.get(name).execute(args, exec);
 const sectionText = () => section.text({ agent: { session: {} } });
 
+const editSchema = tools.get('todo_edit').parameters.properties;
+assert(editSchema.milestones?.type === 'array', 'todo_edit must accept the whole milestone list');
+assert(editSchema.milestones.items?.required?.includes('date'), 'a milestone needs a date');
+assert(editSchema.milestones.items?.properties?.done?.type === 'boolean', 'a milestone needs a done flag');
+
 const before = sectionText();
 assert(before.includes('has no ledger yet'), 'the uninitialized prompt section must state that the global ledger is empty');
 assert(before.includes('todo_remove'), 'the prompt section must list todo_remove among the write tools');

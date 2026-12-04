@@ -212,7 +212,7 @@ const cells = () => findAll(tree, (node) => node.props?.['data-rails-day'] !== u
 const tabbables = () => cells().filter((cell) => cell.props.tabIndex === 0);
 const agendaRel = () => find(tree, (node) => node.props?.['data-rails-agenda-rel'] !== undefined);
 const grid = () => find(tree, (node) => node.props?.role === 'grid');
-const keyEvent = (key, shiftKey = false) => ({ key, shiftKey, prevented: false, preventDefault() { this.prevented = true; } });
+const keyEvent = (key, shiftKey = false) => ({ key, shiftKey, prevented: false, stopped: false, preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; } });
 
 // --- grid semantics --------------------------------------------------------
 assert.equal(grid()?.props.role, 'grid', 'the month grid must expose role="grid"');
@@ -295,46 +295,52 @@ settle();
 assert.ok(find(tree, (node) => node.props?.['data-rails-range-bar'] !== undefined), 'Shift+Space must start a range');
 assert.equal(flatten(find(tree, (node) => node.type === 'button' && flatten(node).join('') === 'Single day')).join(''), 'Single day', 'the range must offer a way back');
 
-// --- month picker -----------------------------------------------------------
+// --- the year view, in place ------------------------------------------------
+// The month title zooms the same card out to twelve months. Nothing is drawn
+// over the panel and no dialog opens, so the sidebar never looks like a new
+// window appeared on top of it.
 const trigger = () => find(tree, (node) => node.props?.['data-rails-month-trigger'] !== undefined);
-assert.equal(trigger().props['aria-haspopup'], 'dialog', 'the month title must announce its popover');
-assert.equal(trigger().props['aria-expanded'], 'false', 'the picker starts closed');
+const yearGrid = () => find(tree, (node) => node.props?.['data-rails-year-grid'] !== undefined);
+const yearMonths = () => findAll(yearGrid(), (node) => node.props?.['data-rails-year-month'] !== undefined);
+const shownYear = () => Number((yearGrid().props['aria-label'].match(/\d{4}/) ?? [])[0]);
+const step = (dir) => find(tree, (node) => node.props?.['data-rails-year-step'] === dir);
+
+assert.equal(trigger().props['aria-haspopup'], undefined, 'the month title must not announce a popover');
+assert.equal(trigger().props['aria-pressed'], 'false', 'the year view starts closed');
 trigger().props.onClick();
 settle();
-const picker = () => find(tree, (node) => node.props?.['data-rails-month-picker'] !== undefined);
-assert.equal(trigger().props['aria-expanded'], 'true', 'the trigger must reflect the open picker');
-assert.equal(picker().props.role, 'dialog', 'the picker must be a dialog');
-const pickerMonths = () => findAll(picker(), (node) => node.props?.['data-rails-picker-month'] !== undefined);
-assert.equal(pickerMonths().length, 12, 'the picker must list twelve months');
-const currentMonthButton = pickerMonths().find((node) => node.props['aria-pressed'] === 'true');
-assert.equal(flatten(currentMonthButton).join(''), MONTHS[new Date(`${focusedKey}T00:00:00`).getMonth()], 'the visible month is highlighted');
+assert.equal(trigger().props['aria-pressed'], 'true', 'the month title must reflect the open year view');
+assert.equal(find(tree, (node) => node.props?.['data-rails-month-picker'] !== undefined), null, 'no picker overlay may be rendered');
+assert.equal(grid(), null, 'the year view must replace the month grid inside the same card');
+assert.ok(yearGrid(), 'clicking the month title must zoom out to the year grid');
+assert.equal(yearMonths().length, 12, 'the year view must list twelve months');
+assert.ok(findAll(yearGrid(), (node) => node.props?.['data-rails-year-busy'] !== undefined).length > 0, 'each month mini grid must mark its busy days');
 
-// Year arrows step the picker year without touching the grid.
-const pickerYear = () => flatten(find(picker(), (node) => node.props.style?.fontWeight === 600 && node.type === 'span')).join('');
-const shownYear = Number(pickerYear());
-find(picker(), (node) => node.type === 'button' && node.props['aria-label'] === 'Previous year').props.onClick();
+// The year arrows step the year without leaving the surface.
+const startYear = shownYear();
+step('-1').props.onClick();
 settle();
-assert.equal(pickerYear(), String(shownYear - 1), 'the previous-year arrow must step back');
-assert.match(grid().props['aria-label'], new RegExp(`${shownYear}`), 'browsing the picker must not navigate the grid yet');
+assert.equal(shownYear(), startYear - 1, 'the previous-year arrow must step back');
+assert.equal(trigger().props['aria-pressed'], 'true', 'stepping the year stays in the year view');
+assert.ok(yearGrid(), 'stepping the year must not leave the year grid');
 
-// Choosing a month navigates, clamps the focused day, closes and returns focus.
-const target = (new Date(`${focusedKey}T00:00:00`).getMonth() + 1) % 12;
-pickerMonths().find((node) => node.props['data-rails-picker-month'] === String(target)).props.onClick();
+// Choosing a month returns to that month and lands focus inside it.
+yearMonths().find((node) => node.props['data-rails-year-month'] === '0').props.onClick();
 settle();
-assert.equal(picker(), null, 'choosing a month must close the picker');
-assert.equal(trigger().props['aria-expanded'], 'false', 'the trigger must reflect the closed picker');
-assert.match(grid().props['aria-label'], new RegExp(`${MONTHS[target]} ${shownYear - 1}`), 'the grid must show the chosen month');
+assert.equal(yearGrid(), null, 'choosing a month must return to the month grid');
+assert.equal(trigger().props['aria-pressed'], 'false', 'the month title must reflect the closed year view');
+assert.match(grid().props['aria-label'], new RegExp(`${MONTHS[0]} ${startYear - 1}`), 'the grid must show the chosen month');
 const after = new Date(`${tabbables()[0].props['data-rails-day']}T00:00:00`);
-assert.equal(after.getMonth(), target, 'focus must land inside the chosen month');
-assert.equal(after.getFullYear(), shownYear - 1, 'focus must land inside the chosen year');
+assert.equal(after.getMonth(), 0, 'focus must land inside the chosen month');
+assert.equal(after.getFullYear(), startYear - 1, 'focus must land inside the chosen year');
 
-// Escape closes without navigating.
+// Escape zooms back out without navigating.
 trigger().props.onClick();
 settle();
-assert.ok(picker(), 'the trigger must reopen the picker');
-picker().props.onKeyDown(keyEvent('Escape'));
+assert.ok(yearGrid(), 'the month title must reopen the year view');
+find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined).props.onKeyDown(keyEvent('Escape'));
 settle();
-assert.equal(picker(), null, 'Escape must close the picker');
-assert.match(grid().props['aria-label'], new RegExp(`${MONTHS[target]} ${shownYear - 1}`), 'Escape must not navigate');
+assert.equal(yearGrid(), null, 'Escape must return to the month grid');
+assert.match(grid().props['aria-label'], new RegExp(`${MONTHS[0]} ${startYear - 1}`), 'Escape must not navigate');
 
-console.log('✓ WAI-ARIA grid keyboard model, month picker, overflow marker and relative day label passed');
+console.log('✓ WAI-ARIA grid keyboard model, in-place year view, overflow marker and relative day label passed');

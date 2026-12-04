@@ -44,23 +44,28 @@ test('todo_edit moves a deadline and the derived ladder follows it', () => fixtu
 
 test('todo_edit clears a deadline with null and the countdown board goes quiet', () => fixture((L) => {
   cmdAdd(L, { slug: 'soon', title: 'Soon', line: 'A', deadline: iso(3) });
-  assert.match(snapshot(L), /\[到期看板\]/, 'a task due in 3 days must raise the board');
+  assert.match(snapshot(L), /\[Deadline board\]/, 'a task due in 3 days must raise the board');
   cmdEdit(L, { slug: 'soon', deadline: null });
   assert.equal(readTask(L, 'soon').meta.deadline, undefined);
-  assert.doesNotMatch(snapshot(L), /\[到期看板\]/, 'clearing the only deadline must clear the board');
+  assert.doesNotMatch(snapshot(L), /\[Deadline board\]/, 'clearing the only deadline must clear the board');
 }));
 
 test('todo_edit rejects an impossible calendar date instead of storing it', () => fixture((L) => {
   cmdAdd(L, { slug: 'bad', title: 'Bad', line: 'B' });
-  assert.throws(() => cmdEdit(L, { slug: 'bad', deadline: '2026-02-30' }), /not a real calendar date/);
+  assert.throws(() => cmdEdit(L, { slug: 'bad', deadline: '2026-02-30' }), /must be YYYY-MM-DD/);
   assert.throws(() => cmdEdit(L, { slug: 'bad', deadline: '2026/02/01' }), /YYYY-MM-DD/);
+  assert.throws(() => cmdEdit(L, { slug: 'bad', deadline: '2026-03-01 25:00' }), /YYYY-MM-DD/);
   assert.equal(readTask(L, 'bad').meta.deadline, undefined, 'a rejected edit must not write');
+  // A deadline may carry a minute; the derived ladder still uses the day.
+  cmdEdit(L, { slug: 'bad', deadline: `${iso(2)} 09:30` });
+  assert.equal(readTask(L, 'bad').meta.deadline, `${iso(2)} 09:30`);
+  assert.equal(priorityFor(readTask(L, 'bad').meta).priority, 'P1');
 }));
 
 test('todo_edit enforces the no-judge cap when moving a task onto rail D', () => fixture((L) => {
   cmdAdd(L, { slug: 'tinker', title: 'Tinker', line: 'D' });
   cmdAdd(L, { slug: 'other', title: 'Other', line: 'B' });
-  assert.throws(() => cmdEdit(L, { slug: 'other', line: 'D' }), /D 区已满/);
+  assert.throws(() => cmdEdit(L, { slug: 'other', line: 'D' }), /Rail D is full/);
   assert.equal(readTask(L, 'other').meta.line, 'B', 'a rejected rail move must not write');
 }));
 

@@ -231,13 +231,17 @@ assert.equal(panel.props.sessionId, 'session-test', 'floating panel lost the exa
 composerEntry.component({ sessionId: 'session-moved' });
 assert.equal(visit(overlayEntry.component(), (node) => node.type?.name === 'Panel').props.sessionId, 'session-moved', 'the open floating window must follow the session now in front instead of the session that launched it');
 // Only the floating window's task list may scroll inside the window; the
-// timetable grid and the matrix are their own tabs with their own scroll
-// regions, so they are excluded here rather than counted against the window.
+// timetable grid, the matrix and the settings page are their own surfaces with
+// their own scroll regions, so they are excluded here rather than counted
+// against the window.
 const scrollKeys = [...source.matchAll(/([A-Za-z]+): \{[^}]*overflowY: 'auto'/g)].map((match) => match[1]);
-assert.deepEqual(scrollKeys.filter((key) => !['weekGrid', 'matrixWrap', 'sheet'].includes(key)), ['body'], 'exactly one region inside the window may scroll, otherwise the counts row and refresh bar scroll away with a long task list');
+assert.deepEqual(scrollKeys.filter((key) => !['weekGrid', 'matrixWrap', 'sheet', 'settingsBody', 'editorBody', 'timelineWrap', 'editorProgress'].includes(key)), ['body'], 'exactly one region inside the window may scroll, otherwise the counts row and refresh bar scroll away with a long task list');
 assert.match(source, /overflowY: 'auto'[^}]*overscrollBehavior: 'contain'/, 'scrolling the task list must not chain into the page behind the window');
 assert.match(source, /body: \{[^}]*flex: '1 1 auto'[^}]*overflowY: 'auto'/, 'the task list must absorb the leftover window height');
-assert.equal((source.match(/overflow: 'auto'/g) ?? []).length, 0, 'the window frame and its wrapper must not scroll; only the task list does');
+// The timeline mode's own horizontal scroller is a separate surface, like the
+// week grid, so it is excluded here as well.
+const autoScrollKeys = [...source.matchAll(/([A-Za-z]+): \{[^}]*overflow: 'auto'/g)].map((match) => match[1]).filter((key) => key !== 'timelineScroller');
+assert.deepEqual(autoScrollKeys, [], 'the window frame and its wrapper must not scroll; only the task list does');
 assert.equal(visit(overlay, (node) => node.type === 'section').props.style.overflow, 'hidden', 'the window frame itself must clip, not scroll');
 assert.match(source, /'data-rails-chip': status,[\s\S]{0,400}?onClick: \(\) => jumpToSection\(status\)/, 'the status badge must be a clickable jump control');
 assert.match(source, /jumpToSection = \(status\) =>/, 'no jump handler exists for the status badges');

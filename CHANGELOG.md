@@ -7,6 +7,96 @@ All notable changes to this project are documented here. The format follows
 This file lists releases of this plugin only. Versions below `0.1.0` belonged to an earlier
 project this one was derived from and are not carried over; the LICENSE keeps the original notice.
 
+## [Unreleased]
+
+### Added
+
+- **Task editor in the panel.** Clicking a task — a row on the board, a row in a day's agenda or a track
+  on the timeline — opens a full-page editor for that task: every frontmatter field (title, description,
+  status, rail, deadline, judge, priority override, urgency, importance, effort estimates, AI-doable,
+  goal tags, related files), the body sections Goal / Subtasks (real checkboxes) / Acceptance / Blocker,
+  a row per milestone, and the read-only Progress log. The `+` beside the gear creates a task. Writes go
+  through `todo_edit`, `todo_status`, `cmdSetSection`, `cmdSetMilestones` and `todo_add`, so the index and
+  queue stay in sync; new routes `GET/POST /rails/task` and `POST /rails/task-create`.
+- **Task board in the panel.** Clicking a task now opens its board, not the edit form: state, rail,
+  deadline (with time), days left, priority and goals; a one-line timeline from the first node to the
+  deadline; the milestone checklist, tickable in place; its resources; and the read-only progress log.
+  Header actions change status, copy the slug, open the source conversation and open the editor. The
+  board reads `GET /rails/task` and writes through `POST /rails/task` (status, milestones, resources,
+  `matrixHidden`).
+- **Resources attached to a task.** A task file may carry a `## Resources` section with three kinds of
+  line — `- [title](url)` (web link), `- file: <repository-relative path>` (no traversal) and
+  `- session: <id>` (a DSH conversation). They are routes, never copies: the panel adds and removes
+  references, `cmdSetResources` is the only writer, and `test/task.mjs` checks the parsers and the
+  refusal of `..` paths and non-http links.
+- **A deadline may carry a minute.** `deadline` now accepts `YYYY-MM-DD HH:mm` as well as
+  `YYYY-MM-DD`; the day part still drives every calendar cell, range and priority decision, while the
+  week grid draws a labelled point for a timed deadline and the board shows the time.
+- **A task can leave the matrix without leaving the ledger.** A `matrixHidden` frontmatter flag keeps a
+  task off the Eisenhower plot; the detail card toggles it and a `Show N hidden` control reveals them.
+- **Milestones for long tasks.** A task file may carry a `## Milestones` section of
+  `- [ ] YYYY-MM-DD title` lines. A milestone can be ticked independently of the task's own status; the
+  projection exposes `milestones`, `milestoneDone`, `milestoneTotal` and `nextMilestone`, and the
+  per-turn snapshot adds a single `[Next milestone]` line so a weekly lab report does not flood
+  `[到期看板]`. `todo_edit` keeps `cmdSetMilestones` as the only write path.
+- **Timeline is a mode of the calendar, not its own tab.** A Month / Week / Timeline switch inside the
+  calendar switches density in place; the timeline mode adds a month ruler across the top and a
+  horizontally scrollable canvas (one track per task with a milestone or a deadline: a line from the
+  first node to the deadline, milestones as nodes, a deadline marker, a "today" line). `test/task.mjs`
+  covers the store/bridge side and `test/editor.mjs` covers the timeline, the board and the editor
+  round-trip.
+
+- **Behaviour switches in `profile.md`.** A new `## Behavior` section carries `injectPrompt` (inject the
+  rails prompt section at all), `includeSnapshot` (append the per-turn ledger snapshot), `deadlineAlarm`
+  (show the `[到期看板]` block), `alarmDays` (how far ahead that board reaches, 0–30, default 7) and
+  `maxSnapshotChars` (default 4000). The Host reads them at prompt-assembly time, so a change applies
+  from the next turn with no restart; `todo_profile` exposes them as `behavior` and `todo_snapshot`
+  reports honestly what the current switches mean. `test/profile.mjs` covers the defaults, per-switch
+  writes, validation, and that `alarm:false` / a narrow `alarmDays` window silence the board.
+
+### Changed
+
+- **Month, week and timeline are one calendar tab.** The separate *Week* and *Timeline* tabs are gone;
+  a Month / Week / Timeline segmented control inside the calendar switches in place (the pattern Google
+  Calendar and Outlook use), so the panel is three tabs: Calendar, All, Matrix.
+- **A day's agenda now lists its classes.** `DateDetails` takes the timetable entries for the
+  selected day (or range) and renders them with time, title and room, alongside tasks and materials —
+  a teaching day no longer looks empty just because nothing is due.
+- **A matrix dot is editable.** The quadrant detail card gained an **Edit** action that opens the same
+  task editor, so a plotted point is not read-only.
+- **Settings is a full page with tabs, not a modal.** The gear at the end of the tab strip — now a bare
+  icon instead of a labelled tab — replaces the whole panel body with the settings page, and a back
+  control returns to the view that was open. The page is split into four tabs: **Goals** (the goal table
+  is its own tab, no longer flattened beside the coefficients), **Scoring** (About, Creed and every
+  coefficient, including the three urgency-curve coefficients that were previously tool-only, with a
+  reset from the built-in table the Host publishes on `GET /rails/profile`), **Behaviour** (the switches
+  above) and **Data** (ledger root and reload). That response also gained `defaults` and `root`. Saving
+  stays on `POST /rails/profile`.
+- **The same settings page also appears in DSH's own Settings dialog** as a `dsh-rails` section
+  (`settings.section`), registered through `ctx.slots.inject` so a deployment without the settings shell
+  is unaffected and the section withdraws with the shell.
+
+### Fixed
+
+- **One copy of every shipped default.** `lib/defaults.js` now owns the behaviour switches, the scoring
+  table, the priority ladder (`2`/`7` days), rail D's cap, the projection window (`120`/`180` days) and
+  the snapshot text budgets. The profile parser, the store's snapshot, the Host's prompt assembly, the
+  importance/urgency models and the projection all import them, so a missing profile can no longer
+  disagree with a freshly written one and changing a value is one edit.
+- **Model-facing text is English again.** The per-turn snapshot's `[到期看板]` is now `[Deadline board]`,
+  `[无裁判区]` is `[Rail D]`, and the deadline/milestone wording and the rail-D errors left Chinese, matching
+  the plugin's language rule; the tool's all-day fallback is `All day`, and a new `schedule.md` writes
+  `# Schedule` (old `# 日程` files still parse). The panel's rail chips now follow the locale table
+  instead of a hardcoded Chinese map, so an English host no longer shows 硬裁判/主线/创作/无裁判.
+- **Projection honours a human priority override.** It delegates to the store's `priorityFor` instead of
+  keeping a second copy of the ladder, so a manual `P0`–`P4` shows on the panel as stored.
+
+### Tests
+
+- `test/tabs.mjs` drives the gear, asserts the page replaces the tabs and that goals live on their own
+  tab, walks the scoring tab (all nine coefficients) and the behaviour tab (three switches, the cap and
+  the alarm look-ahead), and asserts the page also registers as a `settings.section`.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added
