@@ -564,7 +564,7 @@ window.__ModuleLoader__.load({
       countPill: { padding: '0 6px', borderRadius: '999px', fontSize: '10px', fontWeight: 600, background: 'var(--dsw-alias-bg-layer-2)' },
       list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '4px' },
       item: { display: 'flex', flexDirection: 'column', gap: '2px', padding: '5px 8px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)', lineHeight: 1.35 },
-      itemTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.35 },
+      itemTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.35, fontWeight: 500 },
       itemMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginTop: '1px' },
       accept: { background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', padding: '2px 10px', font: 'inherit', fontSize: '10px', fontWeight: 600, cursor: 'pointer' },
       slug: { color: 'var(--dsw-alias-label-secondary)', fontSize: '10px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' },
@@ -744,7 +744,7 @@ window.__ModuleLoader__.load({
       editorCheckText: { flex: '1 1 auto', minWidth: 0 },
       editorDate: { width: '116px', flexShrink: 0, boxSizing: 'border-box', font: 'inherit', fontSize: '11px', padding: '3px 5px', borderRadius: '6px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit' },
       editorMini: { padding: '1px 7px', background: 'transparent', border: '1px dashed var(--dsw-alias-border-l1)', borderRadius: '6px', font: 'inherit', fontSize: '10px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', alignSelf: 'flex-start' },
-      editorBar: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, paddingTop: '2px' },
+      editorBar: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexShrink: 0, paddingTop: '2px' },
       editorNotice: { fontSize: '10px', color: 'var(--dsw-alias-state-success-primary)' },
       editorError: { fontSize: '10px', color: TONE.error },
       editorProgress: { margin: 0, padding: '6px 8px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', fontSize: '10px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'pre-wrap', maxHeight: '120px', overflowY: 'auto' },
@@ -3074,11 +3074,6 @@ window.__ModuleLoader__.load({
         { style: styles.editorHead },
         h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-rails-editor-back': '' }, `‹ ${translate('editorBack')}`),
         h('span', { style: styles.editorTitle }, translate(create ? 'editorCreateTitle' : 'editorEditTitle')),
-        h(
-          'button',
-          { type: 'button', style: { ...styles.primary, marginLeft: 'auto' }, onClick: save, disabled: saving === true, 'data-rails-editor-save': '' },
-          saving === true ? translate('editorSaving') : translate('editorSave'),
-        ),
       );
 
       if (loading) return h('div', { style: styles.shell, 'data-rails-panel': '' }, head, h('div', { style: styles.note }, translate('loading')));
@@ -3248,6 +3243,16 @@ window.__ModuleLoader__.load({
             { style: styles.editorSection },
             h('div', { style: styles.editorSectionTitle }, h('span', null, translate('editorProgress'))),
             h('pre', { style: styles.editorProgress, 'data-rails-progress': '' }, sections.progress || '—'),
+          ),
+        ),
+        h(
+          'div',
+          { style: styles.editorBar },
+          h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('profileCancel')),
+          h(
+            'button',
+            { type: 'button', style: { ...styles.primary, opacity: saving ? 0.6 : 1 }, disabled: saving === true, 'data-rails-editor-save': '', onClick: save },
+            saving === true ? translate('editorSaving') : translate('editorSave'),
           ),
         ),
       );
