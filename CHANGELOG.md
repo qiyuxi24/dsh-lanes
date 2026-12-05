@@ -8,7 +8,7 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
-## [Unreleased]
+## [0.7.2] - 2026-12-05
 
 ### Changed
 
@@ -54,6 +54,10 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   labels in the zoomed-out year view fell back to the browser default size.
 - The stale-read banner (`Showing the last successful read; retrying…`) is back above the content: it
   had been dropped while the toolbar was merged, which left a failed refresh looking like live data.
+- `package.json` declared the CLI as `"bin/lanes-context": "./bin/lanes-context.mjs"`, which npm silently
+  rewrote on every `npm publish` while printing `"bin[lanes-context]" script name bin/lanes-context.mjs
+  was invalid and removed`. The path is now `bin/lanes-context.mjs`, so the tarball ships the entry
+  unchanged and the warning is gone.
 
 ## [0.7.1] - 2026-12-05
 
