@@ -10,6 +10,9 @@ Repository: https://github.com/qiyuxi24/dsh-lanes
 
 A host-level DSH plugin that turns the todo ledger workflow into a resident prompt section,
 a set of native tools, and context stored in one global `_todo/` ledger that every session shares.
+It grew out of [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) and has since diverged
+into a different product: a global rather than per-repository ledger, a calendar/week/timeline panel
+with an Eisenhower matrix, a schedule layer, and derived urgency and importance.
 
 It addresses the failure mode where rules live in a skill or `AGENTS.md`, the model forgets to
 read them, and the task list has to be rewritten every turn:
@@ -35,6 +38,11 @@ earlier version — keeps working, and content inside the sections is free-form.
 When a ledger exists, the prompt instructs the agent to reuse a matching task or call `todo_add` for substantive new work requested by the user before editing deliverables, changing configuration, or running state-changing commands. Register the requested outcome, not each implementation step. Brief read-only scope inspection may come first; trivial Q&A and read-only checks need no task. Unclear scope calls for clarification, not an invented task. Historical checkpoints and inferred follow-ups do not authorize new work. Missing ledgers are initialized only when the user asks or confirms.
 
 This is prompt guidance, not a runtime execution block or automatic task-creation mechanism.
+
+## Requirements
+
+DeepSeek Harness `0.1.0`–`0.2.x` and Node `>= 22`. Nothing else: no dependencies, no build step, no
+install script.
 
 ## Install (manual)
 
@@ -68,7 +76,7 @@ dsh plugin --profile <profile> add "git+https://github.com/qiyuxi24/dsh-lanes.gi
 
 ### Install from npm
 
-The package is published as `dsh-lanes`, so the npm name alone installs it:
+The package is named `dsh-lanes`, so once it is on npm the name alone installs it:
 
 ```powershell
 plugin_manager install_bundle --target "dsh-lanes"
@@ -80,7 +88,7 @@ dsh plugin --profile <profile> add dsh-lanes
 
 Tarball URLs are accepted too. To update, remove and reinstall, or wait for a new release.
 
-After installation, every new session carries a `[lanes · cross-session tasks and context]`
+After installation, every new session carries a `[lanes · cross-session tasks and context (injected by dsh-lanes)]`
 prompt section, and the tool list gains:
 
 `todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule / todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note / todo_checkpoint / todo_snapshot / todo_doctor / todo_init`
@@ -128,7 +136,7 @@ flowchart LR
     reader["lib/context-reader.js"]
     format["lib/format.js<br/>EN/ZH templates + alias table"]
   end
-  subgraph repo["repository"]
+  subgraph repo["ledger root"]
     files["_todo/<br/>todo.md · tasks.md · tasks/*.md<br/>archived/ · context/now.md · context/log.md"]
   end
   prompt --> section
@@ -173,8 +181,9 @@ flowchart TD
   logs --> log["action: log, ref #N<br/>that one entry in full"]
 ```
 
-The same four actions exist as `lanes-context` subcommands. Nothing returns the whole log by
-accident: the index is bounded, and a full entry needs its ref.
+The same actions exist as `lanes-context` subcommands (`overview`, `tasks`, `task`, `checkpoint`,
+`logs`, `log`). Nothing returns the whole log by accident: the index is bounded, and a full entry
+needs its ref.
 
 ```mermaid
 flowchart LR
@@ -195,7 +204,7 @@ flowchart LR
 | `todo_add` | Create a task (unique kebab-case slug); accepts an optional `description` — the one-line label the panel shows instead of the title — optional `urgency` / `importance` scores (0–100 floats) for the matrix view, the effort estimates `effortHuman` / `effortAi` (focus hours) plus `aiDoable` that drive the derived urgency, and `goals` (ids from `profile.md`) that drive the derived importance |
 | `todo_edit` | Change a task's scheduling metadata in place — `line`, `deadline`, `judge`, `urgency`, `importance`, `effortHuman`, `effortAi`, `aiDoable`, `goals`, `files`, `title`, `milestones` (the whole node list, each `{date, title, done}`) and the human `priority` override. Pass only the fields that change and `null` to clear one. This is the write path for a deadline that moved, a lane that got reclassified, a matrix score that changed, an effort estimate you now know better, a task that now serves a different goal, or a long task's milestones; hand-editing `tasks/<slug>.md` desyncs the index |
 | `todo_describe` | Change only that label (the task's `description`): rewrites the frontmatter field and the `tasks.md` index row so the panel picks it up on the next read; slug, state and `depends_on` are untouched |
-| `todo_material` | `add` / `list` / `remove` dated material references; the material date is independent of task deadlines, with an optional task slug, repository-relative local paths, and HTTP/HTTPS links only |
+| `todo_material` | `add` / `list` / `remove` dated material references; the material date is independent of task deadlines, with an optional task slug, ledger-relative local paths, and HTTP/HTTPS links only |
 | `todo_schedule` | `list` / `add` / `remove` recurring and one-off timetable entries (course, meeting, exam, event, block) stored in `_todo/schedule.md`. A schedule entry is not a task: it has no status and nothing to accept |
 | `todo_profile` | Read or update `_todo/profile.md` — the owner's About, weighted goal table (the judge for derived importance), Creed, the `Scoring` coefficients (goal factor, leverage cap, unlinked score, quadrant splits, focus hours, urgency curve), and the `Behavior` switches (`injectPrompt`, `includeSnapshot`, `deadlineAlarm`, `alarmDays`, `maxSnapshotChars`). Omit every field to read; passing `goals` / `creed` / `about` / `scoring` / `behavior` replaces only that section. The same file is editable from the panel's gear (Settings, a full page) and from the dsh-lanes section in DSH's own Settings dialog |
 | `todo_status` | Change state and sync the task frontmatter, index, and queue |
@@ -209,9 +218,9 @@ flowchart LR
 | `todo_doctor` | Two-way consistency check; returns errors and warnings |
 | `todo_init` | Create the `_todo/` skeleton (only when the user asks) |
 
-Every tool accepts an optional `root`, so it can operate on repositories outside the workspace:
+Every tool accepts an optional `root`, so it can work on a ledger other than the global one:
 
-`todo_doctor { root: "<repo-root>" }`.
+`todo_doctor { root: "<ledger-root>" }`.
 
 ## Dated materials and source conversations
 
@@ -226,11 +235,11 @@ over a tool call. It prints compact text by default; `--json` prints the same en
 returns.
 
 ```powershell
-lanes-context --action overview --root <repo-root>
-lanes-context --action logs --limit 5 --root <repo-root>
-lanes-context --action log --ref "#42" --root <repo-root>
-lanes-context --action task --slug <slug> --root <repo-root>
-lanes-context --action checkpoint --root <repo-root>
+lanes-context --action overview --root <ledger-root>
+lanes-context --action logs --limit 5 --root <ledger-root>
+lanes-context --action log --ref "#42" --root <ledger-root>
+lanes-context --action task --slug <slug> --root <ledger-root>
+lanes-context --action checkpoint --root <ledger-root>
 ```
 
 `--action` is one of `overview` / `tasks` / `task` / `checkpoint` / `logs` / `log`. Exit codes:
@@ -243,7 +252,7 @@ command returns the whole log by accident.
 
 ## Sidebar panel
 
-<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="420" alt="The sidebar ledger panel: in progress, to do, awaiting review with an Accept button, and blocked">
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="420" alt="The calendar tab: a month grid with lunar dates, lane-coloured deadline dots and a Month / Week / Timeline switch">
 
 The plugin also serves a sidebar panel for the global ledger: it can accept a review task, edit a
 task, and create one through the same writers the tools use. It is opt-in: nothing is injected into the layout until a user opens the panel from the
@@ -254,11 +263,16 @@ Three views share one tab strip, and a gear at its end opens the settings page:
 | View | What it shows |
 |---|---|
 | **Calendar** (default) | One calendar surface with a **Month / Week / Timeline** switch, like Google Calendar or Outlook. **Month**: solid coloured dots are task deadlines, coloured by lane; hollow dots are timetable entries, so a teaching week never looks like a deadline week. Each cell also carries the lunar date, solar term or festival. Click a day for that day, Shift-click to extend a range; double-click opens the full day page. Clicking the month title zooms out to the year grid (twelve months, year arrows); picking a month zooms back into it. The agenda under the grid lists that day's tasks, materials **and classes** (time, title, room). **Week**: a timetable grid, Monday–Sunday as columns, hours down the side. Each class is a block sized by its real start and end minutes (a 08:10–09:50 class is 100 minutes tall and starts 10 minutes below the 08:00 line), each course keeps its own accent colour (a stable hash of the title), cards show `名称@地点`, the header shows the term week number when `termStart` is set, today's column is tinted, overlapping classes take side-by-side lanes, and tasks due that week sit in an all-day strip with a `⚑` flag; a separate **Due** band under the strip lists that week's deadlines, and a deadline that carries a time also draws a labelled point on that column's hour axis. The axis widens to whatever hours the week actually uses. Public holidays cancel that day's classes and are labelled in the column header. **Timeline**: long tasks as horizontal tracks on a scrollable canvas with a month ruler across the top, one row per task that has a milestone or a deadline, a line from its first node to its deadline, milestones as nodes (filled = done, red = overdue), a marker on the deadline and a full-height "today" line. |
-| **All** | The status board: `doing`, `todo`, `review`, `blocked`, each with a count and an accept button on review rows. A row with milestones also shows `done/total`. |
+| **All** | The status board: `doing`, `todo`, `review`, `blocked`, each with a count and an accept button on review rows. A row with milestones also shows `done/total`. Clicking a row opens the task's board. |
 | **Matrix** | The Eisenhower view: a scatter of every active task on urgency (x) and importance (y), both 0–100 floats, split at 50 into four quadrants (urgent & important, important only, urgent only, neither). Each dot is one task; clicking it opens a detail card with an **Edit** action that opens the same task editor and a hide/restore action that sets `matrixHidden`, so a point can leave the plot without leaving the ledger; a `Show N hidden` control reveals them again. A task with `effortHuman` set gets its urgency **derived** from the focus hours left against that estimate and `effortAi`: with plenty of time the human pace dominates, as the deadline closes the AI shortcut takes over, and an overdue task pins to 100. `aiDoable: false` (exams, vivas, interviews) removes the AI shortcut. Importance is not typed in either: it is judged against `_todo/profile.md` — the owner's own long-term goals and weights — so a task inherits the weight of the highest goal it is linked to, plus a small bonus for how many tasks depend on it. Both derivations are deterministic policies with no model call, so a score never drifts between sessions. Tasks with no estimates or no goal links fall back to the deadline/lane heuristic. |
 
+<p>
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/all-tab.png" width="320" alt="The All tab: four collapsible status groups with counts, milestone progress on rows, and an Accept button on the review row">
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/matrix.png" width="320" alt="The Matrix tab: a four-quadrant scatter with a count per quadrant and one dot per active task">
+</p>
+
 - The gear at the end of the tab strip opens **Settings** as a full page in place of the views, not a floating dialog; its back control returns to the view that was open. The page has four tabs — **Goals** (the goal table on its own, not flattened beside the rest), **Scoring** (About, Creed and every coefficient, including the three urgency-curve ones that used to be tool-only, with a reset to the Host's built-in values), **Behaviour** (inject the prompt section at all; include the per-turn snapshot; include the deadline alarm; how many days ahead the alarm reaches; the snapshot character cap) and **Data** (the ledger root with a reload action). Behaviour switches are read on the Host at prompt time, so they apply from the next turn without a restart. Saving writes `/lanes/profile`, the same handler `todo_profile` uses. The same page also registers as a **dsh-lanes** section in DSH's own Settings dialog, so the parameters are reachable without opening the sidebar panel.
-- Clicking a task — a row on **All**, a row in a day's agenda, or a track in the calendar's **Timeline** mode — opens that task's **board** as a full page, because a task is more than its edit form. The board shows its state, lane, deadline (with the time when set), days left, priority and goals; a one-line timeline from its first node to its deadline; its milestone checklist (tick a node without leaving the board); its **resources** — a web link, a local-file reference or a DSH conversation, added and removed in place; and the read-only progress log. Its header carries the actions that make sense for a task: change status, copy the slug, open the source conversation, and **Edit**. A resource is a route, not a copy: a link is stored as a URL, a file as a repository-relative path (no traversal), a conversation as a session id, so the board never duplicates the material it points at. The **Edit** page holds title, description, status, lane, deadline **and optional time**, judge, priority override, urgency, importance, effort estimates, AI-doable, `matrixHidden`, goal tags and related files, plus the body sections Goal / Subtasks (as real checkboxes) / Acceptance / Blocker, a milestone row per node, and the read-only Progress log. Saving goes through `todo_edit`, `todo_status` and the section writer, so the index and queue never drift from the files; a task's `slug` is fixed once created. The `+` beside the gear creates a new task.
+- Clicking a task — a row on **All**, a row in a day's agenda, or a track in the calendar's **Timeline** mode — opens that task's **board** as a full page, because a task is more than its edit form. The board shows its state, lane, deadline (with the time when set), days left, priority and goals; a one-line timeline from its first node to its deadline; its milestone checklist (tick a node without leaving the board); its **resources** — a web link, a local-file reference or a DSH conversation, added and removed in place; and the read-only progress log. Its header carries the actions that make sense for a task: change status, copy the slug, open the source conversation, and **Edit**. A resource is a route, not a copy: a link is stored as a URL, a file as a ledger-relative path (no traversal), a conversation as a session id, so the board never duplicates the material it points at. The **Edit** page holds title, description, status, lane, deadline **and optional time**, judge, priority override, urgency, importance, effort estimates, AI-doable, `matrixHidden`, goal tags and related files, plus the body sections Goal / Subtasks (as real checkboxes) / Acceptance / Blocker, a milestone row per node, and the read-only Progress log. Saving goes through `todo_edit`, `todo_status` and the section writer, so the index and queue never drift from the files; a task's `slug` is fixed once created. The `+` beside the gear creates a new task.
 - A long task keeps its nodes inside itself: a `## Milestones` section of `- [ ] YYYY-MM-DD title` lines.
   A milestone can be ticked independently without changing the task's own state; the board row and the agenda
   row carry `done/total`, the per-turn snapshot names only the nearest pending node (so a weekly lab
@@ -272,9 +286,8 @@ Three views share one tab strip, and a gear at its end opens the settings page:
   (every 5 s), so a closed or backgrounded tab costs nothing.
 - When the global ledger has no `_todo/` yet, or the ledger files disagree, the panel says so instead
   of guessing. Run `todo_doctor` to repair the latter.
-- Tasks and materials with a source expose a **Source** button. Materials are grouped by their own `date`, independent of task deadlines.
 - The month grid follows the WAI-ARIA grid pattern with a roving tabindex: one day is the tab stop, arrow keys move focus by a day or a week, Home/End jump to the week's bounds, PageUp/PageDown move a month (a year with Shift), and Enter/Space select the focused day (Shift+Space extends the range). Moving focus never changes the selection. Clicking the month title opens a month picker; Escape closes it.
-- Tasks and materials with a source expose a **Source** button that calls DSH's public `sessions.open(id)`. The button is disabled on hosts without that service; no private DOM selector or guessed URL is involved. HTTP/HTTPS materials open directly, while local paths remain references.
+- Tasks and materials with a source expose a **Source** button that calls DSH's public `sessions.open(id)`. The button is disabled on hosts without that service; no private DOM selector or guessed URL is involved. HTTP/HTTPS materials open directly, while local paths remain references. Materials are grouped by their own `date`, independent of task deadlines.
 
 Each row under `review` carries an **accept** action. Accepting a review task from the panel archives
 it through the same path as `todo_complete`, recording the panel click as both the evidence and the
@@ -285,40 +298,43 @@ this way; any other state is refused with an inline error rather than an alarm.
 
 A book launcher below the composer opens a movable, resizable Todo Ledger floating panel. Drag
 its header to move it and drag the bottom-right grip to resize it. It is an additional way to view
-the ledger; the original right-sidebar panel remains available. The floating panel's labels follow
-the host locale, and its body starts directly with the status counts because the window header
-already names it. Every surface, border and state colour comes from the host theme tokens, so the
+the ledger; the original right-sidebar panel remains available, and it renders the same panel — tab
+strip, views and settings page — inside a window whose header names it. The floating panel's labels
+follow the host locale. Every surface, border and state colour comes from the host theme tokens, so the
 window follows the active theme — light, dark or a custom one — instead of carrying its own palette.
 
-<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/floating-panel.png" width="360" alt="The floating ledger window: the same four sections, with the header used to drag it and the bottom-right grip used to resize it">
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/floating-panel.png" width="360" alt="The floating ledger window: the header used to drag it, the status counts, and the bottom-right grip used to resize it">
 
 Each status group is collapsible: click a group header to fold it. Clicking a status count expands
 that group and scrolls its header to the top of the list, which is how a long queue stays
 navigable. Only the task list scrolls; the counts row and the footer stay put.
 
-The panel is bound to the session it is shown in: switching to a session in another workspace
-re-reads that workspace's ledger instead of keeping the previous one, and returning focus to the
-window re-reads it again. The floating panel follows the session in front, so it re-targets when
-the session changes instead of staying on the one that opened it.
+The panel reads the same global ledger from every session and every workspace, so switching sessions
+shows the same tasks rather than a different repository's list. Returning focus to the window re-reads
+the ledger, and the floating panel follows the session in front so its **Source** links resolve against
+the conversation it is currently shown in.
 
 The viewport-clamped box (position plus size) is saved in browser local storage and restored when
 the panel opens again. Visibility and ledger content are not saved there: opening the panel reads
 the current ledger rather than restoring a previous view.
 
-The panel talks to five host routes; only the complete, profile and task routes mutate the ledger:
+The panel talks to five host routes; only the projection is read-only:
 
 | Route | Purpose |
 |---|---|
-| `/lanes/projection?sessionId=<id>` | The global ledger projection (read-only) |
-| `/lanes/complete?slug=<slug>&sessionId=<id>` | Accept one `review` task |
+| `/lanes/projection` | The global ledger projection (read-only) |
+| `/lanes/complete?slug=<slug>` | Accept one `review` task |
 | `/lanes/profile` (GET) / `/lanes/profile` (POST) | Read the profile, its defaults and the ledger root; save the profile |
 | `/lanes/task?slug=<slug>` (GET) / `/lanes/task` (POST) | Read one task; save its metadata, status and body sections |
 | `/lanes/task-create` (POST) | Create a task through `todo_add` |
 
+The panel appends `?sessionId=<id>` to the projection and complete calls so a host log can tell which
+session asked; the server ignores it, because there is one ledger per machine.
+
 A host restart is required after installing or updating the host-side code; the panel itself is plain
 client JavaScript shipped by the package, so it needs no build step and appears after a page refresh.
 
-## Dependencies
+## Task dependencies
 
 Tasks can wait for other tasks. Pass `depends_on` (a list of slugs) to `todo_add`, and the task is
 created `blocked` with `blocker_cause: dependency` until every predecessor is **formally completed**.
@@ -346,15 +362,21 @@ both of its predecessors are completed — one is not enough. `legacy` has no pr
 ## How context survives
 
 1. On each system-prompt assembly the plugin resolves the global ledger root (`$LANES_ROOT`, else
-   `$DSH_HOME/lanes`) and injects:
-   - **Ledger last written: N ago** (the newest mtime among `context/log.md`, `tasks.md`, and `now.md`);
-   - **Session staleness**: how many tool calls happened since the last `todo_*` write and how many
-     of them were writes; 3 or more writes adds a ⚠ telling the agent to update the ledger first;
-   - **Task totals** (four states), **review items** (with `(Nd)` days waiting) and **blocked** slugs;
-   - **Progress of doing tasks**: the last real line of the task's `## Progress` section (≤80 chars);
-     the whole line is omitted when there is no progress; a state unchanged for 2+ days is marked
-     `state Nd unchanged`; template placeholders are filtered out;
-   - The body of `context/now.md` and the last 3 log entries.
+   `$DSH_HOME/lanes`) and injects, in this order:
+   - **Root** and **Ledger last written: N ago** (the mtime of `tasks.md`);
+   - **Accounting**: which `todo_*` write came last this session, and how many tool calls and
+     write-class operations happened since; at 3 or more writes it adds a ⚠ telling the agent to
+     update the ledger before doing more work;
+   - **Task totals** (four states), then the **[Deadline board]** — up to 8 overdue or
+     within-`alarmDays` deadlines with the lane and days left, marked `(raise this in your reply)`;
+   - **[Next milestone]** — the nearest pending milestone of each task inside a 14-day horizon, at
+     most 3 lines, so a weekly lab report does not flood the deadline board;
+   - **[Lane D]** — how many no-judge tasks exist against the cap, and whether there is room;
+   - **Awaiting review** (with `(Nd)` days waiting) and **Blocked** slugs;
+   - **Progress of doing tasks** (up to 6): the last real line of the task's `## Progress` section
+     (≤80 chars) and its blocker, if any; a state unchanged for 2+ days is marked
+     `(state unchanged for Nd)`; template placeholders are filtered out;
+   - The goal and next step of `context/now.md`, and the last 3 log entries with their refs.
 2. At every turn end (`agent/turn-stopping`) the plugin counts write-class operations per **turn
    boundary**. At 3 or more it appends a factual log entry (tool calls / writes / state changes)
    without inventing semantics. If the turn only wrote notes and never advanced a state, the entry

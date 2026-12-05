@@ -1,7 +1,7 @@
 {
   "name": "dsh-lanes",
   "version": "0.7.1",
-  "description": "dsh-lanes for DeepSeek Harness: a four-lane task ledger (hard judge / main line / creation / no judge) with a month / week / timeline calendar and an Eisenhower matrix in the right sidebar, a schedule layer for classes and meetings, and a deadline alarm that is injected into every prompt while it is enabled.",
+  "description": "A global task ledger for DeepSeek Harness: 18 todo_* tools, a prompt section with a deadline alarm, and a right-sidebar panel with calendar, week timetable and Eisenhower matrix views.",
   "type": "module",
   "license": "MIT",
   "dsh": {
@@ -35,12 +35,12 @@
     "dsh",
     "dsh-plugin",
     "todo",
-    "task-management",
+    "task-ledger",
     "deadline",
     "calendar",
-    "schedule",
-    "ledger",
-    "context"
+    "timetable",
+    "eisenhower-matrix",
+    "prompt-context"
   ],
   "scripts": {
     "test": "node test/all.mjs",

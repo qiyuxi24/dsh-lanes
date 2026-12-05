@@ -4,8 +4,9 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-This file lists releases of this plugin only. Versions below `0.1.0` belonged to an earlier
-project this one was derived from and are not carried over; the LICENSE keeps the original notice.
+This file lists releases of this plugin only. It is derived from
+[dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
+upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
 ## [Unreleased]
 
@@ -29,9 +30,26 @@ project this one was derived from and are not carried over; the LICENSE keeps th
   chip to a flag and a lane letter; the entries now sit in one wrapping row tagged with their weekday.
 - **Status counts in every view.** The clickable status chips used to exist only on the board and the
   matrix; they are gone from the calendar on purpose, where the day agenda already answers the question.
+- **The documentation describes this plugin, not its ancestor.** The README, the Chinese README and this
+  file were still written around the per-repository ledger the project started as. They now say what
+  the code does: one global ledger, three panel views, five host routes, three log entries in the
+  snapshot, `--root` defaulting to `$DSH_HOME/lanes`. The upstream project is credited once, in the
+  intro, instead of being implied everywhere. `assets/sidebar-panel.png` is a current screenshot of the
+  calendar tab rather than the All tab inherited from upstream, and `assets/all-tab.png` and
+  `assets/matrix.png` are new.
+- **Leftovers from the ancestor are gone from the code, not just the prose.** The ledger scaffold no
+  longer tells the reader to run an external `todo` CLI; the dead `values.md` layout entry is removed;
+  local material and resource targets are described as ledger-relative everywhere (prompt section, tool
+  docs, error strings); and the panel's two empty-state strings no longer claim the ledger belongs to a
+  session directory. `scripts/preflight.mjs` lost its "version sorts above upstream 0.4.3" gate, which
+  would have blocked every future release, and `test/smoke.mjs` now checks the bundled `lanes-context`
+  CLI (`$LANES_CLI`) instead of an external one (`$TODO_CLI`).
 
 ### Fixed
 
+- **The MIT notice of the ancestor was missing.** `LICENSE` carried only this project's own copyright
+  line while this changelog claimed the original notice was kept. The derived-work paragraph and the
+  upstream `Copyright (c) 2026 dsh-plugin contributors` line are back, as the MIT License requires.
 - The month view's year row referenced a `yearMonth` style that did not exist, so the twelve month
   labels in the zoomed-out year view fell back to the browser default size.
 - The stale-read banner (`Showing the last successful read; retrying…`) is back above the content: it
@@ -68,17 +86,16 @@ project this one was derived from and are not carried over; the LICENSE keeps th
   `- [ ] YYYY-MM-DD title` lines. A milestone can be ticked independently of the task's own status; the
   projection exposes `milestones`, `milestoneDone`, `milestoneTotal` and `nextMilestone`, and the
   per-turn snapshot adds a single `[Next milestone]` line so a weekly lab report does not flood
-  `[到期看板]`. `todo_edit` keeps `cmdSetMilestones` as the only write path.
+  `[Deadline board]`. `todo_edit` keeps `cmdSetMilestones` as the only write path.
 - **Timeline is a mode of the calendar, not its own tab.** A Month / Week / Timeline switch inside the
   calendar switches density in place; the timeline mode adds a month ruler across the top and a
   horizontally scrollable canvas (one track per task with a milestone or a deadline: a line from the
   first node to the deadline, milestones as nodes, a deadline marker, a "today" line). `test/task.mjs`
   covers the store/bridge side and `test/editor.mjs` covers the timeline, the board and the editor
   round-trip.
-
 - **Behaviour switches in `profile.md`.** A new `## Behavior` section carries `injectPrompt` (inject the
   lanes prompt section at all), `includeSnapshot` (append the per-turn ledger snapshot), `deadlineAlarm`
-  (show the `[到期看板]` block), `alarmDays` (how far ahead that board reaches, 0–30, default 7) and
+  (show the `[Deadline board]` block), `alarmDays` (how far ahead that board reaches, 0–30, default 7) and
   `maxSnapshotChars` (default 4000). The Host reads them at prompt-assembly time, so a change applies
   from the next turn with no restart; `todo_profile` exposes them as `behavior` and `todo_snapshot`
   reports honestly what the current switches mean. `test/profile.mjs` covers the defaults, per-switch
