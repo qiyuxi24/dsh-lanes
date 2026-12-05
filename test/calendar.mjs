@@ -316,7 +316,7 @@ const marksOf = (cell) => {
     if (Array.isArray(node)) return node.forEach(collectMarks);
     if (!node || typeof node !== 'object') return;
     if (typeof node.type === 'function') return collectMarks(render(node.type, node.props));
-    if (node.props?.style && node.props.style.fontSize === '9px' && node.children.length === 1 && typeof node.children[0] === 'string') {
+    if (node.props?.['data-lanes-lunar-mark'] !== undefined && node.children.length === 1 && typeof node.children[0] === 'string') {
       marks.push(node.children[0]);
     }
     collectMarks(node.children);

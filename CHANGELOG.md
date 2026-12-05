@@ -9,6 +9,34 @@ project this one was derived from and are not carried over; the LICENSE keeps th
 
 ## [Unreleased]
 
+### Changed
+
+- **One toolbar instead of three.** The panel opened with a tab strip, a separate month/week/timeline
+  switcher and a bordered calendar card stacked above the content — roughly 120px of chrome in a 360px
+  sidebar. They are now a single row: the three view tabs on the left, `+` and the gear on the right,
+  with the calendar density switch as a quiet text row under it. The `+` and the gear left the
+  `tablist`, so a screen reader no longer announces them as tabs.
+- **No more boxes inside boxes.** The calendar lost its card, each task row lost its border, and the
+  empty state lost its dashed frame: separation now comes from spacing and one background step, the way
+  the host's own surfaces do it. Task titles clamp to two lines instead of one, so a longer description
+  is no longer cut at the first line.
+- **Typography pass.** Nothing that carries information sits below 10px any more, and the small grey
+  labels (weekday headers, the lunar line, the year, the calendar mode switch, the timeline hint, the
+  footer path) moved from the tertiary to the secondary token, which clears 4.5:1 against both the dark
+  and the light surface. The month title is 18px, the agenda date reads as one line again instead of
+  colliding with its relative label.
+- **The week's all-day and deadline bands span the week.** Seven 40px columns were truncating every
+  chip to a flag and a lane letter; the entries now sit in one wrapping row tagged with their weekday.
+- **Status counts in every view.** The clickable status chips used to exist only on the board and the
+  matrix; they are gone from the calendar on purpose, where the day agenda already answers the question.
+
+### Fixed
+
+- The month view's year row referenced a `yearMonth` style that did not exist, so the twelve month
+  labels in the zoomed-out year view fell back to the browser default size.
+- The stale-read banner (`Showing the last successful read; retrying…`) is back above the content: it
+  had been dropped while the toolbar was merged, which left a failed refresh looking like live data.
+
 ## [0.7.1] - 2026-12-05
 
 ### Added

@@ -15,3 +15,5 @@ tmp-sched/
 docs/week-preview.*
 # local browser debug harness
 debug/
+# oil-ui review artifacts (screenshots, scratch renderers)
+.oil-ui/
