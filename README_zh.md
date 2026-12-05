@@ -1,12 +1,12 @@
 # dsh-lanes
 
-![dsh-lanes 封面：鲸鱼女仆坐在书桌前，旁边是 DeepSeek Harness 的任务与上下文面板](https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/banner.png)
+![dsh-lanes 封面：鲸鱼女仆坐在书桌前，旁边是 DeepSeek Harness 的任务与上下文面板](https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/banner.png)
 
-[![release](https://img.shields.io/github/v/release/qiyuxi24/dsh-rails?sort=semver)](https://github.com/qiyuxi24/dsh-rails/releases) [![npm](https://img.shields.io/npm/v/dsh-lanes)](https://www.npmjs.com/package/dsh-lanes) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-rails)](LICENSE)
+[![release](https://img.shields.io/github/v/release/qiyuxi24/dsh-lanes?sort=semver)](https://github.com/qiyuxi24/dsh-lanes/releases) [![npm](https://img.shields.io/npm/v/dsh-lanes)](https://www.npmjs.com/package/dsh-lanes) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-lanes)](LICENSE)
 
 [English](README.md) | [中文](README_zh.md)
 
-仓库：https://github.com/qiyuxi24/dsh-rails
+仓库：https://github.com/qiyuxi24/dsh-lanes
 
 把 **todo 账本工作流**做成 DSH 宿主级插件：
 **常驻提示段** + **原生工具** + **待办目录里的上下文留存**。
@@ -49,13 +49,13 @@
 仓库根就是包（含 `package.json` 与 `dsh.bundle`）时，可以直接用 Git 地址安装：
 
 ```powershell
-plugin_manager install_bundle --target "git+https://github.com/qiyuxi24/dsh-rails.git"
+plugin_manager install_bundle --target "git+https://github.com/qiyuxi24/dsh-lanes.git"
 ```
 
 等价的人类操作：Web 插件页「添加插件」粘贴同一地址，或命令行：
 
 ```powershell
-dsh plugin --profile <profile> add "git+https://github.com/qiyuxi24/dsh-rails.git"
+dsh plugin --profile <profile> add "git+https://github.com/qiyuxi24/dsh-lanes.git"
 ```
 
 ### 从 npm 安装
@@ -74,7 +74,8 @@ dsh plugin --profile <profile> add dsh-lanes
 
 装好后新会话的系统提示里会出现「【lanes · 跨会话任务与上下文】」段；工具列表里多出
 `todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule / todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note / todo_checkpoint / todo_snapshot / todo_doctor / todo_init`。
-无需重启。
+
+宿主侧代码在启动时加载，所以安装或更新后要重启 DSH；侧栏面板是纯客户端 JavaScript，刷新页面即可出现。
 
 ## 目录与文件格式
 
@@ -219,7 +220,7 @@ lanes-context --action checkpoint --root <repo-root>
 
 ## 侧栏面板
 
-<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/sidebar-panel.png" width="420" alt="侧栏里的账本面板：进行中、待办、待复核（带「通过」按钮）、阻塞四区">
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="420" alt="侧栏里的账本面板：进行中、待办、待复核（带「通过」按钮）、阻塞四区">
 
 插件还会为全局账本提供一个侧栏面板：可以通过待复核任务、编辑任务、新建任务，全部走与工具同一套写入函数。
 它是按需打开的：在右侧栏的引导胶囊（以插件名命名）点开之前，布局里不会多出任何东西；点开后作为一个侧栏标签页渲染。
@@ -238,7 +239,7 @@ lanes-context --action checkpoint --root <repo-root>
 - 截止日可以只到天（`YYYY-MM-DD`），也可以带时刻（`YYYY-MM-DD HH:mm`）；日历格子、范围与优先级判断一律只取日期部分，只有周视图和任务看板用时刻。
 - 状态板顺序固定：`doing` 在最前，然后 `todo`、`review`、`blocked`；空分区保留占位而不是消失。
 - 面板只通过 `todo_edit` / `todo_status` / `todo_add` 与分段写入器写账本，与工具是同一套函数，绝不手改 markdown。轮询只在面板可见时进行（每 5 秒一次），关掉或切到后台就不耗资源。
-- 会话工作目录之上没有账本、或账本文件互相矛盾时，面板直接说明，不去猜。后者跑一次 `todo_doctor` 修。
+- 账本根之上没有 `_todo/`、或账本文件互相矛盾时，面板直接说明，不去猜。后者跑一次 `todo_doctor` 修。
 - 带来源的任务和资料显示「来源」按钮，通过 DSH 公开的 `sessions.open(id)` 跳回原对话；宿主不支持时按钮禁用，不依赖私有 DOM 或猜测 URL。资料按自己的 `date` 归集，与任务 `deadline` 相互独立。
 
 `review` 分区里每条都带一个**通过**动作。从面板通过一个待复核任务，走的是与 `todo_complete` 相同的归档路径，
@@ -252,7 +253,7 @@ lanes-context --action checkpoint --root <repo-root>
 面板正文直接从状态计数开始，因为窗口标题栏已经写了名称。所有背景、边框与状态颜色都取自宿主
 主题 token，所以窗口会跟随当前主题（亮色、暗色或自定义主题），不自带一套配色。
 
-<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/floating-panel.png" width="360" alt="浮动面板：同样四区，标题栏可拖动移动窗口，右下角握把可缩放">
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/floating-panel.png" width="360" alt="浮动面板：同样四区，标题栏可拖动移动窗口，右下角握把可缩放">
 
 浏览器本地存储保存浮动面板经视口边界限制后的窗口框（位置与尺寸），并在再次打开时恢复。
 显示状态和账本内容不会保存在本地存储中：打开面板时读取当前账本，而不是恢复上次的内容。
@@ -264,12 +265,13 @@ lanes-context --action checkpoint --root <repo-root>
 而不是继续显示上一个；把焦点切回窗口时也会再读一次。悬浮窗跟着当前最前面的会话走，切会话
 时它会一起换目标，而不是停在被打开时那个会话上。
 
-面板对接四条宿主路由；只有「通过」和任务路由会改账本：
+面板对接五条宿主路由；只有「通过」、资料页与任务路由会改账本：
 
 | 路由 | 作用 |
 |---|---|
 | `/lanes/projection?sessionId=<id>` | 返回全局账本的投影（只读） |
 | `/lanes/complete?slug=<slug>&sessionId=<id>` | 通过一个 `review` 任务 |
+| `/lanes/profile`（GET）/ `/lanes/profile`（POST） | 读取资料、内置默认值与账本目录；保存资料 |
 | `/lanes/task?slug=<slug>`（GET）/ `/lanes/task`（POST） | 读一个任务；保存其元数据、状态与正文各段 |
 | `/lanes/task-create`（POST） | 通过 `todo_add` 新建一个任务 |
 
@@ -306,7 +308,7 @@ graph LR
    - **doing 任务的进度**：取该任务「## 进度」节**最后一条**真实内容（≤80 字），
      没有进度就整行省略（不打印「（无进度）」这类空标记）；状态 ≥2 天没变会标「状态 Nd 未变」；
      模板占位句一律过滤。
-   - `context/now.md` 正文与最近 6 条流水。
+   - `context/now.md` 正文与最近 3 条流水。
 2. 每轮结束（`agent/turn-stopping`）按 **turn 边界**统计本轮写入类操作：≥3 次就自动往
    `context/log.md` 补一条事实流水（工具次数 / 写入类次数 / 状态推进次数），不编语义。
    本轮只有 note 没有状态推进时，会明确写「状态机没推进」。**刻意不以「最后一次 todo 写入」
@@ -326,14 +328,14 @@ graph LR
 - id: lanes
   name: './lib/index.js'
   config:
-    root: "<repo-root>"                # 可选：固定仓库根
+    root: "<ledger-root>"              # 可选：固定账本根（含 `_todo/` 的目录）
     sectionOrder: 180                  # 提示段排序，默认 180
     maxSnapshotChars: 4000             # 快照上限，默认 4000
 ```
 
 不填 `root` 时，所有会话共用一份全局账本 `$DSH_HOME/lanes`（`$LANES_ROOT` 可覆盖；未设 `DSH_HOME` 时为 `~/.dsh/lanes`）。工作目录不再参与解析。
 
-本插件在 0.5.x 及更早版本以 `dsh-rails` 发布，账本目录也是 `$DSH_HOME/rails`。机器上已有的那份账本会被继续沿用——插件找到它就接着用，不会在旁边另建一个空目录；旧的环境变量 `$RAILS_ROOT` 同样有效。要搬迁账本，请在 DSH 停止时重命名目录，或用 `root` 指到新位置。
+本插件在 0.5.x 及更早版本以 `dsh-rails` 发布，账本目录也是 `$DSH_HOME/rails`。升级时什么都不搬：已有的 `$DSH_HOME/rails` 账本会被找到并继续使用，不会在旁边另建一个空的 `lanes` 目录；`$RAILS_ROOT` 与 `$LANES_ROOT` 同样有效，`/rails/*` 路由改为 `/lanes/*`，旧存储键下的浮动面板位置会被读一次、然后改写为新键。要搬迁账本，请在 DSH 停止时重命名目录，或用 `root` 指到新位置。
 
 ## 验证
 
@@ -351,7 +353,7 @@ npm run preflight        # 发布闸门：版本、changelog、files、元数据
 
 覆盖：提示段注册与快照渲染、18 个工具 schema、init→add→status→note→checkpoint→doctor→complete/archive
 全流程、缺 `signoff` 拒绝结案；`depends_on` 解锁、`todo_edit` 元数据、按日材料、日程层、面板接受、
-面板投影、四条 `/lanes/*` 路由、里程碑与资料解析及分段写入、任务详情/保存/新建桥接，以及每轮快照的「下一里程碑」行。设置 `TODO_CLI` 时额外验证与外部账本 CLI 的 `list`/`doctor` 互通。
+面板投影、五条 `/lanes/*` 路由、里程碑与资料解析及分段写入、任务详情/保存/新建桥接，以及每轮快照的「下一里程碑」行。
 面板测试用一个可重渲染的 React shim 驱动侧栏：`calendar.mjs`、`tabs.mjs`、`keyboard.mjs` 覆盖月历、
 三个视图与范围选择（月/周/时间线在同一 tab 内切换）、网格键盘模型（含月份选择器、“+N”溢出标记和相对日期标签），
 `editor.mjs` 覆盖任务看板、时间线轨道与任务编辑页的读取/保存/新建闭环，`floating-panel.mjs` 覆盖浮动窗口。

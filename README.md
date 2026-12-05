@@ -1,15 +1,15 @@
 # dsh-lanes
 
-![dsh-lanes banner](https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/banner.png)
+![dsh-lanes banner](https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/banner.png)
 
-[![release](https://img.shields.io/github/v/release/qiyuxi24/dsh-rails?sort=semver)](https://github.com/qiyuxi24/dsh-rails/releases) [![npm](https://img.shields.io/npm/v/dsh-lanes)](https://www.npmjs.com/package/dsh-lanes) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-rails)](LICENSE)
+[![release](https://img.shields.io/github/v/tag/qiyuxi24/dsh-lanes?sort=semver)](https://github.com/qiyuxi24/dsh-lanes/tags) [![npm](https://img.shields.io/npm/v/dsh-lanes)](https://www.npmjs.com/package/dsh-lanes) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-lanes)](LICENSE)
 
 [English](README.md) | [中文](README_zh.md)
 
-Repository: https://github.com/qiyuxi24/dsh-rails
+Repository: https://github.com/qiyuxi24/dsh-lanes
 
 A host-level DSH plugin that turns the todo ledger workflow into a resident prompt section,
-a set of native tools, and context stored inside the repository's `_todo/` directory.
+a set of native tools, and context stored in one global `_todo/` ledger that every session shares.
 
 It addresses the failure mode where rules live in a skill or `AGENTS.md`, the model forgets to
 read them, and the task list has to be rewritten every turn:
@@ -17,11 +17,11 @@ read them, and the task list has to be rewritten every turn:
 | Before | This plugin |
 |---|---|
 | Rules live in `AGENTS.md` / a skill and stop working when the model does not read them | A host-level `systemPrompt.section` is present every step of every session, with no load step to forget |
-| The system `todo_write` list is overwritten each turn and progress is lost | Authoritative state lives in the repository's `_todo/` files and survives sessions and compaction |
+| The system `todo_write` list is overwritten each turn and progress is lost | Authoritative state lives in the global `_todo/` files and survives sessions and compaction |
 | Context exists only in conversation history and disappears after compaction | `todo_checkpoint` / `todo_note` write conclusions and next steps into `_todo/context/`, and a snapshot is injected on every prompt assembly |
 | The model has to assemble shell commands itself | 18 native tools with schema validation and readable errors |
 
-The ledger format is plain Markdown, so external tools can read and write the same repository; the
+The ledger format is plain Markdown, so external tools can read and write the same ledger; the
 bundled reader only needs the files this plugin writes.
 
 The ledger scaffold follows the caller's choice: `todo_init` and `todo_add` accept an optional
@@ -57,13 +57,13 @@ When the repository root is the package (it contains `package.json` and `dsh.bun
 directly from its Git URL:
 
 ```powershell
-plugin_manager install_bundle --target "git+https://github.com/qiyuxi24/dsh-rails.git"
+plugin_manager install_bundle --target "git+https://github.com/qiyuxi24/dsh-lanes.git"
 ```
 
 The same operation is available to humans through the Web plugin page ("Add plugin") or the CLI:
 
 ```powershell
-dsh plugin --profile <profile> add "git+https://github.com/qiyuxi24/dsh-rails.git"
+dsh plugin --profile <profile> add "git+https://github.com/qiyuxi24/dsh-lanes.git"
 ```
 
 ### Install from npm
@@ -85,11 +85,12 @@ prompt section, and the tool list gains:
 
 `todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule / todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note / todo_checkpoint / todo_snapshot / todo_doctor / todo_init`
 
-No restart is required.
+The host-side half is loaded at start-up, so restart DSH after installing or updating; the sidebar
+panel is plain client JavaScript and appears after a page refresh.
 
 ## Layout
 
-Inside the repository root (the directory that contains `_todo/`; a repository that already keeps `todo/` keeps working, the plugin accepts either name):
+Inside the ledger root (the directory that contains `_todo/`; a ledger that already keeps `todo/` keeps working, the plugin accepts either name):
 
 ```
 _todo/
@@ -234,15 +235,15 @@ lanes-context --action checkpoint --root <repo-root>
 
 `--action` is one of `overview` / `tasks` / `task` / `checkpoint` / `logs` / `log`. Exit codes:
 `0` success (a missing ledger also exits `0` and reports it), `1` inconsistent ledger or internal
-error, `2` invalid arguments. `--root` defaults to the current directory, and a ledger in a parent
-directory is found automatically.
+error, `2` invalid arguments. `--root` defaults to the global ledger at `$DSH_HOME/lanes`; pass it to
+read a different ledger.
 
 The binary and the tool share one implementation, so both apply the same bounded-detail rules: no
 command returns the whole log by accident.
 
 ## Sidebar panel
 
-<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/sidebar-panel.png" width="420" alt="The sidebar ledger panel: in progress, to do, awaiting review with an Accept button, and blocked">
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="420" alt="The sidebar ledger panel: in progress, to do, awaiting review with an Accept button, and blocked">
 
 The plugin also serves a sidebar panel for the global ledger: it can accept a review task, edit a
 task, and create one through the same writers the tools use. It is opt-in: nothing is injected into the layout until a user opens the panel from the
@@ -289,7 +290,7 @@ the host locale, and its body starts directly with the status counts because the
 already names it. Every surface, border and state colour comes from the host theme tokens, so the
 window follows the active theme — light, dark or a custom one — instead of carrying its own palette.
 
-<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/floating-panel.png" width="360" alt="The floating ledger window: the same four sections, with the header used to drag it and the bottom-right grip used to resize it">
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/floating-panel.png" width="360" alt="The floating ledger window: the same four sections, with the header used to drag it and the bottom-right grip used to resize it">
 
 Each status group is collapsible: click a group header to fold it. Clicking a status count expands
 that group and scrolls its header to the top of the list, which is how a long queue stays
@@ -304,12 +305,13 @@ The viewport-clamped box (position plus size) is saved in browser local storage 
 the panel opens again. Visibility and ledger content are not saved there: opening the panel reads
 the current ledger rather than restoring a previous view.
 
-The panel talks to four host routes; only the complete and task routes mutate the ledger:
+The panel talks to five host routes; only the complete, profile and task routes mutate the ledger:
 
 | Route | Purpose |
 |---|---|
 | `/lanes/projection?sessionId=<id>` | The global ledger projection (read-only) |
 | `/lanes/complete?slug=<slug>&sessionId=<id>` | Accept one `review` task |
+| `/lanes/profile` (GET) / `/lanes/profile` (POST) | Read the profile, its defaults and the ledger root; save the profile |
 | `/lanes/task?slug=<slug>` (GET) / `/lanes/task` (POST) | Read one task; save its metadata, status and body sections |
 | `/lanes/task-create` (POST) | Create a task through `todo_add` |
 
@@ -352,7 +354,7 @@ both of its predecessors are completed — one is not enough. `legacy` has no pr
    - **Progress of doing tasks**: the last real line of the task's `## Progress` section (≤80 chars);
      the whole line is omitted when there is no progress; a state unchanged for 2+ days is marked
      `state Nd unchanged`; template placeholders are filtered out;
-   - The body of `context/now.md` and the last 6 log entries.
+   - The body of `context/now.md` and the last 3 log entries.
 2. At every turn end (`agent/turn-stopping`) the plugin counts write-class operations per **turn
    boundary**. At 3 or more it appends a factual log entry (tool calls / writes / state changes)
    without inventing semantics. If the turn only wrote notes and never advanced a state, the entry
@@ -385,10 +387,14 @@ This row in `cordis.patch.yml` can be adjusted:
 Without `root`, every session uses one global ledger at `$DSH_HOME/lanes` (`$LANES_ROOT` overrides
 it; `~/.dsh/lanes` when `DSH_HOME` is unset). The working directory no longer matters.
 
-Earlier releases were published as `dsh-rails` and kept that ledger in `$DSH_HOME/rails`. A machine
-that still has one there keeps using it: the plugin finds the existing directory and never creates a
-second, empty one beside it. The old `$RAILS_ROOT` override is honoured too. To move the ledger, stop
-DSH, rename the directory, and start again — or point `root` at the new location.
+### Upgrading from `dsh-rails`
+
+Releases up to `0.5.1` shipped as `dsh-rails` and kept the ledger in `$DSH_HOME/rails`. Nothing is
+moved on upgrade: an existing `$DSH_HOME/rails` ledger is found and used, and no empty `lanes`
+directory is created beside it. `$RAILS_ROOT` is honoured alongside `$LANES_ROOT`, `/rails/*` routes
+became `/lanes/*`, and a floating-panel position saved under the old storage key is restored once and
+then rewritten under the new one. To relocate the ledger, stop DSH, rename the directory, and start
+again — or point `root` at the new location.
 
 ## Verification
 
@@ -407,9 +413,8 @@ CHANGELOG entry, a stray machine path or an uncommitted tree blocks the release 
 Coverage: prompt section registration and snapshot rendering, the schemas of all 18 tools, the full
 init → add → status → note → checkpoint → doctor → complete/archive flow, and rejection of a close
 without `signoff`; `depends_on` promotion, `todo_edit` metadata, dated materials, the schedule layer,
-panel accept, the panel projection, the four `/lanes/*` routes, milestone and resource parsing/sections,
-the task detail/save/create bridge, and the per-turn "next milestone" line. When `TODO_CLI` points at an external
-ledger CLI, the smoke test also verifies `list`/`doctor` interoperability. The panel tests drive the
+panel accept, the panel projection, the five `/lanes/*` routes, milestone and resource parsing/sections,
+the task detail/save/create bridge, and the per-turn "next milestone" line. The panel tests drive the
 sidebar with a re-rendering React shim: `calendar.mjs`, `tabs.mjs` and `keyboard.mjs` cover the month
 grid, the three views and range selection (month, week and timeline live in one tab, switched in place), and the grid's keyboard model with the month picker, the
 "+N" overflow marker and the relative day label; `editor.mjs` covers the task board, the timeline tracks and the task

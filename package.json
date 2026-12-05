@@ -62,10 +62,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/qiyuxi24/dsh-rails.git"
+    "url": "git+https://github.com/qiyuxi24/dsh-lanes.git"
   },
-  "homepage": "https://github.com/qiyuxi24/dsh-rails#readme",
+  "homepage": "https://github.com/qiyuxi24/dsh-lanes#readme",
   "bugs": {
-    "url": "https://github.com/qiyuxi24/dsh-rails/issues"
+    "url": "https://github.com/qiyuxi24/dsh-lanes/issues"
   }
 }
