@@ -8,7 +8,7 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
-## [Unreleased]
+## [0.7.3] - 2026-12-05
 
 ### Changed
 

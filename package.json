@@ -1,6 +1,6 @@
 {
   "name": "dsh-lanes",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "A global task ledger for DeepSeek Harness: 18 todo_* tools, a prompt section with a deadline alarm, and a right-sidebar panel with calendar, week timetable and Eisenhower matrix views.",
   "type": "module",
   "license": "MIT",
