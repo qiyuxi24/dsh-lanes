@@ -38,7 +38,7 @@ try {
   const handler = createProjectionHandler({ rootFor: () => current });
   const captured = { status: 0, page: '' };
   handler(
-    { url: '/rails/projection' },
+    { url: '/lanes/projection' },
     { writeHead(status) { captured.status = status; }, end(page) { captured.page = page; } },
   );
   assert.equal(captured.status, 200);
@@ -47,7 +47,7 @@ try {
   current = undefined;
   const unbound = { status: 0, page: '' };
   handler(
-    { url: '/rails/projection' },
+    { url: '/lanes/projection' },
     { writeHead(status) { unbound.status = status; }, end(page) { unbound.page = page; } },
   );
   assert.equal(unbound.status, 200);
@@ -56,14 +56,14 @@ try {
   // An orphan handler (no rootFor at all) answers unbound rather than throwing.
   const orphan = { status: 0, page: '' };
   createProjectionHandler()(
-    { url: '/rails/projection' },
+    { url: '/lanes/projection' },
     { writeHead(status) { orphan.status = status; }, end(page) { orphan.page = page; } },
   );
   assert.equal(JSON.parse(orphan.page).kind, 'unbound');
 
   // A closed response must not throw out of the handler.
   createProjectionHandler({ rootFor: () => fixture })(
-    { url: '/rails/projection' },
+    { url: '/lanes/projection' },
     { writeHead() { throw new Error('closed'); }, end() {} },
   );
 } finally {

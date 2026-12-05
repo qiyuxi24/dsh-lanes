@@ -8,7 +8,7 @@ import { layout } from '../lib/store.js';
 
 // Public-holiday calendar: rest days cancel recurring classes, make-up workdays
 // (调休补班) do not, and the shipped list is what the panel renders.
-const fixture = mkdtempSync(join(tmpdir(), 'rails-holidays-'));
+const fixture = mkdtempSync(join(tmpdir(), 'lanes-holidays-'));
 try {
   assert.equal(isRestDay('2026-10-01'), true, 'National Day is a rest day');
   assert.equal(isRestDay('2026-10-07'), true, 'the last day of the National Day break is a rest day');

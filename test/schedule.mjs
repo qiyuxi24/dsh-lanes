@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { addEntry, occurrences, removeEntry, scheduleSummary } from '../lib/schedule.js';
 import { layout } from '../lib/store.js';
 
-const fixture = mkdtempSync(join(tmpdir(), 'rails-schedule-'));
+const fixture = mkdtempSync(join(tmpdir(), 'lanes-schedule-'));
 try {
   const L = layout(fixture);
   mkdirSync(L.base, { recursive: true });

@@ -158,20 +158,20 @@ await new Promise((resolveTick) => setTimeout(resolveTick, 0));
 tree = render(sidebar.component, { sessionId: 'matrix' });
 settle();
 
-find(tree, (node) => node.props?.['data-rails-tab'] === 'matrix').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-tab'] === 'matrix').props.onClick();
 settle();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'matrix' });
 settle();
 
-const dots = findAll(tree, (node) => node.props?.['data-rails-matrix-dot'] !== undefined);
+const dots = findAll(tree, (node) => node.props?.['data-lanes-matrix-dot'] !== undefined);
 assert.equal(dots.length, 4, `only outstanding work is plotted; finished (review) tasks are not, got ${dots.length}`);
-const bySlug = new Map(dots.map((dot) => [dot.props['data-rails-matrix-dot'], dot]));
+const bySlug = new Map(dots.map((dot) => [dot.props['data-lanes-matrix-dot'], dot]));
 assert.ok(!bySlug.has('done-item'), 'a finished task must not keep a dot in the quadrant');
 
 // 50/50 split: plan(12.5,88)=Q2, fire(77.5,91.5)=Q1, ping(90,10)=Q3, idle(20,15)=Q4.
 assert.deepEqual(
-  Object.fromEntries(dots.map((dot) => [dot.props['data-rails-matrix-dot'], dot.props['data-rails-quadrant']])),
+  Object.fromEntries(dots.map((dot) => [dot.props['data-lanes-matrix-dot'], dot.props['data-lanes-quadrant']])),
   { plan: 'q2', fire: 'q1', ping: 'q3', idle: 'q4' },
   'the 50/50 midlines put a task in the wrong quadrant',
 );
@@ -190,14 +190,14 @@ assert.equal(bySlug.get('fire').props.style.background, 'var(--dsw-alias-state-e
 assert.equal(bySlug.get('plan').props.style.background, 'var(--dsw-alias-state-business-primary)', 'Q2 is the schedule blue');
 
 // Every dot is a detail entry point.
-const detail = find(tree, (node) => node.props?.['data-rails-matrix-detail'] !== undefined);
+const detail = find(tree, (node) => node.props?.['data-lanes-matrix-detail'] !== undefined);
 assert.equal(detail, null, 'no detail card should open before a dot is clicked');
 bySlug.get('ping').props.onClick();
 settle();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'matrix' });
 settle();
-const opened = find(tree, (node) => node.props?.['data-rails-matrix-detail'] !== undefined);
-assert.equal(opened.props['data-rails-matrix-detail'], 'ping', 'the clicked dot did not open its detail');
+const opened = find(tree, (node) => node.props?.['data-lanes-matrix-detail'] !== undefined);
+assert.equal(opened.props['data-lanes-matrix-detail'], 'ping', 'the clicked dot did not open its detail');
 
 console.log('✓ Eisenhower matrix: float placement, quadrant split, distinct colours and dot details passed');

@@ -68,7 +68,7 @@ try {
   };
 
   // No slug at all is a plain invalid request.
-  handler({ method: 'GET', url: '/rails/complete' }, response());
+  handler({ method: 'GET', url: '/lanes/complete' }, response());
   assert.equal(calls[0].status, 400);
   assert.equal(JSON.parse(calls[0].body).kind, 'invalid');
 
@@ -76,7 +76,7 @@ try {
   let handlers = {};
   const request = {
     method: 'GET',
-    url: '/rails/complete?slug=later',
+    url: '/lanes/complete?slug=later',
     on(event, listener) {
       handlers[event] = listener;
       return request;
@@ -91,7 +91,7 @@ try {
   handlers = {};
   const bad = {
     method: 'POST',
-    url: '/rails/complete',
+    url: '/lanes/complete',
     on(event, listener) {
       handlers[event] = listener;
       return bad;

@@ -7,12 +7,12 @@ import plugin from '../lib/index.js';
 import { completeBody } from '../lib/bridge.js';
 import { cmdAcceptDrop, findRoot, layout } from '../lib/store.js';
 
-const fixture = join(tmpdir(), 'dsh-rails-smoke');
+const fixture = join(tmpdir(), 'dsh-lanes-smoke');
 rmSync(fixture, { recursive: true, force: true });
 mkdirSync(fixture, { recursive: true });
 // The smoke test must never touch the machine's real global ledger: point the
 // root at the throwaway fixture before the plugin is applied.
-process.env.RAILS_ROOT = fixture;
+process.env.LANES_ROOT = fixture;
 
 const tools = new Map();
 const routes = new Map();
@@ -39,10 +39,10 @@ const assert = (condition, message) => { if (!condition) fail(message); };
 
 assert(section, 'no prompt section registered');
 assert(typeof turnStopping === 'function', 'no turn-stopping auto-log registered');
-assert(section.name === 'rails' && section.order === 180, 'prompt section name/order is wrong');
-assert(routes.has('/rails/projection'), 'projection route was not registered');
-assert(routes.has('/rails/complete'), 'complete route was not registered');
-assert(routes.get('/rails/projection').kind === 'prefix', 'projection route must be a prefix route');
+assert(section.name === 'lanes' && section.order === 180, 'prompt section name/order is wrong');
+assert(routes.has('/lanes/projection'), 'projection route was not registered');
+assert(routes.has('/lanes/complete'), 'complete route was not registered');
+assert(routes.get('/lanes/projection').kind === 'prefix', 'projection route must be a prefix route');
 for (const name of ['todo_init','todo_list','todo_show','todo_add','todo_describe','todo_material','todo_status','todo_complete','todo_archive','todo_remove','todo_note','todo_checkpoint','todo_doctor','todo_snapshot']) {
   assert(tools.has(name), `missing tool ${name}`);
   const t = tools.get(name);
@@ -104,7 +104,7 @@ assert(added.listing.includes('demo-task'), 'list does not show the new task');
 
 await run('todo_status', { slug: 'demo-task', state: 'doing' });
 await run('todo_note', { note: 'decided to write the store layer first', slug: 'demo-task' });
-await run('todo_checkpoint', { summary: 'store layer done, wiring tools', next: 'verify prompt injection', files: ['dsh-rails/lib/store.js'], slug: 'demo-task' });
+await run('todo_checkpoint', { summary: 'store layer done, wiring tools', next: 'verify prompt injection', files: ['dsh-lanes/lib/store.js'], slug: 'demo-task' });
 
 const now = readFileSync(resolve(fixture, '_todo/context/now.md'), 'utf8');
 assert(now.includes('store layer done') && now.includes('verify prompt injection'), 'checkpoint did not write now.md');
@@ -389,4 +389,4 @@ if (cli) {
 }
 
 rmSync(fixture, { recursive: true, force: true });
-console.log(`✓ dsh-rails smoke passed: ${tools.size} tools, prompt section snapshot injection OK`);
+console.log(`✓ dsh-lanes smoke passed: ${tools.size} tools, prompt section snapshot injection OK`);

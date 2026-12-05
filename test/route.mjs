@@ -11,7 +11,7 @@ assert.deepEqual(
   'the plugin must inject webServer and sessions, otherwise the projection route is never registered',
 );
 
-const fixture = mkdtempSync(join(tmpdir(), 'rails-route-'));
+const fixture = mkdtempSync(join(tmpdir(), 'lanes-route-'));
 const base = join(fixture, '_todo');
 mkdirSync(join(base, 'tasks'), { recursive: true });
 writeFileSync(join(base, 'tasks.md'), '# Tasks\n\n- [todo] **one** — Only task → [详情](tasks/one.md)\n');
@@ -39,18 +39,18 @@ try {
   assert.equal(registered.length, 5, 'apply must register the projection, complete, profile, task and task-create routes');
   assert.deepEqual(
     registered.map((definition) => definition.path).sort(),
-    ['/rails/complete', '/rails/profile', '/rails/projection', '/rails/task', '/rails/task-create'],
+    ['/lanes/complete', '/lanes/profile', '/lanes/projection', '/lanes/task', '/lanes/task-create'],
   );
   for (const definition of registered) {
     assert.equal(definition.kind, 'prefix');
     assert.equal(typeof definition.handler, 'function');
   }
-  const projection = registered.find((definition) => definition.path === '/rails/projection');
-  const complete = registered.find((definition) => definition.path === '/rails/complete');
+  const projection = registered.find((definition) => definition.path === '/lanes/projection');
+  const complete = registered.find((definition) => definition.path === '/lanes/complete');
 
   const captured = { status: 0, page: '' };
   projection.handler(
-    { url: '/rails/projection' },
+    { url: '/lanes/projection' },
     { writeHead(status) { captured.status = status; }, end(page) { captured.page = page; } },
   );
   assert.equal(captured.status, 200);
@@ -59,7 +59,7 @@ try {
 
   const refused = { status: 0, page: '' };
   complete.handler(
-    { method: 'GET', url: '/rails/complete' },
+    { method: 'GET', url: '/lanes/complete' },
     { writeHead(status) { refused.status = status; }, end(page) { refused.page = page; } },
   );
   assert.equal(refused.status, 400);

@@ -1,7 +1,7 @@
 {
-  "name": "dsh-rails",
+  "name": "dsh-lanes",
   "version": "0.6.0",
-  "description": "dsh-rails for DeepSeek Harness: a four-rail task ledger (hard judge / main line / creation / no judge) with a five-view calendar panel in the right sidebar, a schedule layer for classes and meetings, and a deadline alarm that force-injects into every prompt.",
+  "description": "dsh-lanes for DeepSeek Harness: a four-lane task ledger (hard judge / main line / creation / no judge) with a month / week / timeline calendar and an Eisenhower matrix in the right sidebar, a schedule layer for classes and meetings, and a deadline alarm that is injected into every prompt while it is enabled.",
   "type": "module",
   "license": "MIT",
   "dsh": {
@@ -36,13 +36,17 @@
     "dsh-plugin",
     "todo",
     "task-management",
+    "deadline",
+    "calendar",
+    "schedule",
+    "ledger",
     "context"
   ],
   "scripts": {
     "test": "node test/all.mjs",
     "preflight": "node scripts/preflight.mjs",
     "prepublishOnly": "node test/all.mjs && node scripts/preflight.mjs",
-    "context": "node bin/rails-context.mjs --action overview"
+    "context": "node bin/lanes-context.mjs --action overview"
   },
   "main": "./lib/index.js",
   "exports": {
@@ -50,7 +54,7 @@
     "./client": "./client.js"
   },
   "bin": {
-    "rails-context": "./bin/rails-context.mjs"
+    "lanes-context": "./bin/lanes-context.mjs"
   },
   "engines": {
     "node": ">=22",

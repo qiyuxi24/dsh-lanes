@@ -17,7 +17,7 @@ import {
 } from '../lib/store.js';
 import { createTaskBody, saveTaskBody, taskBody } from '../lib/bridge.js';
 
-const fixture = mkdtempSync(join(tmpdir(), 'rails-task-'));
+const fixture = mkdtempSync(join(tmpdir(), 'lanes-task-'));
 const L = layout(fixture);
 
 try {

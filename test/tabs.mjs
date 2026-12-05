@@ -12,29 +12,29 @@ const root = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(root, '../client.js'), 'utf8');
 
 // The settings surface must exist and talk to the same profile route the tool writes.
-assert.match(source, /'data-rails-settings-open': ''/, 'the panel needs a settings entry point');
+assert.match(source, /'data-lanes-settings-open': ''/, 'the panel needs a settings entry point');
 assert.match(source, /function SettingsView\(/, 'the settings view is missing');
-assert.match(source, /fetch\('\/rails\/profile'/, 'the settings view must read the profile route');
-assert.match(source, /\/rails\/profile'[\s\S]{0,400}method: 'POST'/, 'the settings view must save through the profile route');
+assert.match(source, /fetch\('\/lanes\/profile'/, 'the settings view must read the profile route');
+assert.match(source, /\/lanes\/profile'[\s\S]{0,400}method: 'POST'/, 'the settings view must save through the profile route');
 
 // The entry is a bare gear, not a labelled tab: it must not eat a tab slot.
 assert.doesNotMatch(source, /`⚙ \$\{translate\('settings'\)\}`/, 'the settings entry must not be a text tab');
-assert.match(source, /'data-rails-settings-open': ''[\s\S]{0,500}?h\(GearIcon/, 'the settings entry must render the gear icon');
+assert.match(source, /'data-lanes-settings-open': ''[\s\S]{0,500}?h\(GearIcon/, 'the settings entry must render the gear icon');
 assert.match(source, /title: translate\('settingsTitle'\)[\s\S]{0,120}?'aria-label': translate\('settingsTitle'\)/, 'the gear needs a title and an accessible name');
 
 // Settings replaces the panel surface instead of floating over it: a full page
 // with its own back control, not a modal sheet.
 assert.match(source, /if \(settingsOpen === true\) \{[\s\S]{0,300}?h\(SettingsView/, 'opening settings must swap the whole panel body');
-assert.match(source, /'data-rails-settings-back': ''/, 'the settings page needs a back control');
+assert.match(source, /'data-lanes-settings-back': ''/, 'the settings page needs a back control');
 assert.doesNotMatch(source, /style: styles\.overlay/, 'settings must not render as a floating modal any more');
-assert.match(source, /style: styles\.settingsPage, 'data-rails-settings': ''/, 'the settings page is missing its own surface');
+assert.match(source, /style: styles\.settingsPage, 'data-lanes-settings': ''/, 'the settings page is missing its own surface');
 
 // Every stored coefficient is editable, including the three curve coefficients
 // that used to be tool-only, plus a reset that stages the Host default.
 assert.match(source, /\['urgencyA', 'scoreUrgencyA'\]/, 'curve coefficient urgencyA has no field');
 assert.match(source, /\['urgencyB', 'scoreUrgencyB'\]/, 'curve coefficient urgencyB has no field');
 assert.match(source, /\['urgencyC', 'scoreUrgencyC'\]/, 'curve coefficient urgencyC has no field');
-assert.match(source, /'data-rails-score-reset': ''/, 'the scoring block needs a reset control');
+assert.match(source, /'data-lanes-score-reset': ''/, 'the scoring block needs a reset control');
 assert.match(source, /setDefaults\(data\?\.defaults/, 'the page must take the default coefficients from the profile route');
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -196,7 +196,7 @@ const sidebar = slotEntries.find((entry) => entry.options.name === 'sidebar.righ
 assert.ok(sidebar, 'sidebar panel registration is missing');
 const settingsSection = slotEntries.find((entry) => entry.options.name === 'settings.section');
 assert.ok(settingsSection, 'the settings page must also register as a DSH Settings section');
-assert.equal(settingsSection.options.id, 'dsh-rails');
+assert.equal(settingsSection.options.id, 'dsh-lanes');
 assert.equal(typeof settingsSection.options.label, 'function', 'the section label must be a locale-following thunk');
 assert.equal(settingsSection.options.label(), 'Settings');
 
@@ -248,9 +248,9 @@ tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
 
 // --- tabs ----------------------------------------------------------------
-const tabs = findAll(tree, (node) => node.props?.['data-rails-tab'] !== undefined);
+const tabs = findAll(tree, (node) => node.props?.['data-lanes-tab'] !== undefined);
 assert.equal(tabs.length, 3, `expected three view tabs, got ${tabs.length}`);
-assert.deepEqual(tabs.map((tab) => tab.props['data-rails-tab']), ['calendar', 'board', 'matrix']);
+assert.deepEqual(tabs.map((tab) => tab.props['data-lanes-tab']), ['calendar', 'board', 'matrix']);
 assert.equal(flatten(tabs[0]).join(''), 'Calendar');
 assert.equal(flatten(tabs[1]).join(''), 'All');
 assert.equal(flatten(tabs[2]).join(''), 'Matrix');
@@ -260,26 +260,26 @@ assert.doesNotMatch(JSON.stringify(tabs[1].props.style), /--dsw-alias-bg-layer-1
 
 // The calendar is the default view: the month grid is on screen on first paint
 // and the status sections are not.
-assert.ok(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), 'calendar must render as the default view');
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-section'] !== undefined).length, 0, 'the default calendar view must not render the status sections');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-calendar'] !== undefined), 'calendar must render as the default view');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-section'] !== undefined).length, 0, 'the default calendar view must not render the status sections');
 
 // --- month / week are one tab, switched in place -------------------------
-const modes = findAll(tree, (node) => node.props?.['data-rails-calendar-mode'] !== undefined);
-assert.deepEqual(modes.map((node) => node.props['data-rails-calendar-mode']), ['month', 'week', 'timeline'], 'the calendar needs month/week/timeline switch');
+const modes = findAll(tree, (node) => node.props?.['data-lanes-calendar-mode'] !== undefined);
+assert.deepEqual(modes.map((node) => node.props['data-lanes-calendar-mode']), ['month', 'week', 'timeline'], 'the calendar needs month/week/timeline switch');
 assert.equal(modes[0].props['aria-pressed'], 'true', 'the month mode must start selected');
 modes[1].props.onClick();
 for (const effect of pendingEffects.splice(0)) effect();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
-assert.ok(find(tree, (node) => node.props?.['data-rails-week'] !== undefined), 'week mode did not render the timetable');
-assert.equal(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), null, 'week mode must replace the month grid, not stack on it');
-find(tree, (node) => node.props?.['data-rails-calendar-mode'] === 'month').props.onClick();
+assert.ok(find(tree, (node) => node.props?.['data-lanes-week'] !== undefined), 'week mode did not render the timetable');
+assert.equal(find(tree, (node) => node.props?.['data-lanes-calendar'] !== undefined), null, 'week mode must replace the month grid, not stack on it');
+find(tree, (node) => node.props?.['data-lanes-calendar-mode'] === 'month').props.onClick();
 for (const effect of pendingEffects.splice(0)) effect();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
-assert.ok(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), 'switching back to month did not restore the grid');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-calendar'] !== undefined), 'switching back to month did not restore the grid');
 
 // --- switch to the board view -------------------------------------------
 tabs[1].props.onClick();
@@ -289,54 +289,54 @@ dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
 
-assert.ok(find(tree, (node) => node.props?.['data-rails-section'] === 'todo'), 'board view lost its to-do section');
-assert.equal(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), null, 'board view still renders the calendar');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-section'] === 'todo'), 'board view lost its to-do section');
+assert.equal(find(tree, (node) => node.props?.['data-lanes-calendar'] !== undefined), null, 'board view still renders the calendar');
 
 // --- switch to the quadrant matrix view -----------------------------------
-find(tree, (node) => node.props?.['data-rails-tab'] === 'matrix').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-tab'] === 'matrix').props.onClick();
 assert.ok(dirty, 'clicking the matrix tab did not change state');
 for (const effect of pendingEffects.splice(0)) effect();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
 
-const matrixTab = find(tree, (node) => node.props?.['data-rails-tab'] === 'matrix');
+const matrixTab = find(tree, (node) => node.props?.['data-lanes-tab'] === 'matrix');
 assert.equal(matrixTab.props['aria-selected'], 'true', 'the matrix tab did not become selected');
-assert.ok(find(tree, (node) => node.props?.['data-rails-matrix-plot'] !== undefined), 'the matrix plot is missing');
-const dots = findAll(tree, (node) => node.props?.['data-rails-matrix-dot'] !== undefined);
+assert.ok(find(tree, (node) => node.props?.['data-lanes-matrix-plot'] !== undefined), 'the matrix plot is missing');
+const dots = findAll(tree, (node) => node.props?.['data-lanes-matrix-dot'] !== undefined);
 assert.equal(dots.length, 3, `the matrix must plot every active task, got ${dots.length}`);
-const quadrantBySlug = Object.fromEntries(dots.map((dot) => [dot.props['data-rails-matrix-dot'], dot.props['data-rails-quadrant']]));
-// alpha: A rail + 2 days out -> urgent & important; beta: B rail + 9 days -> important only; gamma: D rail, undated -> neither.
+const quadrantBySlug = Object.fromEntries(dots.map((dot) => [dot.props['data-lanes-matrix-dot'], dot.props['data-lanes-quadrant']]));
+// alpha: A lane + 2 days out -> urgent & important; beta: B lane + 9 days -> important only; gamma: D lane, undated -> neither.
 assert.deepEqual(quadrantBySlug, { alpha: 'q1', beta: 'q2', gamma: 'q4' }, 'tasks landed in the wrong quadrant');
-const counts = findAll(tree, (node) => node.props?.['data-rails-matrix-count'] !== undefined);
-assert.deepEqual(counts.map((c) => c.props['data-rails-matrix-count']), ['q1', 'q2', 'q3', 'q4'], 'the matrix needs a count per quadrant');
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-section'] !== undefined).length, 0, 'the matrix view must not render the status sections');
-assert.equal(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), null, 'matrix view still renders the calendar');
+const counts = findAll(tree, (node) => node.props?.['data-lanes-matrix-count'] !== undefined);
+assert.deepEqual(counts.map((c) => c.props['data-lanes-matrix-count']), ['q1', 'q2', 'q3', 'q4'], 'the matrix needs a count per quadrant');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-section'] !== undefined).length, 0, 'the matrix view must not render the status sections');
+assert.equal(find(tree, (node) => node.props?.['data-lanes-calendar'] !== undefined), null, 'matrix view still renders the calendar');
 
 // Clicking a dot is a read-only detail: it must not change the ledger.
-find(tree, (node) => node.props?.['data-rails-matrix-dot'] === 'alpha').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-matrix-dot'] === 'alpha').props.onClick();
 for (const effect of pendingEffects.splice(0)) effect();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
-const detail = find(tree, (node) => node.props?.['data-rails-matrix-detail'] !== undefined);
+const detail = find(tree, (node) => node.props?.['data-lanes-matrix-detail'] !== undefined);
 assert.ok(detail, 'clicking a dot did not open its detail card');
-assert.equal(detail.props['data-rails-matrix-detail'], 'alpha', 'the detail card shows the wrong task');
+assert.equal(detail.props['data-lanes-matrix-detail'], 'alpha', 'the detail card shows the wrong task');
 assert.match(flatten(detail).join(' '), /Alpha task/, 'the detail card lost the task title');
-assert.ok(find(detail, (node) => node.props?.['data-rails-matrix-edit'] !== undefined), 'a matrix dot must offer an edit path, not only a read-only card');
+assert.ok(find(detail, (node) => node.props?.['data-lanes-matrix-edit'] !== undefined), 'a matrix dot must offer an edit path, not only a read-only card');
 
 // --- open the calendar, pick one day, then extend it with Shift -----------
-find(tree, (node) => node.props?.['data-rails-tab'] === 'calendar').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-tab'] === 'calendar').props.onClick();
 for (const effect of pendingEffects.splice(0)) effect();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
 
-assert.ok(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), 'calendar tab did not render the month grid');
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-section'] !== undefined).length, 0, 'calendar view must not render the board sections');
-assert.ok(find(tree, (node) => node.props?.['data-rails-calendar-hint'] !== undefined), 'the range gesture has no visible hint');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-calendar'] !== undefined), 'calendar tab did not render the month grid');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-section'] !== undefined).length, 0, 'calendar view must not render the board sections');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-calendar-hint'] !== undefined), 'the range gesture has no visible hint');
 
-const dayCell = findAll(tree, (node) => node.props?.['data-rails-day'] === DAY_A);
+const dayCell = findAll(tree, (node) => node.props?.['data-lanes-day'] === DAY_A);
 assert.equal(dayCell.length, 1, 'the dated day is missing from the calendar');
 assert.equal(dayCell[0].type, 'button', 'calendar days must be native buttons');
 dayCell[0].props.onClick({ shiftKey: false });
@@ -345,31 +345,31 @@ dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
 
-const anchorBar = find(tree, (node) => node.props?.['data-rails-range-bar'] !== undefined);
+const anchorBar = find(tree, (node) => node.props?.['data-lanes-range-bar'] !== undefined);
 assert.ok(anchorBar, 'picking one day did not open the agenda header');
 assert.match(flatten(anchorBar).join(' '), new RegExp(`${DAY_A}`), 'the agenda must echo the selected day');
-const singleRows = findAll(tree, (node) => node.props?.['data-rails-range-row'] !== undefined);
-assert.deepEqual(singleRows.map((row) => row.props['data-rails-range-row']), ['alpha'], 'a plain click must show only that day’s tasks');
-const singlePicked = findAll(tree, (node) => node.props?.['data-rails-picked'] !== undefined);
+const singleRows = findAll(tree, (node) => node.props?.['data-lanes-range-row'] !== undefined);
+assert.deepEqual(singleRows.map((row) => row.props['data-lanes-range-row']), ['alpha'], 'a plain click must show only that day’s tasks');
+const singlePicked = findAll(tree, (node) => node.props?.['data-lanes-picked'] !== undefined);
 assert.equal(singlePicked.length, 1, 'a plain click must highlight exactly one day');
-assert.equal(singlePicked[0].props['data-rails-day'], DAY_A, 'the wrong day is highlighted');
-assert.ok(find(dayCell[0], (node) => node.props?.['data-rails-material-dot'] !== undefined), 'the selected day lost its material marker');
-const singleMaterials = findAll(tree, (node) => node.props?.['data-rails-material-row'] !== undefined);
-assert.deepEqual(singleMaterials.map((row) => row.props['data-rails-material-row']), [`${DAY_A}/M1`], 'a plain click must show only that day’s materials');
+assert.equal(singlePicked[0].props['data-lanes-day'], DAY_A, 'the wrong day is highlighted');
+assert.ok(find(dayCell[0], (node) => node.props?.['data-lanes-material-dot'] !== undefined), 'the selected day lost its material marker');
+const singleMaterials = findAll(tree, (node) => node.props?.['data-lanes-material-row'] !== undefined);
+assert.deepEqual(singleMaterials.map((row) => row.props['data-lanes-material-row']), [`${DAY_A}/M1`], 'a plain click must show only that day’s materials');
 assert.match(flatten(singleMaterials[0]).join(' '), /Design notes/, 'the material title is missing');
 assert.match(flatten(singleMaterials[0]).join(' '), /docs\/design\.md/, 'the local material path is missing');
-const sourceButton = find(singleMaterials[0], (node) => node.props?.['data-rails-source'] !== undefined);
+const sourceButton = find(singleMaterials[0], (node) => node.props?.['data-lanes-source'] !== undefined);
 assert.ok(sourceButton, 'the material source conversation action is missing');
 await sourceButton.props.onClick();
 assert.deepEqual(openedSessions, ['session-material-a'], 'the source action did not use DSH sessions.open with the stored session id');
 
 // A day that has a class must show it: the agenda is not tasks-only.
-const courseRows = findAll(tree, (node) => node.props?.['data-rails-course-row'] !== undefined);
-assert.deepEqual(courseRows.map((row) => row.props['data-rails-course-row']), [`${DAY_A}/Physics lab`], 'the day agenda must list that day’s classes');
+const courseRows = findAll(tree, (node) => node.props?.['data-lanes-course-row'] !== undefined);
+assert.deepEqual(courseRows.map((row) => row.props['data-lanes-course-row']), [`${DAY_A}/Physics lab`], 'the day agenda must list that day’s classes');
 assert.match(flatten(courseRows[0]).join(' '), /08:10-09:50/, 'the class time is missing from the agenda');
 assert.match(flatten(courseRows[0]).join(' '), /@B203/, 'the class room is missing from the agenda');
 
-const secondCell = find(tree, (node) => node.props?.['data-rails-day'] === DAY_B);
+const secondCell = find(tree, (node) => node.props?.['data-lanes-day'] === DAY_B);
 assert.ok(secondCell, 'the second day is missing from the calendar');
 secondCell.props.onClick({ shiftKey: true });
 for (const effect of pendingEffects.splice(0)) effect();
@@ -377,20 +377,20 @@ dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
 
-const rangeBar = find(tree, (node) => node.props?.['data-rails-range-bar'] !== undefined);
+const rangeBar = find(tree, (node) => node.props?.['data-lanes-range-bar'] !== undefined);
 assert.ok(rangeBar, 'closing the range dropped the agenda header');
 const rangeText = flatten(rangeBar).join(' ');
 assert.match(rangeText, new RegExp(`${DAY_A}`), 'the range bar lost the start day');
 assert.match(rangeText, new RegExp(`${DAY_B}`), 'the range bar lost the end day');
-const rangeRows = findAll(tree, (node) => node.props?.['data-rails-range-row'] !== undefined);
+const rangeRows = findAll(tree, (node) => node.props?.['data-lanes-range-row'] !== undefined);
 assert.deepEqual(
-  rangeRows.map((row) => row.props['data-rails-range-row']),
+  rangeRows.map((row) => row.props['data-lanes-range-row']),
   ['alpha', 'beta'],
   'the range must select the two dated tasks inside it and exclude the undated one',
 );
-const rangeMaterials = findAll(tree, (node) => node.props?.['data-rails-material-row'] !== undefined);
+const rangeMaterials = findAll(tree, (node) => node.props?.['data-lanes-material-row'] !== undefined);
 assert.deepEqual(
-  rangeMaterials.map((row) => row.props['data-rails-material-row']),
+  rangeMaterials.map((row) => row.props['data-lanes-material-row']),
   [`${DAY_A}/M1`, `${DAY_B}/M1`],
   'the range must include both days’ materials and exclude entries outside it',
 );
@@ -400,7 +400,7 @@ assert.equal(externalLink.props.target, '_blank');
 assert.equal(externalLink.props.rel, 'noreferrer');
 
 // The picked span is painted on every cell between the two clicks.
-const picked = findAll(tree, (node) => node.props?.['data-rails-picked'] !== undefined);
+const picked = findAll(tree, (node) => node.props?.['data-lanes-picked'] !== undefined);
 assert.equal(picked.length, 8, `the highlighted span must cover eight days (${DAY_A}..${DAY_B}), got ${picked.length}`);
 
 // Clearing the range returns to the original single-day agenda, not the board.
@@ -409,15 +409,15 @@ for (const effect of pendingEffects.splice(0)) effect();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
-const restoredBar = find(tree, (node) => node.props?.['data-rails-range-bar'] !== undefined);
+const restoredBar = find(tree, (node) => node.props?.['data-lanes-range-bar'] !== undefined);
 assert.match(flatten(restoredBar).join(' '), new RegExp(`${DAY_A}`), 'clearing the range did not restore the original day');
-const restoredRows = findAll(tree, (node) => node.props?.['data-rails-range-row'] !== undefined);
-assert.deepEqual(restoredRows.map((row) => row.props['data-rails-range-row']), ['alpha'], 'returning to one day restored the wrong tasks');
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-material-row'] !== undefined).length, 1, 'returning to one day did not restore its material list');
-assert.ok(find(tree, (node) => node.props?.['data-rails-calendar'] !== undefined), 'returning to one day left the calendar view');
+const restoredRows = findAll(tree, (node) => node.props?.['data-lanes-range-row'] !== undefined);
+assert.deepEqual(restoredRows.map((row) => row.props['data-lanes-range-row']), ['alpha'], 'returning to one day restored the wrong tasks');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-material-row'] !== undefined).length, 1, 'returning to one day did not restore its material list');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-calendar'] !== undefined), 'returning to one day left the calendar view');
 
 // --- the settings page is a full panel surface, not a modal -----------------
-const gear = find(tree, (node) => node.props?.['data-rails-settings-open'] !== undefined);
+const gear = find(tree, (node) => node.props?.['data-lanes-settings-open'] !== undefined);
 assert.ok(gear, 'the gear entry point is missing');
 assert.equal(flatten(gear).join(''), '', 'the gear must render as an icon with no text label');
 gear.props.onClick();
@@ -426,8 +426,8 @@ dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
 
-assert.ok(find(tree, (node) => node.props?.['data-rails-settings'] !== undefined), 'the gear did not open the settings page');
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-tab'] !== undefined).length, 0, 'the settings page must replace the tabs, not sit beside them');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-settings'] !== undefined), 'the gear did not open the settings page');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-tab'] !== undefined).length, 0, 'the settings page must replace the tabs, not sit beside them');
 // Rendering the page runs its load effect; drain it so the form leaves the
 // loading state before we inspect the fields.
 for (const effect of pendingEffects.splice(0)) effect();
@@ -435,17 +435,17 @@ await new Promise((resolveTick) => setTimeout(resolveTick, 0));
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 
 // Goals are their own tab, not flattened beside the coefficients.
-assert.ok(find(tree, (node) => node.props?.['data-rails-goal-add'] !== undefined), 'the goals tab must show the add-goal control');
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-score'] !== undefined).length, 0, 'goals must be a tab, not flattened with the scoring coefficients');
-const settingsTabs = findAll(tree, (node) => node.props?.['data-rails-settings-tab'] !== undefined);
-assert.deepEqual(settingsTabs.map((node) => node.props['data-rails-settings-tab']), ['goals', 'scoring', 'behavior', 'data'], 'the settings page needs four tabs');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-goal-add'] !== undefined), 'the goals tab must show the add-goal control');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-score'] !== undefined).length, 0, 'goals must be a tab, not flattened with the scoring coefficients');
+const settingsTabs = findAll(tree, (node) => node.props?.['data-lanes-settings-tab'] !== undefined);
+assert.deepEqual(settingsTabs.map((node) => node.props['data-lanes-settings-tab']), ['goals', 'scoring', 'behavior', 'data'], 'the settings page needs four tabs');
 
 // Scoring tab: every stored coefficient, including the three curve values.
-find(tree, (node) => node.props?.['data-rails-settings-tab'] === 'scoring').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-settings-tab'] === 'scoring').props.onClick();
 assert.ok(dirty, 'switching the settings tab did not change state');
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
-const scoreKeys = findAll(tree, (node) => node.props?.['data-rails-score'] !== undefined).map((node) => node.props['data-rails-score']);
+const scoreKeys = findAll(tree, (node) => node.props?.['data-lanes-score'] !== undefined).map((node) => node.props['data-lanes-score']);
 assert.deepEqual(
   scoreKeys,
   ['goalFactor', 'leverageMax', 'unlinked', 'urgentAt', 'importantAt', 'focusHoursPerDay', 'urgencyA', 'urgencyB', 'urgencyC'],
@@ -453,24 +453,24 @@ assert.deepEqual(
 );
 
 // Behaviour tab: the prompt-injection, snapshot and deadline-alarm switches.
-find(tree, (node) => node.props?.['data-rails-settings-tab'] === 'behavior').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-settings-tab'] === 'behavior').props.onClick();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
-const toggles = findAll(tree, (node) => node.props?.['data-rails-behavior-toggle'] !== undefined);
-assert.deepEqual(toggles.map((node) => node.props['data-rails-behavior-toggle']), ['injectPrompt', 'includeSnapshot', 'deadlineAlarm'], 'the behaviour tab must expose the three switches');
-assert.ok(find(tree, (node) => node.props?.['data-rails-behavior-max'] !== undefined), 'the snapshot character cap field is missing');
-assert.ok(find(tree, (node) => node.props?.['data-rails-behavior-alarm-days'] !== undefined), 'the alarm look-ahead field is missing');
+const toggles = findAll(tree, (node) => node.props?.['data-lanes-behavior-toggle'] !== undefined);
+assert.deepEqual(toggles.map((node) => node.props['data-lanes-behavior-toggle']), ['injectPrompt', 'includeSnapshot', 'deadlineAlarm'], 'the behaviour tab must expose the three switches');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-behavior-max'] !== undefined), 'the snapshot character cap field is missing');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-behavior-alarm-days'] !== undefined), 'the alarm look-ahead field is missing');
 toggles[0].props.onChange({ target: { checked: false } });
 assert.ok(dirty, 'flipping a switch must stage a change');
 
-const back = find(tree, (node) => node.props?.['data-rails-settings-back'] !== undefined);
+const back = find(tree, (node) => node.props?.['data-lanes-settings-back'] !== undefined);
 assert.ok(back, 'the settings page has no back control');
 back.props.onClick();
 for (const effect of pendingEffects.splice(0)) effect();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-tab'] !== undefined).length, 3, 'the back control did not restore the three view tabs');
-assert.equal(find(tree, (node) => node.props?.['data-rails-settings'] !== undefined), null, 'the settings page did not close');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-tab'] !== undefined).length, 3, 'the back control did not restore the three view tabs');
+assert.equal(find(tree, (node) => node.props?.['data-lanes-settings'] !== undefined), null, 'the settings page did not close');
 
 console.log('✓ task-first tabs, recent ordering, day agenda, Shift-range selection and the tabbed settings surface passed');

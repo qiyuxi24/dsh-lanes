@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readProjection } from '../lib/projection.js';
 
-const fixture = mkdtempSync(join(tmpdir(), 'rails-projection-'));
+const fixture = mkdtempSync(join(tmpdir(), 'lanes-projection-'));
 try {
   // A root with no ledger yet is absent, not an error.
   assert.equal(readProjection(fixture).kind, 'absent');

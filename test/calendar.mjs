@@ -184,9 +184,9 @@ const visit = (node, predicate) => {
 };
 
 // The calendar is the default view, so the month grid is present on first paint.
-const calendar = visit(tree, (node) => node.props?.['data-rails-calendar'] !== undefined);
+const calendar = visit(tree, (node) => node.props?.['data-lanes-calendar'] !== undefined);
 assert.ok(calendar, 'the calendar block is not rendered as the default view');
-const activeTab = visit(tree, (node) => node.props?.['data-rails-tab'] === 'calendar');
+const activeTab = visit(tree, (node) => node.props?.['data-lanes-tab'] === 'calendar');
 assert.ok(activeTab, 'the calendar tab is missing');
 assert.equal(activeTab.props['aria-selected'], 'true', 'the calendar tab must start selected');
 
@@ -194,7 +194,7 @@ const days = [];
 const collect = (node) => {
   if (Array.isArray(node)) return node.forEach(collect);
   if (!node || typeof node !== 'object') return;
-  if (node.props?.['data-rails-day']) days.push(node);
+  if (node.props?.['data-lanes-day']) days.push(node);
   if (typeof node.type === 'function') return collect(render(node.type, node.props));
   collect(node.children);
 };
@@ -203,20 +203,20 @@ collect(tree);
 assert.ok(days.length >= 28 && days.length <= 42, `month grid must hold 28-42 cells, got ${days.length}`);
 assert.equal(days.length % 7, 0, 'the month grid must be whole weeks, not a ragged last row');
 
-const todays = days.filter((day) => day.props['data-rails-day'] === TODAY_KEY);
+const todays = days.filter((day) => day.props['data-lanes-day'] === TODAY_KEY);
 assert.equal(todays.length, 1, 'today must appear exactly once in the grid');
 const todayStyle = JSON.stringify(todays[0]);
 assert.match(todayStyle, /--dsw-alias-state-business-primary/, 'today must be marked with the business state token');
 assert.match(todayStyle, /"fontWeight":700/, 'today label must keep its emphasized readable style');
 
-const dated = days.find((day) => day.props['data-rails-day'] === IN_TWO_DAYS);
+const dated = days.find((day) => day.props['data-lanes-day'] === IN_TWO_DAYS);
 assert.ok(dated, 'the dated task day is missing from the grid');
-assert.match(JSON.stringify(dated), /--dsw-alias-state-error-primary/, 'rail A must paint the marker with the error state token');
+assert.match(JSON.stringify(dated), /--dsw-alias-state-error-primary/, 'lane A must paint the marker with the error state token');
 assert.equal(dated.type, 'button', 'a selectable day must be a native button');
 dated.props.onClick({ shiftKey: false });
 tree = render(sidebar.component, { sessionId: 'session-test' });
 
-const outside = days.filter((day) => day.props['data-rails-outside'] === '');
+const outside = days.filter((day) => day.props['data-lanes-outside'] === '');
 assert.ok(outside.length > 0, 'adjacent-month days are not rendered, so the first week starts with a hole');
 assert.match(JSON.stringify(outside[0]), /--dsw-alias-label-quaternary/, 'adjacent-month days must be dimmed');
 
@@ -229,7 +229,7 @@ const collectDays = () => {
   const walk = (node) => {
     if (Array.isArray(node)) return node.forEach(walk);
     if (!node || typeof node !== 'object') return;
-    if (node.props?.['data-rails-day']) out.push(node);
+    if (node.props?.['data-lanes-day']) out.push(node);
     if (typeof node.type === 'function') return walk(render(node.type, node.props));
     walk(node.children);
   };
@@ -248,13 +248,13 @@ const dayNumber = (cell) => {
   walk(cell);
   return hit;
 };
-const pickedToday = collectDays().find((day) => day.props['data-rails-day'] === TODAY_KEY);
+const pickedToday = collectDays().find((day) => day.props['data-lanes-day'] === TODAY_KEY);
 const pickedTodayNumber = dayNumber(pickedToday);
 assert.ok(pickedTodayNumber, 'today cell lost its date number after picking another day');
 assert.doesNotMatch(JSON.stringify(pickedTodayNumber.props.style), /--dsw-alias-label-on-color/, 'today must revert to a ring once it is no longer the selection');
 assert.match(JSON.stringify(pickedTodayNumber.props.style), /boxShadow/, 'today must keep its ring once it is no longer the selection');
-const pickedOther = collectDays().find((day) => day.props['data-rails-day'] === IN_TWO_DAYS);
-assert.equal(pickedOther.props['data-rails-picked'], '', 'the picked day must carry the picked marker');
+const pickedOther = collectDays().find((day) => day.props['data-lanes-day'] === IN_TWO_DAYS);
+assert.equal(pickedOther.props['data-lanes-picked'], '', 'the picked day must carry the picked marker');
 assert.match(JSON.stringify(dayNumber(pickedOther).props.style), /--dsw-alias-label-on-color/, 'the picked day must be filled');
 
 // Function components are dropped by JSON.stringify, so flatten the tree into
@@ -283,7 +283,7 @@ const weekdays = [];
 const collectWeekdays = (node) => {
   if (Array.isArray(node)) return node.forEach(collectWeekdays);
   if (!node || typeof node !== 'object') return;
-  if (node.props?.['data-rails-weekday'] !== undefined) weekdays.push(node);
+  if (node.props?.['data-lanes-weekday'] !== undefined) weekdays.push(node);
   if (typeof node.type === 'function') return collectWeekdays(render(node.type, node.props));
   collectWeekdays(node.children);
 };
@@ -301,7 +301,7 @@ assert.ok(monthSize >= 16, `the month title is too small to read at ${monthSize}
 assert.match(monthStyle[0], /fontWeight: 7\d\d/, 'the month title needs real weight');
 
 // Lunar calendar: only notable days carry a mark in the narrow sidebar grid.
-const lunarCells = days.filter((day) => day.props['data-rails-outside'] !== '');
+const lunarCells = days.filter((day) => day.props['data-lanes-outside'] !== '');
 assert.ok(lunarCells.length >= 28, 'in-month cells are missing');
 // Only notable days carry a mark: festivals, solar terms, and the first day of a
 // lunar month. Plain lunar days stay blank so the date number stays readable in
@@ -329,7 +329,7 @@ for (const cell of lunarCells) {
   for (const mark of marks) {
     if (NOTABLE.test(mark)) notableCount += 1;
     else if (PLAIN_LUNAR.test(mark)) plainCount += 1;
-    else assert.fail(`cell ${cell.props['data-rails-day']} shows "${mark}", which is not a recognised calendar mark`);
+    else assert.fail(`cell ${cell.props['data-lanes-day']} shows "${mark}", which is not a recognised calendar mark`);
   }
 }
 assert.ok(notableCount > 0, 'no notable day (festival, term, or lunar month start) carries a mark');
@@ -360,9 +360,9 @@ assert.match(text, /农历/, 'the calendar header lost its lunar month line');
 
 // No hard-coded colours anywhere: the skin contract forbids literals, and a
 // literal would break the dark theme.
-const railTone = source.match(/const RAIL_TONE = \{[\s\S]*?\};/);
-assert.ok(railTone, 'RAIL_TONE definition went missing');
-assert.doesNotMatch(railTone[0], /#[0-9a-fA-F]{3,8}/, 'RAIL_TONE must use DSH alias tokens, not hex literals');
+const laneTone = source.match(/const LANE_TONE = \{[\s\S]*?\};/);
+assert.ok(laneTone, 'LANE_TONE definition went missing');
+assert.doesNotMatch(laneTone[0], /#[0-9a-fA-F]{3,8}/, 'LANE_TONE must use DSH alias tokens, not hex literals');
 const calendarStyles = source.match(/calendar: \{[\s\S]*?dueText: \{[^\n]*\n/);
 assert.ok(calendarStyles, 'calendar style block went missing');
 assert.doesNotMatch(calendarStyles[0].replace(/--dsw-alias-[a-z0-9-]+/g, ''), /#[0-9a-fA-F]{3,8}/, 'calendar styles must not hard-code hex colours');
@@ -373,16 +373,16 @@ const scheduleDots = [];
 const collectSchedule = (node) => {
   if (Array.isArray(node)) return node.forEach(collectSchedule);
   if (!node || typeof node !== 'object') return;
-  if (node.props?.['data-rails-schedule-dot'] !== undefined) scheduleDots.push(node);
+  if (node.props?.['data-lanes-schedule-dot'] !== undefined) scheduleDots.push(node);
   if (typeof node.type === 'function') return collectSchedule(render(node.type, node.props));
   collectSchedule(node.children);
 };
 collectSchedule(tree);
 assert.equal(scheduleDots.length, 1, `the scheduled class marker is missing from the month grid (got ${scheduleDots.length})`);
-assert.equal(scheduleDots[0].props['data-rails-schedule-dot'], 'course', 'the class marker must carry its kind');
+assert.equal(scheduleDots[0].props['data-lanes-schedule-dot'], 'course', 'the class marker must carry its kind');
 const scheduleStyle = JSON.stringify(scheduleDots[0].props.style);
-assert.match(scheduleStyle, /--dsw-alias-label-tertiary/, 'a class marker must use a quiet label token, not a rail colour');
+assert.match(scheduleStyle, /--dsw-alias-label-tertiary/, 'a class marker must use a quiet label token, not a lane colour');
 assert.doesNotMatch(scheduleStyle, /--dsw-alias-state-error-primary/, 'a class must never look like a hard deadline');
 assert.match(String(scheduleDots[0].props.title), /08:00 Higher Mathematics/, 'the class marker lost its time and title tooltip');
 
-console.log('✓ task-first tabs, calendar month grid, day agenda, today marker and rail dots passed');
+console.log('✓ task-first tabs, calendar month grid, day agenda, today marker and lane dots passed');

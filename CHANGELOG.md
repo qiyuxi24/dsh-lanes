@@ -56,6 +56,13 @@ project this one was derived from and are not carried over; the LICENSE keeps th
 
 ### Changed
 
+- **Renamed to `dsh-lanes`.** The npm package, the plugin row id and the panel ids are `dsh-lanes`; the
+  read-only CLI binary is `lanes-context`; the panel routes moved from `/rails/*` to `/lanes/*`; and the
+  four task rails are called *lanes* from here on — `line` in the frontmatter is unchanged, so existing
+  task files keep working as they are. No ledger is moved: a `$DSH_HOME/rails` directory that already
+  holds one is reused instead of creating an empty `lanes` beside it, `$RAILS_ROOT` is still honoured
+  alongside `$LANES_ROOT`, and a floating-panel position saved under the old storage key is restored
+  once and then rewritten under the new one.
 - **Month, week and timeline are one calendar tab.** The separate *Week* and *Timeline* tabs are gone;
   a Month / Week / Timeline segmented control inside the calendar switches in place (the pattern Google
   Calendar and Outlook use), so the panel is three tabs: Calendar, All, Matrix.

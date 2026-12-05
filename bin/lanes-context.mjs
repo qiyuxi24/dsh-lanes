@@ -20,13 +20,13 @@ const NUMERIC = new Set(['limit', 'maxBytes'])
 
 function usage() {
   return [
-    'usage: rails-context [--action overview|tasks|task|checkpoint|logs|log] [options]',
+    'usage: lanes-context [--action overview|tasks|task|checkpoint|logs|log] [options]',
     '',
-    'reads the rails ledger through one bounded JSON envelope; nothing is written.',
+    'reads the lanes ledger through one bounded JSON envelope; nothing is written.',
     '',
     'options:',
     '  -a, --action <name>   overview (default) | tasks | task | checkpoint | logs | log',
-    '      --root <dir>      ledger root (holds `_todo/`), default: the global ledger at $DSH_HOME/rails',
+    '      --root <dir>      ledger root (holds `_todo/`), default: the global ledger at $DSH_HOME/lanes',
     '      --cwd <dir>       ignored; kept so old scripts do not break on an unknown flag',
     '      --slug <slug>     required for --action task',
     '      --section <name>  task body section: goal | subtasks | acceptance | progress | blocker',

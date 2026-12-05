@@ -1,8 +1,8 @@
-# dsh-rails
+# dsh-lanes
 
-![dsh-rails banner](https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/banner.png)
+![dsh-lanes banner](https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/banner.png)
 
-[![release](https://img.shields.io/github/v/release/qiyuxi24/dsh-rails?sort=semver)](https://github.com/qiyuxi24/dsh-rails/releases) [![npm](https://img.shields.io/npm/v/dsh-rails)](https://www.npmjs.com/package/dsh-rails) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-rails)](LICENSE)
+[![release](https://img.shields.io/github/v/release/qiyuxi24/dsh-rails?sort=semver)](https://github.com/qiyuxi24/dsh-rails/releases) [![npm](https://img.shields.io/npm/v/dsh-lanes)](https://www.npmjs.com/package/dsh-lanes) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-rails)](LICENSE)
 
 [English](README.md) | [中文](README_zh.md)
 
@@ -40,12 +40,12 @@ This is prompt guidance, not a runtime execution block or automatic task-creatio
 
 Choose one:
 
-**Human**: copy this directory to `$HOME/.dsh/profiles/<profile>/node_modules/dsh-rails`,
+**Human**: copy this directory to `$HOME/.dsh/profiles/<profile>/node_modules/dsh-lanes`,
 then append this row to the profile's `cordis.patch.yml`:
 
 ```yaml
 - insert:
-    - id: rails
+    - id: lanes
       name: './lib/index.js'
 ```
 
@@ -68,19 +68,19 @@ dsh plugin --profile <profile> add "git+https://github.com/qiyuxi24/dsh-rails.gi
 
 ### Install from npm
 
-The package is published as `dsh-rails`, so the npm name alone installs it:
+The package is published as `dsh-lanes`, so the npm name alone installs it:
 
 ```powershell
-plugin_manager install_bundle --target "dsh-rails"
+plugin_manager install_bundle --target "dsh-lanes"
 ```
 
 ```powershell
-dsh plugin --profile <profile> add dsh-rails
+dsh plugin --profile <profile> add dsh-lanes
 ```
 
 Tarball URLs are accepted too. To update, remove and reinstall, or wait for a new release.
 
-After installation, every new session carries a `[rails · cross-session tasks and context]`
+After installation, every new session carries a `[lanes · cross-session tasks and context]`
 prompt section, and the tool list gains:
 
 `todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule / todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note / todo_checkpoint / todo_snapshot / todo_doctor / todo_init`
@@ -119,9 +119,9 @@ flowchart LR
   subgraph host["DSH host"]
     prompt["system prompt assembly"]
     tools["native todo_* tools"]
-    cli["rails-context CLI"]
+    cli["lanes-context CLI"]
   end
-  subgraph plugin["dsh-rails"]
+  subgraph plugin["dsh-lanes"]
     section["prompt section + snapshot"]
     store["lib/store.js"]
     reader["lib/context-reader.js"]
@@ -172,7 +172,7 @@ flowchart TD
   logs --> log["action: log, ref #N<br/>that one entry in full"]
 ```
 
-The same four actions exist as `rails-context` subcommands. Nothing returns the whole log by
+The same four actions exist as `lanes-context` subcommands. Nothing returns the whole log by
 accident: the index is bounded, and a full entry needs its ref.
 
 ```mermaid
@@ -192,11 +192,11 @@ flowchart LR
 | `todo_list` | List tasks and states (optionally filtered); call it before starting work |
 | `todo_show` | Show one task's details |
 | `todo_add` | Create a task (unique kebab-case slug); accepts an optional `description` — the one-line label the panel shows instead of the title — optional `urgency` / `importance` scores (0–100 floats) for the matrix view, the effort estimates `effortHuman` / `effortAi` (focus hours) plus `aiDoable` that drive the derived urgency, and `goals` (ids from `profile.md`) that drive the derived importance |
-| `todo_edit` | Change a task's scheduling metadata in place — `line`, `deadline`, `judge`, `urgency`, `importance`, `effortHuman`, `effortAi`, `aiDoable`, `goals`, `files`, `title`, `milestones` (the whole node list, each `{date, title, done}`) and the human `priority` override. Pass only the fields that change and `null` to clear one. This is the write path for a deadline that moved, a rail that got reclassified, a matrix score that changed, an effort estimate you now know better, a task that now serves a different goal, or a long task's milestones; hand-editing `tasks/<slug>.md` desyncs the index |
+| `todo_edit` | Change a task's scheduling metadata in place — `line`, `deadline`, `judge`, `urgency`, `importance`, `effortHuman`, `effortAi`, `aiDoable`, `goals`, `files`, `title`, `milestones` (the whole node list, each `{date, title, done}`) and the human `priority` override. Pass only the fields that change and `null` to clear one. This is the write path for a deadline that moved, a lane that got reclassified, a matrix score that changed, an effort estimate you now know better, a task that now serves a different goal, or a long task's milestones; hand-editing `tasks/<slug>.md` desyncs the index |
 | `todo_describe` | Change only that label (the task's `description`): rewrites the frontmatter field and the `tasks.md` index row so the panel picks it up on the next read; slug, state and `depends_on` are untouched |
 | `todo_material` | `add` / `list` / `remove` dated material references; the material date is independent of task deadlines, with an optional task slug, repository-relative local paths, and HTTP/HTTPS links only |
 | `todo_schedule` | `list` / `add` / `remove` recurring and one-off timetable entries (course, meeting, exam, event, block) stored in `_todo/schedule.md`. A schedule entry is not a task: it has no status and nothing to accept |
-| `todo_profile` | Read or update `_todo/profile.md` — the owner's About, weighted goal table (the judge for derived importance), Creed, the `Scoring` coefficients (goal factor, leverage cap, unlinked score, quadrant splits, focus hours, urgency curve), and the `Behavior` switches (`injectPrompt`, `includeSnapshot`, `deadlineAlarm`, `alarmDays`, `maxSnapshotChars`). Omit every field to read; passing `goals` / `creed` / `about` / `scoring` / `behavior` replaces only that section. The same file is editable from the panel's gear (Settings, a full page) and from the dsh-rails section in DSH's own Settings dialog |
+| `todo_profile` | Read or update `_todo/profile.md` — the owner's About, weighted goal table (the judge for derived importance), Creed, the `Scoring` coefficients (goal factor, leverage cap, unlinked score, quadrant splits, focus hours, urgency curve), and the `Behavior` switches (`injectPrompt`, `includeSnapshot`, `deadlineAlarm`, `alarmDays`, `maxSnapshotChars`). Omit every field to read; passing `goals` / `creed` / `about` / `scoring` / `behavior` replaces only that section. The same file is editable from the panel's gear (Settings, a full page) and from the dsh-lanes section in DSH's own Settings dialog |
 | `todo_status` | Change state and sync the task frontmatter, index, and queue |
 | `todo_complete` | Close and archive a task; requires `evidence` + `signoff` |
 | `todo_archive` | Abandon a task; additionally requires `reason` |
@@ -220,16 +220,16 @@ When DSH exposes the current execution session id, new tasks and materials captu
 
 ## Command line
 
-The package installs a `rails-context` binary for scripts, editors, and agents that prefer a shell
+The package installs a `lanes-context` binary for scripts, editors, and agents that prefer a shell
 over a tool call. It prints compact text by default; `--json` prints the same envelope the tool
 returns.
 
 ```powershell
-rails-context --action overview --root <repo-root>
-rails-context --action logs --limit 5 --root <repo-root>
-rails-context --action log --ref "#42" --root <repo-root>
-rails-context --action task --slug <slug> --root <repo-root>
-rails-context --action checkpoint --root <repo-root>
+lanes-context --action overview --root <repo-root>
+lanes-context --action logs --limit 5 --root <repo-root>
+lanes-context --action log --ref "#42" --root <repo-root>
+lanes-context --action task --slug <slug> --root <repo-root>
+lanes-context --action checkpoint --root <repo-root>
 ```
 
 `--action` is one of `overview` / `tasks` / `task` / `checkpoint` / `logs` / `log`. Exit codes:
@@ -252,12 +252,12 @@ Three views share one tab strip, and a gear at its end opens the settings page:
 
 | View | What it shows |
 |---|---|
-| **Calendar** (default) | One calendar surface with a **Month / Week / Timeline** switch, like Google Calendar or Outlook. **Month**: solid coloured dots are task deadlines, coloured by rail; hollow dots are timetable entries, so a teaching week never looks like a deadline week. Each cell also carries the lunar date, solar term or festival. Click a day for that day, Shift-click to extend a range; double-click opens the full day page. Clicking the month title zooms out to the year grid (twelve months, year arrows); picking a month zooms back into it. The agenda under the grid lists that day's tasks, materials **and classes** (time, title, room). **Week**: a timetable grid, Monday–Sunday as columns, hours down the side. Each class is a block sized by its real start and end minutes (a 08:10–09:50 class is 100 minutes tall and starts 10 minutes below the 08:00 line), each course keeps its own accent colour (a stable hash of the title), cards show `名称@地点`, the header shows the term week number when `termStart` is set, today's column is tinted, overlapping classes take side-by-side lanes, and tasks due that week sit in an all-day strip with a `⚑` flag; a separate **Due** band under the strip lists that week's deadlines, and a deadline that carries a time also draws a labelled point on that column's hour axis. The axis widens to whatever hours the week actually uses. Public holidays cancel that day's classes and are labelled in the column header. **Timeline**: long tasks as horizontal tracks on a scrollable canvas with a month ruler across the top, one row per task that has a milestone or a deadline, a line from its first node to its deadline, milestones as nodes (filled = done, red = overdue), a marker on the deadline and a full-height "today" line. |
+| **Calendar** (default) | One calendar surface with a **Month / Week / Timeline** switch, like Google Calendar or Outlook. **Month**: solid coloured dots are task deadlines, coloured by lane; hollow dots are timetable entries, so a teaching week never looks like a deadline week. Each cell also carries the lunar date, solar term or festival. Click a day for that day, Shift-click to extend a range; double-click opens the full day page. Clicking the month title zooms out to the year grid (twelve months, year arrows); picking a month zooms back into it. The agenda under the grid lists that day's tasks, materials **and classes** (time, title, room). **Week**: a timetable grid, Monday–Sunday as columns, hours down the side. Each class is a block sized by its real start and end minutes (a 08:10–09:50 class is 100 minutes tall and starts 10 minutes below the 08:00 line), each course keeps its own accent colour (a stable hash of the title), cards show `名称@地点`, the header shows the term week number when `termStart` is set, today's column is tinted, overlapping classes take side-by-side lanes, and tasks due that week sit in an all-day strip with a `⚑` flag; a separate **Due** band under the strip lists that week's deadlines, and a deadline that carries a time also draws a labelled point on that column's hour axis. The axis widens to whatever hours the week actually uses. Public holidays cancel that day's classes and are labelled in the column header. **Timeline**: long tasks as horizontal tracks on a scrollable canvas with a month ruler across the top, one row per task that has a milestone or a deadline, a line from its first node to its deadline, milestones as nodes (filled = done, red = overdue), a marker on the deadline and a full-height "today" line. |
 | **All** | The status board: `doing`, `todo`, `review`, `blocked`, each with a count and an accept button on review rows. A row with milestones also shows `done/total`. |
-| **Matrix** | The Eisenhower view: a scatter of every active task on urgency (x) and importance (y), both 0–100 floats, split at 50 into four quadrants (urgent & important, important only, urgent only, neither). Each dot is one task; clicking it opens a detail card with an **Edit** action that opens the same task editor and a hide/restore action that sets `matrixHidden`, so a point can leave the plot without leaving the ledger; a `Show N hidden` control reveals them again. A task with `effortHuman` set gets its urgency **derived** from the focus hours left against that estimate and `effortAi`: with plenty of time the human pace dominates, as the deadline closes the AI shortcut takes over, and an overdue task pins to 100. `aiDoable: false` (exams, vivas, interviews) removes the AI shortcut. Importance is not typed in either: it is judged against `_todo/profile.md` — the owner's own long-term goals and weights — so a task inherits the weight of the highest goal it is linked to, plus a small bonus for how many tasks depend on it. Both derivations are deterministic policies with no model call, so a score never drifts between sessions. Tasks with no estimates or no goal links fall back to the deadline/rail heuristic. |
+| **Matrix** | The Eisenhower view: a scatter of every active task on urgency (x) and importance (y), both 0–100 floats, split at 50 into four quadrants (urgent & important, important only, urgent only, neither). Each dot is one task; clicking it opens a detail card with an **Edit** action that opens the same task editor and a hide/restore action that sets `matrixHidden`, so a point can leave the plot without leaving the ledger; a `Show N hidden` control reveals them again. A task with `effortHuman` set gets its urgency **derived** from the focus hours left against that estimate and `effortAi`: with plenty of time the human pace dominates, as the deadline closes the AI shortcut takes over, and an overdue task pins to 100. `aiDoable: false` (exams, vivas, interviews) removes the AI shortcut. Importance is not typed in either: it is judged against `_todo/profile.md` — the owner's own long-term goals and weights — so a task inherits the weight of the highest goal it is linked to, plus a small bonus for how many tasks depend on it. Both derivations are deterministic policies with no model call, so a score never drifts between sessions. Tasks with no estimates or no goal links fall back to the deadline/lane heuristic. |
 
-- The gear at the end of the tab strip opens **Settings** as a full page in place of the views, not a floating dialog; its back control returns to the view that was open. The page has four tabs — **Goals** (the goal table on its own, not flattened beside the rest), **Scoring** (About, Creed and every coefficient, including the three urgency-curve ones that used to be tool-only, with a reset to the Host's built-in values), **Behaviour** (inject the prompt section at all; include the per-turn snapshot; include the deadline alarm; how many days ahead the alarm reaches; the snapshot character cap) and **Data** (the ledger root with a reload action). Behaviour switches are read on the Host at prompt time, so they apply from the next turn without a restart. Saving writes `/rails/profile`, the same handler `todo_profile` uses. The same page also registers as a **dsh-rails** section in DSH's own Settings dialog, so the parameters are reachable without opening the sidebar panel.
-- Clicking a task — a row on **All**, a row in a day's agenda, or a track in the calendar's **Timeline** mode — opens that task's **board** as a full page, because a task is more than its edit form. The board shows its state, rail, deadline (with the time when set), days left, priority and goals; a one-line timeline from its first node to its deadline; its milestone checklist (tick a node without leaving the board); its **resources** — a web link, a local-file reference or a DSH conversation, added and removed in place; and the read-only progress log. Its header carries the actions that make sense for a task: change status, copy the slug, open the source conversation, and **Edit**. A resource is a route, not a copy: a link is stored as a URL, a file as a repository-relative path (no traversal), a conversation as a session id, so the board never duplicates the material it points at. The **Edit** page holds title, description, status, rail, deadline **and optional time**, judge, priority override, urgency, importance, effort estimates, AI-doable, `matrixHidden`, goal tags and related files, plus the body sections Goal / Subtasks (as real checkboxes) / Acceptance / Blocker, a milestone row per node, and the read-only Progress log. Saving goes through `todo_edit`, `todo_status` and the section writer, so the index and queue never drift from the files; a task's `slug` is fixed once created. The `+` beside the gear creates a new task.
+- The gear at the end of the tab strip opens **Settings** as a full page in place of the views, not a floating dialog; its back control returns to the view that was open. The page has four tabs — **Goals** (the goal table on its own, not flattened beside the rest), **Scoring** (About, Creed and every coefficient, including the three urgency-curve ones that used to be tool-only, with a reset to the Host's built-in values), **Behaviour** (inject the prompt section at all; include the per-turn snapshot; include the deadline alarm; how many days ahead the alarm reaches; the snapshot character cap) and **Data** (the ledger root with a reload action). Behaviour switches are read on the Host at prompt time, so they apply from the next turn without a restart. Saving writes `/lanes/profile`, the same handler `todo_profile` uses. The same page also registers as a **dsh-lanes** section in DSH's own Settings dialog, so the parameters are reachable without opening the sidebar panel.
+- Clicking a task — a row on **All**, a row in a day's agenda, or a track in the calendar's **Timeline** mode — opens that task's **board** as a full page, because a task is more than its edit form. The board shows its state, lane, deadline (with the time when set), days left, priority and goals; a one-line timeline from its first node to its deadline; its milestone checklist (tick a node without leaving the board); its **resources** — a web link, a local-file reference or a DSH conversation, added and removed in place; and the read-only progress log. Its header carries the actions that make sense for a task: change status, copy the slug, open the source conversation, and **Edit**. A resource is a route, not a copy: a link is stored as a URL, a file as a repository-relative path (no traversal), a conversation as a session id, so the board never duplicates the material it points at. The **Edit** page holds title, description, status, lane, deadline **and optional time**, judge, priority override, urgency, importance, effort estimates, AI-doable, `matrixHidden`, goal tags and related files, plus the body sections Goal / Subtasks (as real checkboxes) / Acceptance / Blocker, a milestone row per node, and the read-only Progress log. Saving goes through `todo_edit`, `todo_status` and the section writer, so the index and queue never drift from the files; a task's `slug` is fixed once created. The `+` beside the gear creates a new task.
 - A long task keeps its nodes inside itself: a `## Milestones` section of `- [ ] YYYY-MM-DD title` lines.
   A milestone can be ticked independently without changing the task's own state; the board row and the agenda
   row carry `done/total`, the per-turn snapshot names only the nearest pending node (so a weekly lab
@@ -308,10 +308,10 @@ The panel talks to four host routes; only the complete and task routes mutate th
 
 | Route | Purpose |
 |---|---|
-| `/rails/projection?sessionId=<id>` | The global ledger projection (read-only) |
-| `/rails/complete?slug=<slug>&sessionId=<id>` | Accept one `review` task |
-| `/rails/task?slug=<slug>` (GET) / `/rails/task` (POST) | Read one task; save its metadata, status and body sections |
-| `/rails/task-create` (POST) | Create a task through `todo_add` |
+| `/lanes/projection?sessionId=<id>` | The global ledger projection (read-only) |
+| `/lanes/complete?slug=<slug>&sessionId=<id>` | Accept one `review` task |
+| `/lanes/task?slug=<slug>` (GET) / `/lanes/task` (POST) | Read one task; save its metadata, status and body sections |
+| `/lanes/task-create` (POST) | Create a task through `todo_add` |
 
 A host restart is required after installing or updating the host-side code; the panel itself is plain
 client JavaScript shipped by the package, so it needs no build step and appears after a page refresh.
@@ -343,8 +343,8 @@ both of its predecessors are completed — one is not enough. `legacy` has no pr
 
 ## How context survives
 
-1. On each system-prompt assembly the plugin resolves the global ledger root (`$RAILS_ROOT`, else
-   `$DSH_HOME/rails`) and injects:
+1. On each system-prompt assembly the plugin resolves the global ledger root (`$LANES_ROOT`, else
+   `$DSH_HOME/lanes`) and injects:
    - **Ledger last written: N ago** (the newest mtime among `context/log.md`, `tasks.md`, and `now.md`);
    - **Session staleness**: how many tool calls happened since the last `todo_*` write and how many
      of them were writes; 3 or more writes adds a ⚠ telling the agent to update the ledger first;
@@ -374,7 +374,7 @@ both of its predecessors are completed — one is not enough. `legacy` has no pr
 This row in `cordis.patch.yml` can be adjusted:
 
 ```yaml
-- id: rails
+- id: lanes
   name: './lib/index.js'
   config:
     root: "<ledger-root>"              # optional: pin the ledger root (the dir holding `_todo/`)
@@ -382,8 +382,13 @@ This row in `cordis.patch.yml` can be adjusted:
     maxSnapshotChars: 4000             # snapshot size limit, default 4000
 ```
 
-Without `root`, every session uses one global ledger at `$DSH_HOME/rails` (`$RAILS_ROOT` overrides
-it; `~/.dsh/rails` when `DSH_HOME` is unset). The working directory no longer matters.
+Without `root`, every session uses one global ledger at `$DSH_HOME/lanes` (`$LANES_ROOT` overrides
+it; `~/.dsh/lanes` when `DSH_HOME` is unset). The working directory no longer matters.
+
+Earlier releases were published as `dsh-rails` and kept that ledger in `$DSH_HOME/rails`. A machine
+that still has one there keeps using it: the plugin finds the existing directory and never creates a
+second, empty one beside it. The old `$RAILS_ROOT` override is honoured too. To move the ledger, stop
+DSH, rename the directory, and start again — or point `root` at the new location.
 
 ## Verification
 
@@ -392,7 +397,7 @@ No dependencies and no build step; the tests are plain `node` scripts and run wi
 ```powershell
 npm test                 # or: node test/all.mjs — runs every test/*.mjs
 node test/smoke.mjs      # one file
-node bin/rails-context.mjs --action overview   # read-only CLI smoke
+node bin/lanes-context.mjs --action overview   # read-only CLI smoke
 npm run preflight        # release gate: version, changelog, files, metadata, no personal paths, clean tree
 ```
 
@@ -402,7 +407,7 @@ CHANGELOG entry, a stray machine path or an uncommitted tree blocks the release 
 Coverage: prompt section registration and snapshot rendering, the schemas of all 18 tools, the full
 init → add → status → note → checkpoint → doctor → complete/archive flow, and rejection of a close
 without `signoff`; `depends_on` promotion, `todo_edit` metadata, dated materials, the schedule layer,
-panel accept, the panel projection, the four `/rails/*` routes, milestone and resource parsing/sections,
+panel accept, the panel projection, the four `/lanes/*` routes, milestone and resource parsing/sections,
 the task detail/save/create bridge, and the per-turn "next milestone" line. When `TODO_CLI` points at an external
 ledger CLI, the smoke test also verifies `list`/`doctor` interoperability. The panel tests drive the
 sidebar with a re-rendering React shim: `calendar.mjs`, `tabs.mjs` and `keyboard.mjs` cover the month
@@ -410,12 +415,12 @@ grid, the three views and range selection (month, week and timeline live in one 
 "+N" overflow marker and the relative day label; `editor.mjs` covers the task board, the timeline tracks and the task
 editor's load/save/create round-trip; `floating-panel.mjs` covers the floating window.
 
-Tests only ever write to `$RAILS_ROOT` fixtures, never the global ledger.
+Tests only ever write to `$LANES_ROOT` fixtures, never the global ledger.
 
 ## Uninstall
 
 ```powershell
-plugin_manager remove_bundle --target dsh-rails
+plugin_manager remove_bundle --target dsh-lanes
 ```
 
 The plugin removes only its own registrations; the `_todo/` directory (including `context/`) is left

@@ -1,4 +1,4 @@
-# dsh-rails/AGENTS.md
+# dsh-lanes/AGENTS.md
 
 Self-contained plugin repository that turns a todo ledger into a host-level capability: an always-on
 prompt section + native tools + `context/` retention, plus a browser panel in the DSH sidebar. This
@@ -7,12 +7,12 @@ directory references nothing above it: no workspace, no parent config, no build 
 ## Ownership
 
 In scope: the prompt-section rules and snapshot injection, the `todo_*` tools, the read-only context
-CLI (`rails-context`), the ledger file format, dated material references, the schedule layer, the
+CLI (`lanes-context`), the ledger file format, dated material references, the schedule layer, the
 profile and its panel settings surface, the panel routes, `client.js` (sidebar tab + floating
 window), and the turn-end auto-log.
 
 Out of scope: any external ledger tooling. The ledger is plain Markdown, so a format change must be
-verified for external interoperability. The bundled `rails-context` CLI only reads the ledger this
+verified for external interoperability. The bundled `lanes-context` CLI only reads the ledger this
 plugin writes.
 
 ## Development environment
@@ -26,28 +26,28 @@ plugin writes.
   DSH restart; a `client.js` change needs a page refresh.
 - **Tests are host-free.** They import `lib/*.js` directly and drive `client.js` against a minimal
   React shim, so they run without DSH. They must never touch the real global ledger: `smoke.mjs` points
-  `$RAILS_ROOT` at a throwaway fixture before applying the plugin.
+  `$LANES_ROOT` at a throwaway fixture before applying the plugin.
 
 ```powershell
 npm test                                  # runs every test/*.mjs, fails on the first non-zero exit
 node test/all.mjs                         # same thing without npm
 node test/smoke.mjs                       # one file
 npm run preflight                         # release gate; prepublishOnly runs test + preflight
-node bin/rails-context.mjs --action overview   # read-only CLI smoke: prints a `ready` envelope, exits 0
+node bin/lanes-context.mjs --action overview   # read-only CLI smoke: prints a `ready` envelope, exits 0
 ```
 
 Point any test or CLI run at a scratch ledger instead of the real one:
 
 ```powershell
-$env:RAILS_ROOT = '<tmp-dir>'             # globalRoot() prefers it over $DSH_HOME/rails
+$env:LANES_ROOT = '<tmp-dir>'             # globalRoot() prefers it over $DSH_HOME/lanes
 ```
 
 To try the real host behaviour, install the bundle into a profile and restart DSH
 (`plugin_manager install_bundle --target "<repo-root>"`, or copy the directory under the profile's
 `node_modules/` and add the row from `cordis.patch.yml`). The live ledger is the global one at
-`$DSH_HOME/rails`; do not develop against it — one bad write follows you into every session.
+`$DSH_HOME/lanes`; do not develop against it — one bad write follows you into every session.
 
-A profile that mounts this checkout through a directory junction (`node_modules/dsh-rails` pointing at
+A profile that mounts this checkout through a directory junction (`node_modules/dsh-lanes` pointing at
 the repo) runs the working tree directly: restart DSH after changing `lib/`, refresh the page after
 changing `client.js`. Without that junction an installed copy is what runs, and edits here change
 nothing until the bundle is reinstalled.
@@ -56,16 +56,16 @@ nothing until the bundle is reinstalled.
 
 ```
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
-cordis.patch.yml        one insert: rails -> ./lib/index.js (root optional, defaults to the global ledger)
+cordis.patch.yml        one insert: lanes -> ./lib/index.js (root optional, defaults to the global ledger)
 client.js               browser half: sidebar tab, floating window, three views + the settings page (plain ESM, no build)
-lib/index.js            plugin entry: prompt section, 18 `todo_*` tools, /rails routes, turn-stopping log
-lib/home.js             dshHome() + globalRoot(): $RAILS_ROOT, else $DSH_HOME/rails
+lib/index.js            plugin entry: prompt section, 18 `todo_*` tools, /lanes routes, turn-stopping log
+lib/home.js             dshHome() + globalRoot(): $LANES_ROOT, else $DSH_HOME/lanes (a pre-rename $DSH_HOME/rails that still holds a ledger wins, and $RAILS_ROOT is honoured)
 lib/store.js            ledger read/write: queue, index, task detail, archive, context, snapshot
 lib/format.js           the EN/ZH template table and alias map — single source of section headings
 lib/materials.js        dated material references, validation, and source-session metadata
 lib/schedule.js         `_todo/schedule.md` model: recurring and one-off timetable entries
 lib/holidays.js         Chinese public-holiday table (rest days cancel classes; 调休补班 kept)
-lib/defaults.js         the one copy of every shipped default: behaviour, scoring, priority ladder, rail cap, projection window, text budgets
+lib/defaults.js         the one copy of every shipped default: behaviour, scoring, priority ladder, lane cap, projection window, text budgets
 lib/urgency.js          derived urgency: focus hours left vs effortHuman/effortAi, smooth sigmoid, aiDoable
 lib/profile.js           `profile.md`: about / goals / creed / scoring — read, write, validate
 lib/importance.js       derived importance: goal weight × 0.85 + dependency leverage, time-invariant policy
@@ -73,7 +73,7 @@ lib/projection.js       read-only task/material projection for the panel
 lib/bridge.js           the panel routes (projection / complete / profile / task / task-create); every handler takes one `rootFor` getter
 lib/context-contract.js envelope contract constants shared by the tool and the CLI
 lib/context-reader.js   read-only reader: dispatch() over overview/tasks/task/checkpoint/logs/log
-bin/rails-context.mjs   `rails-context` executable: flag parsing + text/JSON rendering
+bin/lanes-context.mjs   `lanes-context` executable: flag parsing + text/JSON rendering
 README.md / README_zh.md  tool table, snapshot rules, install and verification (English / Chinese)
 CHANGELOG.md            Keep a Changelog; releases of this plugin only
 test/*.mjs              host-free checks; test/all.mjs runs them all
@@ -111,19 +111,19 @@ npm test
 |---|---|
 | `smoke.mjs` | prompt-section registration and snapshot rendering, the 18 tool schemas, init → add → status → note → checkpoint → doctor → complete/archive, refusal to close without signoff; interop with an external CLI when `TODO_CLI` points at it |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion, `review` does not unblock |
-| `edit.mjs` | `todo_edit`: deadline / rail / judge / files / priority override, and the derived priority ladder |
+| `edit.mjs` | `todo_edit`: deadline / lane / judge / files / priority override, and the derived priority ladder |
 | `materials.mjs` | dated materials: repository-relative targets, no traversal, removal leaves the target |
 | `schedule.mjs` | weekly and one-off entries round-trip; summary keys absent (not undefined) for a one-off |
 | `holidays.mjs` | public-holiday table: rest days cancel recurring classes, 调休补班 days keep them, week ranges are labelled |
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
 | `projection.mjs` | panel projection: absent ledger, and an index/queue disagreement, are reported not guessed |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
-| `route.mjs` | the `/rails/*` handlers over real `http` request/response objects |
-| `calendar.mjs` | headless calendar render: month grid, lunar date, rail-coloured deadline dots |
+| `route.mjs` | the `/lanes/*` handlers over real `http` request/response objects |
+| `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots |
 | `week.mjs` | the timetable week grid: seven day columns, the adaptive hour axis, minute-accurate block geometry, the all-day strip, and week-number parity filtering (`odd:`/`even:` drops out) |
 | `matrix.mjs` | the Eisenhower matrix: float urgency/importance placement, the configurable quadrant split (50/50 default), four distinct quadrant colours, and the read-only dot detail |
 | `urgency.mjs` | derived urgency: the focus-hour curve (far/near/walled/overdue), the `aiDoable: false` penalty, missing inputs, and the effort estimates round-tripping through `todo_add` / `todo_edit` / projection |
-| `profile.mjs` | `profile.md`: about/goals/creed round-trip, validation, goal tags rejected when unknown, the `/rails/profile` read+save handler; derived importance is time-invariant, takes the highest linked goal, adds dependency leverage, and falls back to the rail without a table |
+| `profile.mjs` | `profile.md`: about/goals/creed round-trip, validation, goal tags rejected when unknown, the `/lanes/profile` read+save handler; derived importance is time-invariant, takes the highest linked goal, adds dependency leverage, and falls back to the lane without a table |
 | `tabs.mjs` | the three views and range selection, through a React shim that re-renders on `setState` |
 | `task.mjs` | task detail read/write: frontmatter, body sections, milestones and resources through the store and the bridge |
 | `editor.mjs` | the task board, the timeline mode, and the editor's load/save/create round-trip |
@@ -131,7 +131,7 @@ npm test
 | `floating-panel.mjs` | the floating window: restore, drag/resize bounds, status groups |
 
 A test file exits non-zero on failure and prints nothing on success; `test/all.mjs` runs all of them and
-fails the run if any does. `node bin/rails-context.mjs --action overview --json` must print a `ready`
+fails the run if any does. `node bin/lanes-context.mjs --action overview --json` must print a `ready`
 envelope and exit 0 (`0` also when the ledger is missing, `1` on an inconsistent ledger, `2` on bad
 arguments).
 
@@ -151,8 +151,8 @@ arguments).
   uses only the public `sessions.open(id)` client service and degrades to a disabled action.
 - A closure always carries `evidence` and `signoff`; do not relax it. An agent moves work to `review`
   and stops there — only the owner accepts.
-- The global ledger is user data. Tests and experiments must run against `$RAILS_ROOT` fixtures, never
-  against `$DSH_HOME/rails`.
+- The global ledger is user data. Tests and experiments must run against `$LANES_ROOT` fixtures, never
+  against `$DSH_HOME/lanes`.
 - `client.js` ships as-is: no bundler, no transpile step, no CSS framework. Every surface colour comes
   from host theme tokens so the panel follows light, dark and custom themes.
 - Changing the prompt section or the snapshot format means updating the README and the test in the same

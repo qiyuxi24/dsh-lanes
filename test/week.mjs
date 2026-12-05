@@ -243,46 +243,46 @@ await new Promise((resolveTick) => setTimeout(resolveTick, 0));
 tree = render(sidebar.component, { sessionId: 'session-week' });
 settle();
 
-find(tree, (node) => node.props?.['data-rails-tab'] === 'calendar').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-tab'] === 'calendar').props.onClick();
 settle();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-week' });
 settle();
-find(tree, (node) => node.props?.['data-rails-calendar-mode'] === 'week').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-calendar-mode'] === 'week').props.onClick();
 settle();
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-week' });
 settle();
 
 // --- the grid -------------------------------------------------------------
-assert.ok(find(tree, (node) => node.props?.['data-rails-week'] !== undefined), 'the week mode did not render the timetable grid');
-const columns = findAll(tree, (node) => node.props?.['data-rails-week-col'] !== undefined);
+assert.ok(find(tree, (node) => node.props?.['data-lanes-week'] !== undefined), 'the week mode did not render the timetable grid');
+const columns = findAll(tree, (node) => node.props?.['data-lanes-week-col'] !== undefined);
 assert.equal(columns.length, 7, `the timetable needs seven day columns, got ${columns.length}`);
-assert.deepEqual(columns.map((column) => column.props['data-rails-week-col']), [MON, TUE, WED, THU, day(4), day(5), day(6)]);
+assert.deepEqual(columns.map((column) => column.props['data-lanes-week-col']), [MON, TUE, WED, THU, day(4), day(5), day(6)]);
 
-const heads = findAll(tree, (node) => node.props?.['data-rails-week-day'] !== undefined);
+const heads = findAll(tree, (node) => node.props?.['data-lanes-week-day'] !== undefined);
 assert.equal(heads.length, 7, 'every day needs its own column header');
 assert.equal(flatten(heads[0]).join(' ').trim(), `Mo ${Number(MON.slice(5, 7))}/ ${Number(MON.slice(8, 10))}`, 'the first header must name its weekday, month and date');
 
-const canvas = find(tree, (node) => node.props?.['data-rails-week-canvas'] !== undefined);
+const canvas = find(tree, (node) => node.props?.['data-lanes-week-canvas'] !== undefined);
 assert.ok(canvas, 'the hour canvas is missing');
-assert.equal(canvas.props['data-rails-week-canvas'], '8-19', `the axis must span 08:00-19:00 for this week, got ${canvas.props['data-rails-week-canvas']}`);
+assert.equal(canvas.props['data-lanes-week-canvas'], '8-19', `the axis must span 08:00-19:00 for this week, got ${canvas.props['data-lanes-week-canvas']}`);
 assert.equal(canvas.props.style.height, `${(19 - 8) * 46}px`, 'the canvas height must follow the hour span');
 
-const hourLabels = findAll(tree, (node) => node.props?.['data-rails-week-hour'] !== undefined);
+const hourLabels = findAll(tree, (node) => node.props?.['data-lanes-week-hour'] !== undefined);
 assert.equal(hourLabels.length, 12, `expected an hour label per hour from 08:00 to 19:00, got ${hourLabels.length}`);
-assert.equal(hourLabels[0].props['data-rails-week-hour'], '08:00');
-assert.equal(hourLabels[hourLabels.length - 1].props['data-rails-week-hour'], '19:00');
+assert.equal(hourLabels[0].props['data-lanes-week-hour'], '08:00');
+assert.equal(hourLabels[hourLabels.length - 1].props['data-lanes-week-hour'], '19:00');
 
 // --- blocks carry real minutes -------------------------------------------
-const blocks = findAll(tree, (node) => node.props?.['data-rails-week-block'] !== undefined);
-const byTitle = new Map(blocks.map((block) => [block.props['data-rails-week-block'], block]));
+const blocks = findAll(tree, (node) => node.props?.['data-lanes-week-block'] !== undefined);
+const byTitle = new Map(blocks.map((block) => [block.props['data-lanes-week-block'], block]));
 // 高等数学 runs on both Monday and Thursday; geometry is checked on Monday.
-const maths = blocks.find((block) => block.props['data-rails-week-block'] === '高等数学' && block.props['data-rails-week-block-day'] === MON);
+const maths = blocks.find((block) => block.props['data-lanes-week-block'] === '高等数学' && block.props['data-lanes-week-block-day'] === MON);
 assert.ok(maths, 'the Monday course block is missing');
-assert.equal(maths.props['data-rails-week-start'], '08:10');
-assert.equal(maths.props['data-rails-week-end'], '09:50');
-assert.equal(maths.props['data-rails-week-duration'], '100', 'a 08:10-09:50 class is 100 minutes long');
+assert.equal(maths.props['data-lanes-week-start'], '08:10');
+assert.equal(maths.props['data-lanes-week-end'], '09:50');
+assert.equal(maths.props['data-lanes-week-duration'], '100', 'a 08:10-09:50 class is 100 minutes long');
 const topPx = Number.parseFloat(maths.props.style.top);
 const heightPx = Number.parseFloat(maths.props.style.height);
 assert.ok(Math.abs(topPx - 10 * (46 / 60)) < 1.5, `a class starting at :10 must sit 10 minutes below the 08:00 line, got ${topPx}px`);
@@ -292,51 +292,51 @@ assert.match(maths.props.style.background, /color-mix\(in srgb, var\(--dsw-alias
 
 const exam = byTitle.get('CSP 认证');
 assert.ok(exam, 'the one-off exam is missing');
-assert.equal(exam.props['data-rails-week-block-day'], TUE);
-assert.equal(exam.props['data-rails-week-duration'], '240', 'a 15:00-19:00 exam is 240 minutes long');
+assert.equal(exam.props['data-lanes-week-block-day'], TUE);
+assert.equal(exam.props['data-lanes-week-duration'], '240', 'a 15:00-19:00 exam is 240 minutes long');
 assert.match(exam.props.style.borderLeftColor, /--dsw-alias-state-error-primary/, 'exams need their own accent');
 
 // --- all-day material and due tasks --------------------------------------
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-week-allday-item'] !== undefined).length, 1, 'the dateless entry must land in the all-day strip');
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-week-due'] !== undefined)[0]?.props['data-rails-week-due'], 'lab-report', 'the due task must sit in the all-day strip');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-week-allday-item'] !== undefined).length, 1, 'the dateless entry must land in the all-day strip');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-week-due'] !== undefined)[0]?.props['data-lanes-week-due'], 'lab-report', 'the due task must sit in the all-day strip');
 
 // --- week-number filtering and navigation --------------------------------
 assert.ok(byTitle.has('单周实验'), 'an odd-week class must appear in week 1');
-const range = find(tree, (node) => node.props?.['data-rails-week-range'] !== undefined);
+const range = find(tree, (node) => node.props?.['data-lanes-week-range'] !== undefined);
 assert.equal(flatten(range).join(''), `${MON} — ${day(6)}`);
 
 // The term-relative week number is what the reference timetable shows; with
 // termStart on this Monday the visible week is week 1.
-const weekNoEl = find(tree, (node) => node.props?.['data-rails-week-no'] !== undefined);
+const weekNoEl = find(tree, (node) => node.props?.['data-lanes-week-no'] !== undefined);
 assert.ok(weekNoEl, 'the week number is missing even though termStart is set');
-assert.equal(weekNoEl.props['data-rails-week-no'], '1');
+assert.equal(weekNoEl.props['data-lanes-week-no'], '1');
 assert.equal(flatten(weekNoEl).join(''), 'Week 1');
 
 // A course keeps one accent across the week, so 高等数学 on Monday and Thursday
 // must not be told apart by colour churn.
-const mathsBlocks = blocks.filter((block) => block.props['data-rails-week-block'] === '高等数学');
+const mathsBlocks = blocks.filter((block) => block.props['data-lanes-week-block'] === '高等数学');
 assert.equal(mathsBlocks.length, 2, 'the same course should appear on two days');
 assert.equal(mathsBlocks[0].props.style.borderLeftColor, mathsBlocks[1].props.style.borderLeftColor, 'one course must keep one accent');
 
-find(tree, (node) => node.props?.['data-rails-week-nav'] === 'next').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-week-nav'] === 'next').props.onClick();
 settle();
 assert.ok(dirty, 'the next-week button did not change state');
 dirty = false;
 tree = render(sidebar.component, { sessionId: 'session-week' });
 settle();
 
-const nextBlocks = findAll(tree, (node) => node.props?.['data-rails-week-block'] !== undefined);
-const nextTitles = nextBlocks.map((block) => block.props['data-rails-week-block']);
+const nextBlocks = findAll(tree, (node) => node.props?.['data-lanes-week-block'] !== undefined);
+const nextTitles = nextBlocks.map((block) => block.props['data-lanes-week-block']);
 assert.ok(nextTitles.includes('高等数学'), 'a class running weeks 1-2 must survive into week 2');
 assert.ok(!nextTitles.includes('单周实验'), 'an odd-only class must not appear in week 2');
 assert.ok(!nextTitles.includes('CSP 认证'), 'a one-off exam must not repeat');
 
-const nextCanvas = find(tree, (node) => node.props?.['data-rails-week-canvas'] !== undefined);
-assert.equal(nextCanvas.props['data-rails-week-canvas'], '8-12', `week 2 has classes between 08:10 and 11:40, got ${nextCanvas.props['data-rails-week-canvas']}`);
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-week-due'] !== undefined).length, 0, 'next week has no due task');
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-week-allday-item'] !== undefined).length, 0, 'a one-off all-day event must not repeat into next week');
+const nextCanvas = find(tree, (node) => node.props?.['data-lanes-week-canvas'] !== undefined);
+assert.equal(nextCanvas.props['data-lanes-week-canvas'], '8-12', `week 2 has classes between 08:10 and 11:40, got ${nextCanvas.props['data-lanes-week-canvas']}`);
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-week-due'] !== undefined).length, 0, 'next week has no due task');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-week-allday-item'] !== undefined).length, 0, 'a one-off all-day event must not repeat into next week');
 
-const nextRange = find(tree, (node) => node.props?.['data-rails-week-range'] !== undefined);
+const nextRange = find(tree, (node) => node.props?.['data-lanes-week-range'] !== undefined);
 assert.equal(flatten(nextRange).join(''), `${day(7)} — ${day(13)}`, 'the range label did not move a week');
 
 console.log('✓ timetable week grid: hour axis, minute-accurate blocks, all-day strip and week filtering passed');

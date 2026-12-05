@@ -1,14 +1,14 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-rails',
+  id: 'dsh-lanes',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
 
-    const TYPE_ID = 'dsh-rails:ledger';
-    const KIND = 'rails';
-    const ROUTE = '/rails/projection';
-    const TASK_ROUTE = '/rails/task';
-    const CREATE_ROUTE = '/rails/task-create';
+    const TYPE_ID = 'dsh-lanes:ledger';
+    const KIND = 'lanes';
+    const ROUTE = '/lanes/projection';
+    const TASK_ROUTE = '/lanes/task';
+    const CREATE_ROUTE = '/lanes/task-create';
     const ORDER = ['doing', 'todo', 'review', 'blocked'];
     const VISIBLE_REFRESH_MS = 5000;
 
@@ -21,25 +21,25 @@ window.__ModuleLoader__.load({
       error: 'var(--dsw-alias-state-error-primary)',
     };
 
-    // Rail tone: A = hard external judge, B = main line, C = craft, D = no judge.
+    // Lane tone: A = hard external judge, B = main line, C = craft, D = no judge.
     // Every tone is a DSH alias token so the panel follows light/dark skins.
-    const RAIL_TONE = {
+    const LANE_TONE = {
       A: 'var(--dsw-alias-state-error-primary)',
       B: 'var(--dsw-alias-state-business-primary)',
       C: 'var(--dsw-alias-state-done-primary)',
       D: 'var(--dsw-alias-state-idle-primary)',
     };
-    // Rail labels go through the locale table so an English host does not show
-    // Chinese rail names (and a custom locale can rename the rails).
-    const RAIL_LABEL_KEY = { A: 'railA', B: 'railB', C: 'railC', D: 'railD' };
+    // Lane labels go through the locale table so an English host does not show
+    // Chinese lane names (and a custom locale can rename the lanes).
+    const LANE_LABEL_KEY = { A: 'laneA', B: 'laneB', C: 'laneC', D: 'laneD' };
 
-    const LOCALE_NAMESPACE = 'rails-panel';
+    const LOCALE_NAMESPACE = 'lanes-panel';
     const MESSAGES = {
       zh: {
         title: '待办账本',
-        description: '当前目录的账本：进行中、待办、待复核、受阻',
+        description: '全局账本：进行中、待办、待复核、受阻',
         loading: '正在读取账本…',
-        absent: '当前目录没有 _todo/ 或 todo/ 账本',
+        absent: '账本目录里还没有 _todo/ 或 todo/',
         inconsistent: '账本不一致：队列、索引与任务详情对不上',
         error: '读取账本失败',
         stale: '下面是上一次成功读取的结果，正在重试…',
@@ -85,11 +85,11 @@ window.__ModuleLoader__.load({
         weekday: '一,二,三,四,五,六,日',
         dateLocale: 'zh-CN',
         monthNames: '1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月',
-        rail: '轨',
-        railA: '硬裁判',
-        railB: '主线',
-        railC: '创作',
-        railD: '无裁判',
+        lane: '轨',
+        laneA: '硬裁判',
+        laneB: '主线',
+        laneC: '创作',
+        laneD: '无裁判',
         tabBoard: '全部',
         tabRecent: '最近',
         tabMatrix: '四象限',
@@ -214,7 +214,7 @@ window.__ModuleLoader__.load({
         settingsTabData: '数据',
         settingsGoalsHint: '重要度取自任务所挂目标里的最高权重，所以这张表要少而真。',
         settingsBehaviorInject: '注入提示词',
-        settingsBehaviorInjectHint: '关掉后 rails 规则与快照都不再进入上下文；工具和面板照常可用。',
+        settingsBehaviorInjectHint: '关掉后 lanes 规则与快照都不再进入上下文；工具和面板照常可用。',
         settingsBehaviorSnapshot: '每轮快照',
         settingsBehaviorSnapshotHint: '在规则之后附上当前账本状态（到期看板、待复核、进行中）。',
         settingsBehaviorAlarm: '到期提醒',
@@ -278,9 +278,9 @@ window.__ModuleLoader__.load({
       },
       en: {
         title: 'Todo ledger',
-        description: "This directory's ledger: in progress, to do, awaiting review, blocked",
+        description: "The global ledger: in progress, to do, awaiting review, blocked",
         loading: 'Reading the ledger…',
-        absent: 'No _todo/ or todo/ ledger in this directory',
+        absent: 'No _todo/ or todo/ ledger at the ledger root yet',
         inconsistent: 'Ledger is inconsistent: queue, index and task files disagree',
         error: 'Could not read the ledger',
         stale: 'Showing the last successful read; retrying…',
@@ -325,11 +325,11 @@ window.__ModuleLoader__.load({
         weekday: 'Mo,Tu,We,Th,Fr,Sa,Su',
         dateLocale: 'en-US',
         monthNames: 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec',
-        rail: 'Rail',
-        railA: 'Judge',
-        railB: 'Main',
-        railC: 'Craft',
-        railD: 'No judge',
+        lane: 'Lane',
+        laneA: 'Judge',
+        laneB: 'Main',
+        laneC: 'Craft',
+        laneD: 'No judge',
         tabBoard: 'All',
         tabRecent: 'Recent',
         tabMatrix: 'Matrix',
@@ -355,7 +355,7 @@ window.__ModuleLoader__.load({
         editorTitleField: 'Title',
         editorDescription: 'One-line description',
         editorStatus: 'Status',
-        editorLine: 'Rail',
+        editorLine: 'Lane',
         editorDeadline: 'Deadline',
         editorJudge: 'Judge',
         editorPriority: 'Priority (blank = from deadline)',
@@ -454,7 +454,7 @@ window.__ModuleLoader__.load({
         settingsTabData: 'Data',
         settingsGoalsHint: 'Importance takes the highest weight among the goals a task serves, so keep this table short and honest.',
         settingsBehaviorInject: 'Inject prompt',
-        settingsBehaviorInjectHint: 'Off removes both the rails rules and the snapshot from context; tools and the panel keep working.',
+        settingsBehaviorInjectHint: 'Off removes both the lanes rules and the snapshot from context; tools and the panel keep working.',
         settingsBehaviorSnapshot: 'Per-turn snapshot',
         settingsBehaviorSnapshotHint: 'Append the current ledger state (deadline board, review, in progress) after the rules.',
         settingsBehaviorAlarm: 'Deadline alarm',
@@ -610,7 +610,7 @@ window.__ModuleLoader__.load({
       agendaTitle: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
       agendaDate: { fontSize: '12px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
       agendaCount: { fontSize: '10px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', padding: '0 6px', lineHeight: '14px' },
-      railPill: { flexShrink: 0, fontSize: '9px', padding: '0 4px', borderRadius: '999px', border: '1px solid', lineHeight: '14px' },
+      lanePill: { flexShrink: 0, fontSize: '9px', padding: '0 4px', borderRadius: '999px', border: '1px solid', lineHeight: '14px' },
       dueText: { flexShrink: 0, fontSize: '10px', fontVariantNumeric: 'tabular-nums' },
       tabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '2px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)' },
       tab: { flex: '1 1 auto', padding: '3px 8px', background: 'transparent', border: 0, borderRadius: '6px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
@@ -783,8 +783,14 @@ window.__ModuleLoader__.load({
       timelineWideInner: { minWidth: '1100px', display: 'flex', flexDirection: 'column', gap: '10px', paddingBottom: '4px' },
     };
 
-    const LAYOUT_KEY = 'dsh-rails:floating-layout';
-    const LEGACY_POSITION_KEY = 'dsh-rails:floating-position';
+    const LAYOUT_KEY = 'dsh-lanes:floating-layout';
+    // Keys written before the rename, read once so a saved window position
+    // survives the upgrade instead of snapping back to the centre.
+    const LEGACY_LAYOUT_KEYS = [
+      'dsh-lanes:floating-position',
+      'dsh-rails:floating-layout',
+      'dsh-rails:floating-position',
+    ];
     const WINDOW_WIDTH = 360;
     const WINDOW_HEIGHT = 420;
     const MIN_WIDTH = 240;
@@ -808,7 +814,7 @@ window.__ModuleLoader__.load({
 
     function initialLayout() {
       const fallback = { x: (window.innerWidth - Math.min(WINDOW_WIDTH, window.innerWidth)) / 2, y: (window.innerHeight - Math.min(WINDOW_HEIGHT, window.innerHeight)) / 2, width: WINDOW_WIDTH, height: WINDOW_HEIGHT };
-      for (const key of [LAYOUT_KEY, LEGACY_POSITION_KEY]) {
+      for (const key of [LAYOUT_KEY, ...LEGACY_LAYOUT_KEYS]) {
         try {
           const stored = JSON.parse(window.localStorage.getItem(key));
           if (stored && Number.isFinite(stored.x) && Number.isFinite(stored.y)) return clampLayout({ ...fallback, ...stored });
@@ -1054,20 +1060,20 @@ window.__ModuleLoader__.load({
     // (we zoomed out), the month grid from slightly smaller (we zoomed back
     // in). The selectors hang off the container attribute so the animation
     // replays exactly when that attribute flips.
-    const RAILS_CSS = '@keyframes railsZoomIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}@keyframes railsZoomOut{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}@keyframes railsFadeIn{from{opacity:0}to{opacity:1}}'
-      + '[data-rails-zoom="year"] [data-rails-year-grid]{animation:railsZoomOut .2s cubic-bezier(.2,.8,.3,1) both}'
-      + '[data-rails-zoom="month"] [data-rails-grid-body]{animation:railsZoomIn .18s cubic-bezier(.2,.8,.3,1) both}'
-      + '@media (prefers-reduced-motion: reduce){[data-rails-year-grid],[data-rails-grid-body]{animation:none!important}}';
-    function ensureRailsCss() {
+    const LANES_CSS = '@keyframes lanesZoomIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}@keyframes lanesZoomOut{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}@keyframes lanesFadeIn{from{opacity:0}to{opacity:1}}'
+      + '[data-lanes-zoom="year"] [data-lanes-year-grid]{animation:lanesZoomOut .2s cubic-bezier(.2,.8,.3,1) both}'
+      + '[data-lanes-zoom="month"] [data-lanes-grid-body]{animation:lanesZoomIn .18s cubic-bezier(.2,.8,.3,1) both}'
+      + '@media (prefers-reduced-motion: reduce){[data-lanes-year-grid],[data-lanes-grid-body]{animation:none!important}}';
+    function ensureLanesCss() {
       try {
-        if (typeof document === 'undefined' || document.getElementById('rails-anim')) return;
+        if (typeof document === 'undefined' || document.getElementById('lanes-anim')) return;
         const sheet = document.createElement('style');
-        sheet.id = 'rails-anim';
-        sheet.textContent = RAILS_CSS;
+        sheet.id = 'lanes-anim';
+        sheet.textContent = LANES_CSS;
         document.head.appendChild(sheet);
       } catch {}
     }
-    ensureRailsCss();
+    ensureLanesCss();
 
     const SOLAR_FESTIVALS = {
       '01-01': '元旦', '02-14': '情人节', '03-08': '妇女节', '05-01': '劳动节',
@@ -1363,8 +1369,8 @@ window.__ModuleLoader__.load({
         'div',
         {
           style: styles.calendar,
-          'data-rails-calendar': '',
-          'data-rails-zoom': yearView === null ? 'month' : 'year',
+          'data-lanes-calendar': '',
+          'data-lanes-zoom': yearView === null ? 'month' : 'year',
           onKeyDown: (event) => {
             if (event.key !== 'Escape' || yearView === null) return;
             event.preventDefault();
@@ -1389,7 +1395,7 @@ window.__ModuleLoader__.load({
                     ? `${translate('yearView')}: ${monthName} ${cursor.year}`
                     : `${translate('backToMonth')}: ${(translate('yearLabel') || '').replace('{year}', String(yearView))}`,
                 'aria-pressed': yearView === null ? 'false' : 'true',
-                'data-rails-month-trigger': '',
+                'data-lanes-month-trigger': '',
                 onClick: () => setYearView((current) => (current === null ? cursor.year : null)),
               },
               h('span', { style: styles.calendarMonth }, yearView === null ? monthName : (translate('yearLabel') || '').replace('{year}', String(yearView))),
@@ -1409,7 +1415,7 @@ window.__ModuleLoader__.load({
                     style: styles.navButton,
                     title: translate('prevYear'),
                     'aria-label': translate('prevYear'),
-                    'data-rails-year-step': '-1',
+                    'data-lanes-year-step': '-1',
                     onClick: () => setYearView((year) => (year === null ? null : year - 1)),
                   },
               '‹',
@@ -1441,7 +1447,7 @@ window.__ModuleLoader__.load({
                     style: styles.navButton,
                     title: translate('nextYear'),
                     'aria-label': translate('nextYear'),
-                    'data-rails-year-step': '1',
+                    'data-lanes-year-step': '1',
                     onClick: () => setYearView((year) => (year === null ? null : year + 1)),
                   },
               '›',
@@ -1451,7 +1457,7 @@ window.__ModuleLoader__.load({
         yearView !== null
           ? h(
               'div',
-              { style: styles.yearMonths, role: 'group', 'aria-label': (translate('yearLabel') || '').replace('{year}', String(yearView)), 'data-rails-year-grid': '' },
+              { style: styles.yearMonths, role: 'group', 'aria-label': (translate('yearLabel') || '').replace('{year}', String(yearView)), 'data-lanes-year-grid': '' },
               Array.from({ length: 12 }, (_, month) => {
                 // Twelve labels, not twelve calendars. A month earns one dot
                 // when anything at all lands inside it, which is enough to see
@@ -1477,8 +1483,8 @@ window.__ModuleLoader__.load({
                     },
                     'aria-pressed': active ? 'true' : 'false',
                     'aria-label': `${monthList[month] ?? String(month + 1)} ${yearView}${busyDays > 0 ? ` · ${busyDays}` : ''}${isNowMonth ? ` · ${translate('thisMonth')}` : ''}`,
-                    'data-rails-year-month': String(month),
-                    'data-rails-year-busy': busyDays > 0 ? String(busyDays) : undefined,
+                    'data-lanes-year-month': String(month),
+                    'data-lanes-year-busy': busyDays > 0 ? String(busyDays) : undefined,
                     onClick: () => {
                       const lastDay = new Date(yearView, month + 1, 0).getDate();
                       const anchor = typeof focusedDay === 'string' ? Number(focusedDay.slice(8, 10)) : 1;
@@ -1496,7 +1502,7 @@ window.__ModuleLoader__.load({
             )
           : h(
           'div',
-          { style: styles.grid, role: 'grid', 'aria-label': `${monthName} ${cursor.year}`, 'aria-colcount': '7', 'data-rails-grid-body': '' },
+          { style: styles.grid, role: 'grid', 'aria-label': `${monthName} ${cursor.year}`, 'aria-colcount': '7', 'data-lanes-grid-body': '' },
           h(
             'div',
             { role: 'row', style: styles.gridRow },
@@ -1505,7 +1511,7 @@ window.__ModuleLoader__.load({
               const label = (translate('weekday') || '').split(',')[i] ?? '';
               return h(
                 'div',
-                { key: `wd-${i}`, role: 'columnheader', style: { ...styles.weekday, ...(rest ? styles.weekdayRest : null) }, 'data-rails-weekday': String(i) },
+                { key: `wd-${i}`, role: 'columnheader', style: { ...styles.weekday, ...(rest ? styles.weekdayRest : null) }, 'data-lanes-weekday': String(i) },
                 label,
               );
             }),
@@ -1556,9 +1562,9 @@ window.__ModuleLoader__.load({
                     ? `${cell.key}, ${translate('itemCount').replace('{n}', String(cell.items.length + cell.materials.length))}`
                     : cell.key
                   : undefined,
-                'data-rails-day': cell.key,
-                'data-rails-outside': cell.outside ? '' : undefined,
-                'data-rails-picked': picked ? '' : undefined,
+                'data-lanes-day': cell.key,
+                'data-lanes-outside': cell.outside ? '' : undefined,
+                'data-lanes-picked': picked ? '' : undefined,
                 ref: interactive
                   ? (node) => {
                       if (node) cellRefs.current.set(cell.key, node);
@@ -1631,20 +1637,20 @@ window.__ModuleLoader__.load({
                         key: `s-${item.kind}-${item.title}-${item.start ?? ''}`,
                         style: styles.cellScheduleDot,
                         title: `${item.start ?? ''} ${item.title}`.trim(),
-                        'data-rails-schedule-dot': item.kind,
+                        'data-lanes-schedule-dot': item.kind,
                       }),
                     ),
                     cell.items.slice(0, 2).map((task) =>
                       h('span', {
                         key: task.slug,
-                        style: { ...styles.cellDot, background: RAIL_TONE[task.line] ?? 'var(--dsw-alias-state-idle-primary)' },
+                        style: { ...styles.cellDot, background: LANE_TONE[task.line] ?? 'var(--dsw-alias-state-idle-primary)' },
                       }),
                     ),
                     cell.items.length > 2
-                      ? h('span', { key: 'more', style: styles.cellMore, 'data-rails-more': String(cell.items.length - 2) }, `+${cell.items.length - 2}`)
+                      ? h('span', { key: 'more', style: styles.cellMore, 'data-lanes-more': String(cell.items.length - 2) }, `+${cell.items.length - 2}`)
                       : null,
                     cell.materials.length > 0
-                      ? h('span', { key: 'materials', style: styles.cellMaterialDot, title: translate('materialDot'), 'data-rails-material-dot': '' })
+                      ? h('span', { key: 'materials', style: styles.cellMaterialDot, title: translate('materialDot'), 'data-lanes-material-dot': '' })
                       : null,
                   )
                 : null,
@@ -1655,7 +1661,7 @@ window.__ModuleLoader__.load({
         ),
         h(
           'div',
-          { style: styles.calendarHint, 'data-rails-calendar-hint': '' },
+          { style: styles.calendarHint, 'data-lanes-calendar-hint': '' },
           yearView === null
             ? [
                 h('span', { key: 'click' }, translate('calendarClickHint')),
@@ -1682,7 +1688,7 @@ window.__ModuleLoader__.load({
           disabled: !available,
           title: available ? translate('sourceTitle') : translate('sourceUnavailable'),
           'aria-label': translate('sourceTitle'),
-          'data-rails-source': '',
+          'data-lanes-source': '',
           onClick: available ? () => onOpenSource(sourceSession) : undefined,
         },
         translate('source'),
@@ -1693,8 +1699,8 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         {
-          style: { ...styles.recentRow, borderLeft: `2px solid ${RAIL_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}`, cursor: 'pointer' },
-          'data-rails-range-row': task.slug,
+          style: { ...styles.recentRow, borderLeft: `2px solid ${LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}`, cursor: 'pointer' },
+          'data-lanes-range-row': task.slug,
           role: 'button',
           tabIndex: 0,
           onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
@@ -1724,12 +1730,12 @@ window.__ModuleLoader__.load({
               'span',
               {
                 style: {
-                  ...styles.railPill,
-                  color: RAIL_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)',
-                  borderColor: RAIL_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
+                  ...styles.lanePill,
+                  color: LANE_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)',
+                  borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
                 },
               },
-              task.line ? `${task.line}·${RAIL_LABEL_KEY[task.line] ? translate(RAIL_LABEL_KEY[task.line]) : ''}` : '—',
+              task.line ? `${task.line}·${LANE_LABEL_KEY[task.line] ? translate(LANE_LABEL_KEY[task.line]) : ''}` : '—',
             ),
             h('span', null, translate(task.status)),
           ),
@@ -1751,7 +1757,7 @@ window.__ModuleLoader__.load({
       const external = /^https?:\/\//i.test(material.target);
       return h(
         'div',
-        { style: styles.recentRow, 'data-rails-material-row': `${material.date}/${material.id}` },
+        { style: styles.recentRow, 'data-lanes-material-row': `${material.date}/${material.id}` },
         h(
           'span',
           { style: styles.recentHead },
@@ -1773,15 +1779,15 @@ window.__ModuleLoader__.load({
     function DateDetails({ tasks, materials, courses = [], singleDay, onOpenSource, onOpenTask }) {
       return h(
         'div',
-        { style: styles.body, 'data-rails-date-details': '' },
+        { style: styles.body, 'data-lanes-date-details': '' },
         h(
           'section',
-          { style: styles.detailSection, 'data-rails-date-tasks': '' },
+          { style: styles.detailSection, 'data-lanes-date-tasks': '' },
           h('div', { style: styles.detailHeading }, h('span', null, translate('tasksLabel')), h('span', { style: styles.detailCount }, String(tasks.length))),
           tasks.length === 0
             ? h(
                 'div',
-                { style: styles.emptyState, 'data-rails-agenda-empty': '' },
+                { style: styles.emptyState, 'data-lanes-agenda-empty': '' },
                 h('span', { style: styles.emptyGlyph }, '✓'),
                 h('span', null, singleDay ? translate('dayEmpty') : translate('rangeEmpty')),
                 singleDay ? h('span', { style: styles.emptyHint }, translate('dayEmptyHint')) : null,
@@ -1790,17 +1796,17 @@ window.__ModuleLoader__.load({
         ),
         h(
           'section',
-          { style: styles.detailSection, 'data-rails-date-courses': '' },
+          { style: styles.detailSection, 'data-lanes-date-courses': '' },
           h('div', { style: styles.detailHeading }, h('span', null, translate('coursesLabel')), h('span', { style: styles.detailCount }, String(courses.length))),
           courses.length === 0
-            ? h('div', { style: styles.note, 'data-rails-courses-empty': '' }, translate('coursesEmpty'))
+            ? h('div', { style: styles.note, 'data-lanes-courses-empty': '' }, translate('coursesEmpty'))
             : courses
                 .slice()
                 .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.start ?? '').localeCompare(String(b.start ?? '')))
                 .map((item, index) =>
                   h(
                     'div',
-                    { key: `${item.date}/${item.title}/${index}`, style: { ...styles.recentRow, borderLeft: `2px solid ${toneFor(item)}` }, 'data-rails-course-row': `${item.date}/${item.title}` },
+                    { key: `${item.date}/${item.title}/${index}`, style: { ...styles.recentRow, borderLeft: `2px solid ${toneFor(item)}` }, 'data-lanes-course-row': `${item.date}/${item.title}` },
                     h(
                       'span',
                       { style: styles.recentHead },
@@ -1813,10 +1819,10 @@ window.__ModuleLoader__.load({
         ),
         h(
           'section',
-          { style: styles.detailSection, 'data-rails-date-materials': '' },
+          { style: styles.detailSection, 'data-lanes-date-materials': '' },
           h('div', { style: styles.detailHeading }, h('span', null, translate('materialsLabel')), h('span', { style: styles.detailCount }, String(materials.length))),
           materials.length === 0
-            ? h('div', { style: styles.note, 'data-rails-materials-empty': '' }, translate('materialsEmpty'))
+            ? h('div', { style: styles.note, 'data-lanes-materials-empty': '' }, translate('materialsEmpty'))
             : materials.slice().sort((a, b) => a.date.localeCompare(b.date) || Number(a.id.slice(1)) - Number(b.id.slice(1))).map((material) => h(MaterialRow, { key: `${material.date}/${material.id}`, material, onOpenSource })),
         ),
       );
@@ -2038,7 +2044,7 @@ window.__ModuleLoader__.load({
         || keys.some((key) => (dueByDay.get(key) ?? []).length > 0);
       return h(
         'div',
-        { style: styles.weekGrid, 'data-rails-week': '', role: 'grid', 'aria-label': translate('weekGridLabel') },
+        { style: styles.weekGrid, 'data-lanes-week': '', role: 'grid', 'aria-label': translate('weekGridLabel') },
         h(
           'div',
           { style: styles.weekTop },
@@ -2046,16 +2052,16 @@ window.__ModuleLoader__.load({
             'span',
             { style: { display: 'flex', alignItems: 'baseline', gap: '6px', minWidth: 0, overflow: 'hidden' } },
             weekNo !== undefined && weekNo >= 1
-              ? h('span', { style: styles.weekNo, 'data-rails-week-no': String(weekNo) }, translate('weekOfTerm').replace('{n}', String(weekNo)))
+              ? h('span', { style: styles.weekNo, 'data-lanes-week-no': String(weekNo) }, translate('weekOfTerm').replace('{n}', String(weekNo)))
               : null,
-            h('span', { style: styles.weekRange, 'data-rails-week-range': '' }, translate('weekRange').replace('{from}', head).replace('{to}', tail)),
+            h('span', { style: styles.weekRange, 'data-lanes-week-range': '' }, translate('weekRange').replace('{from}', head).replace('{to}', tail)),
           ),
           h(
             'span',
             { style: { display: 'flex', alignItems: 'center', gap: '2px' } },
-            h('button', { type: 'button', style: styles.navButton, title: translate('prevWeek'), 'aria-label': translate('prevWeek'), 'data-rails-week-nav': 'prev', onClick: () => onShiftWeek(-1) }, '‹'),
+            h('button', { type: 'button', style: styles.navButton, title: translate('prevWeek'), 'aria-label': translate('prevWeek'), 'data-lanes-week-nav': 'prev', onClick: () => onShiftWeek(-1) }, '‹'),
             h('button', { type: 'button', style: styles.todayButton, title: translate('thisWeek'), onClick: () => onDayClick(todayKey || head, false) }, translate('thisWeek')),
-            h('button', { type: 'button', style: styles.navButton, title: translate('nextWeek'), 'aria-label': translate('nextWeek'), 'data-rails-week-nav': 'next', onClick: () => onShiftWeek(1) }, '›'),
+            h('button', { type: 'button', style: styles.navButton, title: translate('nextWeek'), 'aria-label': translate('nextWeek'), 'data-lanes-week-nav': 'next', onClick: () => onShiftWeek(1) }, '›'),
           ),
         ),
         h(
@@ -2072,12 +2078,12 @@ window.__ModuleLoader__.load({
                 style: { ...styles.weekHeadDay, ...(key === todayKey ? styles.weekHeadToday : null) },
                 title: key,
                 'aria-label': `${key} ${weekdays[index] ?? ''}`,
-                'data-rails-week-day': key,
+                'data-lanes-week-day': key,
                 onClick: () => onDayClick(key, false),
               },
               h('span', { style: styles.weekHeadName }, weekdays[index] ?? ''),
               holidays.get(key)?.rest === true
-                ? h('span', { style: styles.weekHeadHoliday, 'data-rails-week-holiday': holidays.get(key).name }, holidays.get(key).name)
+                ? h('span', { style: styles.weekHeadHoliday, 'data-lanes-week-holiday': holidays.get(key).name }, holidays.get(key).name)
                 : null,
               h(
                 'span',
@@ -2094,7 +2100,7 @@ window.__ModuleLoader__.load({
         ),
         h(
           'div',
-          { style: styles.weekAllDay, role: 'row', 'data-rails-week-allday': '' },
+          { style: styles.weekAllDay, role: 'row', 'data-lanes-week-allday': '' },
           h('span', { style: styles.weekGutterCell, role: 'rowheader' }, translate('weekAllDay')),
           keys.map((key) =>
             h(
@@ -2104,16 +2110,16 @@ window.__ModuleLoader__.load({
                 ...(days.get(key) ?? [])
                   .filter((item) => item.allDay === true)
                   .map((item) =>
-                    h('span', { key: `a-${item.id}`, style: styles.weekAllDayChip, title: item.title, 'data-rails-week-allday-item': item.title }, item.title),
+                    h('span', { key: `a-${item.id}`, style: styles.weekAllDayChip, title: item.title, 'data-lanes-week-allday-item': item.title }, item.title),
                   ),
                 ...allDayDue(key).map((task) =>
                   h(
                     'span',
                     {
                       key: `t-${task.slug}`,
-                      style: { ...styles.weekAllDayChip, borderColor: RAIL_TONE[task.line] ?? 'var(--dsw-alias-border-l1)' },
+                      style: { ...styles.weekAllDayChip, borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l1)' },
                       title: `${task.description} · ${task.slug}`,
-                      'data-rails-week-due': task.slug,
+                      'data-lanes-week-due': task.slug,
                     },
                     `⚑ ${task.line ?? '·'} ${task.description}`,
                   ),
@@ -2122,10 +2128,10 @@ window.__ModuleLoader__.load({
             ),
           ),
         ),
-        hasAny ? null : h('div', { style: styles.note, 'data-rails-week-empty': '' }, translate('weekNoClass')),
+        hasAny ? null : h('div', { style: styles.note, 'data-lanes-week-empty': '' }, translate('weekNoClass')),
         h(
           'div',
-          { style: styles.weekDeadlineBand, role: 'row', 'data-rails-week-deadline-band': '' },
+          { style: styles.weekDeadlineBand, role: 'row', 'data-lanes-week-deadline-band': '' },
           h('span', { style: styles.weekGutterCell, role: 'rowheader' }, translate('weekDeadline')),
           keys.map((key) =>
             h(
@@ -2138,7 +2144,7 @@ window.__ModuleLoader__.load({
                     key: `d-${task.slug}`,
                     style: { ...styles.weekAllDayChip, borderColor: 'var(--dsw-alias-state-error-primary)', color: 'var(--dsw-alias-state-error-primary)' },
                     title: `${taskDueTime(task)} ${task.description} · ${task.slug}`,
-                    'data-rails-week-deadline-chip': task.slug,
+                    'data-lanes-week-deadline-chip': task.slug,
                   },
                   `⚑ ${taskDueTime(task)} ${task.description}`,
                 ),
@@ -2148,7 +2154,7 @@ window.__ModuleLoader__.load({
         ),
         h(
           'div',
-          { style: { ...styles.weekCanvas, height: `${canvasHeight}px` }, role: 'row', 'data-rails-week-canvas': `${fromHour}-${toHour}` },
+          { style: { ...styles.weekCanvas, height: `${canvasHeight}px` }, role: 'row', 'data-lanes-week-canvas': `${fromHour}-${toHour}` },
           hours.map((hour) =>
             hour < toHour
               ? h('div', { key: `line-${hour}`, style: { ...styles.weekLine, top: `${(hour - fromHour) * HOUR_HEIGHT}px` } })
@@ -2162,7 +2168,7 @@ window.__ModuleLoader__.load({
           hours.map((hour) =>
             h(
               'span',
-              { key: `label-${hour}`, style: { ...styles.weekHourLabel, top: `${(hour - fromHour) * HOUR_HEIGHT}px` }, 'data-rails-week-hour': `${padTwo(hour)}:00` },
+              { key: `label-${hour}`, style: { ...styles.weekHourLabel, top: `${(hour - fromHour) * HOUR_HEIGHT}px` }, 'data-lanes-week-hour': `${padTwo(hour)}:00` },
               `${padTwo(hour)}:00`,
             ),
           ),
@@ -2176,7 +2182,7 @@ window.__ModuleLoader__.load({
                   key,
                   style: { ...styles.weekColumn, ...(key === todayKey ? styles.weekColumnToday : null) },
                   role: 'gridcell',
-                  'data-rails-week-col': key,
+                  'data-lanes-week-col': key,
                 },
                 layoutLanes(days.get(key) ?? []).map((item) => {
                   const top = snap(Math.max(0, item.startMin - fromHour * 60) * pxPerMin);
@@ -2200,11 +2206,11 @@ window.__ModuleLoader__.load({
                         background: `color-mix(in srgb, ${tone} 14%, var(--dsw-alias-bg-layer-1))`,
                       },
                       title: `${item.title}${item.place ? ` @ ${item.place}` : ''}${item.teacher ? ` · ${item.teacher}` : ''} · ${clock(item.startMin)}-${clock(item.endMin)}`,
-                      'data-rails-week-block': item.title,
-                      'data-rails-week-block-day': key,
-                      'data-rails-week-start': clock(item.startMin),
-                      'data-rails-week-end': clock(item.endMin),
-                      'data-rails-week-duration': String(item.endMin - item.startMin),
+                      'data-lanes-week-block': item.title,
+                      'data-lanes-week-block-day': key,
+                      'data-lanes-week-start': clock(item.startMin),
+                      'data-lanes-week-end': clock(item.endMin),
+                      'data-lanes-week-duration': String(item.endMin - item.startMin),
                     },
                     h('span', { style: styles.weekBlockTitle }, item.title),
                     item.place && height >= 30 ? h('span', { style: styles.weekBlockPlace }, `@${item.place}`) : null,
@@ -2221,7 +2227,7 @@ window.__ModuleLoader__.load({
                       key: `due-${task.slug}`,
                       style: { ...styles.weekDeadlineLine, top: `${top}px` },
                       title: `${taskDueTime(task)} ${task.description} · ${task.slug}`,
-                      'data-rails-week-deadline': task.slug,
+                      'data-lanes-week-deadline': task.slug,
                     },
                     h('span', { style: styles.weekDeadlineLabel }, `⚑ ${taskDueTime(task)} ${task.description}`),
                   );
@@ -2257,7 +2263,7 @@ window.__ModuleLoader__.load({
     /**
      * Every active task gets an (urgency, importance) pair in 0–100. A task from
      * an older ledger has no scores, so it is placed from what it does have:
-     * urgency from the deadline, importance from the rail. Explicit scores win.
+     * urgency from the deadline, importance from the lane. Explicit scores win.
      */
     function scoresFor(task) {
       let u = typeof task.urgency === 'number' ? task.urgency : typeof task.urgencyAuto === 'number' ? task.urgencyAuto : undefined;
@@ -2326,14 +2332,14 @@ window.__ModuleLoader__.load({
       };
       return h(
         'div',
-        { style: styles.matrixWrap, 'data-rails-matrix': '' },
+        { style: styles.matrixWrap, 'data-lanes-matrix': '' },
         h(
           'div',
           { style: styles.matrixCounts },
           QUADRANT_ORDER.map((q) =>
             h(
               'span',
-              { key: q, style: styles.matrixCount, 'data-rails-matrix-count': q },
+              { key: q, style: styles.matrixCount, 'data-lanes-matrix-count': q },
               h('span', { style: { ...styles.matrixSwatch, background: QUADRANT[q].color } }),
               `${translate(QUADRANT[q].label)} ${counts[q]}`,
             ),
@@ -2344,7 +2350,7 @@ window.__ModuleLoader__.load({
                 {
                   type: 'button',
                   style: { ...styles.matrixCount, cursor: 'pointer', border: 0, background: 'transparent', font: 'inherit', padding: 0, color: 'var(--dsw-alias-label-tertiary)' },
-                  'data-rails-matrix-hidden-toggle': '',
+                  'data-lanes-matrix-hidden-toggle': '',
                   'aria-pressed': showHidden === true ? 'true' : 'false',
                   onClick: () => setShowHidden((current) => current !== true),
                 },
@@ -2353,10 +2359,10 @@ window.__ModuleLoader__.load({
             : null,
         ),
         plotted.length === 0
-          ? h('div', { style: styles.note, 'data-rails-matrix-empty': '' }, translate('matrixEmpty'))
+          ? h('div', { style: styles.note, 'data-lanes-matrix-empty': '' }, translate('matrixEmpty'))
           : h(
               'div',
-              { style: styles.matrixPlot, 'data-rails-matrix-plot': '' },
+              { style: styles.matrixPlot, 'data-lanes-matrix-plot': '' },
               QUADRANT_ORDER.map((q) => h('div', { key: q, style: { ...styles.matrixQuad, ...boxStyle(q) } })),
               h('div', { style: { ...styles.matrixMidV, left: `${split.urgentAt}%` } }),
               h('div', { style: { ...styles.matrixMidH, bottom: `${split.importantAt}%` } }),
@@ -2367,8 +2373,8 @@ window.__ModuleLoader__.load({
                   key: item.task.slug,
                   type: 'button',
                   title: `${item.task.description} · ${translate(QUADRANT[item.q].label)} · ${translate(QUADRANT[item.q].hint)}`,
-                  'data-rails-matrix-dot': item.task.slug,
-                  'data-rails-quadrant': item.q,
+                  'data-lanes-matrix-dot': item.task.slug,
+                  'data-lanes-quadrant': item.q,
                   'aria-label': item.task.description,
                   style: {
                     ...styles.matrixDot,
@@ -2387,7 +2393,7 @@ window.__ModuleLoader__.load({
           ? null
           : h(
               'div',
-              { style: styles.matrixDetail, 'data-rails-matrix-detail': picked.task.slug },
+              { style: styles.matrixDetail, 'data-lanes-matrix-detail': picked.task.slug },
               h(
                 'div',
                 { style: styles.matrixDetailHead },
@@ -2430,7 +2436,7 @@ window.__ModuleLoader__.load({
                   {
                     type: 'button',
                     style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' },
-                    'data-rails-matrix-edit': picked.task.slug,
+                    'data-lanes-matrix-edit': picked.task.slug,
                     onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(picked.task.slug); },
                   },
                   translate('editTask'),
@@ -2440,7 +2446,7 @@ window.__ModuleLoader__.load({
                   {
                     type: 'button',
                     style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' },
-                    'data-rails-matrix-hide': picked.task.slug,
+                    'data-lanes-matrix-hide': picked.task.slug,
                     onClick: () => toggleHidden(picked.task),
                   },
                   translate(picked.task.matrixHidden === true ? 'matrixUnhide' : 'matrixHide'),
@@ -2462,15 +2468,15 @@ window.__ModuleLoader__.load({
       const tone = TONE[status] ?? TONE.todo;
       return h(
         'div',
-        { 'data-rails-section': status },
+        { 'data-lanes-section': status },
         h(
           'button',
           {
             type: 'button',
             ref: headerRef,
-            'data-rails-section-header': status,
+            'data-lanes-section-header': status,
             'aria-expanded': collapsed === true ? 'false' : 'true',
-            'aria-controls': `rails-list-${status}`,
+            'aria-controls': `lanes-list-${status}`,
             title: collapsed === true ? translate('expandSection') : translate('collapseSection'),
             onClick: () => onToggle(status),
             style: { ...styles.sectionTitle, ...styles.sectionToggle },
@@ -2483,7 +2489,7 @@ window.__ModuleLoader__.load({
           ? null
           : h(
               'ul',
-              { id: `rails-list-${status}`, style: styles.list },
+              { id: `lanes-list-${status}`, style: styles.list },
               tasks.map((task) =>
                 h(
                   'li',
@@ -2493,7 +2499,7 @@ window.__ModuleLoader__.load({
                     title: `${task.description} · ${task.slug}`,
                     role: 'button',
                     tabIndex: 0,
-                    'data-rails-task-row': task.slug,
+                    'data-lanes-task-row': task.slug,
                     onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
                     onKeyDown: (event) => {
                       if (event.key === 'Enter' || event.key === ' ') {
@@ -2513,7 +2519,7 @@ window.__ModuleLoader__.load({
                       task.milestoneTotal
                         ? h(
                             'span',
-                            { style: { ...styles.slug, color: 'var(--dsw-alias-label-tertiary)' }, title: translate('editorMilestones'), 'data-rails-milestone-count': task.slug },
+                            { style: { ...styles.slug, color: 'var(--dsw-alias-label-tertiary)' }, title: translate('editorMilestones'), 'data-lanes-milestone-count': task.slug },
                             `${task.milestoneDone ?? 0}/${task.milestoneTotal}`,
                           )
                         : null,
@@ -2539,7 +2545,7 @@ window.__ModuleLoader__.load({
 
     // The profile is the owner's policy: goals weight importance; about and
     // creed shape how the agent talks. Editing it here is the only in-panel
-    // write path, and it goes through the same /rails/profile handler the tool uses.
+    // write path, and it goes through the same /lanes/profile handler the tool uses.
     function SettingsView({ root, onClose, onSaved, onRefresh, embedded }) {
       const [loading, setLoading] = React.useState(true);
       const [error, setError] = React.useState(null);
@@ -2557,7 +2563,7 @@ window.__ModuleLoader__.load({
 
       React.useEffect(() => {
         let alive = true;
-        fetch('/rails/profile', { headers: { accept: 'application/json' } })
+        fetch('/lanes/profile', { headers: { accept: 'application/json' } })
           .then((response) => response.json())
           .then((data) => {
             if (!alive) return;
@@ -2589,7 +2595,7 @@ window.__ModuleLoader__.load({
         setError(null);
         setNotice(null);
         try {
-          const response = await fetch('/rails/profile', {
+          const response = await fetch('/lanes/profile', {
             method: 'POST',
             headers: { 'content-type': 'application/json', accept: 'application/json' },
             body: JSON.stringify({
@@ -2646,7 +2652,7 @@ window.__ModuleLoader__.load({
             type: 'number',
             step: '0.05',
             value: scoring[key] ?? '',
-            'data-rails-score': key,
+            'data-lanes-score': key,
             onChange: (event) => setScoring((rows) => ({ ...rows, [key]: event.target.value })),
           }),
         );
@@ -2669,7 +2675,7 @@ window.__ModuleLoader__.load({
             type: 'button',
             role: 'tab',
             'aria-selected': tab === id ? 'true' : 'false',
-            'data-rails-settings-tab': id,
+            'data-lanes-settings-tab': id,
             style: { ...styles.settingsTab, ...(tab === id ? styles.settingsTabActive : null) },
             onClick: () => setTab(id),
           },
@@ -2678,51 +2684,51 @@ window.__ModuleLoader__.load({
 
       const goalsPanel = h(
         'div',
-        { style: styles.settingsSection, 'data-rails-settings-panel': 'goals' },
+        { style: styles.settingsSection, 'data-lanes-settings-panel': 'goals' },
         h('span', { style: styles.settingsSectionTitle }, translate('profileGoals')),
         h('div', { style: styles.settingsHint }, translate('settingsGoalsHint')),
         goals.map((goal, index) =>
           h(
             'div',
-            { key: index, style: styles.goalCard, 'data-rails-profile-goal': String(index) },
+            { key: index, style: styles.goalCard, 'data-lanes-profile-goal': String(index) },
             h(
               'div',
               { style: styles.goalCardHead },
               h('span', { style: styles.fieldLabel }, `#${index + 1} · ${translate('profileGoalTitle')}`),
-              h('button', { type: 'button', style: styles.danger, title: translate('profileRemove'), 'data-rails-goal-remove': String(index), onClick: () => removeGoal(index) }, '×'),
+              h('button', { type: 'button', style: styles.danger, title: translate('profileRemove'), 'data-lanes-goal-remove': String(index), onClick: () => removeGoal(index) }, '×'),
             ),
             h(
               'label',
               { style: styles.field },
               h('span', { style: styles.fieldLabel }, translate('profileGoalId')),
-              h('input', { style: styles.input, value: goal.id ?? '', placeholder: 'g-career', 'data-rails-goal-id': String(index), onChange: (event) => updateGoal(index, { id: event.target.value }) }),
+              h('input', { style: styles.input, value: goal.id ?? '', placeholder: 'g-career', 'data-lanes-goal-id': String(index), onChange: (event) => updateGoal(index, { id: event.target.value }) }),
             ),
             h(
               'label',
               { style: styles.field },
               h('span', { style: styles.fieldLabel }, translate('profileGoalWeight')),
-              h('input', { style: styles.input, type: 'number', min: 0, max: 100, value: goal.weight ?? 50, 'data-rails-goal-weight': String(index), onChange: (event) => updateGoal(index, { weight: event.target.value }) }),
+              h('input', { style: styles.input, type: 'number', min: 0, max: 100, value: goal.weight ?? 50, 'data-lanes-goal-weight': String(index), onChange: (event) => updateGoal(index, { weight: event.target.value }) }),
             ),
             h(
               'label',
               { style: styles.goalSpan },
               h('span', { style: styles.fieldLabel }, translate('profileGoalTitle')),
-              h('input', { style: styles.input, value: goal.title ?? '', 'data-rails-goal-title': String(index), onChange: (event) => updateGoal(index, { title: event.target.value }) }),
+              h('input', { style: styles.input, value: goal.title ?? '', 'data-lanes-goal-title': String(index), onChange: (event) => updateGoal(index, { title: event.target.value }) }),
             ),
             h(
               'label',
               { style: styles.goalSpan },
               h('span', { style: styles.fieldLabel }, translate('profileGoalHorizon')),
-              h('input', { style: styles.input, value: goal.horizon ?? '', placeholder: '6 months', 'data-rails-goal-horizon': String(index), onChange: (event) => updateGoal(index, { horizon: event.target.value }) }),
+              h('input', { style: styles.input, value: goal.horizon ?? '', placeholder: '6 months', 'data-lanes-goal-horizon': String(index), onChange: (event) => updateGoal(index, { horizon: event.target.value }) }),
             ),
           ),
         ),
-        h('button', { type: 'button', style: { ...styles.secondary, alignSelf: 'flex-start' }, 'data-rails-goal-add': '', onClick: addGoal }, translate('profileAddGoal')),
+        h('button', { type: 'button', style: { ...styles.secondary, alignSelf: 'flex-start' }, 'data-lanes-goal-add': '', onClick: addGoal }, translate('profileAddGoal')),
       );
 
       const scoringPanel = h(
         'div',
-        { style: styles.settingsSection, 'data-rails-settings-panel': 'scoring' },
+        { style: styles.settingsSection, 'data-lanes-settings-panel': 'scoring' },
         h('span', { style: styles.settingsSectionTitle }, translate('settingsPolicy')),
         h('div', { style: styles.settingsHint }, translate('settingsPolicyHint')),
         h(
@@ -2732,7 +2738,7 @@ window.__ModuleLoader__.load({
           h('textarea', {
             style: { ...styles.input, minHeight: '52px', resize: 'vertical' },
             value: about,
-            'data-rails-profile-about': '',
+            'data-lanes-profile-about': '',
             onChange: (event) => setAbout(event.target.value),
           }),
         ),
@@ -2743,7 +2749,7 @@ window.__ModuleLoader__.load({
             'div',
             { style: styles.settingsSubhead },
             h('span', null, translate('profileScoring')),
-            h('button', { type: 'button', style: styles.detailBack, 'data-rails-score-reset': '', onClick: resetScoring }, translate('settingsResetScoring')),
+            h('button', { type: 'button', style: styles.detailBack, 'data-lanes-score-reset': '', onClick: resetScoring }, translate('settingsResetScoring')),
           ),
           h('div', { style: styles.scoreGrid }, scoreFields.map(scoreInput)),
           h('span', { style: styles.fieldLabel }, translate('settingsAdvanced')),
@@ -2756,7 +2762,7 @@ window.__ModuleLoader__.load({
           h('textarea', {
             style: { ...styles.input, minHeight: '76px', resize: 'vertical' },
             value: creed,
-            'data-rails-profile-creed': '',
+            'data-lanes-profile-creed': '',
             onChange: (event) => setCreed(event.target.value),
           }),
         ),
@@ -2764,18 +2770,18 @@ window.__ModuleLoader__.load({
 
       const behaviorPanel = h(
         'div',
-        { style: styles.settingsSection, 'data-rails-settings-panel': 'behavior' },
+        { style: styles.settingsSection, 'data-lanes-settings-panel': 'behavior' },
         h('span', { style: styles.settingsSectionTitle }, translate('settingsTabBehavior')),
         h('div', { style: styles.settingsHint }, translate('settingsBehaviorNote')),
         behaviorFields.map(([key, label, hint]) =>
           h(
             'label',
-            { key, style: styles.switchRow, 'data-rails-behavior': key },
+            { key, style: styles.switchRow, 'data-lanes-behavior': key },
             h('input', {
               type: 'checkbox',
               role: 'switch',
               checked: behaviorOn(key),
-              'data-rails-behavior-toggle': key,
+              'data-lanes-behavior-toggle': key,
               onChange: (event) => setBehaviorFlag(key, event.target.checked),
             }),
             h(
@@ -2788,7 +2794,7 @@ window.__ModuleLoader__.load({
         ),
         h(
           'label',
-          { style: styles.field, 'data-rails-behavior-alarm-days-label': '' },
+          { style: styles.field, 'data-lanes-behavior-alarm-days-label': '' },
           h('span', { style: styles.fieldLabel }, translate('settingsBehaviorAlarmDays')),
           h('input', {
             style: styles.input,
@@ -2797,14 +2803,14 @@ window.__ModuleLoader__.load({
             max: 30,
             step: 1,
             value: behavior.alarmDays ?? 7,
-            'data-rails-behavior-alarm-days': '',
+            'data-lanes-behavior-alarm-days': '',
             onChange: (event) => setBehavior((rows) => ({ ...rows, alarmDays: event.target.value })),
           }),
           h('span', { style: styles.settingsHint }, translate('settingsBehaviorAlarmDaysHint')),
         ),
         h(
           'label',
-          { style: styles.field, 'data-rails-behavior-max-label': '' },
+          { style: styles.field, 'data-lanes-behavior-max-label': '' },
           h('span', { style: styles.fieldLabel }, translate('settingsBehaviorCap')),
           h('input', {
             style: styles.input,
@@ -2813,7 +2819,7 @@ window.__ModuleLoader__.load({
             max: 20000,
             step: 100,
             value: behavior.maxSnapshotChars ?? 4000,
-            'data-rails-behavior-max': '',
+            'data-lanes-behavior-max': '',
             onChange: (event) => setBehavior((rows) => ({ ...rows, maxSnapshotChars: event.target.value })),
           }),
           h('span', { style: styles.settingsHint }, translate('settingsBehaviorCapHint')),
@@ -2822,7 +2828,7 @@ window.__ModuleLoader__.load({
 
       const dataPanel = h(
         'div',
-        { style: styles.settingsSection, 'data-rails-settings-panel': 'data' },
+        { style: styles.settingsSection, 'data-lanes-settings-panel': 'data' },
         h('span', { style: styles.settingsSectionTitle }, translate('settingsData')),
         h(
           'div',
@@ -2834,7 +2840,7 @@ window.__ModuleLoader__.load({
             {
               type: 'button',
               style: styles.detailBack,
-              'data-rails-settings-reload': '',
+              'data-lanes-settings-reload': '',
               onClick: () => {
                 setReloadTick((tick) => tick + 1);
                 if (typeof onRefresh === 'function') onRefresh();
@@ -2849,24 +2855,24 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { style: styles.settingsPage, 'data-rails-settings': '' },
+        { style: styles.settingsPage, 'data-lanes-settings': '' },
         h(
           'div',
           { style: styles.settingsHead },
           embedded === true
             ? null
-            : h('button', { type: 'button', style: styles.detailBack, 'data-rails-settings-back': '', onClick: onClose }, `‹ ${translate('settingsBack')}`),
+            : h('button', { type: 'button', style: styles.detailBack, 'data-lanes-settings-back': '', onClick: onClose }, `‹ ${translate('settingsBack')}`),
           h('span', { style: styles.settingsTitle }, translate('settingsTitle')),
         ),
         error !== null
-          ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-rails-settings-error': '' }, `${translate('profileSaveFailed')}: ${error}`)
+          ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-lanes-settings-error': '' }, `${translate('profileSaveFailed')}: ${error}`)
           : null,
         notice !== null
-          ? h('div', { style: styles.note, 'data-rails-settings-saved': '' }, notice)
+          ? h('div', { style: styles.note, 'data-lanes-settings-saved': '' }, notice)
           : null,
         h(
           'div',
-          { style: styles.settingsTabs, role: 'tablist', 'data-rails-settings-tabs': '' },
+          { style: styles.settingsTabs, role: 'tablist', 'data-lanes-settings-tabs': '' },
           tabButton('goals', 'settingsTabGoals'),
           tabButton('scoring', 'settingsTabScoring'),
           tabButton('behavior', 'settingsTabBehavior'),
@@ -2883,7 +2889,7 @@ window.__ModuleLoader__.load({
           embedded === true
             ? null
             : h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('profileCancel')),
-          h('button', { type: 'button', style: { ...styles.primary, opacity: saving ? 0.6 : 1 }, disabled: saving, 'data-rails-profile-save': '', onClick: save }, saving ? translate('profileSaving') : translate('profileSave')),
+          h('button', { type: 'button', style: { ...styles.primary, opacity: saving ? 0.6 : 1 }, disabled: saving, 'data-lanes-profile-save': '', onClick: save }, saving ? translate('profileSaving') : translate('profileSave')),
         ),
       );
     }
@@ -2891,7 +2897,7 @@ window.__ModuleLoader__.load({
     // The same settings page is also a section in DSH's own Settings dialog, so
     // the ledger's parameters are reachable without opening the sidebar panel.
     // The shell renders it with a `close` callback and owns the surrounding chrome.
-    function RailsSettingsSection({ close }) {
+    function LanesSettingsSection({ close }) {
       return h(SettingsView, { embedded: true, onClose: typeof close === 'function' ? close : () => {} });
     }
 
@@ -3040,7 +3046,7 @@ window.__ModuleLoader__.load({
             placeholder: extra.placeholder ?? '',
             step: extra.step,
             onChange: (event) => setField(key, event.target.value),
-            'data-rails-field': key,
+            'data-lanes-field': key,
           }),
         );
 
@@ -3051,7 +3057,7 @@ window.__ModuleLoader__.load({
           h('span', { style: styles.fieldLabel }, translate(labelKey)),
           h(
             'select',
-            { style: styles.input, value: form[key] ?? '', onChange: (event) => setField(key, event.target.value), 'data-rails-field': key },
+            { style: styles.input, value: form[key] ?? '', onChange: (event) => setField(key, event.target.value), 'data-lanes-field': key },
             options.map(([value, text]) => h('option', { key: value, value }, text)),
           ),
         );
@@ -3065,18 +3071,18 @@ window.__ModuleLoader__.load({
             style: { ...styles.input, minHeight: `${rowsN * 16}px`, resize: 'vertical', fontFamily: 'inherit', lineHeight: '1.45' },
             value: sections[key] ?? '',
             onChange: (event) => setSection(key, event.target.value),
-            'data-rails-section-field': key,
+            'data-lanes-section-field': key,
           }),
         );
 
       const head = h(
         'div',
         { style: styles.editorHead },
-        h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-rails-editor-back': '' }, `‹ ${translate('editorBack')}`),
+        h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-lanes-editor-back': '' }, `‹ ${translate('editorBack')}`),
         h('span', { style: styles.editorTitle }, translate(create ? 'editorCreateTitle' : 'editorEditTitle')),
       );
 
-      if (loading) return h('div', { style: styles.shell, 'data-rails-panel': '' }, head, h('div', { style: styles.note }, translate('loading')));
+      if (loading) return h('div', { style: styles.shell, 'data-lanes-panel': '' }, head, h('div', { style: styles.note }, translate('loading')));
 
       const derivedText = derived
         ? [derived.priority, typeof derived.daysLeft === 'number' ? relativeDue(derived.daysLeft) : ''].filter(Boolean).join(' · ')
@@ -3084,10 +3090,10 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { style: styles.shell, 'data-rails-panel': '', 'data-rails-editor': create ? 'new' : slug },
+        { style: styles.shell, 'data-lanes-panel': '', 'data-lanes-editor': create ? 'new' : slug },
         head,
-        notice ? h('div', { style: styles.editorNotice, 'data-rails-editor-notice': '' }, notice) : null,
-        error ? h('div', { style: styles.editorError, 'data-rails-editor-error': '' }, error) : null,
+        notice ? h('div', { style: styles.editorNotice, 'data-lanes-editor-notice': '' }, notice) : null,
+        error ? h('div', { style: styles.editorError, 'data-lanes-editor-error': '' }, error) : null,
         h(
           'div',
           { style: styles.editorBody },
@@ -3118,14 +3124,14 @@ window.__ModuleLoader__.load({
                   type: 'date',
                   value: form.deadline ?? '',
                   onChange: (event) => setField('deadline', event.target.value),
-                  'data-rails-field': 'deadline',
+                  'data-lanes-field': 'deadline',
                 }),
                 h('input', {
                   style: { ...styles.input, width: '92px', flexShrink: 0 },
                   type: 'time',
                   value: form.dueTime ?? '',
                   onChange: (event) => setField('dueTime', event.target.value),
-                  'data-rails-field': 'dueTime',
+                  'data-lanes-field': 'dueTime',
                 }),
               ),
             ),
@@ -3140,7 +3146,7 @@ window.__ModuleLoader__.load({
                 style: { ...styles.editorCheck, marginTop: '4px' },
                 checked: form.aiDoable !== false,
                 onChange: (event) => setField('aiDoable', event.target.checked),
-                'data-rails-field': 'aiDoable',
+                'data-lanes-field': 'aiDoable',
               }),
             ),
             h(
@@ -3152,7 +3158,7 @@ window.__ModuleLoader__.load({
                 style: { ...styles.editorCheck, marginTop: '4px' },
                 checked: form.matrixHidden === true,
                 onChange: (event) => setField('matrixHidden', event.target.checked),
-                'data-rails-field': 'matrixHidden',
+                'data-lanes-field': 'matrixHidden',
               }),
             ),
             field('urgency', 'editorUrgency', { type: 'number', step: '1' }),
@@ -3168,11 +3174,11 @@ window.__ModuleLoader__.load({
                 style: { ...styles.input, minHeight: '48px', resize: 'vertical', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' },
                 value: form.files ?? '',
                 onChange: (event) => setField('files', event.target.value),
-                'data-rails-field': 'files',
+                'data-lanes-field': 'files',
               }),
             ),
           ),
-          derivedText ? h('div', { style: styles.settingsHint, 'data-rails-derived': '' }, derivedText) : null,
+          derivedText ? h('div', { style: styles.settingsHint, 'data-lanes-derived': '' }, derivedText) : null,
           area('goal', 'editorGoal', 2),
           h(
             'div',
@@ -3187,25 +3193,25 @@ window.__ModuleLoader__.load({
                   style: styles.editorCheck,
                   checked: item.done === true,
                   onChange: (event) => setSubtask(index, { done: event.target.checked }),
-                  'data-rails-subtask-done': index,
+                  'data-lanes-subtask-done': index,
                 }),
                 h('input', {
                   type: 'text',
                   style: { ...styles.input, flex: '1 1 auto', minWidth: 0 },
                   value: item.text ?? '',
                   onChange: (event) => setSubtask(index, { text: event.target.value }),
-                  'data-rails-subtask-text': index,
+                  'data-lanes-subtask-text': index,
                 }),
                 h('button', { type: 'button', style: styles.danger, title: translate('editorRemove'), onClick: () => removeSubtask(index) }, '×'),
               ),
             ),
-            h('button', { type: 'button', style: styles.editorMini, onClick: addSubtask, 'data-rails-subtask-add': '' }, translate('editorAddRow')),
+            h('button', { type: 'button', style: styles.editorMini, onClick: addSubtask, 'data-lanes-subtask-add': '' }, translate('editorAddRow')),
           ),
           area('acceptance', 'editorAcceptance', 3),
           area('blocker', 'editorBlocker', 2),
           h(
             'div',
-            { style: styles.editorSection, 'data-rails-milestones': '' },
+            { style: styles.editorSection, 'data-lanes-milestones': '' },
             h('div', { style: styles.editorSectionTitle }, h('span', null, translate('editorMilestones'))),
             milestones.map((m, index) =>
               h(
@@ -3216,14 +3222,14 @@ window.__ModuleLoader__.load({
                   style: styles.editorCheck,
                   checked: m.done === true,
                   onChange: (event) => setMilestone(index, { done: event.target.checked }),
-                  'data-rails-milestone-done': index,
+                  'data-lanes-milestone-done': index,
                 }),
                 h('input', {
                   type: 'date',
                   style: styles.editorDate,
                   value: m.date ?? '',
                   onChange: (event) => setMilestone(index, { date: event.target.value }),
-                  'data-rails-milestone-date': index,
+                  'data-lanes-milestone-date': index,
                 }),
                 h('input', {
                   type: 'text',
@@ -3231,18 +3237,18 @@ window.__ModuleLoader__.load({
                   value: m.title ?? '',
                   placeholder: translate('editorMilestoneTitle'),
                   onChange: (event) => setMilestone(index, { title: event.target.value }),
-                  'data-rails-milestone-title': index,
+                  'data-lanes-milestone-title': index,
                 }),
                 h('button', { type: 'button', style: styles.danger, title: translate('editorRemove'), onClick: () => removeMilestone(index) }, '×'),
               ),
             ),
-            h('button', { type: 'button', style: styles.editorMini, onClick: addMilestone, 'data-rails-milestone-add': '' }, translate('editorAddRow')),
+            h('button', { type: 'button', style: styles.editorMini, onClick: addMilestone, 'data-lanes-milestone-add': '' }, translate('editorAddRow')),
           ),
           h(
             'div',
             { style: styles.editorSection },
             h('div', { style: styles.editorSectionTitle }, h('span', null, translate('editorProgress'))),
-            h('pre', { style: styles.editorProgress, 'data-rails-progress': '' }, sections.progress || '—'),
+            h('pre', { style: styles.editorProgress, 'data-lanes-progress': '' }, sections.progress || '—'),
           ),
         ),
         h(
@@ -3251,7 +3257,7 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('profileCancel')),
           h(
             'button',
-            { type: 'button', style: { ...styles.primary, opacity: saving ? 0.6 : 1 }, disabled: saving === true, 'data-rails-editor-save': '', onClick: save },
+            { type: 'button', style: { ...styles.primary, opacity: saving ? 0.6 : 1 }, disabled: saving === true, 'data-lanes-editor-save': '', onClick: save },
             saving === true ? translate('editorSaving') : translate('editorSave'),
           ),
         ),
@@ -3364,29 +3370,29 @@ window.__ModuleLoader__.load({
         return Math.max(0, Math.min(100, ((now.getTime() - t0) / (t1 - t0)) * 100));
       })();
 
-      if (loading) return h('div', { style: styles.shell, 'data-rails-panel': '' }, h('div', { style: styles.note }, translate('loading')));
+      if (loading) return h('div', { style: styles.shell, 'data-lanes-panel': '' }, h('div', { style: styles.note }, translate('loading')));
       if (!task) {
         return h(
           'div',
-          { style: styles.shell, 'data-rails-panel': '', 'data-rails-board': slug },
-          h('div', { style: styles.boardHead }, h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-rails-board-back': '' }, `‹ ${translate('editorBack')}`)),
+          { style: styles.shell, 'data-lanes-panel': '', 'data-lanes-board': slug },
+          h('div', { style: styles.boardHead }, h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-lanes-board-back': '' }, `‹ ${translate('editorBack')}`)),
           h('div', { style: styles.editorError }, error || translate('editorLoadFailed')),
         );
       }
 
       return h(
         'div',
-        { style: styles.shell, 'data-rails-panel': '', 'data-rails-board': slug },
+        { style: styles.shell, 'data-lanes-panel': '', 'data-lanes-board': slug },
         h(
           'div',
           { style: styles.boardHead },
-          h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-rails-board-back': '' }, `‹ ${translate('editorBack')}`),
+          h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-lanes-board-back': '' }, `‹ ${translate('editorBack')}`),
           h('span', { style: styles.boardTitle, title: meta.description || meta.title }, meta.description || meta.title || slug),
           h('span', { style: styles.boardStatus }, translate(meta.status ?? 'todo')),
-          h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' }, 'data-rails-board-edit': '', onClick: () => { if (typeof onEdit === 'function') onEdit(slug); } }, translate('boardEdit')),
+          h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' }, 'data-lanes-board-edit': '', onClick: () => { if (typeof onEdit === 'function') onEdit(slug); } }, translate('boardEdit')),
         ),
-        notice ? h('div', { style: styles.editorNotice, 'data-rails-board-notice': '' }, notice) : null,
-        error ? h('div', { style: styles.editorError, 'data-rails-board-error': '' }, error) : null,
+        notice ? h('div', { style: styles.editorNotice, 'data-lanes-board-notice': '' }, notice) : null,
+        error ? h('div', { style: styles.editorError, 'data-lanes-board-error': '' }, error) : null,
         h(
           'div',
           { style: styles.editorBody },
@@ -3394,7 +3400,7 @@ window.__ModuleLoader__.load({
             'div',
             { style: styles.boardMeta },
             h('span', { style: styles.slug }, slug),
-            meta.line ? h('span', null, `${meta.line} · ${translate('rail')}`) : null,
+            meta.line ? h('span', null, `${meta.line} · ${translate('lane')}`) : null,
             dueDay ? h('span', null, `${translate('editorDeadline')} ${dueDay}${dueTime ? ` ${dueTime}` : ''}`) : null,
             typeof days === 'number' ? h('span', { style: { color: days < 0 ? 'var(--dsw-alias-state-error-primary)' : 'inherit' } }, days < 0 ? translate('boardOverdue').replace('{n}', String(-days)) : translate('boardDaysLeft').replace('{n}', String(days))) : null,
             task.derived?.priority ? h('span', null, task.derived.priority) : null,
@@ -3410,19 +3416,19 @@ window.__ModuleLoader__.load({
                 style: { ...styles.input, width: 'auto', fontSize: '11px', padding: '3px 6px' },
                 value: meta.status ?? 'todo',
                 disabled: saving === true,
-                'data-rails-board-status': '',
+                'data-lanes-board-status': '',
                 onChange: (event) => save({ status: event.target.value }),
               },
               ORDER.map((state) => h('option', { key: state, value: state }, translate(state))),
             ),
-            h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-rails-board-copy': '', onClick: copySlug }, translate('boardCopySlug')),
+            h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-lanes-board-copy': '', onClick: copySlug }, translate('boardCopySlug')),
             typeof meta.sourceSession === 'string' && meta.sourceSession
-              ? h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-rails-board-source': '', onClick: () => { if (typeof onOpenSource === 'function') onOpenSource(meta.sourceSession); } }, translate('boardSource'))
+              ? h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-lanes-board-source': '', onClick: () => { if (typeof onOpenSource === 'function') onOpenSource(meta.sourceSession); } }, translate('boardSource'))
               : null,
           ),
           h(
             'div',
-            { style: styles.editorSection, 'data-rails-board-timeline': '' },
+            { style: styles.editorSection, 'data-lanes-board-timeline': '' },
             h('div', { style: styles.editorSectionTitle }, h('span', null, translate('boardTimeline')), h('span', { style: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)' } }, `${milestones.filter((m) => m.done).length}/${milestones.length}`)),
             dates.length === 0
               ? h('div', { style: styles.settingsHint }, translate('boardNoMilestones'))
@@ -3453,7 +3459,7 @@ window.__ModuleLoader__.load({
                   h(
                     'label',
                     { key: `bms-${index}`, style: styles.editorRow },
-                    h('input', { type: 'checkbox', style: styles.editorCheck, checked: m.done === true, disabled: saving === true, onChange: () => toggleMilestone(index), 'data-rails-board-milestone': index }),
+                    h('input', { type: 'checkbox', style: styles.editorCheck, checked: m.done === true, disabled: saving === true, onChange: () => toggleMilestone(index), 'data-lanes-board-milestone': index }),
                     h('span', { style: styles.editorDate, fontSize: '11px', padding: '2px 4px' }, m.date),
                     h('span', { style: { flex: '1 1 auto', minWidth: 0, fontSize: '11px' } }, m.title),
                   ),
@@ -3461,7 +3467,7 @@ window.__ModuleLoader__.load({
           ),
           h(
             'div',
-            { style: styles.editorSection, 'data-rails-board-resources': '' },
+            { style: styles.editorSection, 'data-lanes-board-resources': '' },
             h('div', { style: styles.editorSectionTitle }, h('span', null, translate('boardResources')), h('span', { style: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)' } }, String(resources.length))),
             resources.length === 0
               ? h('div', { style: styles.settingsHint }, translate('boardNoResources'))
@@ -3484,21 +3490,21 @@ window.__ModuleLoader__.load({
               { style: { ...styles.editorRow, marginTop: '4px' } },
               h(
                 'select',
-                { style: { ...styles.input, width: '72px', fontSize: '11px', padding: '3px 4px', flexShrink: 0 }, value: draft.kind, 'data-rails-resource-kind': '', onChange: (event) => setDraft((rows) => ({ ...rows, kind: event.target.value })) },
+                { style: { ...styles.input, width: '72px', fontSize: '11px', padding: '3px 4px', flexShrink: 0 }, value: draft.kind, 'data-lanes-resource-kind': '', onChange: (event) => setDraft((rows) => ({ ...rows, kind: event.target.value })) },
                 h('option', { value: 'link' }, translate('boardAddLink')),
                 h('option', { value: 'file' }, translate('boardAddFile')),
                 h('option', { value: 'session' }, translate('boardAddSession')),
               ),
-              h('input', { style: { ...styles.input, flex: '1 1 auto', minWidth: 0, fontSize: '11px' }, placeholder: translate('boardResourceTarget'), value: draft.target, 'data-rails-resource-target': '', onChange: (event) => setDraft((rows) => ({ ...rows, target: event.target.value })) }),
-              h('input', { style: { ...styles.input, width: '96px', fontSize: '11px', flexShrink: 0 }, placeholder: translate('boardResourceTitle'), value: draft.title, 'data-rails-resource-title': '', onChange: (event) => setDraft((rows) => ({ ...rows, title: event.target.value })) }),
-              h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 8px' }, disabled: saving === true, 'data-rails-resource-add': '', onClick: addResource }, '+'),
+              h('input', { style: { ...styles.input, flex: '1 1 auto', minWidth: 0, fontSize: '11px' }, placeholder: translate('boardResourceTarget'), value: draft.target, 'data-lanes-resource-target': '', onChange: (event) => setDraft((rows) => ({ ...rows, target: event.target.value })) }),
+              h('input', { style: { ...styles.input, width: '96px', fontSize: '11px', flexShrink: 0 }, placeholder: translate('boardResourceTitle'), value: draft.title, 'data-lanes-resource-title': '', onChange: (event) => setDraft((rows) => ({ ...rows, title: event.target.value })) }),
+              h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 8px' }, disabled: saving === true, 'data-lanes-resource-add': '', onClick: addResource }, '+'),
             ),
           ),
           h(
             'div',
             { style: styles.editorSection },
             h('div', { style: styles.editorSectionTitle }, h('span', null, translate('boardProgress'))),
-            h('pre', { style: styles.editorProgress, 'data-rails-board-progress': '' }, sections.progress || '—'),
+            h('pre', { style: styles.editorProgress, 'data-lanes-board-progress': '' }, sections.progress || '—'),
           ),
         ),
       );
@@ -3569,7 +3575,7 @@ window.__ModuleLoader__.load({
       };
 
       if (!rows.length) {
-        return h('div', { style: styles.timelineWrap, 'data-rails-timeline': '' }, h('div', { style: styles.timelineEmpty, 'data-rails-timeline-empty': '' }, translate('timelineEmpty')));
+        return h('div', { style: styles.timelineWrap, 'data-lanes-timeline': '' }, h('div', { style: styles.timelineEmpty, 'data-lanes-timeline-empty': '' }, translate('timelineEmpty')));
       }
 
       // Calendar mode gets a real ruler across the top and a horizontally
@@ -3590,7 +3596,7 @@ window.__ModuleLoader__.load({
       const canvas = h(
         'div',
         { style: styles.timelineCanvas },
-        h('div', { style: { ...styles.timelineToday, left: `${todayPct}%` }, 'data-rails-timeline-today': '' }),
+        h('div', { style: { ...styles.timelineToday, left: `${todayPct}%` }, 'data-lanes-timeline-today': '' }),
         rows.map(({ task, milestones, start }) =>
             h(
               'div',
@@ -3599,7 +3605,7 @@ window.__ModuleLoader__.load({
                 style: styles.timelineRow,
                 role: 'button',
                 tabIndex: 0,
-                'data-rails-timeline-row': task.slug,
+                'data-lanes-timeline-row': task.slug,
                 onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
                 onKeyDown: (event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
@@ -3611,7 +3617,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { style: styles.timelineRowHead },
-                h('span', { style: { ...styles.dot, background: RAIL_TONE[task.line] ?? TONE.todo } }),
+                h('span', { style: { ...styles.dot, background: LANE_TONE[task.line] ?? TONE.todo } }),
                 h('span', { style: styles.timelineRowTitle, title: task.description }, task.description || task.slug),
                 h(
                   'span',
@@ -3644,7 +3650,7 @@ window.__ModuleLoader__.load({
 
       const ruler = h(
         'div',
-        { style: styles.timelineRuler, 'data-rails-timeline-ruler': '' },
+        { style: styles.timelineRuler, 'data-lanes-timeline-ruler': '' },
         h(
           'div',
           { style: { position: 'relative', flex: '1 1 auto', height: '14px' } },
@@ -3661,7 +3667,7 @@ window.__ModuleLoader__.load({
       if (wide === true) {
         return h(
           'div',
-          { style: styles.timelineWide, 'data-rails-timeline': '' },
+          { style: styles.timelineWide, 'data-lanes-timeline': '' },
           h('div', { style: styles.timelineHint }, translate('timelineHint')),
           h('div', { style: styles.timelineRulerRow }, h('span', { style: { width: '150px', flexShrink: 0 } }), ruler),
           h('div', { style: styles.timelineScroller }, h('div', { style: styles.timelineWideInner }, canvas)),
@@ -3670,7 +3676,7 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { style: styles.timelineWrap, 'data-rails-timeline': '' },
+        { style: styles.timelineWrap, 'data-lanes-timeline': '' },
         h('div', { style: styles.timelineHint }, translate('timelineHint')),
         h('div', { style: styles.timelineScale }, h('span', null, keyText(bounds.from)), h('span', null, translate('timelineToday')), h('span', null, keyText(bounds.to))),
         h('div', { style: styles.timelineRulerRow }, h('span', { style: { width: '150px', flexShrink: 0 } }), ruler),
@@ -3866,7 +3872,7 @@ window.__ModuleLoader__.load({
       if (editorSlug !== null) {
         return h(
           'div',
-          { style: styles.shell, 'data-rails-panel': '' },
+          { style: styles.shell, 'data-lanes-panel': '' },
           h(TaskEditorView, {
             slug: editorSlug,
             onClose: () => setEditorSlug(null),
@@ -3878,7 +3884,7 @@ window.__ModuleLoader__.load({
       if (boardSlug !== null) {
         return h(
           'div',
-          { style: styles.shell, 'data-rails-panel': '' },
+          { style: styles.shell, 'data-lanes-panel': '' },
           h(TaskBoardView, {
             slug: boardSlug,
             onClose: () => setBoardSlug(null),
@@ -3892,7 +3898,7 @@ window.__ModuleLoader__.load({
       if (settingsOpen === true) {
         return h(
           'div',
-          { style: styles.shell, 'data-rails-panel': '' },
+          { style: styles.shell, 'data-lanes-panel': '' },
           h(SettingsView, {
             root: data?.root ?? '',
             onClose: () => setSettingsOpen(false),
@@ -3904,7 +3910,7 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { style: styles.shell, 'data-rails-panel': '' },
+        { style: styles.shell, 'data-lanes-panel': '' },
         view === 'calendar' || data?.kind !== 'ready'
           ? null
           : h(
@@ -3930,7 +3936,7 @@ window.__ModuleLoader__.load({
                       },
                       title: `${translate('jumpTo')} ${translate(status)}`,
                       'aria-label': `${translate('jumpTo')} ${translate(status)}`,
-                      'data-rails-chip': status,
+                      'data-lanes-chip': status,
                       onClick: () => jumpToSection(status),
                     },
                     `${translate(status)} ${counts[status]}`,
@@ -3939,20 +3945,20 @@ window.__ModuleLoader__.load({
               ),
             ),
         state.phase === 'error' && data !== null
-          ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-rails-stale': '' }, translate('stale'))
+          ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-lanes-stale': '' }, translate('stale'))
           : null,
         data === null || data.kind !== 'ready'
           ? null
           : h(
               'div',
-              { style: styles.tabs, role: 'tablist', 'data-rails-tabs': '' },
+              { style: styles.tabs, role: 'tablist', 'data-lanes-tabs': '' },
               h(
                 'button',
                 {
                   type: 'button',
                   role: 'tab',
                   'aria-selected': view === 'calendar' ? 'true' : 'false',
-                  'data-rails-tab': 'calendar',
+                  'data-lanes-tab': 'calendar',
                   style: { ...styles.tab, ...(view === 'calendar' ? styles.tabActive : null) },
                   onClick: () => setView('calendar'),
                 },
@@ -3964,7 +3970,7 @@ window.__ModuleLoader__.load({
                   type: 'button',
                   role: 'tab',
                   'aria-selected': view === 'board' ? 'true' : 'false',
-                  'data-rails-tab': 'board',
+                  'data-lanes-tab': 'board',
                   style: { ...styles.tab, ...(view === 'board' ? styles.tabActive : null) },
                   onClick: () => setView('board'),
                 },
@@ -3976,7 +3982,7 @@ window.__ModuleLoader__.load({
                   type: 'button',
                   role: 'tab',
                   'aria-selected': view === 'matrix' ? 'true' : 'false',
-                  'data-rails-tab': 'matrix',
+                  'data-lanes-tab': 'matrix',
                   style: { ...styles.tab, ...(view === 'matrix' ? styles.tabActive : null) },
                   onClick: () => setView('matrix'),
                 },
@@ -3987,7 +3993,7 @@ window.__ModuleLoader__.load({
                 {
                   type: 'button',
                   style: styles.iconButton,
-                  'data-rails-task-new': '',
+                  'data-lanes-task-new': '',
                   title: translate('newTask'),
                   'aria-label': translate('newTask'),
                   onClick: () => setEditorSlug(''),
@@ -3999,7 +4005,7 @@ window.__ModuleLoader__.load({
                 {
                   type: 'button',
                   style: styles.iconButton,
-                  'data-rails-settings-open': '',
+                  'data-lanes-settings-open': '',
                   title: translate('settingsTitle'),
                   'aria-label': translate('settingsTitle'),
                   onClick: () => setSettingsOpen(true),
@@ -4011,7 +4017,7 @@ window.__ModuleLoader__.load({
           ? null
           : h(
               'div',
-              { style: styles.calModeRow, 'data-rails-calendar-modes': '' },
+              { style: styles.calModeRow, 'data-lanes-calendar-modes': '' },
               h(
                 'div',
                 { style: styles.calMode, role: 'group', 'aria-label': translate('calendar') },
@@ -4021,7 +4027,7 @@ window.__ModuleLoader__.load({
                     {
                       key: mode,
                       type: 'button',
-                      'data-rails-calendar-mode': mode,
+                      'data-lanes-calendar-mode': mode,
                       'aria-pressed': calMode === mode ? 'true' : 'false',
                       style: { ...styles.calModeBtn, ...(calMode === mode ? styles.calModeBtnActive : null) },
                       onClick: () => setCalMode(mode),
@@ -4038,7 +4044,7 @@ window.__ModuleLoader__.load({
           ? null
           : h(
               'div',
-              { style: styles.agendaHead, 'data-rails-range-bar': '' },
+              { style: styles.agendaHead, 'data-lanes-range-bar': '' },
               h(
                 'span',
                 { style: styles.agendaTitle },
@@ -4047,7 +4053,7 @@ window.__ModuleLoader__.load({
                   { style: styles.agendaDate },
                   range === null ? selectedDay : `${range.from} → ${range.to}`,
                   range === null
-                    ? h('span', { key: 'rel', style: styles.agendaRel, 'data-rails-agenda-rel': '' }, relativeDayLabel(selectedDay))
+                    ? h('span', { key: 'rel', style: styles.agendaRel, 'data-lanes-agenda-rel': '' }, relativeDayLabel(selectedDay))
                     : null,
                 ),
                 h('span', { style: styles.agendaCount }, String(calendarTasks.length)),
@@ -4085,11 +4091,11 @@ window.__ModuleLoader__.load({
                   : view === 'day'
                     ? h(
                         'div',
-                        { style: { display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 auto', minHeight: 0 }, 'data-rails-day-page': '' },
+                        { style: { display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 auto', minHeight: 0 }, 'data-lanes-day-page': '' },
                         h(
                           'div',
                           { style: styles.detailBar },
-                          h('button', { type: 'button', style: styles.detailBack, onClick: closeDay, 'data-rails-day-back': '' }, `‹ ${translate('dayBack')}`),
+                          h('button', { type: 'button', style: styles.detailBack, onClick: closeDay, 'data-lanes-day-back': '' }, `‹ ${translate('dayBack')}`),
                           h('span', { style: styles.detailDay }, detailDay ?? selectedDay),
                           h('span', { style: styles.agendaRel }, relativeDayLabel(detailDay ?? selectedDay)),
                         ),
@@ -4142,7 +4148,7 @@ window.__ModuleLoader__.load({
       const expanded = Boolean(request) && (foreground === null || foreground === sessionId);
       return h('button', {
         type: 'button',
-        'data-rails-launcher': '',
+        'data-lanes-launcher': '',
         'aria-label': translate('launcherLabel'),
         'aria-expanded': expanded,
         onClick: () => updateFloatingRequest(expanded ? null : { sessionId, token: ++floatingRequestSequence }),
@@ -4222,7 +4228,7 @@ window.__ModuleLoader__.load({
         event.preventDefault();
       };
       return h('div', {
-        'data-rails-overlay': '',
+        'data-lanes-overlay': '',
         style: { position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 80 },
       }, h('section', {
         role: 'region',
@@ -4246,7 +4252,7 @@ window.__ModuleLoader__.load({
         role: 'separator',
         'aria-label': translate('resize'),
         title: translate('resize'),
-        'data-rails-resize': '',
+        'data-lanes-resize': '',
         onPointerDown: startResize,
         style: { position: 'absolute', right: 0, bottom: 0, width: 16, height: 16, display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', padding: 3, cursor: 'nwse-resize', touchAction: 'none', color: 'var(--dsw-alias-label-secondary)', opacity: 0.6 },
       }, h('svg', { width: 10, height: 10, viewBox: '0 0 10 10', 'aria-hidden': 'true' },
@@ -4254,7 +4260,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      name: 'rails-panel',
+      name: 'lanes-panel',
       inject: ['slots'],
       apply(ctx) {
         ctx.inject(['locale'], (owner) => {
@@ -4289,7 +4295,7 @@ window.__ModuleLoader__.load({
                 }
               };
             },
-            'rails.locale',
+            'lanes.locale',
           );
         });
 
@@ -4301,7 +4307,7 @@ window.__ModuleLoader__.load({
             return () => {
               if (sessionService === service) sessionService = null;
             };
-          }, 'rails.sessions');
+          }, 'lanes.sessions');
         });
 
         ctx.inject(['sidebarRightTabs'], (owner) => {
@@ -4316,7 +4322,7 @@ window.__ModuleLoader__.load({
                 icon: () => h(BookIcon),
                 guide: [{ order: 100, title: () => translate('title'), description: () => translate('description') }],
               }),
-            'rails.tab-type',
+            'lanes.tab-type',
           );
         });
 
@@ -4324,7 +4330,7 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             {
               name: 'conversation.composer.dock',
-              id: 'dsh-rails:launcher',
+              id: 'dsh-lanes:launcher',
               order: 2,
             },
             ComposerLauncher,
@@ -4333,7 +4339,7 @@ window.__ModuleLoader__.load({
 
         ctx.slots.inject('shell.overlay', () =>
           ctx.slots.register(
-            { name: 'shell.overlay', id: 'dsh-rails:floating' },
+            { name: 'shell.overlay', id: 'dsh-lanes:floating' },
             FloatingOverlay,
           ),
         );
@@ -4355,11 +4361,11 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             {
               name: 'settings.section',
-              id: 'dsh-rails',
+              id: 'dsh-lanes',
               order: 40,
               label: () => translate('settingsTitle'),
             },
-            RailsSettingsSection,
+            LanesSettingsSection,
           ),
         );
       },

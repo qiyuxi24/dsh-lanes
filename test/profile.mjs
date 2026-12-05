@@ -8,7 +8,7 @@ import { cmdAdd, cmdEdit, layout, readTask, snapshot } from '../lib/store.js';
 import { readProjection } from '../lib/projection.js';
 import { profileBody, saveProfileBody } from '../lib/bridge.js';
 
-const fixture = mkdtempSync(join(tmpdir(), 'rails-profile-'));
+const fixture = mkdtempSync(join(tmpdir(), 'lanes-profile-'));
 try {
   const L = layout(fixture);
 
@@ -71,7 +71,7 @@ try {
   // Importance is a deterministic policy, not a model opinion.
   const table = after.goals;
   const unlinked = importanceOf({ goals: table, taskGoals: [], line: 'A' });
-  assert.equal(unlinked.score, 20, 'an unlinked task is unimportant even on a high rail');
+  assert.equal(unlinked.score, 20, 'an unlinked task is unimportant even on a high lane');
   const low = importanceOf({ goals: table, taskGoals: ['g-craft'] });
   const high = importanceOf({ goals: table, taskGoals: ['g-career'] });
   const both = importanceOf({ goals: table, taskGoals: ['g-craft', 'g-career'] });
@@ -79,8 +79,8 @@ try {
   assert.equal(high.score, Math.round(95 * 0.85 * 10) / 10);
   assert.equal(both.score, high.score, 'the highest linked goal wins; linking more does not dilute');
   const fallback = importanceOf({ goals: [], line: 'A' });
-  assert.equal(fallback.model, 'rail-fallback');
-  assert.equal(fallback.score, 80, 'no profile keeps the old rail behaviour');
+  assert.equal(fallback.model, 'lane-fallback');
+  assert.equal(fallback.score, 80, 'no profile keeps the old lane behaviour');
   const leveraged = importanceOf({ goals: table, taskGoals: ['g-career'], dependents: 4 });
   assert.ok(leveraged.score > high.score + 10, 'a blocker that unblocks four tasks gains leverage');
   assert.equal(leveraged.score, importanceOf({ goals: table, taskGoals: ['g-career'], dependents: 4 }).score, 'same inputs, same score');

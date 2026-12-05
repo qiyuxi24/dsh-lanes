@@ -171,12 +171,12 @@ assert.ok(wakeListeners.length > 0, 'no focus listener re-reads the ledger after
 const beforeWake = fetchCalls;
 for (const listener of wakeListeners) listener();
 assert.ok(fetchCalls > beforeWake, 'returning focus did not re-read the ledger for the session now in front');
-const tabType = tabTypes.find((definition) => definition.id === 'dsh-rails:ledger');
+const tabType = tabTypes.find((definition) => definition.id === 'dsh-lanes:ledger');
 assert.ok(tabType, 'existing sidebar tab type was removed');
 assert.equal(typeof tabType.icon, 'function', 'sidebar tab type registered no icon, so the tab and its launcher entry fall back to a generic glyph');
 assert.ok(tabType.icon(), 'sidebar tab icon function produced nothing');
-assert.ok(registeredDictionaries.has('rails-panel:en'), 'English host-locale dictionary was not registered');
-assert.ok(registeredDictionaries.has('rails-panel:zh'), 'Chinese host-locale dictionary was not registered');
+assert.ok(registeredDictionaries.has('lanes-panel:en'), 'English host-locale dictionary was not registered');
+assert.ok(registeredDictionaries.has('lanes-panel:zh'), 'Chinese host-locale dictionary was not registered');
 assert.ok(composerEntry, 'composer dock launcher was not registered');
 assert.ok(overlayEntry, 'root floating overlay was not registered');
 
@@ -195,7 +195,7 @@ const visit = (node, predicate) => {
   return visit(node.children, predicate);
 };
 
-const launchButton = visit(launcher, (node) => node.props?.['data-rails-launcher'] === '');
+const launchButton = visit(launcher, (node) => node.props?.['data-lanes-launcher'] === '');
 assert.ok(launchButton, 'composer launcher button was not rendered');
 assert.equal(launchButton.props.type, 'button');
 assert.ok(launchButton.props['aria-label'], 'composer launcher has no accessible name');
@@ -243,19 +243,19 @@ assert.match(source, /body: \{[^}]*flex: '1 1 auto'[^}]*overflowY: 'auto'/, 'the
 const autoScrollKeys = [...source.matchAll(/([A-Za-z]+): \{[^}]*overflow: 'auto'/g)].map((match) => match[1]).filter((key) => key !== 'timelineScroller');
 assert.deepEqual(autoScrollKeys, [], 'the window frame and its wrapper must not scroll; only the task list does');
 assert.equal(visit(overlay, (node) => node.type === 'section').props.style.overflow, 'hidden', 'the window frame itself must clip, not scroll');
-assert.match(source, /'data-rails-chip': status,[\s\S]{0,400}?onClick: \(\) => jumpToSection\(status\)/, 'the status badge must be a clickable jump control');
+assert.match(source, /'data-lanes-chip': status,[\s\S]{0,400}?onClick: \(\) => jumpToSection\(status\)/, 'the status badge must be a clickable jump control');
 assert.match(source, /jumpToSection = \(status\) =>/, 'no jump handler exists for the status badges');
 assert.match(source, /scrollTop \+= header\.getBoundingClientRect\(\)\.top - scroller\.getBoundingClientRect\(\)\.top/, 'the jump must align the section header with the top of the list without scrolling the page');
 assert.match(source, /requestAnimationFrame\(scroll\)/, 'the jump must wait for a collapsed section to re-expand before measuring');
-assert.match(source, /'data-rails-section-header': status,[\s\S]{0,500}?aria-expanded/, 'each section header needs an expanded state for screen readers');
-assert.match(source, /'data-rails-section-header': status,[\s\S]{0,600}?onClick: \(\) => onToggle\(status\)/, 'section headers are not collapsible');
+assert.match(source, /'data-lanes-section-header': status,[\s\S]{0,500}?aria-expanded/, 'each section header needs an expanded state for screen readers');
+assert.match(source, /'data-lanes-section-header': status,[\s\S]{0,600}?onClick: \(\) => onToggle\(status\)/, 'section headers are not collapsible');
 assert.match(source, /collapsed === true\s*\?\s*null\s*:\s*h\(\s*'ul'/, 'a collapsed section must drop its task list');
 const handle = visit(overlay, (node) => node.props?.role === 'button');
 assert.ok(handle?.props.onPointerDown && handle.props.onKeyDown, 'drag handle is not mouse and keyboard operable');
 handle.props.onPointerDown({ button: 0, pointerId: 7, clientX: 100, clientY: 100, preventDefault() {} });
 for (const listener of browserEvents.get('pointermove') ?? []) listener({ pointerId: 7, clientX: 4000, clientY: -4000 });
 for (const listener of browserEvents.get('pointerup') ?? []) listener({ pointerId: 7 });
-const layoutKey = 'dsh-rails:floating-layout';
+const layoutKey = 'dsh-lanes:floating-layout';
 const dragged = JSON.parse(saved.get(layoutKey));
 assert.equal(dragged.x, 908, 'dragged x coordinate was not clamped to the viewport');
 assert.equal(dragged.y, 12, 'dragged y coordinate was not clamped to the viewport');
@@ -263,7 +263,7 @@ assert.deepEqual(Object.keys(dragged).sort(), ['height', 'width', 'x', 'y'], 'st
 assert.equal(dragged.width, 360, 'dragging must not change the window width');
 overlay = overlayEntry.component();
 assert.equal(visit(overlay, (node) => node.type === 'section').props.style.left, 908, 'stored position was not restored');
-const resizeHandle = visit(overlay, (node) => node.props?.['data-rails-resize'] === '');
+const resizeHandle = visit(overlay, (node) => node.props?.['data-lanes-resize'] === '');
 assert.ok(resizeHandle, 'floating window has no resize grip');
 assert.equal(resizeHandle.props.style.cursor, 'nwse-resize', 'resize grip must show the corner resize cursor');
 assert.ok(resizeHandle.props['aria-label'], 'resize grip has no accessible name');
@@ -283,7 +283,7 @@ const staleClose = visit(overlay, (node) => node.props?.title === 'Close')?.prop
 assert.ok(staleClose, 'floating panel close control is missing');
 const fetchedBeforeLauncher = fetchCalls;
 const otherLauncher = composerEntry.component({ sessionId: 'session-other' });
-visit(otherLauncher, (node) => node.props?.['data-rails-launcher'] === '').props.onClick();
+visit(otherLauncher, (node) => node.props?.['data-lanes-launcher'] === '').props.onClick();
 staleClose();
 assert.equal(visit(overlayEntry.component(), (node) => node.type?.name === 'Panel').props.sessionId, 'session-other', 'stale close dismissed the newly targeted session');
 assert.equal(fetchCalls, fetchedBeforeLauncher, 'launcher should not make a request until the panel renders');
@@ -295,8 +295,8 @@ React.useState = (initial) => initial?.phase
 assert.equal(JSON.stringify(sidebarEntry.component({ sessionId: 'session-switched' })).includes('/previous-session-private'), false, 'switching sessions must not render state retained from the previous resource');
 React.useState = originalUseState;
 
-const english = registeredDictionaries.get('rails-panel:en');
-const chinese = registeredDictionaries.get('rails-panel:zh');
+const english = registeredDictionaries.get('lanes-panel:en');
+const chinese = registeredDictionaries.get('lanes-panel:zh');
 assert.match(english.empty, /No active tasks/);
 assert.match(chinese.empty, /没有已登记的未完成任务/);
 assert.match(english.unbound, /session directory is not available/);

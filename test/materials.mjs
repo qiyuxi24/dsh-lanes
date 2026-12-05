@@ -6,7 +6,7 @@ import { addMaterial, parseMaterialDay, readMaterialDay, readMaterials, removeMa
 import { readProjection } from '../lib/projection.js';
 import { cmdAdd, layout, readTask } from '../lib/store.js';
 
-const fixture = mkdtempSync(join(tmpdir(), 'rails-materials-'));
+const fixture = mkdtempSync(join(tmpdir(), 'lanes-materials-'));
 try {
   const L = layout(fixture);
   cmdAdd(L, { slug: 'plan-item', title: 'Plan item', deadline: '2026-12-05', sourceSession: 'session-plan' });

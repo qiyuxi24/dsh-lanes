@@ -1,8 +1,8 @@
-# dsh-rails
+# dsh-lanes
 
-![dsh-rails 封面：鲸鱼女仆坐在书桌前，旁边是 DeepSeek Harness 的任务与上下文面板](https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/banner.png)
+![dsh-lanes 封面：鲸鱼女仆坐在书桌前，旁边是 DeepSeek Harness 的任务与上下文面板](https://raw.githubusercontent.com/qiyuxi24/dsh-rails/main/assets/banner.png)
 
-[![release](https://img.shields.io/github/v/release/qiyuxi24/dsh-rails?sort=semver)](https://github.com/qiyuxi24/dsh-rails/releases) [![npm](https://img.shields.io/npm/v/dsh-rails)](https://www.npmjs.com/package/dsh-rails) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-rails)](LICENSE)
+[![release](https://img.shields.io/github/v/release/qiyuxi24/dsh-rails?sort=semver)](https://github.com/qiyuxi24/dsh-rails/releases) [![npm](https://img.shields.io/npm/v/dsh-lanes)](https://www.npmjs.com/package/dsh-lanes) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-rails)](LICENSE)
 
 [English](README.md) | [中文](README_zh.md)
 
@@ -34,11 +34,11 @@
 
 任选其一：
 
-**人类**：把本目录复制到 `$HOME/.dsh/profiles/<profile>/node_modules/dsh-rails`，再在 profile 的 `cordis.patch.yml` 追加：
+**人类**：把本目录复制到 `$HOME/.dsh/profiles/<profile>/node_modules/dsh-lanes`，再在 profile 的 `cordis.patch.yml` 追加：
 
 ```yaml
 - insert:
-    - id: rails
+    - id: lanes
       name: './lib/index.js'
 ```
 
@@ -60,25 +60,25 @@ dsh plugin --profile <profile> add "git+https://github.com/qiyuxi24/dsh-rails.gi
 
 ### 从 npm 安装
 
-包已发布为 `dsh-rails`，直接写包名即可：
+包已发布为 `dsh-lanes`，直接写包名即可：
 
 ```powershell
-plugin_manager install_bundle --target "dsh-rails"
+plugin_manager install_bundle --target "dsh-lanes"
 ```
 
 ```powershell
-dsh plugin --profile <profile> add dsh-rails
+dsh plugin --profile <profile> add dsh-lanes
 ```
 
 也支持 tarball URL。更新时先卸载再安装，或等待新版本发布。
 
-装好后新会话的系统提示里会出现「【rails · 跨会话任务与上下文】」段；工具列表里多出
+装好后新会话的系统提示里会出现「【lanes · 跨会话任务与上下文】」段；工具列表里多出
 `todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule / todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note / todo_checkpoint / todo_snapshot / todo_doctor / todo_init`。
 无需重启。
 
 ## 目录与文件格式
 
-在账本根（含 `_todo/` 的全局目录，默认 `$DSH_HOME/rails`）下；已经用 `todo/` 的旧账本继续可用，两个名字只认其一：
+在账本根（含 `_todo/` 的全局目录，默认 `$DSH_HOME/lanes`）下；已经用 `todo/` 的旧账本继续可用，两个名字只认其一：
 
 ```
 _todo/
@@ -106,9 +106,9 @@ flowchart LR
   subgraph host["DSH 宿主"]
     prompt["系统提示装配"]
     tools["原生 todo_* 工具"]
-    cli["rails-context 命令行"]
+    cli["lanes-context 命令行"]
   end
-  subgraph plugin["dsh-rails"]
+  subgraph plugin["dsh-lanes"]
     section["提示词段落 + 快照"]
     store["lib/store.js"]
     reader["lib/context-reader.js"]
@@ -157,7 +157,7 @@ flowchart TD
   logs --> log["action: log，ref #N<br/>只返回那一条全文"]
 ```
 
-同样的四个动作在 `rails-context` 命令行里都有。任何命令都不会顺手把整份日志吐出来：索引是有界的，要正文得给 ref。
+同样的四个动作在 `lanes-context` 命令行里都有。任何命令都不会顺手把整份日志吐出来：索引是有界的，要正文得给 ref。
 
 ```mermaid
 flowchart LR
@@ -180,7 +180,7 @@ flowchart LR
 | `todo_describe` | 只改那行说明（任务的 `description`）：重写 frontmatter 字段与 `tasks.md` 索引行，面板下次读取即更新；slug、状态与 `depends_on` 一概不动 |
 | `todo_material` | `add` / `list` / `remove` 某天的资料引用；资料日期独立於任务截止日，可关联 slug，本地路径必须相对仓库，链接仅允许 HTTP/HTTPS |
 | `todo_schedule` | `list` / `add` / `remove` 课表与会议条目（course / meeting / exam / event / block），存在 `_todo/schedule.md`。日程不是任务：没有状态，也不用签收 |
-| `todo_profile` | 读取或更新 `_todo/profile.md`——本人的 About、目标权重表（派生重要度的判据）、信条、`Scoring` 评分系数（目标系数、依赖上限、未挂目标分、象限分界、每日专注小时、紧急度曲线），以及 `Behavior` 行为开关（是否注入提示词、是否附快照、是否展示到期看板、看板提前天数、快照字符上限）。全部不传即读取；传 `goals` / `creed` / `about` / `scoring` / `behavior` 只替换对应段落。面板标签栏右端的齿轮（设置整页）以及 DSH 设置对话框里的 dsh-rails 分区编辑同一份文件 |
+| `todo_profile` | 读取或更新 `_todo/profile.md`——本人的 About、目标权重表（派生重要度的判据）、信条、`Scoring` 评分系数（目标系数、依赖上限、未挂目标分、象限分界、每日专注小时、紧急度曲线），以及 `Behavior` 行为开关（是否注入提示词、是否附快照、是否展示到期看板、看板提前天数、快照字符上限）。全部不传即读取；传 `goals` / `creed` / `about` / `scoring` / `behavior` 只替换对应段落。面板标签栏右端的齿轮（设置整页）以及 DSH 设置对话框里的 dsh-lanes 分区编辑同一份文件 |
 | `todo_status` | 改状态，同步详情 frontmatter / 索引 / 队列 |
 | `todo_complete` | 结案归档，必须 `evidence` + `signoff` |
 | `todo_archive` | 放弃归档，另需 `reason` |
@@ -203,17 +203,17 @@ flowchart LR
 
 ## 命令行
 
-安装后会得到一个 `rails-context` 可执行入口，供脚本、编辑器或偏好命令行的 agent 使用。默认输出精简文本，`--json` 输出与工具一致的 envelope。
+安装后会得到一个 `lanes-context` 可执行入口，供脚本、编辑器或偏好命令行的 agent 使用。默认输出精简文本，`--json` 输出与工具一致的 envelope。
 
 ```powershell
-rails-context --action overview --root <repo-root>
-rails-context --action logs --limit 5 --root <repo-root>
-rails-context --action log --ref "#42" --root <repo-root>
-rails-context --action task --slug <slug> --root <repo-root>
-rails-context --action checkpoint --root <repo-root>
+lanes-context --action overview --root <repo-root>
+lanes-context --action logs --limit 5 --root <repo-root>
+lanes-context --action log --ref "#42" --root <repo-root>
+lanes-context --action task --slug <slug> --root <repo-root>
+lanes-context --action checkpoint --root <repo-root>
 ```
 
-`--action` 取值 `overview` / `tasks` / `task` / `checkpoint` / `logs` / `log`。退出码：`0` 成功（账本不存在也返回 `0` 并明确说明）、`1` 账本不一致或内部错误、`2` 参数非法。`--root` 缺省为全局账本 `$DSH_HOME/rails`。
+`--action` 取值 `overview` / `tasks` / `task` / `checkpoint` / `logs` / `log`。退出码：`0` 成功（账本不存在也返回 `0` 并明确说明）、`1` 账本不一致或内部错误、`2` 参数非法。`--root` 缺省为全局账本 `$DSH_HOME/lanes`。
 
 命令与工具共用同一套实现，因此边界一致：任何一条命令都不会意外把整份日志吐出来。
 
@@ -232,7 +232,7 @@ rails-context --action checkpoint --root <repo-root>
   | **全部** | 状态板：`doing` / `todo` / `review` / `blocked`，各带计数，`review` 行带「通过」按钮；有里程碑的行还显示 `x/y`。 |
   | **四象限** | 艾森豪威尔视图：把所有活跃任务按「紧急」(x) 和「重要」(y) 画成散点，两者都是 0–100 浮点，以 50 为界分成四象限（重要且紧急 / 重要不紧急 / 紧急不重要 / 不重要不紧急）。每个圆点是一个待办，点开详情卡可直接「编辑」进同一个任务编辑页，也可以「四象限不显示」把点收起来（写 `matrixHidden`，任务仍在账本里），顶部「显示已隐藏 N 个」可再放回来。设了 `effortHuman` 的任务，紧急度由「剩余专注小时 ÷ 该估算」**派生**，并按 `effortAi` 平滑混合：时间充裕时人做节奏占主导，越临近截止 AI 这条捷径权重越高，逾期直接顶到 100；`aiDoable: false`（高考/考研/答辩/面试）表示 AI 帮不上、不计捷径。重要度同样不靠手填，而是对着 `_todo/profile.md`——本人自己的长期目标与权重——来判：任务继承它所挂靠目标中的最高权重，再按「有多少任务依赖它」加一点杠杆。两条派生都是不调模型的确定性政策，分数不会在会话之间漂移。没有估算、没有挂目标的旧任务仍按截止日期（推紧急）和轨道（推重要）落点。 |
 
-- 标签栏右端的齿轮把整个面板换成**设置**整页（不是浮层弹窗），返回键回到原来打开的视图。设置页分四个 tab：**目标**（目标表单独占，不再和评分系数平铺在一起）、**评分**（关于我、信条、全部系数含原先只能在工具里改的三个曲线系数，并可恢复宿主下发的内置值）、**行为**（是否注入提示词；是否附每轮快照；是否展示到期提醒；看板向前看几天；快照字符上限）、**数据**（账本目录与重新读取）。行为开关由宿主在拼提示词时读取，所以保存后从下一轮对话生效，不用重启。保存走 `/rails/profile`，与 `todo_profile` 是同一套处理。同一页也注册为 DSH 自带设置对话框里的 **dsh-rails** 分区，不打开侧栏面板也能改。
+- 标签栏右端的齿轮把整个面板换成**设置**整页（不是浮层弹窗），返回键回到原来打开的视图。设置页分四个 tab：**目标**（目标表单独占，不再和评分系数平铺在一起）、**评分**（关于我、信条、全部系数含原先只能在工具里改的三个曲线系数，并可恢复宿主下发的内置值）、**行为**（是否注入提示词；是否附每轮快照；是否展示到期提醒；看板向前看几天；快照字符上限）、**数据**（账本目录与重新读取）。行为开关由宿主在拼提示词时读取，所以保存后从下一轮对话生效，不用重启。保存走 `/lanes/profile`，与 `todo_profile` 是同一套处理。同一页也注册为 DSH 自带设置对话框里的 **dsh-lanes** 分区，不打开侧栏面板也能改。
 - 点任意任务——**全部**里的一行、某天日程里的一行、日历**时间线**模式下的一条轨道——打开的是这个任务的**看板**整页，因为任务不只有「编辑」这一件事。看板显示状态、轨道、截止日（带时刻时一起显示）、剩余天数、优先级与目标；一条从首个节点到截止日的迷你时间线；里程碑清单（可在看板上直接勾选，不必进编辑）；**资料与资源**（网页链接、本地文件引用、DSH 对话，可就地增删）；以及只读进度日志。顶部动作是这个任务真正会做的事：改状态、复制 slug、打开来源对话、**编辑**。资料只存路由不复制内容：链接存 URL、文件存仓库相对路径（禁 `..`）、对话存 session id，看板不会把指向的东西再存一份。**编辑**页含标题、描述、状态、轨道、截止日**与可选时刻**、裁判、优先级覆盖、紧急度、重要度、工时估算、AI 可做、`matrixHidden`、目标标签、相关文件，外加正文的目标 / 子项（真勾选框）/ 验收标准 / 阻塞四段、每个节点一行的里程碑，以及只读的进度日志。保存走 `todo_edit`、`todo_status` 与分段写入器，索引与队列不会和文件脱节；`slug` 创建后不可改。齿轮旁的 `+` 用于新建任务。
 - 长任务的节点留在任务自己身上：任务文件里一个 `## 里程碑` 段，每行 `- [ ] YYYY-MM-DD 标题`。里程碑可以单独勾选完成而不改变任务自身状态；状态板行与日程行显示 `x/y`，每轮快照只报最近的待办节点（所以每周实验报告不会把到期看板刷爆），日历的时间线模式把它们画出来。
 - 截止日可以只到天（`YYYY-MM-DD`），也可以带时刻（`YYYY-MM-DD HH:mm`）；日历格子、范围与优先级判断一律只取日期部分，只有周视图和任务看板用时刻。
@@ -268,10 +268,10 @@ rails-context --action checkpoint --root <repo-root>
 
 | 路由 | 作用 |
 |---|---|
-| `/rails/projection?sessionId=<id>` | 返回全局账本的投影（只读） |
-| `/rails/complete?slug=<slug>&sessionId=<id>` | 通过一个 `review` 任务 |
-| `/rails/task?slug=<slug>`（GET）/ `/rails/task`（POST） | 读一个任务；保存其元数据、状态与正文各段 |
-| `/rails/task-create`（POST） | 通过 `todo_add` 新建一个任务 |
+| `/lanes/projection?sessionId=<id>` | 返回全局账本的投影（只读） |
+| `/lanes/complete?slug=<slug>&sessionId=<id>` | 通过一个 `review` 任务 |
+| `/lanes/task?slug=<slug>`（GET）/ `/lanes/task`（POST） | 读一个任务；保存其元数据、状态与正文各段 |
+| `/lanes/task-create`（POST） | 通过 `todo_add` 新建一个任务 |
 
 安装或更新宿主侧代码后需要重启宿主；面板本身是包里自带的纯客户端 JavaScript，没有构建步骤，刷新页面即可出现。
 
@@ -298,7 +298,7 @@ graph LR
 
 ## 上下文是怎么留下来的
 
-1. 每次组装系统提示时，插件解析全局账本根（`$RAILS_ROOT`，否则 `$DSH_HOME/rails`），注入：
+1. 每次组装系统提示时，插件解析全局账本根（`$LANES_ROOT`，否则 `$DSH_HOME/lanes`），注入：
    - **账本最后写入：X 前**（`context/log.md` / `tasks.md` / `now.md` 的最大 mtime）；
    - **本会话记账陈旧度**：最近一次 `todo_*` 写入之后又发生多少次工具调用、其中多少是写入类；
      写入类 ≥3 时打 ⚠ 要求先补账；
@@ -323,7 +323,7 @@ graph LR
 `cordis.patch.yml` 里这一行可以改：
 
 ```yaml
-- id: rails
+- id: lanes
   name: './lib/index.js'
   config:
     root: "<repo-root>"                # 可选：固定仓库根
@@ -331,7 +331,9 @@ graph LR
     maxSnapshotChars: 4000             # 快照上限，默认 4000
 ```
 
-不填 `root` 时，所有会话共用一份全局账本 `$DSH_HOME/rails`（`$RAILS_ROOT` 可覆盖；未设 `DSH_HOME` 时为 `~/.dsh/rails`）。工作目录不再参与解析。
+不填 `root` 时，所有会话共用一份全局账本 `$DSH_HOME/lanes`（`$LANES_ROOT` 可覆盖；未设 `DSH_HOME` 时为 `~/.dsh/lanes`）。工作目录不再参与解析。
+
+本插件在 0.5.x 及更早版本以 `dsh-rails` 发布，账本目录也是 `$DSH_HOME/rails`。机器上已有的那份账本会被继续沿用——插件找到它就接着用，不会在旁边另建一个空目录；旧的环境变量 `$RAILS_ROOT` 同样有效。要搬迁账本，请在 DSH 停止时重命名目录，或用 `root` 指到新位置。
 
 ## 验证
 
@@ -340,7 +342,7 @@ graph LR
 ```powershell
 npm test                 # 等同于 node test/all.mjs，逐个跑 test/*.mjs
 node test/smoke.mjs      # 只跑一个
-node bin/rails-context.mjs --action overview   # 只读 CLI 冒烟
+node bin/lanes-context.mjs --action overview   # 只读 CLI 冒烟
 npm run preflight        # 发布闸门：版本、changelog、files、元数据、无本机路径、工作区干净
 ```
 
@@ -349,17 +351,17 @@ npm run preflight        # 发布闸门：版本、changelog、files、元数据
 
 覆盖：提示段注册与快照渲染、18 个工具 schema、init→add→status→note→checkpoint→doctor→complete/archive
 全流程、缺 `signoff` 拒绝结案；`depends_on` 解锁、`todo_edit` 元数据、按日材料、日程层、面板接受、
-面板投影、四条 `/rails/*` 路由、里程碑与资料解析及分段写入、任务详情/保存/新建桥接，以及每轮快照的「下一里程碑」行。设置 `TODO_CLI` 时额外验证与外部账本 CLI 的 `list`/`doctor` 互通。
+面板投影、四条 `/lanes/*` 路由、里程碑与资料解析及分段写入、任务详情/保存/新建桥接，以及每轮快照的「下一里程碑」行。设置 `TODO_CLI` 时额外验证与外部账本 CLI 的 `list`/`doctor` 互通。
 面板测试用一个可重渲染的 React shim 驱动侧栏：`calendar.mjs`、`tabs.mjs`、`keyboard.mjs` 覆盖月历、
 三个视图与范围选择（月/周/时间线在同一 tab 内切换）、网格键盘模型（含月份选择器、“+N”溢出标记和相对日期标签），
 `editor.mjs` 覆盖任务看板、时间线轨道与任务编辑页的读取/保存/新建闭环，`floating-panel.mjs` 覆盖浮动窗口。
 
-测试只写 `$RAILS_ROOT` 指向的临时账本，绝不碰全局账本。
+测试只写 `$LANES_ROOT` 指向的临时账本，绝不碰全局账本。
 
 ## 卸载
 
 ```powershell
-plugin_manager remove_bundle --target dsh-rails
+plugin_manager remove_bundle --target dsh-lanes
 ```
 
 插件只删自己的注册；`_todo/` 目录（含 context/）不会被删。

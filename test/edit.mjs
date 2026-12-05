@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { cmdAdd, cmdEdit, cmdStatus, layout, priorityFor, readTask, snapshot } from '../lib/store.js';
 
 function fixture(fn) {
-  const root = mkdtempSync(join(tmpdir(), 'rails-edit-'));
+  const root = mkdtempSync(join(tmpdir(), 'lanes-edit-'));
   try {
     fn(layout(root));
   } finally {
@@ -62,19 +62,19 @@ test('todo_edit rejects an impossible calendar date instead of storing it', () =
   assert.equal(priorityFor(readTask(L, 'bad').meta).priority, 'P1');
 }));
 
-test('todo_edit enforces the no-judge cap when moving a task onto rail D', () => fixture((L) => {
+test('todo_edit enforces the no-judge cap when moving a task onto lane D', () => fixture((L) => {
   cmdAdd(L, { slug: 'tinker', title: 'Tinker', line: 'D' });
   cmdAdd(L, { slug: 'other', title: 'Other', line: 'B' });
-  assert.throws(() => cmdEdit(L, { slug: 'other', line: 'D' }), /Rail D is full/);
-  assert.equal(readTask(L, 'other').meta.line, 'B', 'a rejected rail move must not write');
+  assert.throws(() => cmdEdit(L, { slug: 'other', line: 'D' }), /Lane D is full/);
+  assert.equal(readTask(L, 'other').meta.line, 'B', 'a rejected lane move must not write');
 }));
 
-test('todo_edit sets the placeholder judge on rail D and clears it on leaving', () => fixture((L) => {
+test('todo_edit sets the placeholder judge on lane D and clears it on leaving', () => fixture((L) => {
   cmdAdd(L, { slug: 'play', title: 'Play', line: 'B' });
   cmdEdit(L, { slug: 'play', line: 'D' });
   assert.equal(readTask(L, 'play').meta.judge, 'none');
   cmdEdit(L, { slug: 'play', line: 'C' });
-  assert.equal(readTask(L, 'play').meta.judge, undefined, 'leaving the no-judge rail drops the "none" placeholder');
+  assert.equal(readTask(L, 'play').meta.judge, undefined, 'leaving the no-judge lane drops the "none" placeholder');
 }));
 
 test('todo_edit stores a human priority override and can drop it again', () => fixture((L) => {

@@ -37,7 +37,7 @@ assert.equal(urgencyOf({ deadline: '2026-12-10' }), undefined);
 assert.ok(focusHoursUntil('2026-12-04', now) > 0);
 assert.ok(focusHoursUntil('2026-12-01', now) < 0, 'a past deadline yields negative remaining time');
 
-const fixture = mkdtempSync(join(tmpdir(), 'rails-urgency-'));
+const fixture = mkdtempSync(join(tmpdir(), 'lanes-urgency-'));
 try {
   const L = layout(fixture);
   cmdAdd(L, {
@@ -53,7 +53,7 @@ try {
   assert.equal(Number(task.meta.effortAi), 6);
   assert.equal(task.meta.aiDoable, undefined, 'an unset aiDoable stays absent');
 
-  const projected = readProjection(fixture).tasks.find((row) => row.slug === 'agent-loop');
+  const projected = readProjection(fixture, { now }).tasks.find((row) => row.slug === 'agent-loop');
   assert.equal(projected.effortHuman, 60);
   assert.equal(typeof projected.urgencyAuto, 'number', 'the projection must derive urgency from the estimates');
   assert.ok(projected.urgencyAuto > 20 && projected.urgencyAuto < 100);
@@ -62,12 +62,12 @@ try {
   const edited = readTask(L, 'agent-loop');
   assert.equal(Number(edited.meta.effortHuman), 30);
   assert.equal(String(edited.meta.aiDoable), 'false');
-  const noAi = readProjection(fixture).tasks.find((row) => row.slug === 'agent-loop');
+  const noAi = readProjection(fixture, { now }).tasks.find((row) => row.slug === 'agent-loop');
   assert.ok(noAi.urgencyAuto > projected.urgencyAuto, 'revising effort or removing AI must move the score');
 
   // A task with no estimates keeps falling back to the old deadline heuristic.
   cmdAdd(L, { slug: 'plain', title: '无估时任务', line: 'C', deadline: '2026-12-10' });
-  const plain = readProjection(fixture).tasks.find((row) => row.slug === 'plain');
+  const plain = readProjection(fixture, { now }).tasks.find((row) => row.slug === 'plain');
   assert.equal(plain.urgencyAuto, undefined);
 
   console.log('urgency: ok');

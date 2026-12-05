@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 
 // Headless check for the two surfaces added on top of the month grid: the task
-// editor (reads /rails/task, writes /rails/task and /rails/task-create) and the
+// editor (reads /lanes/task, writes /lanes/task and /lanes/task-create) and the
 // timeline view (one track per long task, milestones as nodes). The React shim
 // re-renders on setState so a click can be followed by another click.
 const root = dirname(fileURLToPath(import.meta.url));
@@ -163,12 +163,12 @@ const fetch = async (url, init = {}) => {
       ok: true,
       json: async () => ({
         ok: true,
-        kind: url === '/rails/task-create' ? 'created' : 'saved',
+        kind: url === '/lanes/task-create' ? 'created' : 'saved',
         task: { meta: { status: 'todo' }, derived: {}, sections: { milestones } },
       }),
     };
   }
-  if (String(url).startsWith('/rails/task')) return { ok: true, json: async () => detail };
+  if (String(url).startsWith('/lanes/task')) return { ok: true, json: async () => detail };
   return { ok: true, json: async () => projection };
 };
 
@@ -269,10 +269,10 @@ let tree = render(sidebar.component, { sessionId: 'session-editor' });
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
 
 // --- timeline (a mode of the calendar, not its own tab) -------------------
-find(tree, (node) => node.props?.['data-rails-calendar-mode'] === 'timeline').props.onClick();
+find(tree, (node) => node.props?.['data-lanes-calendar-mode'] === 'timeline').props.onClick();
 tree = render(sidebar.component, { sessionId: 'session-editor' });
-const rows = findAll(tree, (node) => node.props?.['data-rails-timeline-row'] !== undefined);
-assert.deepEqual(rows.map((row) => row.props['data-rails-timeline-row']), ['lab', 'plain'], 'the timeline must draw one track per dated task and skip undated ones');
+const rows = findAll(tree, (node) => node.props?.['data-lanes-timeline-row'] !== undefined);
+assert.deepEqual(rows.map((row) => row.props['data-lanes-timeline-row']), ['lab', 'plain'], 'the timeline must draw one track per dated task and skip undated ones');
 const nodes = findAll(tree, (node) => node.props?.title?.includes('Lab 8 pre-work'));
 assert.equal(nodes.length, 1, 'a milestone must render as a node on the track');
 
@@ -281,29 +281,29 @@ assert.equal(nodes.length, 1, 'a milestone must render as a node on the track');
 rows[0].props.onClick();
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
-let board = find(tree, (node) => node.props?.['data-rails-board'] !== undefined);
+let board = find(tree, (node) => node.props?.['data-lanes-board'] !== undefined);
 assert.ok(board, 'clicking a timeline row must open the task board');
-assert.equal(board.props['data-rails-board'], 'lab');
-find(tree, (node) => node.props?.['data-rails-board-edit'] !== undefined).props.onClick();
+assert.equal(board.props['data-lanes-board'], 'lab');
+find(tree, (node) => node.props?.['data-lanes-board-edit'] !== undefined).props.onClick();
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
-let editor = find(tree, (node) => node.props?.['data-rails-editor'] !== undefined);
+let editor = find(tree, (node) => node.props?.['data-lanes-editor'] !== undefined);
 assert.ok(editor, 'the board Edit action must open the task editor');
-assert.equal(editor.props['data-rails-editor'], 'lab');
+assert.equal(editor.props['data-lanes-editor'], 'lab');
 
-const milestoneDates = findAll(tree, (node) => node.props?.['data-rails-milestone-date'] !== undefined);
+const milestoneDates = findAll(tree, (node) => node.props?.['data-lanes-milestone-date'] !== undefined);
 assert.equal(milestoneDates.length, 2, 'the editor must show one row per milestone');
-const subtaskTexts = findAll(tree, (node) => node.props?.['data-rails-subtask-text'] !== undefined);
+const subtaskTexts = findAll(tree, (node) => node.props?.['data-lanes-subtask-text'] !== undefined);
 assert.equal(subtaskTexts.length, 2, 'the editor must show the subtask checkboxes');
-assert.equal(flatten(find(tree, (node) => node.props?.['data-rails-progress'] !== undefined)).join(''), '2026-12-01 wrote lab 7', 'progress must be shown read-only');
+assert.equal(flatten(find(tree, (node) => node.props?.['data-lanes-progress'] !== undefined)).join(''), '2026-12-01 wrote lab 7', 'progress must be shown read-only');
 
 // Toggling a milestone and saving posts the whole list to the task route.
-find(tree, (node) => node.props?.['data-rails-milestone-done'] === 0).props.onChange({ target: { checked: true } });
+find(tree, (node) => node.props?.['data-lanes-milestone-done'] === 0).props.onChange({ target: { checked: true } });
 tree = render(sidebar.component, { sessionId: 'session-editor' });
-find(tree, (node) => node.props?.['data-rails-editor-save'] !== undefined).props.onClick();
+find(tree, (node) => node.props?.['data-lanes-editor-save'] !== undefined).props.onClick();
 await new Promise((resolveTick) => setTimeout(resolveTick, 0));
 assert.equal(posts.length, 1, 'save must send exactly one request');
-assert.equal(posts[0].url, '/rails/task');
+assert.equal(posts[0].url, '/lanes/task');
 assert.equal(posts[0].body.slug, 'lab');
 assert.equal(posts[0].body.milestones.length, 2);
 assert.equal(posts[0].body.milestones[0].done, true, 'the toggled milestone must be sent as done');
@@ -315,23 +315,23 @@ assert.deepEqual(posts[0].body.meta.goals, ['g-degree']);
 // slot store alive, so reset it to simulate closing the editor.
 hookStore = new WeakMap();
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
-assert.equal(findAll(tree, (node) => node.props?.['data-rails-tab'] !== undefined).length, 3, 'the back control must restore the view tabs');
+assert.equal(findAll(tree, (node) => node.props?.['data-lanes-tab'] !== undefined).length, 3, 'the back control must restore the view tabs');
 
-find(tree, (node) => node.props?.['data-rails-task-new'] !== undefined).props.onClick();
+find(tree, (node) => node.props?.['data-lanes-task-new'] !== undefined).props.onClick();
 tree = render(sidebar.component, { sessionId: 'session-editor' });
-editor = find(tree, (node) => node.props?.['data-rails-editor'] !== undefined);
-assert.equal(editor.props['data-rails-editor'], 'new');
-find(tree, (node) => node.props?.['data-rails-field'] === 'slug').props.onChange({ target: { value: 'mock-exam' } });
-find(tree, (node) => node.props?.['data-rails-field'] === 'title').props.onChange({ target: { value: 'Mock exam one' } });
-find(tree, (node) => node.props?.['data-rails-milestone-add'] !== undefined).props.onClick();
+editor = find(tree, (node) => node.props?.['data-lanes-editor'] !== undefined);
+assert.equal(editor.props['data-lanes-editor'], 'new');
+find(tree, (node) => node.props?.['data-lanes-field'] === 'slug').props.onChange({ target: { value: 'mock-exam' } });
+find(tree, (node) => node.props?.['data-lanes-field'] === 'title').props.onChange({ target: { value: 'Mock exam one' } });
+find(tree, (node) => node.props?.['data-lanes-milestone-add'] !== undefined).props.onClick();
 tree = render(sidebar.component, { sessionId: 'session-editor' });
-find(tree, (node) => node.props?.['data-rails-milestone-date'] === 0).props.onChange({ target: { value: DAY_A } });
-find(tree, (node) => node.props?.['data-rails-milestone-title'] === 0).props.onChange({ target: { value: 'Paper 1' } });
+find(tree, (node) => node.props?.['data-lanes-milestone-date'] === 0).props.onChange({ target: { value: DAY_A } });
+find(tree, (node) => node.props?.['data-lanes-milestone-title'] === 0).props.onChange({ target: { value: 'Paper 1' } });
 tree = render(sidebar.component, { sessionId: 'session-editor' });
-find(tree, (node) => node.props?.['data-rails-editor-save'] !== undefined).props.onClick();
+find(tree, (node) => node.props?.['data-lanes-editor-save'] !== undefined).props.onClick();
 await new Promise((resolveTick) => setTimeout(resolveTick, 0));
 assert.equal(posts.length, 2, 'creating a task must send a second request');
-assert.equal(posts[1].url, '/rails/task-create');
+assert.equal(posts[1].url, '/lanes/task-create');
 assert.equal(posts[1].body.slug, 'mock-exam');
 assert.equal(posts[1].body.meta.title, 'Mock exam one');
 assert.equal(posts[1].body.milestones.length, 1);
