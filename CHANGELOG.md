@@ -9,20 +9,22 @@ project this one was derived from and are not carried over; the LICENSE keeps th
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-05
+
 ### Added
 
 - **Task editor in the panel.** Clicking a task — a row on the board, a row in a day's agenda or a track
   on the timeline — opens a full-page editor for that task: every frontmatter field (title, description,
-  status, rail, deadline, judge, priority override, urgency, importance, effort estimates, AI-doable,
+  status, lane, deadline, judge, priority override, urgency, importance, effort estimates, AI-doable,
   goal tags, related files), the body sections Goal / Subtasks (real checkboxes) / Acceptance / Blocker,
   a row per milestone, and the read-only Progress log. The `+` beside the gear creates a task. Writes go
   through `todo_edit`, `todo_status`, `cmdSetSection`, `cmdSetMilestones` and `todo_add`, so the index and
-  queue stay in sync; new routes `GET/POST /rails/task` and `POST /rails/task-create`.
-- **Task board in the panel.** Clicking a task now opens its board, not the edit form: state, rail,
+  queue stay in sync; new routes `GET/POST /lanes/task` and `POST /lanes/task-create`.
+- **Task board in the panel.** Clicking a task now opens its board, not the edit form: state, lane,
   deadline (with time), days left, priority and goals; a one-line timeline from the first node to the
   deadline; the milestone checklist, tickable in place; its resources; and the read-only progress log.
   Header actions change status, copy the slug, open the source conversation and open the editor. The
-  board reads `GET /rails/task` and writes through `POST /rails/task` (status, milestones, resources,
+  board reads `GET /lanes/task` and writes through `POST /lanes/task` (status, milestones, resources,
   `matrixHidden`).
 - **Resources attached to a task.** A task file may carry a `## Resources` section with three kinds of
   line — `- [title](url)` (web link), `- file: <repository-relative path>` (no traversal) and
@@ -47,7 +49,7 @@ project this one was derived from and are not carried over; the LICENSE keeps th
   round-trip.
 
 - **Behaviour switches in `profile.md`.** A new `## Behavior` section carries `injectPrompt` (inject the
-  rails prompt section at all), `includeSnapshot` (append the per-turn ledger snapshot), `deadlineAlarm`
+  lanes prompt section at all), `includeSnapshot` (append the per-turn ledger snapshot), `deadlineAlarm`
   (show the `[到期看板]` block), `alarmDays` (how far ahead that board reaches, 0–30, default 7) and
   `maxSnapshotChars` (default 4000). The Host reads them at prompt-assembly time, so a change applies
   from the next turn with no restart; `todo_profile` exposes them as `behavior` and `todo_snapshot`
@@ -76,24 +78,24 @@ project this one was derived from and are not carried over; the LICENSE keeps th
   control returns to the view that was open. The page is split into four tabs: **Goals** (the goal table
   is its own tab, no longer flattened beside the coefficients), **Scoring** (About, Creed and every
   coefficient, including the three urgency-curve coefficients that were previously tool-only, with a
-  reset from the built-in table the Host publishes on `GET /rails/profile`), **Behaviour** (the switches
+  reset from the built-in table the Host publishes on `GET /lanes/profile`), **Behaviour** (the switches
   above) and **Data** (ledger root and reload). That response also gained `defaults` and `root`. Saving
-  stays on `POST /rails/profile`.
-- **The same settings page also appears in DSH's own Settings dialog** as a `dsh-rails` section
+  stays on `POST /lanes/profile`.
+- **The same settings page also appears in DSH's own Settings dialog** as a `dsh-lanes` section
   (`settings.section`), registered through `ctx.slots.inject` so a deployment without the settings shell
   is unaffected and the section withdraws with the shell.
 
 ### Fixed
 
 - **One copy of every shipped default.** `lib/defaults.js` now owns the behaviour switches, the scoring
-  table, the priority ladder (`2`/`7` days), rail D's cap, the projection window (`120`/`180` days) and
+  table, the priority ladder (`2`/`7` days), lane D's cap, the projection window (`120`/`180` days) and
   the snapshot text budgets. The profile parser, the store's snapshot, the Host's prompt assembly, the
   importance/urgency models and the projection all import them, so a missing profile can no longer
   disagree with a freshly written one and changing a value is one edit.
 - **Model-facing text is English again.** The per-turn snapshot's `[到期看板]` is now `[Deadline board]`,
-  `[无裁判区]` is `[Rail D]`, and the deadline/milestone wording and the rail-D errors left Chinese, matching
+  `[无裁判区]` is `[Lane D]`, and the deadline/milestone wording and the lane-D errors left Chinese, matching
   the plugin's language rule; the tool's all-day fallback is `All day`, and a new `schedule.md` writes
-  `# Schedule` (old `# 日程` files still parse). The panel's rail chips now follow the locale table
+  `# Schedule` (old `# 日程` files still parse). The panel's lane chips now follow the locale table
   instead of a hardcoded Chinese map, so an English host no longer shows 硬裁判/主线/创作/无裁判.
 - **Projection honours a human priority override.** It delegates to the store's `priorityFor` instead of
   keeping a second copy of the ladder, so a manual `P0`–`P4` shows on the panel as stored.

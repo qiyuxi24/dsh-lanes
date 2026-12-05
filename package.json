@@ -1,6 +1,6 @@
 {
   "name": "dsh-lanes",
-  "version": "0.6.0",
+  "version": "0.7.1",
   "description": "dsh-lanes for DeepSeek Harness: a four-lane task ledger (hard judge / main line / creation / no judge) with a month / week / timeline calendar and an Eisenhower matrix in the right sidebar, a schedule layer for classes and meetings, and a deadline alarm that is injected into every prompt while it is enabled.",
   "type": "module",
   "license": "MIT",
