@@ -1,0 +1,144 @@
+# Tools
+
+The plugin registers 18 `todo_*` tools and one read-only command line over the same implementation.
+Everything reaches the ledger through these; the Markdown is never hand-edited, or the queue, the
+index and the task files drift apart.
+
+## The tools
+
+| Tool | Purpose |
+|---|---|
+| `todo_context` | Bounded reads for progressive disclosure: `overview` first, then `logs` (summaries with stable refs and a cursor), `log` (one entry in full), `task`, or `checkpoint` |
+| `todo_list` | List tasks and states, optionally filtered. Call it before starting work |
+| `todo_show` | Show one task's details |
+| `todo_add` | Create a task with a unique kebab-case slug |
+| `todo_describe` | Change only the one-line label the panel shows |
+| `todo_edit` | Change scheduling metadata in place |
+| `todo_status` | Change state, and sync the frontmatter, index and queue |
+| `todo_complete` | Close and archive a task; requires `evidence` and `signoff` |
+| `todo_archive` | Abandon a task; additionally requires `reason` |
+| `todo_remove` | Delete one entry outright, active or archived; requires `reason` |
+| `todo_material` | `add` / `list` / `remove` dated file and link references |
+| `todo_profile` | Read or update the owner's goals, creed, scoring and behaviour switches |
+| `todo_schedule` | `list` / `add` / `remove` timetable entries |
+| `todo_note` | Append to the log, and optionally to a task's progress section |
+| `todo_checkpoint` | Overwrite the current-goal file |
+| `todo_doctor` | Two-way consistency check |
+| `todo_snapshot` | Read-only: the snapshot that would be injected right now |
+| `todo_init` | Create the `_todo/` skeleton, only when the user asks |
+
+### `todo_add`
+
+Takes an optional `description` (the one-line label the panel shows instead of the title), optional
+`urgency` and `importance` scores (0 to 100 floats) for the matrix view, the effort estimates
+`effortHuman` and `effortAi` in focus hours plus `aiDoable` that drive the derived urgency, `goals`
+(ids from `profile.md`) that drive the derived importance, and `depends_on` (a list of slugs).
+
+### `todo_edit`
+
+The write path for a deadline that moved, a lane that got reclassified, a matrix score that changed,
+an effort estimate you now know better, a task that now serves a different goal, or a long task's
+milestones. Fields: `line`, `deadline`, `judge`, `urgency`, `importance`, `effortHuman`, `effortAi`,
+`aiDoable`, `goals`, `files`, `title`, `milestones` (the whole node list, each `{date, title, done}`)
+and the human `priority` override. Pass only the fields that change, and `null` to clear one.
+
+### `todo_describe`
+
+Rewrites the `description` frontmatter field and the `tasks.md` index row so the panel picks it up on
+the next read. Slug, state and `depends_on` are untouched.
+
+### `todo_material`
+
+The material date is independent of task deadlines, and an optional task slug links the two. Local
+targets must stay ledger-relative; links must be HTTP or HTTPS. The target stays where it is, and the
+daily file is only an index.
+
+When DSH exposes the current execution session id, new tasks and materials capture it automatically
+as `sourceSession`. Tasks without that optional field remain valid, and removing a material reference
+never deletes its target.
+
+### `todo_schedule`
+
+Recurring and one-off entries of kind `course`, `meeting`, `exam`, `event` or `block`, stored in
+`_todo/schedule.md`. A schedule entry is not a task: it has no status and nothing to accept.
+
+### `todo_profile`
+
+The owner's About, the weighted goal table that judges derived importance, the Creed, the `Scoring`
+coefficients (goal factor, leverage cap, unlinked score, quadrant splits, focus hours, urgency
+curve), and the `Behavior` switches (`injectPrompt`, `includeSnapshot`, `deadlineAlarm`, `alarmDays`,
+`maxSnapshotChars`). Omit every field to read; passing `goals` / `creed` / `about` / `scoring` /
+`behavior` replaces only that section.
+
+The same file is editable from the panel's gear and from the **dsh-lanes** section in DSH's own
+Settings dialog.
+
+### `todo_note`
+
+Appends to `context/log.md`. With `slug`, it inserts at the end of that task's progress section and
+removes the template placeholder on first write. With `state`, it advances the state machine in the
+same call.
+
+### `todo_complete`
+
+Closes and archives a task. Both `evidence` (what proves it is done) and `signoff` (the owner's own
+words) are required. This is the hard rule of the ledger: an agent moves work to `review` and stops
+there, and only the owner accepts.
+
+### `todo_remove`
+
+Deletes one entry outright, active or already archived, from the queue, the index and disk. Nothing
+is kept, so prefer `todo_complete` or `todo_archive` when the work needs a record.
+
+### `todo_snapshot`
+
+Returns the snapshot that would be injected into the prompt, which is how you check whether the
+ledger is stale. It honours the behaviour switches: with prompt injection off it says so instead of
+returning a snapshot; with the snapshot off it says only the rules are injected; with the alarm off
+it drops the deadline board.
+
+## The ledger format
+
+Inside the ledger root (the directory holding `_todo/`; a ledger that already keeps `todo/` keeps
+working, the plugin accepts either name):
+
+```
+_todo/
+├── todo.md              queue: `- [status] slug`
+├── tasks.md             index: `- [status] **slug** — title → [details](tasks/slug.md)`
+├── tasks/<slug>.md      details: goal / subtasks / acceptance / progress / blockers / files
+├── archived/<slug>.md   completed, with a ## Delivery record holding the sign-off quote
+├── schedule.md          timetable entries; not tasks
+├── profile.md           goals and weights, scoring, behaviour switches
+├── AGENTS.md            directory notes generated by todo_init
+├── materials/           material references grouped by day
+│   └── YYYY-MM-DD.md    written by todo_material; targets and conversation bodies are not copied
+└── context/             added by this plugin
+    ├── now.md           current goal / next step / key files (overwritten by todo_checkpoint)
+    └── log.md           append-only log (automatic tool trace + todo_note)
+```
+
+States are `todo` / `doing` / `blocked` / `review`; there is no `done`.
+
+Every tool accepts an optional `root`, so it can work on a ledger other than the global one:
+`todo_doctor { root: "<ledger-root>" }`.
+
+## Command line
+
+The package installs a `lanes-context` binary for scripts, editors, and agents that prefer a shell to
+a tool call. It prints compact text by default; `--json` prints the same envelope the tool returns.
+
+```powershell
+lanes-context --action overview --root <ledger-root>
+lanes-context --action logs --limit 5 --root <ledger-root>
+lanes-context --action log --ref "#42" --root <ledger-root>
+lanes-context --action task --slug <slug> --root <ledger-root>
+lanes-context --action checkpoint --root <ledger-root>
+```
+
+`--action` is one of `overview` / `tasks` / `task` / `checkpoint` / `logs` / `log`. Exit codes: `0`
+success (a missing ledger also exits `0` and says so), `1` inconsistent ledger or internal error, `2`
+invalid arguments. `--root` defaults to the global ledger at `$DSH_HOME/lanes`.
+
+The binary and the tools share one implementation, so both apply the same bounded-detail rules: no
+command returns the whole log by accident. The index is bounded, and a full entry needs its ref.

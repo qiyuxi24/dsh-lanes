@@ -74,13 +74,17 @@ lib/bridge.js           the panel routes (projection / complete / profile / task
 lib/context-contract.js envelope contract constants shared by the tool and the CLI
 lib/context-reader.js   read-only reader: dispatch() over overview/tasks/task/checkpoint/logs/log
 bin/lanes-context.mjs   `lanes-context` executable: flag parsing + text/JSON rendering
-README.md / README_zh.md  tool table, snapshot rules, install and verification (English / Chinese)
+README.md / README_zh.md  front page: what it is, install, the three views, configuration (English / Chinese)
+docs/tools.md           the 18 tools, the ledger format, the `lanes-context` command line
+docs/panel.md           the three views, the task board, the floating window, the host routes
+docs/context.md         the injected snapshot, retention, the dependency model and the state machine
+docs/development.md     repository layout, the test table, release checks, upgrading from `dsh-rails`
 CHANGELOG.md            Keep a Changelog; releases of this plugin only
 test/*.mjs              host-free checks; test/all.mjs runs them all
 ```
 
-The tool list is fixed at 18 (see `lib/index.js`); the README tool table and the prompt section must
-grow together when a tool is added or renamed.
+The tool list is fixed at 18 (see `lib/index.js`); the tool reference in `docs/tools.md`, the README
+summary and the prompt section must grow together when a tool is added or renamed.
 
 ## Data layout (written into the ledger root)
 

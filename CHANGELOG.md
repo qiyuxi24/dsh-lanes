@@ -8,6 +8,22 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
+## [Unreleased]
+
+### Changed
+
+- **The README is a front page again, and the manual moved to `docs/`.** It had grown to 454 lines
+  that tried to be both: install sat below a comparison table and a section on prompt guidance, the
+  tool table's cells ran to ten lines each, five mermaid diagrams took a hundred lines that npm does
+  not render, and the English and Chinese copies had drifted into different structures. The README is
+  now about 180 lines of what the plugin is, what it looks like, how to install it, the three views
+  and one configuration block; the tool reference, the panel detail, the snapshot mechanics and the
+  release process are in `docs/tools.md`, `docs/panel.md`, `docs/context.md` and
+  `docs/development.md`. Links are absolute, so they work on the npm page as well as on GitHub, and
+  `docs/` is in the published `files`.
+- `scripts/preflight.mjs` gains a check that README documentation links are absolute URLs, for the
+  same reason its image check exists.
+
 ## [0.7.2] - 2026-12-05
 
 ### Changed

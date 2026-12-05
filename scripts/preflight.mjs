@@ -58,7 +58,7 @@ const check = (path) => {
   for (const re of banned) if (re.test(text)) report(false, `no machine-absolute path in ${path}`, String(re));
   for (const word of personal) if (text.includes(word)) report(false, `no personal name in ${path}`, word);
 };
-const inScope = new Set(['lib', 'bin', 'client.js', 'cordis.patch.yml', 'README.md', 'README_zh.md', 'CHANGELOG.md']);
+const inScope = new Set(['lib', 'bin', 'client.js', 'cordis.patch.yml', 'docs', 'README.md', 'README_zh.md', 'CHANGELOG.md']);
 for (const entry of (pkg.files ?? []).filter((entry) => inScope.has(entry))) {
   const full = join(root, entry);
   if (statSync(full).isDirectory()) walk(full);
@@ -66,11 +66,14 @@ for (const entry of (pkg.files ?? []).filter((entry) => inScope.has(entry))) {
 }
 report(true, 'no machine-absolute path or personal name in published files');
 
-// 6. README images must be absolute URLs, or they break on the npm page.
+// 6. Images and doc links must be absolute URLs, or they break on the npm page.
 const relativeImages = [...read('README.md').matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)]
   .map((match) => match[1])
   .filter((src) => !/^https?:\/\//.test(src));
 report(relativeImages.length === 0, 'README images are absolute URLs', relativeImages.slice(0, 3).join(', '));
+
+const readmeDocLinks = [...read('README.md').matchAll(/\]\((docs\/[^)]+)\)/g)].map((match) => match[1]);
+report(readmeDocLinks.length === 0, 'README doc links are absolute URLs', readmeDocLinks.slice(0, 3).join(', '));
 
 // 7. Version not already published, and not already tagged locally.
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';

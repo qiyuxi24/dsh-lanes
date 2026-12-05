@@ -1,0 +1,142 @@
+# Context
+
+This is the part that makes the ledger survive a compaction, and it is worth knowing exactly what the
+model sees.
+
+## The injected snapshot
+
+On each system-prompt assembly the plugin resolves the global ledger root (`$LANES_ROOT`, else
+`$DSH_HOME/lanes`) and injects, in this order:
+
+- **Root**, and **Ledger last written: N ago** from the mtime of `tasks.md`.
+- **Accounting**: which `todo_*` write came last this session, and how many tool calls and write-class
+  operations happened since. At 3 or more writes it adds a warning telling the agent to update the
+  ledger before doing more work.
+- **Task totals** (four states), then the **[Deadline board]**: up to 8 overdue or within-`alarmDays`
+  deadlines with the lane and days left, marked `(raise this in your reply)`.
+- **[Next milestone]**: the nearest pending milestone of each task inside a 14-day horizon, at most 3
+  lines, so a weekly lab report does not flood the deadline board.
+- **[Lane D]**: how many no-judge tasks exist against the cap, and whether there is room.
+- **Awaiting review** (with `(Nd)` days waiting) and **Blocked** slugs.
+- **Progress of doing tasks** (up to 6): the last real line of the task's progress section, 80
+  characters at most, and its blocker if any. A state unchanged for 2 or more days is marked
+  `(state unchanged for Nd)`, and template placeholders are filtered out.
+- The goal and next step from `context/now.md`, and the last 3 log entries with their refs.
+
+The section is assembled from the ledger, not stored in it: every prompt gets a fresh snapshot, so a
+stale session cannot revive a stale task list.
+
+## The turn-end log
+
+At every turn end (`agent/turn-stopping`) the plugin counts write-class operations per turn boundary.
+At 3 or more it appends a factual log entry (tool calls, writes, state changes) without inventing
+semantics. If the turn only wrote notes and never advanced a state, the entry says the state machine
+did not advance.
+
+It deliberately does not measure from the last `todo_*` write, because a final `todo_note` would
+reset the counter and hide a turn that edited many files but left a single note.
+
+## Progressive disclosure
+
+The same actions exist as `lanes-context` subcommands. Nothing returns the whole log by accident: the
+index is bounded, and a full entry needs its ref.
+
+```mermaid
+flowchart TD
+  snapshot["injected snapshot<br/>totals · review and blocked · doing progress<br/>now.md · last 3 log summaries with refs"] --> overview["todo_context overview<br/>tasks.total · log.total · revision"]
+  overview --> tasks["action: tasks"]
+  overview --> logs["action: logs (limit, cursor)<br/>ref · time · summary"]
+  overview --> task["action: task slug"]
+  overview --> checkpoint["action: checkpoint"]
+  logs --> log["action: log, ref #N<br/>that one entry in full"]
+```
+
+`todo_checkpoint` records conclusions, not long excerpts; `todo_note` records small findings; writes
+append a trace automatically. After compaction, a new session, or a DSH restart, the next prompt still
+carries the snapshot, so work can continue.
+
+Without a `_todo/` directory the plugin only injects the rules and mentions `todo_init`. It never
+creates the directory on its own.
+
+## Task dependencies
+
+Tasks can wait for other tasks. Pass `depends_on` (a list of slugs) to `todo_add`, and the task is
+created `blocked` with `blocker_cause: dependency` until every predecessor is formally completed. If
+the predecessors are already completed, the task is created as `todo` straight away.
+
+```mermaid
+graph LR
+  spec["Design the API contract<br/>todo"] --> impl["Implement the endpoint<br/>blocked"]
+  spec --> form["Wire the form to it<br/>blocked"]
+  impl --> notes["Draft the release notes<br/>blocked"]
+  form --> notes
+  legacy["Migrate the legacy config loader<br/>blocked, manual"]
+```
+
+Completing `spec` promotes `impl` and `form` to `todo` in the same call. `notes` stays blocked until
+both of its predecessors are completed; one is not enough. `legacy` has no predecessor: its
+`blocker_cause: manual` means nothing unblocks it automatically.
+
+- **Completion only.** A predecessor in `review` does not count, and neither does an archived task
+  that was dropped instead of completed. Only `todo_complete`, or the panel's accept, unblocks.
+- **Validated at creation.** Unknown, already-dropped, self-referential and circular predecessors are
+  rejected, as is a `dependency` blocker with no predecessor.
+- **Repairable.** `todo_doctor` reports dependency fields that disagree with the archives.
+
+## The state machine
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> todo: todo_add
+  [*] --> blocked: todo_add + depends_on
+  blocked --> todo: every predecessor completed
+  todo --> doing: todo_status / todo_note state
+  doing --> blocked: todo_status + blocker_cause
+  blocked --> doing: todo_status
+  doing --> review: work finished, awaiting sign-off
+  todo --> review: todo_status
+  review --> archived: todo_complete + evidence + signoff
+  todo --> archived: todo_archive + reason
+  doing --> archived: todo_archive + reason
+  archived --> [*]
+```
+
+There is no `done`. A closure always carries `evidence` and `signoff`.
+
+## Registering work
+
+When a ledger exists, the prompt instructs the agent to reuse a matching task or call `todo_add` for
+substantive new work before editing deliverables, changing configuration, or running state-changing
+commands.
+
+Register the requested outcome, not each implementation step. Brief read-only scope inspection may
+come first; trivial questions and read-only checks need no task. Unclear scope calls for
+clarification, not an invented task. Historical checkpoints and inferred follow-ups do not authorize
+new work. A missing ledger is initialized only when the user asks or confirms.
+
+This is prompt guidance, not a runtime execution block and not automatic task creation.
+
+## Language
+
+The scaffold follows the caller's choice. `todo_init` and `todo_add` accept an optional `language`
+(`en` or `zh`), and the plugin writes the chosen form for the files of that ledger. It defaults to
+English, so a caller outside a Chinese-speaking locale always gets an English ledger.
+
+Both written forms are read, so a ledger written in either language, including one created by an
+earlier version, keeps working. Content inside the sections is free-form.
+
+```mermaid
+flowchart LR
+  init["todo_init / todo_add<br/>language: en or zh, default en"] --> langfile["_todo/context/language"]
+  langfile --> tmpl["template(lang)"]
+  tmpl --> written["headings · placeholders · index link label<br/>· delivery record fields"]
+  written --> files["ledger files"]
+  alias["alias table<br/>EN + legacy ZH"] --> read["snapshot · reader · CLI"]
+  files --> read
+```
+
+## What is not solved
+
+The semantic summary is still written by the model. The plugin turns "the ledger is stale" into a
+visible fact and a warning in the prompt; it does not invent conclusions on the model's behalf.

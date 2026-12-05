@@ -1,0 +1,181 @@
+# Panel
+
+The plugin serves a sidebar panel for the global ledger. It accepts a review task, edits a task, and
+creates one through the same writers the tools use, so the panel never edits the Markdown itself.
+
+It is opt-in: nothing enters the layout until a user opens it from the right sidebar's guide capsule
+(named after the plugin). It then renders as a sidebar tab.
+
+Polling runs only while the panel is visible, every 5 seconds, so a closed or backgrounded tab costs
+nothing.
+
+## The three views
+
+Three views share one tab strip, and a gear at its end opens the settings page.
+
+### Calendar (default)
+
+One calendar surface with a **Month / Week / Timeline** switch, like Google Calendar or Outlook,
+rather than three separate tabs.
+
+**Month.** Solid coloured dots are task deadlines, coloured by lane; hollow dots are timetable
+entries, so a teaching week never looks like a deadline week. Each cell also carries the lunar date,
+solar term or festival. Click a day for that day, Shift-click to extend a range, double-click to open
+the full day page. Clicking the month title zooms out to the year grid (twelve months, year arrows);
+picking a month zooms back in. The agenda under the grid lists that day's tasks, materials and
+classes with time, title and room.
+
+**Week.** A timetable grid, Monday to Sunday as columns, hours down the side. Each class is a block
+sized by its real start and end minutes: a 08:10 to 09:50 class is 100 minutes tall and starts 10
+minutes below the 08:00 line. Each course keeps its own accent colour from a stable hash of the title,
+cards show `name@room`, the header shows the term week number when `termStart` is set, and today's
+column is tinted. Overlapping classes take side-by-side lanes. Tasks due that week sit in an all-day
+strip with a `⚑` flag, and a separate **Due** band under it lists that week's deadlines; a deadline
+that carries a time also draws a labelled point on that column's hour axis. The axis widens to
+whatever hours the week actually uses. Public holidays cancel that day's classes and are labelled in
+the column header.
+
+**Timeline.** Long tasks as horizontal tracks on a scrollable canvas with a month ruler across the
+top, one row per task that has a milestone or a deadline, a line from its first node to its deadline,
+milestones as nodes (filled means done, red means overdue), a marker on the deadline and a
+full-height "today" line.
+
+### All
+
+The status board: `doing`, `todo`, `review`, `blocked`, each with a count, an Accept button on review
+rows, and `done/total` on rows with milestones. Clicking a row opens the task's board.
+
+Ordering is fixed: `doing` first, then `todo`, `review`, `blocked`. An empty section still shows.
+
+### Matrix
+
+The Eisenhower view: a scatter of every active task on urgency (x) and importance (y), both 0 to 100
+floats, split at 50 into four quadrants. Each dot is one task; clicking it opens a detail card with
+an **Edit** action and a hide action that sets `matrixHidden`, so a point can leave the plot without
+leaving the ledger. A **Show N hidden** control reveals them again.
+
+Neither score is typed in:
+
+- **Urgency** is derived from the focus hours left against `effortHuman` and `effortAi`. With plenty
+  of time the human pace dominates; as the deadline closes the AI shortcut takes over; an overdue
+  task pins to 100. `aiDoable: false` (exams, vivas, interviews) removes the AI shortcut.
+- **Importance** is judged against `_todo/profile.md`, the owner's own long-term goals and weights.
+  A task inherits the weight of the highest goal it is linked to, plus a small bonus for how many
+  tasks depend on it.
+
+Both are deterministic policies with no model call, so a score never drifts between sessions. Tasks
+with no estimates or no goal links fall back to the deadline and lane heuristic.
+
+## The task board
+
+Clicking a task, whether a row on **All**, a row in a day's agenda, or a track in the timeline, opens
+its board as a full page, because a task is more than its edit form.
+
+The board shows state, lane, deadline (with the time when set), days left, priority and goals; a
+one-line timeline from its first node to its deadline; its milestone checklist, tickable without
+leaving the board; its resources (a web link, a local-file reference or a DSH conversation, added and
+removed in place); and the read-only progress log. Its header carries the actions that make sense for
+a task: change status, copy the slug, open the source conversation, and **Edit**.
+
+A resource is a route, not a copy: a link is stored as a URL, a file as a ledger-relative path with
+no traversal, a conversation as a session id. The board never duplicates what it points at.
+
+The **Edit** page holds title, description, status, lane, deadline and optional time, judge, priority
+override, urgency, importance, effort estimates, AI-doable, `matrixHidden`, goal tags and related
+files, plus the body sections Goal / Subtasks (as real checkboxes) / Acceptance / Blocker, a
+milestone row per node, and the read-only progress log. Saving goes through `todo_edit`,
+`todo_status` and the section writer, so the index and queue never drift. A task's `slug` is fixed
+once created. The `+` beside the gear creates a new task.
+
+Tasks and materials with a source expose a **Source** button that calls DSH's public
+`sessions.open(id)`. The button is disabled on hosts without that service; no private DOM selector or
+guessed URL is involved.
+
+## Milestones and deadlines
+
+A long task keeps its nodes inside itself: a `## Milestones` section of `- [ ] YYYY-MM-DD title`
+lines. A milestone can be ticked without changing the task's own state. The board row and the agenda
+row carry `done/total`, the per-turn snapshot names only the nearest pending node so a weekly lab
+report does not flood the deadline board, and the timeline draws them.
+
+A deadline may be a day (`YYYY-MM-DD`) or a day and a minute (`YYYY-MM-DD HH:mm`). The day part still
+drives every calendar cell, range and priority decision; only the week grid and the board use the
+time.
+
+## Accepting from the panel
+
+Each row under `review` carries an **accept** action. Accepting archives the task through the same
+path as `todo_complete`, recording the panel click as both the evidence and the sign-off
+(`accepted from the ledger panel at <ISO timestamp>`). Only `review` tasks can be accepted this way;
+any other state is refused with an inline error rather than an alarm.
+
+## Settings
+
+The gear at the end of the tab strip opens **Settings** as a full page in place of the views, not a
+floating dialog; its back control returns to the view that was open. Four tabs:
+
+| Tab | Contents |
+|---|---|
+| **Goals** | The goal table on its own, not flattened beside the rest |
+| **Scoring** | About, Creed and every coefficient, including the three urgency-curve ones, with a reset to the Host's built-in values |
+| **Behaviour** | Inject the prompt section at all; include the per-turn snapshot; include the deadline alarm; how many days ahead it reaches; the snapshot character cap |
+| **Data** | The ledger root, with a reload action |
+
+Behaviour switches are read on the Host at prompt time, so they apply from the next turn without a
+restart. Saving writes `/lanes/profile`, the same handler `todo_profile` uses. The same page also
+registers as a **dsh-lanes** section in DSH's own Settings dialog, so the parameters are reachable
+without opening the sidebar panel.
+
+## The floating panel
+
+A book launcher below the composer opens a movable, resizable floating window. Drag its header to
+move it and the bottom-right grip to resize it. It is an additional way to view the ledger; the
+right-sidebar panel remains available, and the window renders the same panel (tab strip, views and
+settings page) inside a frame whose header names it.
+
+Each status group is collapsible: click a group header to fold it. Clicking a status count expands
+that group and scrolls its header to the top of the list, which is how a long queue stays navigable.
+Only the task list scrolls; the counts row and the footer stay put.
+
+The panel reads the same global ledger from every session and every workspace, so switching sessions
+shows the same tasks. Returning focus to the window re-reads the ledger, and the floating panel
+follows the session in front so its **Source** links resolve against the conversation it is currently
+shown in.
+
+The viewport-clamped box (position plus size) is saved in browser local storage and restored when the
+panel opens again. Visibility and ledger content are not saved there: opening the panel reads the
+current ledger rather than restoring a previous view. A position saved under the pre-rename storage
+key is read once, then rewritten under the new one.
+
+Every surface, border and state colour comes from host theme tokens, so the panel follows the active
+theme (light, dark or a custom one) instead of carrying its own palette.
+
+## Host routes
+
+The panel talks to five host routes; only the projection is read-only:
+
+| Route | Purpose |
+|---|---|
+| `/lanes/projection` | The global ledger projection (read-only) |
+| `/lanes/complete?slug=<slug>` | Accept one `review` task |
+| `/lanes/profile` (GET / POST) | Read the profile, its defaults and the ledger root; save the profile |
+| `/lanes/task?slug=<slug>` (GET) / `/lanes/task` (POST) | Read one task; save its metadata, status and body sections |
+| `/lanes/task-create` (POST) | Create a task through `todo_add` |
+
+The panel appends `?sessionId=<id>` to the projection and complete calls so a host log can tell which
+session asked; the server ignores it, because there is one ledger per machine.
+
+When the ledger has no `_todo/` yet, or the files disagree, the panel says so instead of guessing.
+Run `todo_doctor` to repair the latter.
+
+The month grid follows the WAI-ARIA grid pattern with a roving tabindex: one day is the tab stop,
+arrow keys move focus by a day or a week, Home/End jump to the week's bounds, PageUp/PageDown move a
+month (a year with Shift), and Enter/Space select the focused day (Shift+Space extends the range).
+Moving focus never changes the selection. Clicking the month title opens a month picker; Escape
+closes it.
+
+## Development note
+
+The panel is plain ESM shipped by the package and loaded by the host as-is: no bundler, no transpile
+step, no CSS framework. A host-side change needs a DSH restart; a `client.js` change needs a page
+refresh.
