@@ -299,8 +299,8 @@ const english = registeredDictionaries.get('lanes-panel:en');
 const chinese = registeredDictionaries.get('lanes-panel:zh');
 assert.match(english.empty, /No active tasks/);
 assert.match(chinese.empty, /没有已登记的未完成任务/);
-assert.match(english.unbound, /session directory is not available/);
-assert.match(chinese.unbound, /会话目录尚不可用/);
+assert.match(english.unbound, /ledger root is not resolved/);
+assert.match(chinese.unbound, /账本根尚未解析出来/);
 activeLocale = 'zh';
 assert.match(JSON.stringify(sidebarEntry.component({})), /选择一个会话/);
 

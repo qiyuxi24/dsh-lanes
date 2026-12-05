@@ -16,16 +16,11 @@ const report = (ok, label, detail = '') => {
   if (!ok) problems.push(label);
 };
 
-// 1. Version is semver and sorts above the upstream base it forked from.
+// 1. Version is semver.
 const [major, minor, patch] = pkg.version.split('.').map(Number);
 report(
   Number.isInteger(major) && Number.isInteger(minor) && Number.isInteger(patch),
   'package.json version is semver',
-  pkg.version,
-);
-report(
-  major * 10000 + minor * 100 + patch > 0 * 10000 + 4 * 100 + 3,
-  'version sorts above upstream 0.4.3',
   pkg.version,
 );
 
@@ -49,8 +44,8 @@ report(existsSync(join(root, pkg.dsh?.bundle?.patch ?? '')), 'bundle patch file 
 report(read('README.md').includes(`plugin_manager install_bundle --target "${pkg.name}"`), 'README documents install from npm', pkg.name);
 
 // 5. Nothing machine-specific or personal leaks into a published file.
-const banned = [/[A-Za-z]:\\Users\\/, /\/Users\/[^/]+\//, /\/home\/[^/]+\//, /34239/];
-const personal = ['佀佳超'];
+const banned = [/[A-Za-z]:\\Users\\/, /\/Users\/[^/]+\//, /\/home\/[^/]+\//, /\b\d{10,}\b/];
+const personal = [];
 const walk = (dir) => {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);

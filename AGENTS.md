@@ -109,10 +109,10 @@ npm test
 
 | File | Covers |
 |---|---|
-| `smoke.mjs` | prompt-section registration and snapshot rendering, the 18 tool schemas, init → add → status → note → checkpoint → doctor → complete/archive, refusal to close without signoff; interop with an external CLI when `TODO_CLI` points at it |
+| `smoke.mjs` | prompt-section registration and snapshot rendering, the 18 tool schemas, init → add → status → note → checkpoint → doctor → complete/archive, refusal to close without signoff; interop with the `lanes-context` CLI when `LANES_CLI` points at `bin/lanes-context.mjs` |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion, `review` does not unblock |
 | `edit.mjs` | `todo_edit`: deadline / lane / judge / files / priority override, and the derived priority ladder |
-| `materials.mjs` | dated materials: repository-relative targets, no traversal, removal leaves the target |
+| `materials.mjs` | dated materials: ledger-relative targets, no traversal, removal leaves the target |
 | `schedule.mjs` | weekly and one-off entries round-trip; summary keys absent (not undefined) for a one-off |
 | `holidays.mjs` | public-holiday table: rest days cancel recurring classes, 调休补班 days keep them, week ranges are labelled |
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
@@ -142,7 +142,7 @@ arguments).
   `todo_status` / `todo_complete` / `todo_archive` / `todo_remove`, and the panel label goes through
   `todo_describe`, so all three stay in sync.
 - Daily material files are owned by `todo_material`; they store references, never copied target content
-  or conversation bodies. Local targets stay repository-relative and cannot traverse outside the
+  or conversation bodies. Local targets stay ledger-relative and cannot traverse outside the
   ledger root. Removing a reference must not delete its target.
 - `_todo/schedule.md` is owned by `todo_schedule`. A schedule entry is not a task: it has no status and
   nothing to accept.

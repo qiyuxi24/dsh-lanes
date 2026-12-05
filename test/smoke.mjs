@@ -43,7 +43,9 @@ assert(section.name === 'lanes' && section.order === 180, 'prompt section name/o
 assert(routes.has('/lanes/projection'), 'projection route was not registered');
 assert(routes.has('/lanes/complete'), 'complete route was not registered');
 assert(routes.get('/lanes/projection').kind === 'prefix', 'projection route must be a prefix route');
-for (const name of ['todo_init','todo_list','todo_show','todo_add','todo_describe','todo_material','todo_status','todo_complete','todo_archive','todo_remove','todo_note','todo_checkpoint','todo_doctor','todo_snapshot']) {
+const TOOL_NAMES = ['todo_init','todo_list','todo_show','todo_add','todo_describe','todo_edit','todo_status','todo_complete','todo_archive','todo_remove','todo_material','todo_profile','todo_schedule','todo_note','todo_checkpoint','todo_doctor','todo_snapshot','todo_context'];
+assert(tools.size === TOOL_NAMES.length, `expected ${TOOL_NAMES.length} tools, got ${tools.size}`);
+for (const name of TOOL_NAMES) {
   assert(tools.has(name), `missing tool ${name}`);
   const t = tools.get(name);
   assert(typeof t.description === 'string' && t.description.length > 10, `${name} has no description`);
@@ -377,15 +379,17 @@ assert(readFileSync(resolve(fixture, '_todo/context/log.md'), 'utf8').includes('
 const finalDoctor = await run('todo_doctor', {});
 assert(finalDoctor.ok === true, `final doctor failed: ${finalDoctor.errors.join('; ')}`);
 
-const cli = process.env.TODO_CLI;
+const cli = process.env.LANES_CLI;
 if (cli) {
-  const cliList = execFileSync(process.execPath, [cli, 'list', '--root', fixture], { encoding: 'utf8' });
-  assert(cliList.includes('demo-task'), 'the external todo CLI cannot see demo-task');
-  const cliDoctor = execFileSync(process.execPath, [cli, 'doctor', '--root', fixture], { encoding: 'utf8' });
-  assert(cliDoctor.includes('OK'), `the external todo CLI doctor is not OK: ${cliDoctor}`);
-  console.log('✓ interop with the external todo CLI');
+  const cliOverview = execFileSync(process.execPath, [cli, '--action', 'overview', '--root', fixture, '--json'], { encoding: 'utf8' });
+  const envelope = JSON.parse(cliOverview);
+  assert(envelope.status === 'ready', `the lanes-context CLI did not report a ready ledger: ${cliOverview.slice(0, 200)}`);
+  assert(JSON.stringify(envelope).includes('demo-task'), 'the lanes-context CLI cannot see demo-task');
+  const cliTask = execFileSync(process.execPath, [cli, '--action', 'task', '--root', fixture, '--slug', 'demo-task', '--json'], { encoding: 'utf8' });
+  assert(cliTask.includes('demo-task'), 'the lanes-context CLI cannot read a task detail');
+  console.log('✓ interop with the lanes-context CLI');
 } else {
-  console.log('· skipped external todo CLI interop (TODO_CLI is not set)');
+  console.log('· skipped lanes-context CLI interop (LANES_CLI is not set)');
 }
 
 rmSync(fixture, { recursive: true, force: true });
