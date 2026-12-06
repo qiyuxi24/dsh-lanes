@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const runner = fileURLToPath(import.meta.url);
+// Never let a test fire a real Windows toast (the reminder timer is opt-out via
+// this env var; it is inherited by every child test process).
+process.env.LANES_REMINDERS = 'off';
 const files = readdirSync(here)
   .filter((name) => name.endsWith('.mjs') && join(here, name) !== runner)
   .sort();

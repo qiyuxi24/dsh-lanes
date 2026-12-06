@@ -46,6 +46,41 @@ window.__ModuleLoader__.load({
         noSession: '选择一个会话后查看全局账本',
         unbound: '账本根尚未解析出来；会话加载后将自动重试',
         empty: '此账本没有已登记的未完成任务；已归档任务不在此显示',
+        createLedger: '创建账本',
+        createLedgerHint: '这台机器还没有账本。点下面按钮建立 _todo/ 目录，之后就能加任务了。',
+        creatingLedger: '正在创建…',
+        createLedgerFailed: '创建账本失败',
+        searchPlaceholder: '搜索任务…',
+        filterAll: '全部',
+        noMatch: '没有匹配的任务',
+        history: '历史',
+        historyTitle: '已完成 / 已归档',
+        historyEmpty: '归档里还没有记录',
+        historyLoadFailed: '读取归档失败',
+        historyOutcome: '结果',
+        historyEvidence: '证据',
+        historySignoff: '签核',
+        historyLeftover: '遗留',
+        archivedOn: '归档于',
+        historyBack: '返回',
+        dropTask: '丢弃',
+        dropConfirm: '确认丢弃这个任务？它会进入归档，可在历史里找回。',
+        dropCancel: '取消',
+        dropConfirmBtn: '确认丢弃',
+        dropFailed: '丢弃失败',
+        exportData: '导出 JSON',
+        exporting: '导出中…',
+        exportFailed: '导出失败',
+        backupNow: '立即备份',
+        backingUp: '备份中…',
+        backedUp: '已备份到',
+        backupFailed: '备份失败',
+        settingsPreview: '提示词预览',
+        settingsPreviewHint: '显示本轮注入给模型的 lanes 段落（规则 + 当前快照），与真正注入的完全一致。',
+        previewSnapshot: '生成预览',
+        previewLoading: '生成中…',
+        previewFailed: '生成失败',
+        previewDisabled: '提示词注入已在“行为”里关闭；工具与面板仍可用。',
         refresh: '刷新',
         accept: '通过',
         accepting: '处理中…',
@@ -117,6 +152,7 @@ window.__ModuleLoader__.load({
         editorStatus: '状态',
         editorLine: '轨道',
         editorDeadline: '截止日',
+  editorRepeat: '重复',
         editorJudge: '裁判',
         editorPriority: '优先级（留空=按截止日算）',
         editorUrgency: '紧急度 0–100',
@@ -287,6 +323,41 @@ window.__ModuleLoader__.load({
         noSession: 'Select a conversation to view the global ledger',
         unbound: 'The ledger root is not resolved yet; retrying as the session loads',
         empty: 'No active tasks registered in this ledger; archived tasks are not shown',
+        createLedger: 'Create ledger',
+        createLedgerHint: 'No ledger on this machine yet. Create the _todo/ directory here, then you can add tasks.',
+        creatingLedger: 'Creating…',
+        createLedgerFailed: 'Could not create the ledger',
+        searchPlaceholder: 'Search tasks…',
+        filterAll: 'All',
+        noMatch: 'No tasks match',
+        history: 'History',
+        historyTitle: 'Completed / archived',
+        historyEmpty: 'Nothing archived yet',
+        historyLoadFailed: 'Could not read the archive',
+        historyOutcome: 'Outcome',
+        historyEvidence: 'Evidence',
+        historySignoff: 'Sign-off',
+        historyLeftover: 'Leftover',
+        archivedOn: 'Archived',
+        historyBack: 'Back',
+        dropTask: 'Drop',
+        dropConfirm: 'Drop this task? It moves to the archive and can be found under History.',
+        dropCancel: 'Cancel',
+        dropConfirmBtn: 'Confirm drop',
+        dropFailed: 'Could not drop',
+        exportData: 'Export JSON',
+        exporting: 'Exporting…',
+        exportFailed: 'Export failed',
+        backupNow: 'Back up now',
+        backingUp: 'Backing up…',
+        backedUp: 'Backed up to',
+        backupFailed: 'Backup failed',
+        settingsPreview: 'Prompt preview',
+        settingsPreviewHint: 'The exact lanes section injected for the model this turn (rules + current snapshot), rendered by the host.',
+        previewSnapshot: 'Generate preview',
+        previewLoading: 'Generating…',
+        previewFailed: 'Preview failed',
+        previewDisabled: 'Prompt injection is turned off in Behavior; the tools and panel still work.',
         refresh: 'Refresh',
         accept: 'Accept',
         accepting: 'Accepting…',
@@ -357,6 +428,7 @@ window.__ModuleLoader__.load({
         editorStatus: 'Status',
         editorLine: 'Lane',
         editorDeadline: 'Deadline',
+  editorRepeat: 'Repeat',
         editorJudge: 'Judge',
         editorPriority: 'Priority (blank = from deadline)',
         editorUrgency: 'Urgency 0–100',
@@ -556,6 +628,12 @@ window.__ModuleLoader__.load({
       toolbarActions: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, marginLeft: 'auto' },
       chipRow: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums' },
       chip: { padding: '2px 9px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', fontSize: '11px', fontWeight: 500, lineHeight: '16px' },
+      filterRow: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 },
+      searchInput: { flex: '1 1 auto', minWidth: 0, padding: '4px 9px', font: 'inherit', fontSize: '12px', lineHeight: '16px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
+      filterChips: { display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0 },
+      filterChip: { padding: '2px 8px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', font: 'inherit', fontSize: '10.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      filterChipActive: { background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600 },
+      createLedger: { marginTop: '8px', padding: '5px 12px', font: 'inherit', fontSize: '12px', fontWeight: 600, borderRadius: '8px', border: '1px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-state-business-tertiary)', color: 'var(--dsw-alias-label-primary)', cursor: 'pointer' },
       body: { display: 'flex', flexDirection: 'column', gap: '16px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarGutter: 'stable', paddingRight: 4 },
       sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', textTransform: 'uppercase', letterSpacing: '.07em', fontSize: '11px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', padding: '2px 0' },
       sectionToggle: { width: '100%', background: 'transparent', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', textAlign: 'left' },
@@ -1135,7 +1213,10 @@ window.__ModuleLoader__.load({
       const day = at.getDate();
       for (let i = 0; i < SOLAR_TERMS.length; i += 1) {
         if (Math.floor(i / 2) + 1 !== month) continue;
-        const offset = Math.floor(y * 0.2422 + SOLAR_TERM_C[i]) - Math.floor((y - 1) / 4);
+        // 21st-century solar-term constant formula: the leap correction is
+        // floor(Y/4) for 2000–2099 (`(Y-1)/4` is the 20th-century form and
+        // moves every term one day late).
+        const offset = Math.floor(y * 0.2422 + SOLAR_TERM_C[i]) - Math.floor(y / 4);
         if (offset === day) return SOLAR_TERMS[i];
       }
       return null;
@@ -1281,10 +1362,12 @@ window.__ModuleLoader__.load({
       }, [focusedDay]);
 
       const shift = (delta) => {
-        setCursor((current) => {
-          const at = new Date(current.year, current.month + delta, 1);
-          return { year: at.getFullYear(), month: at.getMonth() };
-        });
+        const base = new Date(cursor.year, cursor.month + delta, 1);
+        setCursor({ year: base.getFullYear(), month: base.getMonth() });
+        // Keep one cell tabbable in the new month: without this focusedDay still
+        // points at the old month's key, no cell matches it, and the whole grid
+        // drops out of the keyboard tab order.
+        setFocusedDay(keyOf(base.getFullYear(), base.getMonth(), 1));
       };
 
       const byDay = React.useMemo(() => {
@@ -1905,11 +1988,12 @@ window.__ModuleLoader__.load({
     /** 1-based week index relative to termStart — mirrors weekNumber() in lib/schedule.js. */
     function weekIndexOf(termStart, key) {
       const [y, m, d] = termStart.split('-').map(Number);
-      const start = new Date(y, m - 1, d);
-      start.setHours(0, 0, 0, 0);
-      const at = new Date(`${key}T00:00:00`);
-      at.setHours(0, 0, 0, 0);
-      return Math.floor((at.getTime() - start.getTime()) / (7 * 86400000)) + 1;
+      const [ky, km, kd] = key.split('-').map(Number);
+      // Integer whole weeks on the UTC calendar — a local-midnight subtraction
+      // loses an hour across a DST change and the week number stalls a week behind.
+      const startUTC = Date.UTC(y, m - 1, d);
+      const atUTC = Date.UTC(ky, km - 1, kd);
+      return Math.floor((atUTC - startUTC) / (7 * 86400000)) + 1;
     }
 
     /** date key → holiday row ({date, name, rest}) for the dates the panel ships. */
@@ -2377,7 +2461,7 @@ window.__ModuleLoader__.load({
               { style: styles.matrixPlot, 'data-lanes-matrix-plot': '' },
               QUADRANT_ORDER.map((q) => h('div', { key: q, style: { ...styles.matrixQuad, ...boxStyle(q) } })),
               h('div', { style: { ...styles.matrixMidV, left: `${split.urgentAt}%` } }),
-              h('div', { style: { ...styles.matrixMidH, bottom: `${split.importantAt}%` } }),
+              h('div', { style: { ...styles.matrixMidH, top: `${100 - split.importantAt}%`, bottom: 'auto' } }),
               h('span', { style: styles.matrixAxisX }, translate('matrixAxisX')),
               h('span', { style: styles.matrixAxisY }, translate('matrixAxisY')),
               plotted.map((item) =>
@@ -2572,6 +2656,9 @@ window.__ModuleLoader__.load({
       const [tab, setTab] = React.useState('goals');
       const [saving, setSaving] = React.useState(false);
       const [reloadTick, setReloadTick] = React.useState(0);
+      const [exporting, setExporting] = React.useState(false);
+      const [backing, setBacking] = React.useState(false);
+      const [preview, setPreview] = React.useState({ phase: 'idle', text: '', message: '' });
 
       React.useEffect(() => {
         let alive = true;
@@ -2780,6 +2867,25 @@ window.__ModuleLoader__.load({
         ),
       );
 
+      // Show the exact section the host injects — same function the prompt uses,
+      // fetched from /lanes/section — so the toggles above can be judged by their
+      // real output instead of guessed at.
+      const doPreview = async () => {
+        setPreview({ phase: 'loading', text: '', message: '' });
+        try {
+          const response = await fetch('/lanes/section', { headers: { accept: 'application/json' } });
+          const data = await response.json().catch(() => ({}));
+          if (data?.ok !== true) throw new Error(data?.message || 'preview failed');
+          if (data.enabled === false) {
+            setPreview({ phase: 'ready', text: '', message: translate('previewDisabled') });
+            return;
+          }
+          setPreview({ phase: 'ready', text: typeof data.text === 'string' ? data.text : '', message: '' });
+        } catch (reason) {
+          setPreview({ phase: 'error', text: '', message: String(reason?.message || reason) });
+        }
+      };
+
       const behaviorPanel = h(
         'div',
         { style: styles.settingsSection, 'data-lanes-settings-panel': 'behavior' },
@@ -2836,7 +2942,75 @@ window.__ModuleLoader__.load({
           }),
           h('span', { style: styles.settingsHint }, translate('settingsBehaviorCapHint')),
         ),
+        h(
+          'div',
+          { style: styles.field, 'data-lanes-preview': '' },
+          h('span', { style: styles.fieldLabel }, translate('settingsPreview')),
+          h(
+            'button',
+            {
+              type: 'button',
+              style: { ...styles.secondary, alignSelf: 'flex-start' },
+              'data-lanes-preview-open': '',
+              disabled: preview.phase === 'loading',
+              onClick: doPreview,
+            },
+            preview.phase === 'loading' ? translate('previewLoading') : translate('previewSnapshot'),
+          ),
+          h('span', { style: styles.settingsHint }, translate('settingsPreviewHint')),
+          preview.phase === 'error'
+            ? h('div', { style: { ...styles.settingsHint, color: TONE.error }, 'data-lanes-preview-error': '' }, `${translate('previewFailed')}: ${preview.message}`)
+            : null,
+          preview.phase === 'ready'
+            ? h(
+                'pre',
+                { style: { ...styles.editorProgress, maxHeight: '260px' }, 'data-lanes-preview-text': '' },
+                preview.text || preview.message,
+              )
+            : null,
+        ),
       );
+
+      // Data safety: a JSON export the browser downloads, and a one-click
+      // timestamped backup written next to the ledger. No dependencies — both
+      // go through the host, never through the browser's own storage.
+      const doExport = async () => {
+        setExporting(true);
+        setError(null);
+        try {
+          const response = await fetch('/lanes/export', { headers: { accept: 'application/json' } });
+          const data = await response.json().catch(() => ({}));
+          if (data?.ok !== true) throw new Error(data?.message || 'export failed');
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `lanes-ledger-${String(data.exportedAt || '').replace(/[: ]/g, '-')}.json`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+        } catch (reason) {
+          setError(`${translate('exportFailed')}: ${reason?.message || reason}`);
+        } finally {
+          setExporting(false);
+        }
+      };
+      const doBackup = async () => {
+        setBacking(true);
+        setError(null);
+        setNotice(null);
+        try {
+          const response = await fetch('/lanes/backup', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: '{}' });
+          const data = await response.json().catch(() => ({}));
+          if (data?.ok !== true) throw new Error(data?.message || 'backup failed');
+          setNotice(`${translate('backedUp')} ${data.path}`);
+        } catch (reason) {
+          setError(`${translate('backupFailed')}: ${reason?.message || reason}`);
+        } finally {
+          setBacking(false);
+        }
+      };
 
       const dataPanel = h(
         'div',
@@ -2860,6 +3034,12 @@ window.__ModuleLoader__.load({
             },
             translate('settingsReload'),
           ),
+        ),
+        h(
+          'div',
+          { style: styles.dataRow, 'data-lanes-data-actions': '' },
+          h('button', { type: 'button', style: styles.secondary, 'data-lanes-export': '', disabled: exporting === true, onClick: doExport }, exporting === true ? translate('exporting') : translate('exportData')),
+          h('button', { type: 'button', style: styles.secondary, 'data-lanes-backup': '', disabled: backing === true, onClick: doBackup }, backing === true ? translate('backingUp') : translate('backupNow')),
         ),
       );
 
@@ -2923,7 +3103,7 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = React.useState(null);
       const [saving, setSaving] = React.useState(false);
       const [form, setForm] = React.useState({
-        slug: '', title: '', description: '', status: 'todo', line: '', deadline: '', dueTime: '', judge: '',
+        slug: '', title: '', description: '', status: 'todo', line: '', deadline: '', dueTime: '', repeat: '', judge: '',
         priority: '', urgency: '', importance: '', effortHuman: '', effortAi: '', aiDoable: true, matrixHidden: false,
         goals: '', files: '',
       });
@@ -2952,6 +3132,7 @@ window.__ModuleLoader__.load({
               line: meta.line ?? '',
               deadline: dueDay ?? '',
               dueTime: dueClock ?? '',
+              repeat: meta.repeat ?? '',
               judge: meta.judge ?? '',
               priority: meta.priority ?? '',
               urgency: meta.urgency ?? '',
@@ -3002,6 +3183,7 @@ window.__ModuleLoader__.load({
             description: form.description.trim() || null,
             line: form.line || null,
             deadline: form.deadline.trim() ? `${form.deadline.trim()}${form.dueTime ? ` ${form.dueTime}` : ''}` : null,
+            repeat: form.repeat || null,
             judge: form.judge.trim() || null,
             priority: form.priority || null,
             urgency: num(form.urgency),
@@ -3148,6 +3330,7 @@ window.__ModuleLoader__.load({
               ),
             ),
             field('judge', 'editorJudge'),
+            select('repeat', 'editorRepeat', [['', '—'], ['daily', 'daily'], ['weekly', 'weekly'], ['monthly', 'monthly']]),
             field('priority', 'editorPriority', { placeholder: translate('editorNoPriority') }),
             h(
               'label',
@@ -3279,6 +3462,79 @@ window.__ModuleLoader__.load({
     // Task board: what a task actually is — when its nodes are, what it links to,
     // where it came from and how far it has come. Editing is one action in the
     // header, not the only thing you can do with a task.
+    // Read-only history: the archived records the board hides. It reads
+    // GET /lanes/archive and expands a row's delivery fields inline. It never
+    // writes, so a completed task cannot be silently reopened from here.
+    function ArchiveView({ onClose }) {
+      const [state, setState] = React.useState({ phase: 'loading', items: [], message: '' });
+      const [open, setOpen] = React.useState(null);
+      React.useEffect(() => {
+        let alive = true;
+        fetch('/lanes/archive', { headers: { accept: 'application/json' } })
+          .then((response) => response.json())
+          .then((data) => {
+            if (!alive) return;
+            if (data?.ok !== true) throw new Error(data?.message || 'error');
+            setState({ phase: 'ready', items: Array.isArray(data.items) ? data.items : [], message: '' });
+          })
+          .catch((reason) => {
+            if (alive) setState({ phase: 'error', items: [], message: String(reason?.message || reason) });
+          });
+        return () => {
+          alive = false;
+        };
+      }, []);
+      const rows = state.items;
+      return h(
+        'div',
+        { style: styles.shell, 'data-lanes-panel': '', 'data-lanes-archive': '' },
+        h(
+          'div',
+          { style: styles.detailBar },
+          h('button', { type: 'button', style: styles.detailBack, 'data-lanes-archive-back': '', onClick: onClose }, `‹ ${translate('historyBack')}`),
+          h('span', { style: styles.settingsTitle }, translate('historyTitle')),
+          h('span', { style: styles.agendaCount }, String(rows.length)),
+        ),
+        state.phase === 'loading'
+          ? h('div', { style: styles.note }, translate('loading'))
+          : state.phase === 'error'
+            ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-lanes-archive-error': '' }, `${translate('historyLoadFailed')}: ${state.message}`)
+            : rows.length === 0
+              ? h('div', { style: styles.emptyState, 'data-lanes-archive-empty': '' }, h('div', null, translate('historyEmpty')))
+              : h(
+                  'ul',
+                  { style: styles.list, 'data-lanes-archive-list': '' },
+                  rows.map((item) =>
+                    h(
+                      'li',
+                      { key: item.slug, style: styles.item, 'data-lanes-archive-row': item.slug },
+                      h(
+                        'button',
+                        { type: 'button', style: styles.sectionToggle, 'data-lanes-archive-toggle': item.slug, onClick: () => setOpen(open === item.slug ? null : item.slug) },
+                        h('div', { style: styles.itemTitle }, item.title),
+                      ),
+                      h(
+                        'div',
+                        { style: styles.itemMeta },
+                        h('span', { style: styles.slug }, item.slug),
+                        h('span', { style: styles.dueText, title: item.outcome }, `${translate('archivedOn')} ${item.archived || '—'}`),
+                      ),
+                      open === item.slug
+                        ? h(
+                            'div',
+                            { style: { display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '6px' }, 'data-lanes-archive-detail': item.slug },
+                            h('div', { style: styles.materialNote }, `${translate('historyOutcome')}: ${item.outcome || '—'}`),
+                            h('div', { style: styles.materialNote }, `${translate('historyEvidence')}: ${item.evidence || '—'}`),
+                            h('div', { style: styles.materialNote }, `${translate('historySignoff')}: ${item.signoff || '—'}`),
+                            item.leftover && item.leftover !== 'none' ? h('div', { style: styles.materialNote }, `${translate('historyLeftover')}: ${item.leftover}`) : null,
+                          )
+                        : null,
+                    ),
+                  ),
+                ),
+      );
+    }
+
     function TaskBoardView({ slug, onClose, onEdit, onSaved, onOpenSource }) {
       const [loading, setLoading] = React.useState(true);
       const [error, setError] = React.useState(null);
@@ -3286,6 +3542,7 @@ window.__ModuleLoader__.load({
       const [task, setTask] = React.useState(null);
       const [saving, setSaving] = React.useState(false);
       const [draft, setDraft] = React.useState({ kind: 'link', target: '', title: '' });
+      const [confirmDrop, setConfirmDrop] = React.useState(false);
 
       const load = React.useCallback(() => {
         if (typeof slug !== 'string' || !slug) return;
@@ -3356,6 +3613,30 @@ window.__ModuleLoader__.load({
           setNotice(translate('boardCopied'));
         } catch {
           setNotice(slug);
+        }
+      };
+
+      // Dropping is a soft archive, not a delete: the record moves to
+      // archived/ and stays findable under History, so nothing is lost by a
+      // mis-click. It still asks for one confirmation first.
+      const drop = async () => {
+        setSaving(true);
+        setError(null);
+        setNotice(null);
+        try {
+          const response = await fetch('/lanes/task-drop', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ slug, reason: 'dropped from the ledger panel' }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (data?.ok !== true) throw new Error(data?.message || translate('dropFailed'));
+          if (typeof onSaved === 'function') onSaved();
+          if (typeof onClose === 'function') onClose();
+        } catch (reason) {
+          setError(String(reason?.message || reason));
+        } finally {
+          setSaving(false);
         }
       };
 
@@ -3437,7 +3718,17 @@ window.__ModuleLoader__.load({
             typeof meta.sourceSession === 'string' && meta.sourceSession
               ? h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-lanes-board-source': '', onClick: () => { if (typeof onOpenSource === 'function') onOpenSource(meta.sourceSession); } }, translate('boardSource'))
               : null,
+            h('button', { type: 'button', style: { ...styles.danger, fontSize: '11px', padding: '3px 10px' }, 'data-lanes-task-drop': '', disabled: saving === true, onClick: () => setConfirmDrop(true) }, translate('dropTask')),
           ),
+          confirmDrop
+            ? h(
+                'div',
+                { style: { ...styles.note, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }, 'data-lanes-drop-confirm': '' },
+                h('span', null, translate('dropConfirm')),
+                h('button', { type: 'button', style: styles.danger, 'data-lanes-drop-yes': '', disabled: saving === true, onClick: drop }, translate('dropConfirmBtn')),
+                h('button', { type: 'button', style: styles.secondary, 'data-lanes-drop-no': '', onClick: () => setConfirmDrop(false) }, translate('dropCancel')),
+              )
+            : null,
           h(
             'div',
             { style: styles.editorSection, 'data-lanes-board-timeline': '' },
@@ -3586,13 +3877,12 @@ window.__ModuleLoader__.load({
         return `${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
       };
 
-      if (!rows.length) {
-        return h('div', { style: styles.timelineWrap, 'data-lanes-timeline': '' }, h('div', { style: styles.timelineEmpty, 'data-lanes-timeline-empty': '' }, translate('timelineEmpty')));
-      }
-
       // Calendar mode gets a real ruler across the top and a horizontally
       // scrollable canvas, so a half-year of milestones stays legible instead
-      // of being squeezed into one panel width.
+      // of being squeezed into one panel width. The `useMemo` must run on every
+      // render — it sits above the empty-state return, never after it, or the
+      // hook count changes the moment the first dated task appears and React
+      // throws "Rendered more hooks than during the previous render".
       const ticks = React.useMemo(() => {
         const out = [];
         const at = new Date(bounds.from);
@@ -3604,6 +3894,10 @@ window.__ModuleLoader__.load({
         }
         return out;
       }, [bounds]);
+
+      if (!rows.length) {
+        return h('div', { style: styles.timelineWrap, 'data-lanes-timeline': '' }, h('div', { style: styles.timelineEmpty, 'data-lanes-timeline-empty': '' }, translate('timelineEmpty')));
+      }
 
       const canvas = h(
         'div',
@@ -3712,6 +4006,9 @@ window.__ModuleLoader__.load({
       const [settingsOpen, setSettingsOpen] = React.useState(false);
       const [boardSlug, setBoardSlug] = React.useState(null);
       const [editorSlug, setEditorSlug] = React.useState(null);
+      const [searchQuery, setSearchQuery] = React.useState('');
+      const [statusFilter, setStatusFilter] = React.useState('all');
+      const [creating, setCreating] = React.useState(false);
       const bodyRef = React.useRef(null);
       const headerRefs = React.useRef({});
       const sessionId = typeof props?.sessionId === 'string' ? props.sessionId : undefined;
@@ -3721,6 +4018,43 @@ window.__ModuleLoader__.load({
       const materials = Array.isArray(data?.materials) ? data.materials : [];
       const timetable = data?.timetable ?? null;
       const counts = data?.counts ?? {};
+
+      // Search + status filter for the list-like views (board and matrix). They
+      // are client-side only — the projection is already in memory — so typing
+      // never touches the ledger.
+      const filteredTasks = React.useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return tasks.filter((task) => {
+          if (statusFilter !== 'all' && task.status !== statusFilter) return false;
+          if (!q) return true;
+          const hay = [task.title, task.slug, task.description, Array.isArray(task.goals) ? task.goals.join(' ') : '']
+            .filter((part) => typeof part === 'string' && part)
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        });
+      }, [tasks, searchQuery, statusFilter]);
+      const filtering = searchQuery.trim() !== '' || statusFilter !== 'all';
+
+      const createLedger = React.useCallback(async () => {
+        setActionError(null);
+        setCreating(true);
+        try {
+          const lang = typeof document !== 'undefined' && /^zh/i.test(document?.documentElement?.lang || '') ? 'zh' : 'en';
+          const response = await fetch('/lanes/init', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ language: lang }),
+          });
+          const body = await response.json().catch(() => ({}));
+          if (!response.ok || body.ok !== true) throw new Error(body.message ?? `HTTP ${response.status}`);
+          refresh();
+        } catch (error) {
+          setActionError(`${translate('createLedgerFailed')}: ${error?.message ?? error}`);
+        } finally {
+          setCreating(false);
+        }
+      }, [refresh]);
 
       // A plain click selects one day. Shift-click extends from the selected day
       // without losing the single-day anchor that "Single day" returns to.
@@ -3864,6 +4198,7 @@ window.__ModuleLoader__.load({
       );
 
       const note = React.useMemo(() => {
+        if (view === 'archive') return null;
         if (state.phase === 'loading') return translate('loading');
         if (state.phase === 'error') {
           if (state.stale !== true || data === null) return `${translate('error')}: ${state.message}`;
@@ -3876,7 +4211,7 @@ window.__ModuleLoader__.load({
         if (data.kind === 'error') return `${translate('error')}: ${data.message ?? ''}`;
         if (tasks.length === 0 && materials.length === 0) return translate('empty');
         return null;
-      }, [state, data, tasks.length, materials.length]);
+      }, [state, data, tasks.length, materials.length, view]);
 
       // Settings replaces the whole panel surface rather than floating over it:
       // the gear swaps the panel body for the settings page and the back control
@@ -3988,6 +4323,18 @@ window.__ModuleLoader__.load({
                   {
                     type: 'button',
                     style: styles.iconButton,
+                    'data-lanes-archive-open': '',
+                    title: translate('history'),
+                    'aria-label': translate('history'),
+                    onClick: () => setView('archive'),
+                  },
+                  h('span', { style: { fontSize: '13px', lineHeight: 1 } }, '◷'),
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    style: styles.iconButton,
                     'data-lanes-settings-open': '',
                     title: translate('settingsTitle'),
                     'aria-label': translate('settingsTitle'),
@@ -3997,10 +4344,46 @@ window.__ModuleLoader__.load({
                 ),
               ),
             ),
+        data === null || data.kind !== 'ready' || (view !== 'board' && view !== 'matrix')
+          ? null
+          : h(
+              'div',
+              { style: styles.filterRow, 'data-lanes-filter-row': '' },
+              h('input', {
+                type: 'search',
+                value: searchQuery,
+                placeholder: translate('searchPlaceholder'),
+                'aria-label': translate('searchPlaceholder'),
+                'data-lanes-search': '',
+                style: styles.searchInput,
+                onChange: (event) => setSearchQuery(event.target.value),
+              }),
+              h(
+                'div',
+                { style: styles.filterChips, role: 'group', 'aria-label': translate('filterAll') },
+                ['all', ...ORDER].map((status) =>
+                  h(
+                    'button',
+                    {
+                      key: status,
+                      type: 'button',
+                      'data-lanes-filter': status,
+                      'aria-pressed': statusFilter === status ? 'true' : 'false',
+                      style: { ...styles.filterChip, ...(statusFilter === status ? styles.filterChipActive : null) },
+                      onClick: () => setStatusFilter(status),
+                    },
+                    status === 'all' ? translate('filterAll') : translate(status),
+                  ),
+                ),
+              ),
+            ),
+        data !== null && data.kind === 'ready' && filtering && filteredTasks.length === 0 && (view === 'board' || view === 'matrix')
+          ? h('div', { style: styles.note, 'data-lanes-no-match': '' }, translate('noMatch'))
+          : null,
         state.phase === 'error' && data !== null
           ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-lanes-stale': '' }, translate('stale'))
           : null,
-        data === null || data.kind !== 'ready' || view === 'calendar' || ORDER.every((status) => (counts[status] ?? 0) === 0)
+        data === null || data.kind !== 'ready' || view === 'calendar' || view === 'archive' || ORDER.every((status) => (counts[status] ?? 0) === 0)
           ? null
           : h(
               'div',
@@ -4077,11 +4460,32 @@ window.__ModuleLoader__.load({
                   state.phase === 'error' || data?.kind === 'error' || data?.kind === 'inconsistent'
                     ? { ...styles.note, color: TONE.error }
                     : styles.note,
+                'data-lanes-note': '',
               },
-              note,
+              h('div', null, note),
+              data?.kind === 'absent'
+                ? h(
+                    'div',
+                    { 'data-lanes-ledger-empty': '' },
+                    h('div', { style: styles.emptyHint }, translate('createLedgerHint')),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        style: styles.createLedger,
+                        'data-lanes-ledger-create': '',
+                        disabled: creating === true,
+                        onClick: createLedger,
+                      },
+                      creating === true ? translate('creatingLedger') : translate('createLedger'),
+                    ),
+                  )
+                : null,
             )
+          : view === 'archive'
+            ? h(ArchiveView, { onClose: () => setView('calendar') })
           : view === 'matrix'
-            ? h(MatrixView, { tasks, onAccept: accept, pending, scoring: data?.scoring, onOpenTask: openTask, onSaved: () => { if (typeof refresh === 'function') refresh(); } })
+            ? h(MatrixView, { tasks: filteredTasks, onAccept: accept, pending, scoring: data?.scoring, onOpenTask: openTask, onSaved: () => { if (typeof refresh === 'function') refresh(); } })
             : view === 'calendar'
               ? calMode === 'week'
                 ? h(WeekView, { anchor: selectedDay, timetable, tasks, onDayClick: pickDay, onShiftWeek: shiftWeek })
@@ -4122,7 +4526,7 @@ window.__ModuleLoader__.load({
                           h(Section, {
                             key: status,
                             status,
-                            tasks: tasks.filter((task) => task.status === status),
+                            tasks: filteredTasks.filter((task) => task.status === status),
                             onAccept: accept,
                             pending,
                             collapsed: collapsed[status] === true,

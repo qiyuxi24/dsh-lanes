@@ -275,6 +275,17 @@ tabbables()[0].props.onKeyDown(keyEvent('PageUp', true));
 settle();
 assert.match(grid().props['aria-label'], new RegExp(`${MONTHS[nextMonth.getMonth()]} ${nextMonth.getFullYear() - 1}`), 'Shift+PageUp must move a year');
 
+// The "Next month" arrow (a click, not a key) must leave exactly one tabbable
+// cell. It used to move only the cursor and leave focusedDay on the old month,
+// so no cell matched and the whole grid dropped out of the tab order.
+const labelBeforeArrow = grid().props['aria-label'];
+const nextArrow = find(tree, (node) => node.type === 'button' && node.props?.['aria-label'] === 'Next month');
+assert.ok(nextArrow, 'the next-month arrow button must exist');
+nextArrow.props.onClick();
+settle();
+assert.equal(tabbables().length, 1, 'the month arrow must leave one cell tabbable');
+assert.notEqual(grid().props['aria-label'], labelBeforeArrow, 'the month arrow must move the grid');
+
 // Unrelated keys pass through untouched.
 const pass = keyEvent('a');
 tabbables()[0].props.onKeyDown(pass);

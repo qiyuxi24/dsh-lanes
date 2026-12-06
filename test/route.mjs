@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const mod = await import('../lib/index.js');
+const { initBody } = await import('../lib/bridge.js');
+process.env.LANES_REMINDERS = 'off';
 
 assert.deepEqual(
   [...mod.inject].sort(),
@@ -36,10 +38,22 @@ try {
   };
 
   mod.apply(ctx, { root: fixture });
-  assert.equal(registered.length, 5, 'apply must register the projection, complete, profile, task and task-create routes');
+  assert.equal(registered.length, 11, 'apply must register every /lanes route');
   assert.deepEqual(
     registered.map((definition) => definition.path).sort(),
-    ['/lanes/complete', '/lanes/profile', '/lanes/projection', '/lanes/task', '/lanes/task-create'],
+    [
+      '/lanes/archive',
+      '/lanes/backup',
+      '/lanes/complete',
+      '/lanes/export',
+      '/lanes/init',
+      '/lanes/profile',
+      '/lanes/projection',
+      '/lanes/section',
+      '/lanes/task',
+      '/lanes/task-create',
+      '/lanes/task-drop',
+    ],
   );
   for (const definition of registered) {
     assert.equal(definition.kind, 'prefix');
@@ -64,6 +78,36 @@ try {
   );
   assert.equal(refused.status, 400);
   assert.equal(JSON.parse(refused.page).kind, 'invalid');
+
+  // The preview route must return the same section the prompt gets: the banner,
+  // the rules and the current snapshot — not an empty stub.
+  const section = registered.find((definition) => definition.path === '/lanes/section');
+  const preview = { status: 0, page: '' };
+  section.handler(
+    { url: '/lanes/section' },
+    { writeHead(status) { preview.status = status; }, end(page) { preview.page = page; } },
+  );
+  assert.equal(preview.status, 200);
+  const previewBody = JSON.parse(preview.page);
+  assert.equal(previewBody.ok, true);
+  assert.equal(previewBody.enabled, true);
+  assert.match(previewBody.text, /\[lanes · cross-session tasks and context/, 'the preview must carry the section banner');
+  assert.match(previewBody.text, /\[Current todo snapshot\]/, 'the preview must include the snapshot');
+
+  // The first-run button scaffolds a brand-new ledger through the same helper
+  // the route uses. An empty directory becomes a ready `_todo/`, and an
+  // unresolved root is reported rather than guessed.
+  const emptyRoot = mkdtempSync(join(tmpdir(), 'lanes-init-'));
+  try {
+    assert.equal(initBody(undefined, {}).kind, 'unbound');
+    const created = initBody(emptyRoot, { language: 'zh' });
+    assert.equal(created.ok, true);
+    assert.equal(created.kind, 'created');
+    assert.ok(existsSync(join(emptyRoot, '_todo', 'tasks.md')), 'init must create the index');
+    assert.ok(existsSync(join(emptyRoot, '_todo', 'todo.md')), 'init must create the queue');
+  } finally {
+    rmSync(emptyRoot, { recursive: true, force: true });
+  }
 
   console.log('route: ok');
 } finally {

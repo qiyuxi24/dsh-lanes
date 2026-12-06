@@ -8,6 +8,50 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
+## [Unreleased]
+
+### Added
+
+- **First run: the panel can create the ledger.** An empty machine used to show only "no ledger at
+  the ledger root", a dead end. The empty state now offers a **Create ledger** button that scaffolds
+  `_todo/` through the same helper `todo_init` uses, exposed as a new `POST /lanes/init` route (the
+  scaffold follows the page language), so a new user can start without opening a conversation.
+- **Search and status filter on the list views.** The board (All) and matrix tabs now carry a search
+  box (matches title / slug / description / goals) and status chips (all + todo / doing / review /
+  blocked). Filtering is client-side over the projection already in memory, so typing never touches
+  the ledger.
+- **History: archived records are visible again.** A clock in the toolbar opens a read-only History
+  view (`GET /lanes/archive`) listing every archived record newest first, with its outcome, evidence
+  and sign-off behind a tap. Before this, a closed task vanished from the panel.
+- **Drop instead of an unrecoverable delete.** A board task can be **dropped** after a confirmation.
+  Drop is a soft archive (`POST /lanes/task-drop` → `archived/`), so a mis-click is recoverable from
+  History; the panel never hard-deletes a task.
+- **Export and backup.** The settings Data tab gains **Export JSON** (`GET /lanes/export`, the whole
+  ledger as one JSON bundle) and **Back up now** (`POST /lanes/backup`, a timestamped
+  `context/backups/ledger-*.json`). No dependencies; both go through the host.
+- **Off-conversation reminders through Windows toasts.** A host-level hourly timer now turns tasks due
+  within `alarmDays` (overdue included) into real Windows notifications via `powershell.exe`'s WinRT
+  toast API, so a deadline reaches you when you are not in a session. Announcements are recorded in
+  `context/reminders.json` once per day per countdown and pruned after 30 days; `LANES_REMINDERS=off`
+  disables it (the test runner sets this).
+- **Prompt preview.** The settings Behaviour tab now has **Generate preview**, backed by
+  `GET /lanes/section`, which renders the *same* `sectionBody` used for the injected prompt — so the
+  text shown is what the model actually receives (rules + snapshot), not a lookalike.
+- **Repeating tasks.** A task can carry a `repeat` rule (`daily` / `weekly` / `monthly`) on
+  `todo_add` / `todo_edit` and in the task editor. Completing it spawns the next instance
+  automatically — same title, lane, effort and goal links, deadline advanced by the rule (monthly clamps
+  to the month's last day), slug `<slug>-<date>` — while the original is archived as usual. A drop
+  stops the series; a task without `repeat` is unchanged and older ledgers stay valid.
+
+### Tests
+
+- `test/dates.mjs` locks the pure date layer; `test/panel-ux.mjs` pins the first-run button, the
+  search/filter wiring, and the history / drop / export / backup entries; `test/export.mjs` exercises
+  archived listing, the JSON export, the backup file and the soft-drop path; `test/reminders.mjs` locks
+  reminder selection, the announce state and the toast-script escaping; `test/route.mjs` now expects
+  eleven routes, exercises `initBody` on an empty directory, and checks the `/lanes/section` preview;
+  `test/repeat.mjs` locks the repeat date math (month-end clamp) and the next-instance spawn.
+
 ## [0.7.3] - 2026-12-05
 
 ### Changed

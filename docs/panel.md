@@ -9,6 +9,17 @@ It is opt-in: nothing enters the layout until a user opens it from the right sid
 Polling runs only while the panel is visible, every 5 seconds, so a closed or backgrounded tab costs
 nothing.
 
+## First run and finding tasks
+
+On a machine with no ledger the panel is not a dead end: the empty state offers **Create ledger**,
+which scaffolds `_todo/` through `POST /lanes/init` (the same helper `todo_init` uses) and follows the
+page language for its templates. After that, the `+` in the toolbar creates the first task.
+
+The **All** and **Matrix** views share a search box and status chips (all + `todo` / `doing` / `review`
+/ `blocked`). The box matches a task's title, slug, description or goals; filtering is client-side over
+the projection already in memory, so it never writes to the ledger. An empty result shows its own
+message rather than a blank board.
+
 ## The three views
 
 Three views share one tab strip, and a gear at its end opens the settings page.
@@ -45,7 +56,8 @@ full-height "today" line.
 The status board: `doing`, `todo`, `review`, `blocked`, each with a count, an Accept button on review
 rows, and `done/total` on rows with milestones. Clicking a row opens the task's board.
 
-Ordering is fixed: `doing` first, then `todo`, `review`, `blocked`. An empty section still shows.
+Ordering is fixed: `doing` first, then `todo`, `review`, `blocked`. A section with no matching task is
+hidden.
 
 ### Matrix
 
@@ -80,9 +92,9 @@ a task: change status, copy the slug, open the source conversation, and **Edit**
 A resource is a route, not a copy: a link is stored as a URL, a file as a ledger-relative path with
 no traversal, a conversation as a session id. The board never duplicates what it points at.
 
-The **Edit** page holds title, description, status, lane, deadline and optional time, judge, priority
-override, urgency, importance, effort estimates, AI-doable, `matrixHidden`, goal tags and related
-files, plus the body sections Goal / Subtasks (as real checkboxes) / Acceptance / Blocker, a
+The **Edit** page holds title, description, status, lane, deadline and optional time, repeat rule,
+judge, priority override, urgency, importance, effort estimates, AI-doable, `matrixHidden`, goal tags
+and related files, plus the body sections Goal / Subtasks (as real checkboxes) / Acceptance / Blocker, a
 milestone row per node, and the read-only progress log. Saving goes through `todo_edit`,
 `todo_status` and the section writer, so the index and queue never drift. A task's `slug` is fixed
 once created. The `+` beside the gear creates a new task.
@@ -109,6 +121,21 @@ path as `todo_complete`, recording the panel click as both the evidence and the 
 (`accepted from the ledger panel at <ISO timestamp>`). Only `review` tasks can be accepted this way;
 any other state is refused with an inline error rather than an alarm.
 
+## History
+
+The clock in the toolbar opens **History**: every archived record, newest first, with its delivery
+fields behind a tap (outcome, evidence, sign-off, leftover). It is read-only — a completed task cannot
+be reopened here — and it exists so finished work is not a black hole.
+
+A task can be **dropped** from its board (a confirmation appears first). Dropping is a *soft* archive,
+not a delete: the record moves to `archived/` and shows up in History, so a mis-click is recoverable.
+
+## Data safety
+
+The settings page's **Data** tab offers **Export JSON** (download the whole ledger as one JSON bundle
+of file paths to contents) and **Back up now** (write a timestamped `context/backups/ledger-*.json`
+next to the ledger). Both go through the host; nothing is stored in browser storage.
+
 ## Settings
 
 The gear at the end of the tab strip opens **Settings** as a full page in place of the views, not a
@@ -118,13 +145,17 @@ floating dialog; its back control returns to the view that was open. Four tabs:
 |---|---|
 | **Goals** | The goal table on its own, not flattened beside the rest |
 | **Scoring** | About, Creed and every coefficient, including the three urgency-curve ones, with a reset to the Host's built-in values |
-| **Behaviour** | Inject the prompt section at all; include the per-turn snapshot; include the deadline alarm; how many days ahead it reaches; the snapshot character cap |
-| **Data** | The ledger root, with a reload action |
+| **Behaviour** | Inject the prompt section at all; include the per-turn snapshot; include the deadline alarm; how many days ahead it reaches; the snapshot character cap; and a **Prompt preview** |
+| **Data** | The ledger root with a reload action, **Export JSON**, and **Back up now** |
 
 Behaviour switches are read on the Host at prompt time, so they apply from the next turn without a
 restart. Saving writes `/lanes/profile`, the same handler `todo_profile` uses. The same page also
 registers as a **dsh-lanes** section in DSH's own Settings dialog, so the parameters are reachable
 without opening the sidebar panel.
+
+**Prompt preview** calls `GET /lanes/section`, which runs the *same* `sectionBody` the prompt section
+uses, so the text shown is byte-for-byte what the model receives (rules + current snapshot), not a
+lookalike. When injection is switched off it says so instead of showing a stale copy.
 
 ## The floating panel
 
@@ -152,7 +183,7 @@ theme (light, dark or a custom one) instead of carrying its own palette.
 
 ## Host routes
 
-The panel talks to five host routes; only the projection is read-only:
+The panel talks to eleven host routes; only the projection, the archive read, the export, the section preview and the profile read are read-only:
 
 | Route | Purpose |
 |---|---|
@@ -161,6 +192,12 @@ The panel talks to five host routes; only the projection is read-only:
 | `/lanes/profile` (GET / POST) | Read the profile, its defaults and the ledger root; save the profile |
 | `/lanes/task?slug=<slug>` (GET) / `/lanes/task` (POST) | Read one task; save its metadata, status and body sections |
 | `/lanes/task-create` (POST) | Create a task through `todo_add` |
+| `/lanes/init` (POST) | Scaffold the ledger for the first-run **Create ledger** button (same helper as `todo_init`) |
+| `/lanes/archive[?slug=<slug>]` (GET) | List archived records, or read one (read-only) |
+| `/lanes/task-drop` (POST) | Drop a task into `archived/` (recoverable), with a reason |
+| `/lanes/export` (GET) | The whole ledger as a JSON bundle (read-only) |
+| `/lanes/backup` (POST) | Write a timestamped backup under `context/backups/` |
+| `/lanes/section` (GET) | The exact prompt section the host injects for this ledger (read-only preview) |
 
 The panel appends `?sessionId=<id>` to the projection and complete calls so a host log can tell which
 session asked; the server ignores it, because there is one ledger per machine.

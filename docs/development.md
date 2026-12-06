@@ -10,6 +10,11 @@ lib/index.js            plugin entry: prompt section, 18 todo_* tools, /lanes ro
 lib/home.js             dshHome() + globalRoot()
 lib/store.js            ledger read/write: queue, index, task detail, archive, context, snapshot
 lib/format.js           the EN/ZH template table and alias map, the single source of section headings
+lib/dates.js            pure date math: localDay/localStamp, deadline parse, priority ladder, DST-proof weekNumber
+lib/frontmatter.js      task-header parse/render, the only place the frontmatter shape and JSON escaping live
+lib/milestones.js       milestone/checklist parse+render, shared by the store and the projection
+lib/reminders.js        off-conversation deadline reminders: candidate selection + context/reminders.json state
+lib/notify-win.js       Windows toast channel (powershell.exe WinRT), best-effort, no-op off Windows
 lib/materials.js        dated material references, validation, source-session metadata
 lib/schedule.js         the `_todo/schedule.md` model
 lib/holidays.js         Chinese public-holiday table
@@ -18,7 +23,7 @@ lib/urgency.js          derived urgency
 lib/profile.js          `profile.md`: about / goals / creed / scoring
 lib/importance.js       derived importance
 lib/projection.js       read-only task and material projection for the panel
-lib/bridge.js           the panel routes
+lib/bridge.js           the panel routes (projection / complete / profile / task / task-create / init / archive / task-drop / export / backup); the `/lanes/section` preview lives in index.js
 lib/context-contract.js envelope constants shared by the tool and the CLI
 lib/context-reader.js   read-only reader over overview / tasks / task / checkpoint / logs / log
 bin/lanes-context.mjs   the `lanes-context` executable
@@ -79,6 +84,12 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `keyboard.mjs` | the grid's WAI-ARIA keyboard model, month picker, overflow marker and relative day label |
 | `floating-panel.mjs` | the floating window: restore, drag and resize bounds, status groups |
 | `home.mjs` | ledger root resolution, including the pre-rename directory and environment variable |
+| `dates.mjs` | the pure date layer: deadline parse/reject, the priority ladder, wall-clock local stamps, and a DST-proof `weekNumber` |
+| `panel-ux.mjs` | the first-run create-ledger button (absent state → `/lanes/init`) and the board/matrix search + status filter wiring |
+| `export.mjs` | history list/read, the JSON export bundle, the timestamped backup file, and the recoverable soft-drop path |
+| `reminders.mjs` | off-conversation reminders: in-window/overdue candidate selection, once-a-day announce state, pruning, and the Windows toast script escaping |
+| `regressions.mjs` | the audit fixes: frontmatter JSON escaping, slug traversal, tool forwarding of effort/goals, schedule list with no window, newline descriptions, the blank closure gate, resources round-trip, depends_on auto-block, and the array/slug/doctor/idempotency fixes |
+| `repeat.mjs` | repeating tasks: `addRepeat` date math with month-end clamp, the `repeat` rule through `todo_add` / `todo_edit`, and the next instance spawned on completion (never on a drop or a non-repeat task) |
 
 ## Release
 

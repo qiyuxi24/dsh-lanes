@@ -13,6 +13,8 @@ mkdirSync(fixture, { recursive: true });
 // The smoke test must never touch the machine's real global ledger: point the
 // root at the throwaway fixture before the plugin is applied.
 process.env.LANES_ROOT = fixture;
+// ...and never fire a real Windows toast while the plugin is mounted.
+process.env.LANES_REMINDERS = 'off';
 
 const tools = new Map();
 const routes = new Map();

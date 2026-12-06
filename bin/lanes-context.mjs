@@ -57,13 +57,22 @@ function parseArgs(argv) {
     const name = eq > -1 ? arg.slice(0, eq) : arg
     const key = FLAGS[name]
     if (!key) return { error: 'unknown option: ' + name }
+    // `--archive` is a bare switch: take the next token as its value only when
+    // it is not another flag, so `--archive --root X` does not eat `--root`.
+    if (key === 'archive') {
+      if (eq > -1) {
+        params.archive = arg.slice(eq + 1) !== 'false' && arg.slice(eq + 1) !== '0'
+      } else if (argv[i + 1] !== undefined && !argv[i + 1].startsWith('-')) {
+        i += 1
+        params.archive = argv[i] !== 'false' && argv[i] !== '0'
+      } else {
+        params.archive = true
+      }
+      continue
+    }
     let value = eq > -1 ? arg.slice(eq + 1) : argv[i + 1]
     if (eq === -1) i += 1
     if (value === undefined) return { error: 'missing value for ' + name }
-    if (key === 'archive') {
-      params.archive = value === '' || value === 'true' || value === '1'
-      continue
-    }
     params[key] = NUMERIC.has(key) ? Number(value) : value
   }
   return { params, json }

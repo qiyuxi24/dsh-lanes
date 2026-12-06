@@ -32,13 +32,15 @@ index and the task files drift apart.
 Takes an optional `description` (the one-line label the panel shows instead of the title), optional
 `urgency` and `importance` scores (0 to 100 floats) for the matrix view, the effort estimates
 `effortHuman` and `effortAi` in focus hours plus `aiDoable` that drive the derived urgency, `goals`
-(ids from `profile.md`) that drive the derived importance, and `depends_on` (a list of slugs).
+(ids from `profile.md`) that drive the derived importance, `depends_on` (a list of slugs), and
+`repeat` (`daily` / `weekly` / `monthly`) that makes the task recurring: when it is completed, the
+next instance is created automatically with the deadline advanced by that rule.
 
 ### `todo_edit`
 
 The write path for a deadline that moved, a lane that got reclassified, a matrix score that changed,
 an effort estimate you now know better, a task that now serves a different goal, or a long task's
-milestones. Fields: `line`, `deadline`, `judge`, `urgency`, `importance`, `effortHuman`, `effortAi`,
+milestones. Fields: `line`, `deadline`, `repeat`, `judge`, `urgency`, `importance`, `effortHuman`, `effortAi`,
 `aiDoable`, `goals`, `files`, `title`, `milestones` (the whole node list, each `{date, title, done}`)
 and the human `priority` override. Pass only the fields that change, and `null` to clear one.
 
@@ -131,7 +133,7 @@ a tool call. It prints compact text by default; `--json` prints the same envelop
 ```powershell
 lanes-context --action overview --root <ledger-root>
 lanes-context --action logs --limit 5 --root <ledger-root>
-lanes-context --action log --ref "#42" --root <ledger-root>
+lanes-context --action log --id "#42" --root <ledger-root>
 lanes-context --action task --slug <slug> --root <ledger-root>
 lanes-context --action checkpoint --root <ledger-root>
 ```

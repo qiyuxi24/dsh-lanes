@@ -83,6 +83,15 @@ both of its predecessors are completed; one is not enough. `legacy` has no prede
   rejected, as is a `dependency` blocker with no predecessor.
 - **Repairable.** `todo_doctor` reports dependency fields that disagree with the archives.
 
+## Repeating tasks
+
+A task can carry a `repeat` rule — `daily`, `weekly` or `monthly` — on `todo_add` or `todo_edit`. When
+it is **completed**, the ledger spawns the next instance automatically: same title, lane, effort and
+goal links, a deadline advanced by the rule (monthly clamps to the target month's last day, so Jan 31
+becomes Feb 28/29), and a slug of `<slug>-<date>`. The original is archived as usual, so the series'
+history stays in `archived/`. Only a real completion continues the series — a drop stops it. A task
+without `repeat` behaves exactly as before, and older ledgers that never set it stay valid.
+
 ## The state machine
 
 ```mermaid
@@ -136,7 +145,20 @@ flowchart LR
   files --> read
 ```
 
+## Reminders outside a session
+
+The snapshot's deadline board only reaches the model, so it is silent when you are not in a
+conversation. A host-level timer (hourly, plus once about 20 s after start-up) closes that gap: it reads
+the global ledger, picks the active tasks due within `alarmDays` (overdue included) that have not been
+announced *today* with the same countdown, and shows each as a Windows toast (`powershell.exe` WinRT;
+no dependencies). Announced tasks are recorded in `context/reminders.json`, once per day per countdown
+value, capped at five per tick, and pruned after 30 days. It never writes a task and never touches
+another machine; set `LANES_REMINDERS=off` to disable it (the test runner does).
+
 ## What is not solved
 
 The semantic summary is still written by the model. The plugin turns "the ledger is stale" into a
 visible fact and a warning in the prompt; it does not invent conclusions on the model's behalf.
+
+The off-session reminder channel is Windows-only (a no-op elsewhere). Repeating tasks are supported
+through the task `repeat` rule; `schedule.md` still models classes and meetings that own your time.
