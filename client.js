@@ -185,6 +185,11 @@ window.__ModuleLoader__.load({
         capacityLoad: '{days} 天内到期 {load}h / 可用 {available}h',
         boardReview: '待验收',
         boardReviewMissing: '还没有写待验收内容：owner 只能盲签。',
+        goalProgressLabel: '完成 {done}/{total}',
+        openTask: '打开',
+        viewsLabel: '视图',
+        lastLoaded: '{n} 秒前更新',
+        lastLoadedNow: '刚刚更新',
         doing: '进行中',
         todo: '待办',
         review: '待复核',
@@ -498,6 +503,11 @@ window.__ModuleLoader__.load({
         capacityLoad: '{load}h due in {days}d / {available}h available',
         boardReview: 'Review request',
         boardReviewMissing: 'No review request was written, so this sign-off would be blind.',
+        goalProgressLabel: 'Done {done}/{total}',
+        openTask: 'Open',
+        viewsLabel: 'Views',
+        lastLoaded: 'Updated {n}s ago',
+        lastLoadedNow: 'Updated just now',
         doing: 'In progress',
         todo: 'To do',
         review: 'Awaiting review',
@@ -887,7 +897,7 @@ window.__ModuleLoader__.load({
       matrixQuad: { position: 'absolute', width: '50%', height: '50%', pointerEvents: 'none' },
       matrixMidV: { position: 'absolute', left: '50%', top: 0, bottom: 0, borderLeft: '1px dashed var(--dsw-alias-border-l1)', pointerEvents: 'none', zIndex: 1 },
       matrixMidH: { position: 'absolute', top: '50%', left: 0, right: 0, borderTop: '1px dashed var(--dsw-alias-border-l1)', pointerEvents: 'none', zIndex: 1 },
-      matrixDot: { position: 'absolute', width: '11px', height: '11px', padding: 0, borderRadius: '50%', border: '1px solid', transform: 'translate(-50%, 50%)', cursor: 'pointer', boxSizing: 'border-box', zIndex: 3 },
+      matrixDot: { position: 'absolute', width: '14px', height: '14px', padding: 0, borderRadius: '50%', border: '1px solid', transform: 'translate(-50%, 50%)', cursor: 'pointer', boxSizing: 'border-box', zIndex: 3 },
       matrixDotActive: { boxShadow: '0 0 0 2px var(--dsw-alias-label-primary)' },
       matrixAxisX: { position: 'absolute', right: '6px', bottom: '2px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', pointerEvents: 'none', zIndex: 2 },
       matrixAxisY: { position: 'absolute', left: '4px', top: '3px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', pointerEvents: 'none', zIndex: 2 },
@@ -927,6 +937,9 @@ window.__ModuleLoader__.load({
       switchLabel: { fontSize: '12px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)' },
       goalCard: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', padding: '8px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)' },
       goalCardHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', gridColumn: '1 / -1' },
+      goalBarHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' },
+      goalBarTrack: { height: '5px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', overflow: 'hidden' },
+      goalBarFill: { height: '100%', borderRadius: '999px', background: 'var(--dsw-alias-state-business-primary)' },
       goalSpan: { gridColumn: '1 / -1' },
       scoreGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' },
       dataRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
@@ -1190,10 +1203,10 @@ window.__ModuleLoader__.load({
 
       const publish = (state) => {
         if (state.phase === 'ready') resource.lastData = state.data;
-        resource.state = state;
+        resource.state = { ...state, at: Date.now() };
         for (const listener of resource.listeners) {
           try {
-            listener(state);
+            listener(resource.state);
           } catch {}
         }
       };
@@ -2729,7 +2742,7 @@ window.__ModuleLoader__.load({
                     'data-lanes-matrix-edit': picked.task.slug,
                     onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(picked.task.slug); },
                   },
-                  translate('editTask'),
+                  translate('openTask'),
                 ),
                 h(
                   'button',
@@ -2944,7 +2957,7 @@ window.__ModuleLoader__.load({
     // The profile is the owner's policy: goals weight importance; about and
     // creed shape how the agent talks. Editing it here is the only in-panel
     // write path, and it goes through the same /lanes/profile handler the tool uses.
-    function SettingsView({ root, onClose, onSaved, onRefresh, embedded }) {
+    function SettingsView({ root, onClose, onSaved, onRefresh, embedded, goalProgress }) {
       const [loading, setLoading] = React.useState(true);
       const [error, setError] = React.useState(null);
       const [notice, setNotice] = React.useState(null);
@@ -3091,8 +3104,9 @@ window.__ModuleLoader__.load({
         { style: styles.settingsSection, 'data-lanes-settings-panel': 'goals' },
         h('span', { style: styles.settingsSectionTitle }, translate('profileGoals')),
         h('div', { style: styles.settingsHint }, translate('settingsGoalsHint')),
-        goals.map((goal, index) =>
-          h(
+        goals.map((goal, index) => {
+          const row = Array.isArray(goalProgress) ? goalProgress.find((item) => item.id === String(goal.id ?? '')) : undefined;
+          return h(
             'div',
             { key: index, style: styles.goalCard, 'data-lanes-profile-goal': String(index) },
             h(
@@ -3101,6 +3115,25 @@ window.__ModuleLoader__.load({
               h('span', { style: styles.fieldLabel }, `#${index + 1} · ${translate('profileGoalTitle')}`),
               h('button', { type: 'button', style: styles.danger, title: translate('profileRemove'), 'data-lanes-goal-remove': String(index), onClick: () => removeGoal(index) }, '×'),
             ),
+            // How far this goal has actually come, from the projection's rollup:
+            // review and archived count as done, a goal with no task reads 0%.
+            row
+              ? h(
+                  'div',
+                  { style: styles.goalSpan, 'data-lanes-goal-progress': row.id },
+                  h(
+                    'div',
+                    { style: styles.goalBarHead },
+                    h('span', { style: styles.fieldLabel }, translate('goalProgressLabel').replace('{done}', String(row.done)).replace('{total}', String(row.total))),
+                    h('span', { style: styles.fieldLabel }, `${Math.round(row.ratio * 100)}%`),
+                  ),
+                  h(
+                    'div',
+                    { style: styles.goalBarTrack, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(row.ratio * 100) },
+                    h('div', { style: { ...styles.goalBarFill, width: `${Math.round(row.ratio * 100)}%` } }),
+                  ),
+                )
+              : null,
             h(
               'label',
               { style: styles.field },
@@ -3125,8 +3158,8 @@ window.__ModuleLoader__.load({
               h('span', { style: styles.fieldLabel }, translate('profileGoalHorizon')),
               h('input', { style: styles.input, value: goal.horizon ?? '', placeholder: '6 months', 'data-lanes-goal-horizon': String(index), onChange: (event) => updateGoal(index, { horizon: event.target.value }) }),
             ),
-          ),
-        ),
+          );
+        }),
         h('button', { type: 'button', style: { ...styles.secondary, alignSelf: 'flex-start' }, 'data-lanes-goal-add': '', onClick: addGoal }, translate('profileAddGoal')),
       );
 
@@ -4685,6 +4718,12 @@ window.__ModuleLoader__.load({
       const materials = Array.isArray(data?.materials) ? data.materials : [];
       const timetable = data?.timetable ?? null;
       const counts = data?.counts ?? {};
+      const loadedText = (() => {
+        const at = typeof state?.at === 'number' ? state.at : undefined;
+        if (at === undefined) return '';
+        const seconds = Math.max(0, Math.round((Date.now() - at) / 1000));
+        return seconds < 5 ? translate('lastLoadedNow') : translate('lastLoaded').replace('{n}', String(seconds));
+      })();
 
       // One keystroke from anywhere in the panel to the quick-add box.
       React.useEffect(() => {
@@ -4944,6 +4983,7 @@ window.__ModuleLoader__.load({
           { style: styles.shell, 'data-lanes-panel': '' },
           h(SettingsView, {
             root: data?.root ?? '',
+            goalProgress: data?.goalProgress,
             onClose: () => setSettingsOpen(false),
             onSaved: () => { if (typeof refresh === 'function') refresh(); },
             onRefresh: () => { if (typeof refresh === 'function') refresh(); },
@@ -4966,15 +5006,17 @@ window.__ModuleLoader__.load({
           : h(
               'div',
               { style: styles.toolbar, 'data-lanes-toolbar': '' },
+              // A view switcher, not an ARIA tablist: History and the day page are
+              // views too but have no tab, and the views are not a single tabpanel,
+              // so `role="tab"` promised a structure the panel does not have.
               h(
                 'div',
-                { style: styles.tabs, role: 'tablist', 'data-lanes-tabs': '' },
+                { style: styles.tabs, role: 'group', 'aria-label': translate('viewsLabel'), 'data-lanes-tabs': '' },
                 h(
                   'button',
                   {
                     type: 'button',
-                    role: 'tab',
-                    'aria-selected': view === 'calendar' ? 'true' : 'false',
+                    'aria-pressed': view === 'calendar' ? 'true' : 'false',
                     'data-lanes-tab': 'calendar',
                     style: { ...styles.tab, ...(view === 'calendar' ? styles.tabActive : null) },
                     onClick: () => setView('calendar'),
@@ -4985,8 +5027,7 @@ window.__ModuleLoader__.load({
                   'button',
                   {
                     type: 'button',
-                    role: 'tab',
-                    'aria-selected': view === 'board' ? 'true' : 'false',
+                    'aria-pressed': view === 'board' ? 'true' : 'false',
                     'data-lanes-tab': 'board',
                     style: { ...styles.tab, ...(view === 'board' ? styles.tabActive : null) },
                     onClick: () => setView('board'),
@@ -4997,8 +5038,7 @@ window.__ModuleLoader__.load({
                   'button',
                   {
                     type: 'button',
-                    role: 'tab',
-                    'aria-selected': view === 'matrix' ? 'true' : 'false',
+                    'aria-pressed': view === 'matrix' ? 'true' : 'false',
                     'data-lanes-tab': 'matrix',
                     style: { ...styles.tab, ...(view === 'matrix' ? styles.tabActive : null) },
                     onClick: () => setView('matrix'),
@@ -5243,7 +5283,14 @@ window.__ModuleLoader__.load({
           'div',
           { style: styles.footer },
           h('span', { style: styles.path, title: data?.root ?? '' }, data?.root ?? ''),
-          h('button', { type: 'button', style: styles.action, onClick: refresh }, translate('refresh')),
+          h(
+            'span',
+            { style: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 } },
+            // The panel polls every 5 s while visible, so this re-renders on its
+            // own; a silent poll is otherwise indistinguishable from a stale one.
+            h('span', { style: { color: 'var(--dsw-alias-label-tertiary)' }, 'data-lanes-loaded': '' }, loadedText),
+            h('button', { type: 'button', style: styles.action, onClick: refresh }, translate('refresh')),
+          ),
         ),
       );
     }

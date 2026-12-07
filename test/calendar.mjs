@@ -188,7 +188,7 @@ const calendar = visit(tree, (node) => node.props?.['data-lanes-calendar'] !== u
 assert.ok(calendar, 'the calendar block is not rendered as the default view');
 const activeTab = visit(tree, (node) => node.props?.['data-lanes-tab'] === 'calendar');
 assert.ok(activeTab, 'the calendar tab is missing');
-assert.equal(activeTab.props['aria-selected'], 'true', 'the calendar tab must start selected');
+assert.equal(activeTab.props['aria-pressed'], 'true', 'the calendar view button must start pressed');
 
 const days = [];
 const collect = (node) => {

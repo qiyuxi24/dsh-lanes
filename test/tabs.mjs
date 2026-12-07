@@ -254,7 +254,7 @@ assert.deepEqual(tabs.map((tab) => tab.props['data-lanes-tab']), ['calendar', 'b
 assert.equal(flatten(tabs[0]).join(''), 'Calendar');
 assert.equal(flatten(tabs[1]).join(''), 'All');
 assert.equal(flatten(tabs[2]).join(''), 'Matrix');
-assert.equal(tabs[0].props['aria-selected'], 'true', 'the calendar tab must start selected');
+assert.equal(tabs[0].props['aria-pressed'], 'true', 'the calendar view button must start pressed');
 assert.match(JSON.stringify(tabs[0].props.style), /--dsw-alias-bg-layer-1/, 'the selected tab needs a raised surface');
 assert.doesNotMatch(JSON.stringify(tabs[1].props.style), /--dsw-alias-bg-layer-1/, 'the idle tab must stay flat');
 
@@ -301,7 +301,7 @@ tree = render(sidebar.component, { sessionId: 'session-tabs' });
 for (const effect of pendingEffects.splice(0)) effect();
 
 const matrixTab = find(tree, (node) => node.props?.['data-lanes-tab'] === 'matrix');
-assert.equal(matrixTab.props['aria-selected'], 'true', 'the matrix tab did not become selected');
+assert.equal(matrixTab.props['aria-pressed'], 'true', 'the matrix view button did not become pressed');
 assert.ok(find(tree, (node) => node.props?.['data-lanes-matrix-plot'] !== undefined), 'the matrix plot is missing');
 const dots = findAll(tree, (node) => node.props?.['data-lanes-matrix-dot'] !== undefined);
 assert.equal(dots.length, 3, `the matrix must plot every active task, got ${dots.length}`);

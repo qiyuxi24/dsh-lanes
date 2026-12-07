@@ -28,7 +28,12 @@ queue is navigated by filtering to a status, not by a second row of badges.
 
 ## The three views
 
-Three views share one tab strip, and a gear at its end opens the settings page.
+Three views share one tab strip, and a gear at its end opens the settings page. The strip is a group of
+view buttons (`aria-pressed`), not an ARIA tablist: History and the day page are views without a tab,
+and the views are not a single tab panel.
+
+The footer shows the ledger root, when the panel last read it, and a refresh action; the panel polls
+every 5 seconds while visible, so a silent poll is distinguishable from a stale one.
 
 ### Calendar (default)
 
@@ -80,8 +85,8 @@ list.
 
 The Eisenhower view: a scatter of every active task on urgency (x) and importance (y), both 0 to 100
 floats, split at 50 into four quadrants. Each dot is one task; clicking it opens a detail card with
-an **Edit** action and a hide action that sets `matrixHidden`, so a point can leave the plot without
-leaving the ledger. A **Show N hidden** control reveals them again.
+an **Open** action (the task's board) and a hide action that sets `matrixHidden`, so a point can leave
+the plot without leaving the ledger. A **Show N hidden** control reveals them again.
 
 Neither score is typed in:
 
@@ -168,7 +173,7 @@ floating dialog; its back control returns to the view that was open. Five tabs:
 
 | Tab | Contents |
 |---|---|
-| **Goals** | The goal table on its own, not flattened beside the rest |
+| **Goals** | The goal table on its own, not flattened beside the rest. Each goal carries its progress bar from the projection's `goalProgress` rollup (`done/total` and a percentage; `review` and archived count as done, a goal with no linked task reads 0%) |
 | **Scoring** | About, Creed and every coefficient, including the three urgency-curve ones, with a reset to the Host's built-in values |
 | **Appearance** | One row per colour role — status, lane, week-view schedule kind and matrix quadrant — each with the effective swatch, a dropdown of host theme tokens, a custom hex picker, and a reset back to the theme default |
 | **Behaviour** | Inject the prompt section at all; include the per-turn snapshot; include the deadline alarm; how many days ahead it reaches; the snapshot character cap; and a **Prompt preview** |

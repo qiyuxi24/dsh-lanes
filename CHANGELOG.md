@@ -38,6 +38,14 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 - **Two shared compact button sizes** (`btnSm` / `btnXs`) replace the per-call-site `fontSize` +
   `padding` overrides, and every control in the panel gets the same `:focus-visible` ring — inline
   styles cannot express it, so keyboard focus was left to the host default.
+- **Goal progress bars.** `goalProgress` was computed on every projection and never drawn; each goal
+  in Settings → Goals now carries a bar with `done/total` and a percentage, exposed as a `progressbar`.
+- **A freshness readout in the footer.** The panel polls every 5 seconds while visible and said
+  nothing about it; the footer now shows when it last read the ledger next to the refresh action.
+- **Honest view-switcher semantics.** The strip declared `role="tablist"` while History and the day
+  page are views without a tab and the views are not one tab panel; it is now a `group` of
+  `aria-pressed` buttons. Matrix dots grew from 11 to 14 px, and the detail card's action says **Open**
+  because it opens the task board rather than the editor.
 
 ### Fixed
 
