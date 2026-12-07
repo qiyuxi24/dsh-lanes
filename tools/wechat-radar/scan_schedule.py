@@ -146,6 +146,8 @@ def resolve_time(text: str):
     if hour > 23:
         return None
     mm = int(minute) if minute else 0
+    if mm > 59:
+        return None
     return f"{hour:02d}:{mm:02d}"
 
 
@@ -167,13 +169,19 @@ def decode_content(value, ct):
 
 def extract(text: str, ts: datetime):
     text = re.sub(r"\s+", " ", text or "").strip()
-    if not text or len(text) > 800:
+    if not text or len(text) > 800 or len(text) < 4:
         return None
+    if "://" in text and not ACTION.search(text):
+        return None  # bare links are not schedules
     date_obj, date_raw = resolve_date(text, ts)
     has_action = bool(ACTION.search(text))
     when_time = resolve_time(text)
     has_imperative = bool(IMPERATIVE.search(text))
     if not date_obj:
+        return None
+    # A date alone is too weak; require an action verb, or a clock time plus an
+    # imperative ("记得三点…"). This is what keeps birthday mentions out.
+    if not has_action and not (when_time and has_imperative):
         return None
     score = 0
     matched = []
@@ -188,7 +196,12 @@ def extract(text: str, ts: datetime):
         return None
     if not (has_action or when_time):
         return None
-    title = re.sub(r"[。！!？?\n]+$", "", text)[:40]
+    pos = text.find(date_raw) if date_raw else -1
+    if pos >= 0:
+        snippet = text[max(0, pos - 12): pos + 50]
+    else:
+        snippet = text[:48]
+    title = re.sub(r"[。！!？?\n]+$", "", snippet).strip()
     return {
         "when": {"date": date_obj.strftime("%Y-%m-%d"), "time": when_time},
         "title": title,
@@ -320,6 +333,7 @@ def main(argv=None):
     ap.add_argument("--days-back", type=int, default=30, help="on first run, how far back to scan (default 30)")
     ap.add_argument("--watch", type=int, default=0, help="poll every N seconds (0 = one shot)")
     ap.add_argument("--limit", type=int, default=200, help="max candidates per run")
+    ap.add_argument("--peer", action="append", default=None, help="only keep candidates from these wxids (repeatable)")
     args = ap.parse_args(argv)
 
     out = args.out or os.path.join(tempfile.gettempdir(), "wechat-radar", "schedule_candidates.json")
@@ -328,6 +342,9 @@ def main(argv=None):
 
     def once():
         cands, eff, mx, nfiles = run_once(args.db_dir, args.days_back, cursor)
+        if args.peer:
+            keep = set(args.peer)
+            cands = [c for c in cands if c["from"] in keep]
         cands = cands[-args.limit:]
         payload = {
             "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),

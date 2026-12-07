@@ -65,6 +65,16 @@ rows, and `done/total` on rows with milestones. Clicking a row opens the task's 
 Ordering is fixed: `doing` first, then `todo`, `review`, `blocked`. A section with no matching task is
 hidden.
 
+Every row carries its lane pill and its relative due text (red when overdue), so the queue answers
+"which lane, how soon" without opening a task. Accepting a `review` row stops there: the click does not
+also open the task.
+
+Above the sections sits **Next up**, read straight from the projection's `focus` field (importance ×
+urgency ÷ effort left, top three) together with the `capacity` line for the coming week — the hours due
+against the focus hours available, flagged when the week is over-booked. It is read-only and hidden
+while a search or status filter is active, so a filtered board never shows a ranking for a different
+list.
+
 ### Matrix
 
 The Eisenhower view: a scatter of every active task on urgency (x) and importance (y), both 0 to 100
@@ -122,8 +132,9 @@ time.
 
 ## Accepting from the panel
 
-Each row under `review` carries an **accept** action. Accepting archives the task through the same
-path as `todo_complete`, recording the panel click as both the evidence and the sign-off
+Each row under `review` carries an **accept** action, and so does the task board of a `review` task, so
+the sign-off is available where the owner is already reading the task. Accepting archives the task
+through the same path as `todo_complete`, recording the panel click as both the evidence and the sign-off
 (`accepted from the ledger panel at <ISO timestamp>`). Only `review` tasks can be accepted this way;
 any other state is refused with an inline error rather than an alarm.
 

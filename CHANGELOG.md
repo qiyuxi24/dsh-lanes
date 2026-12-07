@@ -12,6 +12,27 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ### Added
 
+- **A "Next up" strip on the All view.** The projection already carried `focus` (importance × urgency ÷
+  effort left) and `capacity` (hours due in the coming week against the focus hours available), but no
+  panel surface read either field. The board now shows the top three ranked tasks and the week's load,
+  flagged when over-booked, read-only and hidden while a filter is active.
+- **Accept on the task board.** A `review` task can be signed off from its own board, not only from the
+  list row, so the owner does not have to leave the task to accept it.
+- **Lane and due text on every board row.** The queue answers "which lane, how soon" without opening a
+  task; an overdue row's due text is red.
+
+### Fixed
+
+- **Accepting a `review` row no longer also opens the task.** The accept button sat inside a clickable
+  row without stopping propagation, so one click both archived the task and navigated into its board.
+- **The quick-add dialog follows the theme.** It fell back to `--dsw-alias-bg-base` / `--dsw-alias-text-primary`
+  with hardcoded `#fff` / `#111`, tokens the rest of the panel never uses; it now uses the same layer
+  and label tokens and declares `role="dialog"` with `aria-modal`.
+- **The primary button no longer hardcodes white text.** It uses `--dsw-alias-label-on-color`, so a
+  light or custom business colour stays legible.
+
+### Added
+
 - **A read-only periodic review (`todo_review`).** One tool aggregates the last N days (default 7, up
   to 366 for an annual view) from the ledger's own records: completed / dropped / created counts, a
   per-day / per-lane / per-goal breakdown, and what is overdue, due soon or stalled, plus the log's

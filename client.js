@@ -179,6 +179,10 @@ window.__ModuleLoader__.load({
         accept: '通过',
         accepting: '处理中…',
         acceptFailed: '接受失败',
+        focusTitle: '接下来做这个',
+        focusHint: '按 重要度 × 紧急度 ÷ 剩余工时 排序',
+        capacityOver: '本周超载 {h} 小时',
+        capacityLoad: '{days} 天内到期 {load}h / 可用 {available}h',
         doing: '进行中',
         todo: '待办',
         review: '待复核',
@@ -486,6 +490,10 @@ window.__ModuleLoader__.load({
         accept: 'Accept',
         accepting: 'Accepting…',
         acceptFailed: 'Could not accept',
+        focusTitle: 'Next up',
+        focusHint: 'Ranked by importance × urgency ÷ effort left',
+        capacityOver: 'Over-booked by {h}h this week',
+        capacityLoad: '{load}h due in {days}d / {available}h available',
         doing: 'In progress',
         todo: 'To do',
         review: 'Awaiting review',
@@ -778,6 +786,9 @@ window.__ModuleLoader__.load({
       toolbarActions: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, marginLeft: 'auto' },
       chipRow: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums' },
       chip: { padding: '2px 9px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', fontSize: '11px', fontWeight: 500, lineHeight: '16px' },
+      focusCard: { display: 'flex', flexDirection: 'column', gap: '5px', padding: '8px 9px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', flexShrink: 0 },
+      focusCapacity: { fontSize: '10.5px', lineHeight: '15px', fontVariantNumeric: 'tabular-nums' },
+      focusRow: { display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 0 4px 8px', borderRadius: 0, background: 'transparent', cursor: 'pointer', minWidth: 0 },
       filterRow: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 },
       searchInput: { flex: '1 1 auto', minWidth: 0, padding: '4px 9px', font: 'inherit', fontSize: '12px', lineHeight: '16px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
       filterChips: { display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0 },
@@ -914,7 +925,7 @@ window.__ModuleLoader__.load({
       scoreGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' },
       dataRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
       mono: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontSize: '10px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', color: 'var(--dsw-alias-label-secondary)' },
-      primary: { font: 'inherit', fontSize: '12px', padding: '5px 12px', borderRadius: '7px', border: '1px solid transparent', background: 'var(--dsw-alias-state-business-primary)', color: '#fff', cursor: 'pointer' },
+      primary: { font: 'inherit', fontSize: '12px', padding: '5px 12px', borderRadius: '7px', border: '1px solid transparent', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer' },
       secondary: { font: 'inherit', fontSize: '12px', padding: '5px 12px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'inherit', cursor: 'pointer' },
       matrixQuadPill: { fontSize: '10px', padding: '0 6px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)' },
       weekTop: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, padding: '0 2px 4px' },
@@ -2767,6 +2778,22 @@ window.__ModuleLoader__.load({
                     h(
                       'span',
                       { style: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 } },
+                      // The board is the queue people scan before anything else, so a
+                      // row has to answer "which lane, how soon" without opening the
+                      // task: the lane pill and the relative due text come first.
+                      h(
+                        'span',
+                        {
+                          style: {
+                            ...styles.lanePill,
+                            color: LANE_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)',
+                            borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
+                          },
+                          title: translate('lane'),
+                          'data-lanes-row-lane': task.slug,
+                        },
+                        task.line ?? '—',
+                      ),
                       h('span', { style: styles.slug }, task.slug),
                       task.milestoneTotal
                         ? h(
@@ -2776,22 +2803,108 @@ window.__ModuleLoader__.load({
                           )
                         : null,
                     ),
-                    status === 'review' && typeof onAccept === 'function'
-                      ? h(
-                          'button',
-                          {
-                            type: 'button',
-                            style: { ...styles.accept, color: TONE.accept, opacity: pending === true ? 0.6 : 1 },
-                            disabled: pending === true,
-                            onClick: () => onAccept(task.slug),
-                          },
-                          pending === true ? translate('accepting') : translate('accept'),
-                        )
-                      : null,
+                    h(
+                      'span',
+                      { style: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 } },
+                      typeof task.daysLeft === 'number'
+                        ? h(
+                            'span',
+                            {
+                              style: {
+                                ...styles.dueText,
+                                color: task.daysLeft < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)',
+                              },
+                              'data-lanes-row-due': task.slug,
+                            },
+                            relativeDue(task.daysLeft),
+                          )
+                        : null,
+                      status === 'review' && typeof onAccept === 'function'
+                        ? h(
+                            'button',
+                            {
+                              type: 'button',
+                              style: { ...styles.accept, color: TONE.accept, opacity: pending === true ? 0.6 : 1 },
+                              disabled: pending === true,
+                              'data-lanes-row-accept': task.slug,
+                              // The row itself opens the task. Accepting must not also
+                              // navigate: stop the click and the Enter/Space keydown
+                              // before they reach the row handler.
+                              onClick: (event) => {
+                                event.stopPropagation();
+                                onAccept(task.slug);
+                              },
+                              onKeyDown: (event) => event.stopPropagation(),
+                            },
+                            pending === true ? translate('accepting') : translate('accept'),
+                          )
+                        : null,
+                    ),
                   ),
                 ),
               ),
             ),
+      );
+    }
+
+    // The projection already answers "what should I do next" (focus) and "does
+    // this week fit" (capacity). Nothing in the panel read either field, so the
+    // ranking was only reachable by opening tasks one by one. This puts both at
+    // the top of the board, read-only, and clickable through to the task.
+    function FocusStrip({ focus, capacity, onOpenTask }) {
+      const rows = Array.isArray(focus) ? focus : [];
+      const cap = capacity && typeof capacity === 'object' ? capacity : null;
+      if (rows.length === 0 && (!cap || !(cap.count > 0))) return null;
+      const loadText = cap
+        ? translate('capacityLoad')
+            .replace('{load}', String(cap.load))
+            .replace('{days}', String(cap.days))
+            .replace('{available}', String(cap.available))
+        : '';
+      return h(
+        'div',
+        { style: styles.focusCard, 'data-lanes-focus': '' },
+        h(
+          'div',
+          { style: styles.editorSectionTitle },
+          h('span', null, translate('focusTitle')),
+          h('span', { style: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)' } }, translate('focusHint')),
+        ),
+        cap && cap.count > 0
+          ? h(
+              'div',
+              {
+                style: { ...styles.focusCapacity, color: cap.overload ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)' },
+                'data-lanes-capacity': cap.overload ? 'overload' : 'ok',
+              },
+              cap.overload ? `${translate('capacityOver').replace('{h}', String(Math.round(cap.overBy * 10) / 10))} · ${loadText}` : loadText,
+            )
+          : null,
+        rows.map((task) =>
+          h(
+            'div',
+            {
+              key: task.slug,
+              style: { ...styles.focusRow, borderLeft: `2px solid ${LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}` },
+              role: 'button',
+              tabIndex: 0,
+              title: task.description,
+              'data-lanes-focus-row': task.slug,
+              onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
+              onKeyDown: (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  if (typeof onOpenTask === 'function') onOpenTask(task.slug);
+                }
+              },
+            },
+            h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', minWidth: 0 } }, task.description),
+            typeof task.daysLeft === 'number'
+              ? h('span', { style: { ...styles.dueText, color: task.daysLeft < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)' } }, relativeDue(task.daysLeft))
+              : null,
+            h('span', { style: styles.slug }, `${Math.round((task.focusEffort ?? 0) * 10) / 10}h`),
+          ),
+        ),
       );
     }
 
@@ -3889,7 +4002,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function TaskBoardView({ slug, onClose, onEdit, onSaved, onOpenSource }) {
+    function TaskBoardView({ slug, onClose, onEdit, onSaved, onOpenSource, onAccept, pending }) {
       const [loading, setLoading] = React.useState(true);
       const [error, setError] = React.useState(null);
       const [notice, setNotice] = React.useState(null);
@@ -3994,6 +4107,26 @@ window.__ModuleLoader__.load({
         }
       };
 
+      // Accepting is the owner's sign-off, so it belongs where the owner is
+      // already reading the task — not only back in the list. The panel owns the
+      // request; the board only reports the outcome and leaves on success.
+      const accept = async () => {
+        if (typeof onAccept !== 'function') return;
+        setSaving(true);
+        setError(null);
+        setNotice(null);
+        try {
+          const ok = await onAccept(slug);
+          if (ok === false) {
+            setError(translate('acceptFailed'));
+            return;
+          }
+          if (typeof onClose === 'function') onClose();
+        } finally {
+          setSaving(false);
+        }
+      };
+
       const keyAt = (key) => {
         const [y, m, d] = String(key).split('-').map(Number);
         const at = new Date(y, m - 1, d);
@@ -4069,6 +4202,19 @@ window.__ModuleLoader__.load({
               ORDER.map((state) => h('option', { key: state, value: state }, translate(state))),
             ),
             h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-lanes-board-copy': '', onClick: copySlug }, translate('boardCopySlug')),
+            meta.status === 'review' && typeof onAccept === 'function'
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    style: { ...styles.accept, color: TONE.accept, opacity: pending === true || saving === true ? 0.6 : 1, padding: '3px 10px' },
+                    'data-lanes-board-accept': '',
+                    disabled: pending === true || saving === true,
+                    onClick: accept,
+                  },
+                  pending === true || saving === true ? translate('accepting') : translate('accept'),
+                )
+              : null,
             typeof meta.sourceSession === 'string' && meta.sourceSession
               ? h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-lanes-board-source': '', onClick: () => { if (typeof onOpenSource === 'function') onOpenSource(meta.sourceSession); } }, translate('boardSource'))
               : null,
@@ -4432,7 +4578,12 @@ window.__ModuleLoader__.load({
         },
         h(
           'div',
-          { style: { width: 'min(520px, 92vw)', background: 'var(--dsw-alias-bg-base, #fff)', color: 'var(--dsw-alias-text-primary, #111)', borderRadius: '10px', padding: '14px', boxShadow: '0 12px 40px rgba(0,0,0,0.3)' } },
+          {
+            style: { width: 'min(520px, 92vw)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '10px', padding: '14px', boxShadow: '0 12px 40px rgba(0,0,0,0.3)' },
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': translate('quickAddTitle'),
+          },
           h('div', { style: { fontWeight: 600, marginBottom: '8px' } }, translate('quickAddTitle')),
           h('input', {
             ref: inputRef,
@@ -4654,6 +4805,9 @@ window.__ModuleLoader__.load({
         else scroll();
       };
 
+      // Returns true when the ledger accepted the closure, false when it refused,
+      // so a caller that owns its own surface (the task board) can react instead of
+      // guessing from a silent refresh.
       const accept = React.useCallback(
         async (slug) => {
           setActionError(null);
@@ -4667,8 +4821,10 @@ window.__ModuleLoader__.load({
             const body = await response.json().catch(() => ({}));
             if (!response.ok || body.ok !== true) throw new Error(body.message ?? `HTTP ${response.status}`);
             refresh();
+            return true;
           } catch (error) {
             setActionError(`${translate('acceptFailed')}: ${error?.message ?? error}`);
+            return false;
           } finally {
             setPending((current) => {
               const next = { ...current };
@@ -4744,6 +4900,8 @@ window.__ModuleLoader__.load({
             onEdit: (slug) => setEditorSlug(slug),
             onSaved: () => { if (typeof refresh === 'function') refresh(); },
             onOpenSource: openSource,
+            onAccept: accept,
+            pending: pending[boardSlug] === true,
           }),
         );
       }
@@ -4928,6 +5086,9 @@ window.__ModuleLoader__.load({
                 ),
               ),
             ),
+        data === null || data.kind !== 'ready' || view !== 'board' || filtering
+          ? null
+          : h(FocusStrip, { focus: data.focus, capacity: data.capacity, onOpenTask: openTask }),
         data === null || data.kind !== 'ready' || view !== 'calendar'
           ? null
           : h(
