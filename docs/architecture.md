@@ -18,7 +18,7 @@ If yes, the two are coupled and the shared logic belongs in a lower layer with o
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────┐
-│ L4  adaptation    index.js (18 tools) · routes/↔bridge.js · bin/lanes-context│
+│ L4  adaptation    index.js (19 tools) · routes/↔bridge.js · bin/lanes-context│
 │                   registers surfaces; contains no ledger arithmetic          │
 ├───────────────────────────────────────────────────────────────────────────┤
 │ L3  use cases     snapshot.js · overview · completion · task-repo (cmds)     │

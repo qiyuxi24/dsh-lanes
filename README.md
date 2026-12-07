@@ -27,7 +27,7 @@ This plugin moves the list somewhere durable and puts it back in the prompt on i
   step to forget.
 - **Survives compaction.** State lives in `_todo/`; a snapshot of it is rebuilt on every prompt
   assembly, so a stale session cannot revive a stale list.
-- **No shell assembly.** 18 tools with schema validation and readable errors.
+- **No shell assembly.** 19 tools with schema validation and readable errors.
 
 ## Install
 
@@ -91,8 +91,8 @@ Three views share one tab strip; a gear at its end opens the settings page.
 </p>
 
 Clicking a task opens its board: state, deadline, milestones you can tick, resources, and the
-progress log. The board's **Edit** page writes through the same functions the tools use, so the index
-and the queue never drift from the files. A book launcher below the composer opens the same panel as
+progress log. The board's **Edit** page writes through the same functions the tools use; the index
+and queue are generated from the task files, so they cannot drift. A book launcher below the composer opens the same panel as
 a movable, resizable window.
 
 See [docs/panel.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) for the views in
@@ -110,7 +110,7 @@ _todo/
 ├── tasks/<slug>.md      one task: goal, subtasks, acceptance, progress, blocker, files
 ├── archived/            closure records, with the sign-off quote
 ├── schedule.md          classes and meetings; not tasks, no status
-├── profile.md           goals and weights, scoring, behaviour switches
+├── profile.md           goals and weights, scoring, behaviour switches, colour overrides
 ├── materials/           dated file and link references, one file per day
 └── context/             now.md (current goal) and log.md (append-only)
 ```
@@ -139,13 +139,15 @@ This row in `cordis.patch.yml` can be adjusted:
 The behaviour switches (whether to inject the section, include the snapshot, show the deadline
 alarm, and how many days ahead it reaches) live in `_todo/profile.md` and are editable from the
 panel's settings page. They are read at prompt-assembly time, so a change applies from the next
-turn without a restart.
+turn without a restart. Every task, schedule and matrix colour is likewise editable from the
+**Appearance** tab: it follows the host theme by default, can be overridden with a theme token or a
+custom hex, and is stored in the `## Colors` section of `_todo/profile.md`.
 
 ## Documentation
 
 | | |
 |---|---|
-| [Tools](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | All 18 `todo_*` tools, the ledger format, and the `lanes-context` command line |
+| [Tools](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | All 19 `todo_*` tools, the ledger format, and the `lanes-context` command line |
 | [Panel](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) | The three views, the task board, the floating window, and the host routes |
 | [Context](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/context.md) | What the injected snapshot contains, how retention works, and the dependency model |
 | [Development](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/development.md) | Repository layout, tests, release checks, and upgrading from `dsh-rails` |

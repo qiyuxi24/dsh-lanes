@@ -66,4 +66,51 @@ for (const key of ['editorRepeat']) {
   assert.ok(count >= 2, `i18n key ${key} is missing from a dictionary (found ${count})`);
 }
 
+// --- quick add (one-line capture from anywhere in the panel) --------------
+assert.match(source, /'data-lanes-quick-open': ''/, 'the toolbar needs a quick-add entry');
+assert.match(source, /'data-lanes-quick-input': ''/, 'quick add needs its single input');
+assert.match(source, /'data-lanes-quick-save': ''/, 'quick add needs a submit control');
+assert.match(source, /function parseQuickAdd/, 'the tiny lane/deadline/effort DSL must be parsed');
+assert.match(source, /fetch\(CREATE_ROUTE/, 'quick add must reuse the create route, not write directly');
+assert.match(source, /event\.ctrlKey \|\| event\.metaKey/, 'quick add must open on Ctrl/Cmd+K');
+for (const key of ['quickAdd', 'quickAddTitle', 'quickAddPlaceholder', 'quickAddHint', 'quickAddSave', 'quickAddCancel', 'quickAddFailed', 'quickAddNeedTitle']) {
+  const count = (source.match(new RegExp(`\\b${key}:`, 'g')) || []).length;
+  assert.ok(count >= 2, `i18n key ${key} is missing from a dictionary (found ${count})`);
+}
+
+// --- single-level undo: restore an archived record -----------------------
+assert.match(source, /'data-lanes-archive-restore': item\.slug/, 'history rows need an undo-archive action');
+assert.match(source, /fetch\('\/lanes\/task-restore'/, 'restore must POST to /lanes/task-restore');
+for (const key of ['historyRestore', 'historyRestored', 'historyRestoreFailed']) {
+  const count = (source.match(new RegExp(`\\b${key}:`, 'g')) || []).length;
+  assert.ok(count >= 2, `i18n key ${key} is missing from a dictionary (found ${count})`);
+}
+
+// --- archive full-text search --------------------------------------------
+assert.match(source, /'data-lanes-archive-search': ''/, 'History needs a body-search box');
+assert.match(source, /fetch\(`\/lanes\/search\?scope=archived/, 'history search must read /lanes/search scoped to the archive');
+assert.match(source, /'data-lanes-search-hit': hit\.slug/, 'search results need a stable hook');
+for (const key of ['historySearch']) {
+  const count = (source.match(new RegExp(`\\b${key}:`, 'g')) || []).length;
+  assert.ok(count >= 2, `i18n key ${key} is missing from a dictionary (found ${count})`);
+}
+
+// --- task templates in the create editor ---------------------------------
+assert.match(source, /'data-lanes-template-select': ''/, 'the create form needs a template picker');
+assert.match(source, /fetch\(`\/lanes\/templates\?lang=/, 'the picker must read /lanes/templates');
+for (const key of ['editorTemplate']) {
+  const count = (source.match(new RegExp(`\\b${key}:`, 'g')) || []).length;
+  assert.ok(count >= 2, `i18n key ${key} is missing from a dictionary (found ${count})`);
+}
+
+// --- drag a deadline dot to reschedule -----------------------------------
+assert.match(source, /'data-lanes-drag-task': task\.slug/, 'deadline dots must be draggable');
+assert.match(source, /onReschedule: reschedule/, 'the calendar must receive the reschedule callback');
+assert.match(source, /const reschedule = React\.useCallback/, 'the panel needs a reschedule handler');
+assert.match(source, /meta: \{ deadline \}/, 'reschedule must send a deadline to the task route');
+for (const key of ['rescheduleHint', 'rescheduleFailed']) {
+  const count = (source.match(new RegExp(`\\b${key}:`, 'g')) || []).length;
+  assert.ok(count >= 2, `i18n key ${key} is missing from a dictionary (found ${count})`);
+}
+
 console.log('panel-ux: ok');

@@ -9,7 +9,7 @@
 一个给 DeepSeek Harness 用的任务账本，能活过对话本身。
 
 任务以纯 Markdown 存在全局的一份 `_todo/` 目录里，所以它熬得过换会话、压缩和重启。插件用三种方式
-把这份账本摆到模型面前：每一步都在的提示词段落、18 个原生 `todo_*` 工具，以及一个带日历、周课表和
+把这份账本摆到模型面前：每一步都在的提示词段落、19 个原生 `todo_*` 工具，以及一个带日历、周课表和
 艾森豪威尔四象限的侧栏面板。
 
 <img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="440" alt="日历页签：月网格，格子里带农历日，实心点按轨道配色标出截止日，顶部是 月 / 周 / 时间线 切换">
@@ -23,7 +23,7 @@
 
 - **一直在场。** 宿主级 `systemPrompt.section`，不是要加载的文件，没有「忘了读」这一步。
 - **熬得过压缩。** 状态落在 `_todo/` 里，每次装配提示词都重新生成一份快照，陈旧的会话复活不了陈旧的清单。
-- **不用自己拼命令。** 18 个工具，schema 校验，错误可读。
+- **不用自己拼命令。** 19 个工具，schema 校验，错误可读。
 
 ## 安装
 
@@ -97,12 +97,12 @@ todo_checkpoint / todo_snapshot / todo_doctor / todo_init`
 
 ```
 _todo/
-├── todo.md              队列
-├── tasks.md             索引
+├── todo.md              生成的队列（源自 tasks/）
+├── tasks.md             生成的索引（源自 tasks/）
 ├── tasks/<slug>.md      一个任务：目标、子项、验收、进度、阻塞、相关文件
 ├── archived/            结案记录，含签收原话
 ├── schedule.md          课程与会议；不是任务，没有状态
-├── profile.md           目标与权重、评分系数、行为开关
+├── profile.md           目标与权重、评分系数、行为开关、颜色覆盖
 ├── materials/           按日期归集的资料引用，一天一个文件
 └── context/             now.md（当前目标）与 log.md（追加式流水）
 ```
@@ -128,13 +128,14 @@ _todo/
 
 `$LANES_ROOT` 可以覆盖默认位置，未设 `DSH_HOME` 时用 `~/.dsh/lanes`。行为开关（是否注入提示词段落、
 是否附快照、是否展示到期提醒、提醒向前看几天）写在 `_todo/profile.md` 里，也可以在面板的设置页改。
-它们在拼提示词时被读取，所以保存后从下一轮对话生效，不用重启。
+它们在拼提示词时被读取，所以保存后从下一轮对话生效，不用重启。面板里每个任务/日程/四象限的颜色也能在
+设置页的「外观」里改，默认跟随宿主主题，可覆盖成主题色或自定义 hex，写进 `profile.md` 的 `## Colors`。
 
 ## 文档
 
 | | |
 |---|---|
-| [工具](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | 18 个 `todo_*` 工具、账本格式、以及 `lanes-context` 命令行 |
+| [工具](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | 19 个 `todo_*` 工具、账本格式、以及 `lanes-context` 命令行 |
 | [面板](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) | 三个视图、任务看板、浮动窗口、宿主路由 |
 | [上下文](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/context.md) | 注入的快照里有什么、留存怎么工作、依赖模型 |
 | [开发](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/development.md) | 仓库结构、测试、发布检查、从 `dsh-rails` 升级 |

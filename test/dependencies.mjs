@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cmdAdd, cmdArchive, cmdComplete, cmdDoctor, cmdStatus, layout, readTask } from '../lib/store.js';
+import { cmdAdd, cmdArchive, cmdComplete, cmdDoctor, cmdStatus, layout, readTask, taskDetail } from '../lib/store.js';
 
 function fixture(fn) {
   const root = mkdtempSync(join(tmpdir(), 'todo-dependency-'));
@@ -27,6 +27,11 @@ test('optional dependency metadata round-trips without changing legacy task form
   assert.equal(dependent.meta.blocker_cause, 'dependency');
   assert.equal(readTask(L, 'first').meta.depends_on, undefined);
   assert.equal(readTask(L, 'first').meta.blocker_cause, undefined);
+  // Provenance is derived for display; `status` stays the single source.
+  const detail = taskDetail(L, 'dependent');
+  assert.equal(detail.derived.blockedBy, 'dependency', 'a dependency block must report its provenance');
+  assert.deepEqual(detail.derived.dependsRemaining, ['first'], 'the unmet predecessor must be surfaced');
+  assert.equal(taskDetail(L, 'first').derived.blockedBy, null, 'an unblocked task has no blockedBy');
   assert.deepEqual(cmdDoctor(L).errors, []);
 }));
 

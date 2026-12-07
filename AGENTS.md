@@ -59,9 +59,9 @@ nothing until the bundle is reinstalled.
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
 cordis.patch.yml        one insert: lanes -> ./lib/index.js (root optional, defaults to the global ledger)
 client.js               browser half: sidebar tab, floating window, three views + history + the settings page (plain ESM, no build)
-lib/index.js            plugin entry: prompt section, 18 `todo_*` tools, /lanes routes, turn-stopping log
+lib/index.js            plugin entry: prompt section, 19 `todo_*` tools, /lanes routes, turn-stopping log
 lib/home.js             dshHome() + globalRoot(): $LANES_ROOT, else $DSH_HOME/lanes (a pre-rename $DSH_HOME/rails that still holds a ledger wins, and $RAILS_ROOT is honoured)
-lib/store.js            ledger read/write: queue, index, task detail, archive, context, snapshot
+lib/store.js            ledger read/write: task files are the source of truth, tasks.md/todo.md are generated indexes, archive, context, snapshot
 lib/format.js           the EN/ZH template table and alias map — single source of section headings
 lib/dates.js            pure date math: localDay/localStamp, deadline parse, priority ladder, DST-proof weekNumber (one copy)
 lib/frontmatter.js      task-header parse/render — the only place the on-disk frontmatter shape and JSON escaping live
@@ -73,15 +73,21 @@ lib/schedule.js         `_todo/schedule.md` model: recurring and one-off timetab
 lib/holidays.js         Chinese public-holiday table (rest days cancel classes; 调休补班 kept)
 lib/defaults.js         the one copy of every shipped default: behaviour, scoring, priority ladder, lane cap, projection window, text budgets
 lib/urgency.js          derived urgency: focus hours left vs effortHuman/effortAi, smooth sigmoid, aiDoable
-lib/profile.js           `profile.md`: about / goals / creed / scoring — read, write, validate
+lib/profile.js           `profile.md`: about / goals / creed / scoring / colors — read, write, validate
 lib/importance.js       derived importance: goal weight × 0.85 + dependency leverage, time-invariant policy
 lib/projection.js       read-only task/material projection for the panel
-lib/bridge.js           the panel routes (projection / complete / profile / task / task-create / init / archive / task-drop / export / backup); every handler takes one `rootFor` getter (the `/lanes/section` preview route lives in index.js)
+lib/focus.js            pure "do this next" ranking: derived urgency × importance ÷ remaining effort
+lib/goal-progress.js    pure per-goal completion rollup over the projection's tasks
+lib/capacity.js         pure weekly capacity check: remaining effort due in the window vs focus hours available
+lib/search.js           read-only full-text search across active and archived task files
+lib/templates.js        built-in task templates (weekly report / lab report / retro) that pre-fill sections
+lib/ics.js              read-only iCalendar feed: task deadlines + near timetable occurrences as RFC 5545 text
+lib/bridge.js           the panel routes (projection / complete / profile / task / task-create / templates / init / archive / task-drop / task-restore / search / export / ics / backup); every handler takes one `rootFor` getter (the `/lanes/section` preview route lives in index.js)
 lib/context-contract.js envelope contract constants shared by the tool and the CLI
 lib/context-reader.js   read-only reader: dispatch() over overview/tasks/task/checkpoint/logs/log
 bin/lanes-context.mjs   `lanes-context` executable: flag parsing + text/JSON rendering
 README.md / README_zh.md  front page: what it is, install, the three views, configuration (English / Chinese)
-docs/tools.md           the 18 tools, the ledger format, the `lanes-context` command line
+docs/tools.md           the 19 tools, the ledger format, the `lanes-context` command line
 docs/panel.md           the three views, the task board, the floating window, the host routes
 docs/context.md         the injected snapshot, retention, the dependency model and the state machine
 docs/development.md     repository layout, the test table, release checks, upgrading from `dsh-rails`
@@ -93,7 +99,7 @@ CHANGELOG.md            Keep a Changelog; releases of this plugin only
 test/*.mjs              host-free checks; test/all.mjs runs them all
 ```
 
-The tool list is fixed at 18 (see `lib/index.js`); the tool reference in `docs/tools.md`, the README
+The tool list is fixed at 19 (see `lib/index.js`); the tool reference in `docs/tools.md`, the README
 summary and the prompt section must grow together when a tool is added or renamed.
 
 ## Data layout (written into the ledger root)
@@ -102,12 +108,12 @@ The directory name prefers `_todo/`; a repo that already has `todo/` keeps that 
 two is recognized.
 
 ```
-_todo/todo.md            queue
-_todo/tasks.md           index
-_todo/tasks/<slug>.md    detail (frontmatter + goal / subtasks / acceptance / progress / blocker / files)
+_todo/todo.md            generated queue (rebuilt from tasks/)
+_todo/tasks.md           generated index (rebuilt from tasks/)
+_todo/tasks/<slug>.md    detail (frontmatter + goal / subtasks / acceptance / progress / blocker / resources)
 _todo/archived/          closure and delivery records
 _todo/schedule.md        timetable entries (course / meeting / exam / event / block); not tasks
-_todo/profile.md          about / goals / creed / scoring; the judge for task importance
+_todo/profile.md          about / goals / creed / scoring / colors; the judge for task importance
 _todo/materials/YYYY-MM-DD.md  dated file/link references (todo_material)
 _todo/AGENTS.md          directory notes generated by todo_init
 _todo/context/now.md     current goal (todo_checkpoint)
@@ -124,7 +130,7 @@ npm test
 
 | File | Covers |
 |---|---|
-| `smoke.mjs` | prompt-section registration and snapshot rendering, the 18 tool schemas, init → add → status → note → checkpoint → doctor → complete/archive, refusal to close without signoff; interop with the `lanes-context` CLI when `LANES_CLI` points at `bin/lanes-context.mjs` |
+| `smoke.mjs` | prompt-section registration and snapshot rendering, the 19 tool schemas, init → add → status → note → checkpoint → doctor → complete/archive, refusal to close without signoff; interop with the `lanes-context` CLI when `LANES_CLI` points at `bin/lanes-context.mjs` |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion, `review` does not unblock |
 | `edit.mjs` | `todo_edit`: deadline / lane / judge / files / priority override, and the derived priority ladder |
 | `materials.mjs` | dated materials: ledger-relative targets, no traversal, removal leaves the target |
@@ -146,8 +152,16 @@ npm test
 | `floating-panel.mjs` | the floating window: restore, drag/resize bounds, status groups |
 | `home.mjs` | ledger root resolution, including the pre-rename directory and environment variable |
 | `dates.mjs` | the pure date layer: deadline parse/reject, the priority ladder, wall-clock local stamps, and a DST-proof `weekNumber` |
-| `panel-ux.mjs` | the first-run create-ledger button (absent state → `/lanes/init`) and the board/matrix search + status filter wiring |
+| `panel-ux.mjs` | the first-run create-ledger button (absent state → `/lanes/init`), the board/matrix search + status filter wiring, and the Ctrl/Cmd+K quick-add dialog (route reuse + the lane/deadline/effort DSL) |
 | `export.mjs` | history list/read, the JSON export bundle, the timestamped backup file, and the recoverable soft-drop path |
+| `ics.mjs` | the iCalendar feed: all-day vs timed deadline VEVENTs, timetable occurrence expansion, TEXT escaping and 75-octet line folding |
+| `focus.mjs` | the focus ranking: value-per-effort order, closed/hidden exclusion, manual-score fallback, deadline tie-break and empty inputs |
+| `goal-progress.mjs` | per-goal completion rollup: review/archived count as done, unlinked goals read 0% not NaN, weight carried through |
+| `capacity.mjs` | the weekly capacity check: available vs due effort, overload/overBy, per-day split, undated and closed tasks excluded |
+| `restore.mjs` | single-level undo: a completed archive restores to review, a drop to todo, the delivery record stripped, explicit state honoured, and conflicting live slugs rejected |
+| `search.mjs` | full-text search: title/slug outranks body, case-insensitive, scope narrows active vs archived, snippets carry the match, empty query and limits |
+| `templates.mjs` | task templates: localised catalogue, unknown id ignored, create applies goal/subtasks/acceptance, explicit sections override the template |
+| `review.mjs` | the periodic review aggregator: window bounds, completed/dropped/created counts, created de-dup from the log, overdue/dueSoon/stalled selection, per-day/per-lane/per-goal splits, and empty inputs staying total |
 | `reminders.mjs` | off-conversation reminders: in-window/overdue candidate selection, once-a-day announce state, pruning, and the Windows toast script escaping |
 | `regressions.mjs` | the audit fixes: frontmatter JSON escaping, slug traversal, tool forwarding of effort/goals, schedule list with no window, newline descriptions, the blank closure gate, resources round-trip, depends_on auto-block, array-comma, slug and doctor-summary fixes |
 | `repeat.mjs` | repeating tasks: `addRepeat` date math (daily/weekly/monthly with month-end clamp), the `repeat` rule round-tripping through `todo_add` / `todo_edit` / projection, the next instance spawned on completion, and no spawn on a non-repeat task or a drop |
@@ -159,10 +173,10 @@ arguments).
 
 ## Red lines
 
-- The ledger markdown is never hand-edited: the status lines in `todo.md`, the `tasks.md` index, and a
-  task file's frontmatter are owned by the tools, every state change goes through `todo_add` /
+- The ledger markdown is never hand-edited: a task's own file is the source of truth, and the `todo.md`
+  / `tasks.md` rows are generated indexes rebuilt from it; every state change goes through `todo_add` /
   `todo_status` / `todo_complete` / `todo_archive` / `todo_remove`, and the panel label goes through
-  `todo_describe`, so all three stay in sync.
+  `todo_describe`.
 - Daily material files are owned by `todo_material`; they store references, never copied target content
   or conversation bodies. Local targets stay ledger-relative and cannot traverse outside the
   ledger root. Removing a reference must not delete its target.
@@ -176,7 +190,9 @@ arguments).
 - The global ledger is user data. Tests and experiments must run against `$LANES_ROOT` fixtures, never
   against `$DSH_HOME/lanes`.
 - `client.js` ships as-is: no bundler, no transpile step, no CSS framework. Every surface colour comes
-  from host theme tokens so the panel follows light, dark and custom themes.
+  from host theme tokens by default so the panel follows light, dark and custom themes; the one
+  exception is a deliberate per-role override in `profile.md`'s `## Colors` (a theme token or a chosen
+  hex), which is stored in the ledger, never hardcoded in the source.
 - Changing the prompt section or the snapshot format means updating the README and the test in the same
   change.
 - No personal information and no machine-absolute paths in the repository; examples use `<repo-root>`.

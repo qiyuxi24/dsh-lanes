@@ -15,6 +15,11 @@ On a machine with no ledger the panel is not a dead end: the empty state offers 
 which scaffolds `_todo/` through `POST /lanes/init` (the same helper `todo_init` uses) and follows the
 page language for its templates. After that, the `+` in the toolbar creates the first task.
 
+For jotting a task without opening the editor, `Ctrl/Cmd+K` (or the ⚡ button) opens **Quick add**: one
+line such as `submit lab report #A @2026-12-20 !2h` sets the title plus, optionally, lane, deadline and
+effort, then posts to the same `/lanes/task-create` route. The slug is derived from the title; a
+collision is retried with a timestamp suffix.
+
 The **All** and **Matrix** views share a search box and status chips (all + `todo` / `doing` / `review`
 / `blocked`). The box matches a task's title, slug, description or goals; filtering is client-side over
 the projection already in memory, so it never writes to the ledger. An empty result shows its own
@@ -34,7 +39,8 @@ entries, so a teaching week never looks like a deadline week. Each cell also car
 solar term or festival. Click a day for that day, Shift-click to extend a range, double-click to open
 the full day page. Clicking the month title zooms out to the year grid (twelve months, year arrows);
 picking a month zooms back in. The agenda under the grid lists that day's tasks, materials and
-classes with time, title and room.
+classes with time, title and room. Drag a task's deadline dot onto another day to reschedule it — the
+drop re-saves the deadline (keeping any time-of-day) through `/lanes/task`, no editor needed.
 
 **Week.** A timetable grid, Monday to Sunday as columns, hours down the side. Each class is a block
 sized by its real start and end minutes: a 08:10 to 09:50 class is 100 minutes tall and starts 10
@@ -124,8 +130,10 @@ any other state is refused with an inline error rather than an alarm.
 ## History
 
 The clock in the toolbar opens **History**: every archived record, newest first, with its delivery
-fields behind a tap (outcome, evidence, sign-off, leftover). It is read-only — a completed task cannot
-be reopened here — and it exists so finished work is not a black hole.
+fields behind a tap (outcome, evidence, sign-off, leftover). It is not a black hole: each record has an
+**Undo archive** button (`POST /lanes/task-restore`) that moves it back onto the board — a completed
+task returns to `review`, a dropped task to `todo` — with the delivery record stripped, so an
+accidental accept or drop is one click away from recovery.
 
 A task can be **dropped** from its board (a confirmation appears first). Dropping is a *soft* archive,
 not a delete: the record moves to `archived/` and shows up in History, so a mis-click is recoverable.
@@ -139,14 +147,20 @@ next to the ledger). Both go through the host; nothing is stored in browser stor
 ## Settings
 
 The gear at the end of the tab strip opens **Settings** as a full page in place of the views, not a
-floating dialog; its back control returns to the view that was open. Four tabs:
+floating dialog; its back control returns to the view that was open. Five tabs:
 
 | Tab | Contents |
 |---|---|
 | **Goals** | The goal table on its own, not flattened beside the rest |
 | **Scoring** | About, Creed and every coefficient, including the three urgency-curve ones, with a reset to the Host's built-in values |
+| **Appearance** | One row per colour role — status, lane, week-view schedule kind and matrix quadrant — each with the effective swatch, a dropdown of host theme tokens, a custom hex picker, and a reset back to the theme default |
 | **Behaviour** | Inject the prompt section at all; include the per-turn snapshot; include the deadline alarm; how many days ahead it reaches; the snapshot character cap; and a **Prompt preview** |
 | **Data** | The ledger root with a reload action, **Export JSON**, and **Back up now** |
+
+Colours are theme tokens by default, so the panel follows light, dark and custom themes. An override is
+written to the `## Colors` section of `_todo/profile.md` as a flat `role: value` map (for example
+`lane.A: var(--dsw-alias-state-done-primary)`), and the projection carries it to the panel; a "custom"
+row stores a hex value instead, which opts that one role out of theme-following.
 
 Behaviour switches are read on the Host at prompt time, so they apply from the next turn without a
 restart. Saving writes `/lanes/profile`, the same handler `todo_profile` uses. The same page also
@@ -195,7 +209,11 @@ The panel talks to eleven host routes; only the projection, the archive read, th
 | `/lanes/init` (POST) | Scaffold the ledger for the first-run **Create ledger** button (same helper as `todo_init`) |
 | `/lanes/archive[?slug=<slug>]` (GET) | List archived records, or read one (read-only) |
 | `/lanes/task-drop` (POST) | Drop a task into `archived/` (recoverable), with a reason |
+| `/lanes/task-restore` (POST) | Undo an archive: move the record back onto the board |
+| `/lanes/search[?scope=&q=]` (GET) | Read-only full-text search over active and archived task bodies |
+| `/lanes/templates[?lang=]` (GET) | The built-in task templates (weekly report / lab report / retro) |
 | `/lanes/export` (GET) | The whole ledger as a JSON bundle (read-only) |
+| `/lanes/ics` (GET) | A subscribable iCalendar feed of deadlines and timetable occurrences (`text/calendar`, read-only) |
 | `/lanes/backup` (POST) | Write a timestamped backup under `context/backups/` |
 | `/lanes/section` (GET) | The exact prompt section the host injects for this ledger (read-only preview) |
 

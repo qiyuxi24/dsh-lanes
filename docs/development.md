@@ -6,7 +6,7 @@
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
 cordis.patch.yml        one insert: lanes -> ./lib/index.js (root optional, defaults to the global ledger)
 client.js               browser half: sidebar tab, floating window, three views, settings page (plain ESM)
-lib/index.js            plugin entry: prompt section, 18 todo_* tools, /lanes routes, turn-stopping log
+lib/index.js            plugin entry: prompt section, 19 todo_* tools, /lanes routes, turn-stopping log
 lib/home.js             dshHome() + globalRoot()
 lib/store.js            ledger read/write: queue, index, task detail, archive, context, snapshot
 lib/format.js           the EN/ZH template table and alias map, the single source of section headings
@@ -18,9 +18,9 @@ lib/notify-win.js       Windows toast channel (powershell.exe WinRT), best-effor
 lib/materials.js        dated material references, validation, source-session metadata
 lib/schedule.js         the `_todo/schedule.md` model
 lib/holidays.js         Chinese public-holiday table
-lib/defaults.js         every shipped default: behaviour, scoring, priority ladder, lane cap, text budgets
+lib/defaults.js         every shipped default: behaviour, scoring, colour roles, priority ladder, lane cap, text budgets
 lib/urgency.js          derived urgency
-lib/profile.js          `profile.md`: about / goals / creed / scoring
+lib/profile.js          `profile.md`: about / goals / creed / scoring / colors
 lib/importance.js       derived importance
 lib/projection.js       read-only task and material projection for the panel
 lib/bridge.js           the panel routes (projection / complete / profile / task / task-create / init / archive / task-drop / export / backup); the `/lanes/section` preview lives in index.js
@@ -63,14 +63,14 @@ $env:LANES_ROOT = '<tmp-dir>'
 
 | File | Covers |
 |---|---|
-| `smoke.mjs` | prompt-section registration and snapshot rendering, the 18 tool schemas, the full init to add to status to note to checkpoint to doctor to complete/archive flow, refusal to close without signoff, and interop with the `lanes-context` CLI when `LANES_CLI` points at it |
+| `smoke.mjs` | prompt-section registration and snapshot rendering, the 19 tool schemas, the full init to add to status to note to checkpoint to doctor to complete/archive flow, refusal to close without signoff, and interop with the `lanes-context` CLI when `LANES_CLI` points at it |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion; `review` does not unblock |
 | `edit.mjs` | `todo_edit`: deadline, lane, judge, files, priority override, and the derived priority ladder |
 | `materials.mjs` | dated materials: ledger-relative targets, no traversal, removal leaves the target |
 | `schedule.mjs` | weekly and one-off entries round-trip; summary keys absent for a one-off |
 | `holidays.mjs` | the public-holiday table: rest days cancel recurring classes, make-up workdays keep them |
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
-| `projection.mjs` | panel projection: an absent ledger and an index/queue disagreement are reported, not guessed |
+| `projection.mjs` | panel projection: an absent ledger is reported, task files are the source of truth, and a stale index never breaks the view |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
 | `route.mjs` | the `/lanes/*` handlers over real `http` request and response objects |
 | `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots |
@@ -90,6 +90,7 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `reminders.mjs` | off-conversation reminders: in-window/overdue candidate selection, once-a-day announce state, pruning, and the Windows toast script escaping |
 | `regressions.mjs` | the audit fixes: frontmatter JSON escaping, slug traversal, tool forwarding of effort/goals, schedule list with no window, newline descriptions, the blank closure gate, resources round-trip, depends_on auto-block, and the array/slug/doctor/idempotency fixes |
 | `repeat.mjs` | repeating tasks: `addRepeat` date math with month-end clamp, the `repeat` rule through `todo_add` / `todo_edit`, and the next instance spawned on completion (never on a drop or a non-repeat task) |
+| `review.mjs` | the periodic review aggregator: window bounds, completed/dropped/created counts, created de-dup from the log, overdue/dueSoon/stalled selection, per-day/per-lane/per-goal splits, and empty inputs staying total |
 
 ## Release
 

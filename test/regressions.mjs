@@ -178,7 +178,9 @@ try {
     const r = mkdtempSync(join(tmpdir(), 'lanes-regress-doc-'));
     const Lx = layout(r);
     cmdAdd(Lx, { slug: 'a', title: 'A' });
-    writeFileSync(join(Lx.tasks, 'orphan.md'), '---\nslug: "orphan"\nstatus: "todo"\n---\n');
+    // A detail file with no valid status is a real inconsistency now that the
+    // task files are the source of truth.
+    writeFileSync(join(Lx.tasks, 'orphan.md'), '---\nslug: "orphan"\n---\n');
     const report = cmdDoctor(Lx);
     assert.ok(report.errors.length > 0);
     assert.doesNotMatch(report.okLine, /no errors/, 'the doctor summary hid its own errors');
@@ -197,17 +199,41 @@ try {
     rmSync(r, { recursive: true, force: true });
   }
 
-  // P2 — files have one source of truth (frontmatter), mirrored into the body.
+  // P2 — files have ONE source of truth: the `file` entries of `## Resources`.
+  // The frontmatter no longer stores `files`, and a legacy frontmatter `files:`
+  // array or body `## Related files` list is folded into Resources on the next
+  // edit (and the legacy body section dropped).
   {
     const r = mkdtempSync(join(tmpdir(), 'lanes-regress-files-'));
     const Lx = layout(r);
     cmdAdd(Lx, { slug: 'a', title: 'A', files: ['x.md', 'y.md'] });
-    assert.deepEqual(readTask(Lx, 'a').meta.files, ['x.md', 'y.md'], 'cmdAdd did not put files in frontmatter');
+    assert.deepEqual(readTask(Lx, 'a').meta.files, ['x.md', 'y.md'], 'cmdAdd did not expose the file list');
+    let body = readFileSync(readTask(Lx, 'a').path, 'utf8');
+    assert.doesNotMatch(body, /^files:/m, 'a new task must not store files in the frontmatter');
+    assert.match(body, /## Resources[\s\S]*- file: x\.md/, 'a new task must put files in ## Resources');
+    assert.doesNotMatch(body, /## Related files/, 'a new task must not write a body file mirror');
     cmdEdit(Lx, { slug: 'a', files: ['z.md'] });
-    const body = readFileSync(readTask(Lx, 'a').path, 'utf8');
+    body = readFileSync(readTask(Lx, 'a').path, 'utf8');
     assert.deepEqual(readTask(Lx, 'a').meta.files, ['z.md']);
-    assert.match(body, /- `z\.md`/, 'the body Related-files section was not rewritten');
-    assert.doesNotMatch(body, /`x\.md`/, 'the stale body entry survived the edit');
+    assert.doesNotMatch(body, /file: x\.md/, 'a stale file survived the edit');
+    // A legacy ledger that only has the body `## Related files` list still reads
+    // correctly, and the next edit folds it into Resources and drops the section.
+    const withoutResources = body.replace(/## Resources[\s\S]*$/, '');
+    writeFileSync(readTask(Lx, 'a').path, `${withoutResources}\n## Related files\n\n- \`old.md\`\n`, 'utf8');
+    assert.deepEqual(readTask(Lx, 'a').meta.files, ['old.md'], 'legacy body files were not lifted');
+    cmdEdit(Lx, { slug: 'a', files: ['fresh.md'] });
+    const migrated = readFileSync(readTask(Lx, 'a').path, 'utf8');
+    assert.doesNotMatch(migrated, /## Related files/, 'the legacy body section was not dropped');
+    assert.match(migrated, /- file: fresh\.md/, 'the legacy file was not folded into Resources');
+    assert.deepEqual(readTask(Lx, 'a').meta.files, ['fresh.md']);
+    // A legacy frontmatter `files:` array migrates the same way.
+    const frontLegacy = migrated.replace(/## Resources[\s\S]*$/, '').replace(/^updated:/m, 'files: ["legacy.md"]\nupdated:');
+    writeFileSync(readTask(Lx, 'a').path, frontLegacy, 'utf8');
+    assert.deepEqual(readTask(Lx, 'a').meta.files, ['legacy.md'], 'legacy frontmatter files were not lifted');
+    cmdEdit(Lx, { slug: 'a', judge: 'reader' });
+    const afterLegacy = readFileSync(readTask(Lx, 'a').path, 'utf8');
+    assert.doesNotMatch(afterLegacy, /^files:/m, 'the legacy frontmatter files field survived a write');
+    assert.match(afterLegacy, /- file: legacy\.md/, 'legacy frontmatter files were not folded into Resources');
     rmSync(r, { recursive: true, force: true });
   }
 

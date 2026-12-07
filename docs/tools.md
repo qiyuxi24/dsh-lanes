@@ -1,8 +1,8 @@
 # Tools
 
-The plugin registers 18 `todo_*` tools and one read-only command line over the same implementation.
-Everything reaches the ledger through these; the Markdown is never hand-edited, or the queue, the
-index and the task files drift apart.
+The plugin registers 19 `todo_*` tools and one read-only command line over the same implementation.
+Everything reaches the ledger through these; the Markdown is never hand-edited. Each task's own file is
+the single source of truth — `tasks.md` and `todo.md` are generated indexes rebuilt from it.
 
 ## The tools
 
@@ -14,7 +14,7 @@ index and the task files drift apart.
 | `todo_add` | Create a task with a unique kebab-case slug |
 | `todo_describe` | Change only the one-line label the panel shows |
 | `todo_edit` | Change scheduling metadata in place |
-| `todo_status` | Change state, and sync the frontmatter, index and queue |
+| `todo_status` | Change state; the index and queue rows are regenerated from the task file |
 | `todo_complete` | Close and archive a task; requires `evidence` and `signoff` |
 | `todo_archive` | Abandon a task; additionally requires `reason` |
 | `todo_remove` | Delete one entry outright, active or archived; requires `reason` |
@@ -25,6 +25,7 @@ index and the task files drift apart.
 | `todo_checkpoint` | Overwrite the current-goal file |
 | `todo_doctor` | Two-way consistency check |
 | `todo_snapshot` | Read-only: the snapshot that would be injected right now |
+| `todo_review` | Read-only: a trailing-window periodic review (completed / dropped / created, per-day / per-lane / per-goal, overdue / due soon / stalled) as raw data for a weekly or annual report |
 | `todo_init` | Create the `_todo/` skeleton, only when the user asks |
 
 ### `todo_add`
@@ -43,11 +44,16 @@ an effort estimate you now know better, a task that now serves a different goal,
 milestones. Fields: `line`, `deadline`, `repeat`, `judge`, `urgency`, `importance`, `effortHuman`, `effortAi`,
 `aiDoable`, `goals`, `files`, `title`, `milestones` (the whole node list, each `{date, title, done}`)
 and the human `priority` override. Pass only the fields that change, and `null` to clear one.
+`files` edits the `file` entries of the task's single `## Resources` list (links and session refs are
+the other entry kinds in that same list). A `priority` you pass is not stored — the level stays
+deadline-derived until a human override replaces it.
 
 ### `todo_describe`
 
 Rewrites the `description` frontmatter field and the `tasks.md` index row so the panel picks it up on
-the next read. Slug, state and `depends_on` are untouched.
+the next read. Slug, state and `depends_on` are untouched. `title` is the task's short name (the file
+`# heading` and panel headline); `description` is the one-line label shown in the board and index,
+falling back to `title` when absent.
 
 ### `todo_material`
 
@@ -68,9 +74,10 @@ Recurring and one-off entries of kind `course`, `meeting`, `exam`, `event` or `b
 
 The owner's About, the weighted goal table that judges derived importance, the Creed, the `Scoring`
 coefficients (goal factor, leverage cap, unlinked score, quadrant splits, focus hours, urgency
-curve), and the `Behavior` switches (`injectPrompt`, `includeSnapshot`, `deadlineAlarm`, `alarmDays`,
-`maxSnapshotChars`). Omit every field to read; passing `goals` / `creed` / `about` / `scoring` /
-`behavior` replaces only that section.
+curve), the `Behavior` switches (`injectPrompt`, `includeSnapshot`, `deadlineAlarm`, `alarmDays`,
+`maxSnapshotChars`), and the `Colors` overrides (any of `status.*`, `lane.*`, `kind.*`, `quadrant.*`
+mapped to a theme token or hex colour). Omit every field to read; passing `goals` / `creed` / `about` /
+`scoring` / `behavior` / `colors` replaces only that section.
 
 The same file is editable from the panel's gear and from the **dsh-lanes** section in DSH's own
 Settings dialog.
@@ -89,7 +96,8 @@ there, and only the owner accepts.
 
 ### `todo_remove`
 
-Deletes one entry outright, active or already archived, from the queue, the index and disk. Nothing
+Deletes one entry outright, active or already archived, from disk; the generated queue and index are
+rebuilt from what remains. Nothing
 is kept, so prefer `todo_complete` or `todo_archive` when the work needs a record.
 
 ### `todo_snapshot`
@@ -99,6 +107,16 @@ ledger is stale. It honours the behaviour switches: with prompt injection off it
 returning a snapshot; with the snapshot off it says only the rules are injected; with the alarm off
 it drops the deadline board.
 
+### `todo_review`
+
+A read-only periodic review over a trailing window (default 7 days; pass `days: 365` for a year).
+It returns raw structured data, not prose: `summary` (completed / dropped / created / active / doing /
+blocked / overdue / dueSoon / stalled / logEntries), the `completed`, `dropped`, `created`, `overdue`,
+`dueSoon` and `stalled` lists, a per-day `byDay`, a per-lane `byLane`, a per-goal `byGoal` and the
+window's `activity` actions. Creation is read from the log's `todo_add` lines because a task file has
+no created stamp. The agent writes the weekly or annual narrative from this data; nothing here reads
+the host or another session.
+
 ## The ledger format
 
 Inside the ledger root (the directory holding `_todo/`; a ledger that already keeps `todo/` keeps
@@ -106,12 +124,12 @@ working, the plugin accepts either name):
 
 ```
 _todo/
-├── todo.md              queue: `- [status] slug`
-├── tasks.md             index: `- [status] **slug** — title → [details](tasks/slug.md)`
-├── tasks/<slug>.md      details: goal / subtasks / acceptance / progress / blockers / files
+├── todo.md              generated queue: `- [status] slug` (rebuilt from tasks/)
+├── tasks.md             generated index: `- [status] **slug** — title → [details](tasks/slug.md)`
+├── tasks/<slug>.md      details: goal / subtasks / acceptance / progress / blockers / resources
 ├── archived/<slug>.md   completed, with a ## Delivery record holding the sign-off quote
 ├── schedule.md          timetable entries; not tasks
-├── profile.md           goals and weights, scoring, behaviour switches
+├── profile.md           goals and weights, scoring, behaviour switches, colour overrides
 ├── AGENTS.md            directory notes generated by todo_init
 ├── materials/           material references grouped by day
 │   └── YYYY-MM-DD.md    written by todo_material; targets and conversation bodies are not copied

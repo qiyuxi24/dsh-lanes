@@ -359,10 +359,10 @@ assert.match(JSON.stringify(todayDay.props.style), /--dsw-alias-label-on-color/,
 assert.match(text, /农历/, 'the calendar header lost its lunar month line');
 
 // No hard-coded colours anywhere: the skin contract forbids literals, and a
-// literal would break the dark theme.
-const laneTone = source.match(/const LANE_TONE = \{[\s\S]*?\};/);
-assert.ok(laneTone, 'LANE_TONE definition went missing');
-assert.doesNotMatch(laneTone[0], /#[0-9a-fA-F]{3,8}/, 'LANE_TONE must use DSH alias tokens, not hex literals');
+// literal would break the dark theme. Every colour role lives in DEFAULT_PALETTE.
+const paletteBlock = source.match(/const DEFAULT_PALETTE = \{[\s\S]*?\n    \};/);
+assert.ok(paletteBlock, 'DEFAULT_PALETTE definition went missing');
+assert.doesNotMatch(paletteBlock[0], /#[0-9a-fA-F]{3,8}/, 'DEFAULT_PALETTE must use DSH alias tokens, not hex literals');
 const calendarStyles = source.match(/calendar: \{[\s\S]*?dueText: \{[^\n]*\n/);
 assert.ok(calendarStyles, 'calendar style block went missing');
 assert.doesNotMatch(calendarStyles[0].replace(/--dsw-alias-[a-z0-9-]+/g, ''), /#[0-9a-fA-F]{3,8}/, 'calendar styles must not hard-code hex colours');

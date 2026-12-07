@@ -212,10 +212,10 @@ assert.match(section.props.style.border, /--dsw-alias-border-l2/, 'window chrome
 assert.equal(section.props.style.borderRadius, 14, 'the window corner radius must match the host floating-panel look');
 assert.match(section.props.style.boxShadow, /0 12px 40px[\s\S]*0 2px 8px/, 'the window needs the host two-layer floating shadow');
 assert.match(section.props.style.color, /--dsw-alias-label-primary/, 'floating title and close control must contrast with the surface');
-assert.match(source, /doing: '#3b82f6'/, 'the in-progress tone keeps the previous blue');
-assert.match(source, /todo: '#94a3b8'/, 'the to-do tone keeps the previous slate');
-assert.match(source, /review: '#a855f7'/, 'the review tone keeps the previous violet');
-assert.match(source, /blocked: '#ef4444'/, 'the blocked tone keeps the previous red');
+assert.match(source, /doing: 'var\(--dsw-alias-state-business-primary\)'/, 'the in-progress tone follows the theme business token');
+assert.match(source, /todo: 'var\(--dsw-alias-state-idle-primary\)'/, 'the to-do tone follows the theme idle token');
+assert.match(source, /review: 'var\(--dsw-alias-state-warning-primary\)'/, 'the review tone follows the theme warning token');
+assert.match(source, /blocked: 'var\(--dsw-alias-state-error-primary\)'/, 'the blocked tone follows the theme error token');
 assert.match(source, /accept: 'var\(--dsw-alias-state-success-primary\)'/, 'the accept action must use the success state token');
 assert.match(source, /item: \{[^}]*background: 'var\(--dsw-alias-bg-layer-2\)'/, 'task rows must sit on the host nested surface token');
 assert.match(source, /chip: \{[^}]*border: '1px solid var\(--dsw-alias-border-l1\)'/, 'count chips must use the host subtle border token');

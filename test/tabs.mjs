@@ -438,7 +438,7 @@ tree = render(sidebar.component, { sessionId: 'session-tabs' });
 assert.ok(find(tree, (node) => node.props?.['data-lanes-goal-add'] !== undefined), 'the goals tab must show the add-goal control');
 assert.equal(findAll(tree, (node) => node.props?.['data-lanes-score'] !== undefined).length, 0, 'goals must be a tab, not flattened with the scoring coefficients');
 const settingsTabs = findAll(tree, (node) => node.props?.['data-lanes-settings-tab'] !== undefined);
-assert.deepEqual(settingsTabs.map((node) => node.props['data-lanes-settings-tab']), ['goals', 'scoring', 'behavior', 'data'], 'the settings page needs four tabs');
+assert.deepEqual(settingsTabs.map((node) => node.props['data-lanes-settings-tab']), ['goals', 'scoring', 'appearance', 'behavior', 'data'], 'the settings page needs five tabs');
 
 // Scoring tab: every stored coefficient, including the three curve values.
 find(tree, (node) => node.props?.['data-lanes-settings-tab'] === 'scoring').props.onClick();
@@ -462,6 +462,15 @@ assert.ok(find(tree, (node) => node.props?.['data-lanes-behavior-max'] !== undef
 assert.ok(find(tree, (node) => node.props?.['data-lanes-behavior-alarm-days'] !== undefined), 'the alarm look-ahead field is missing');
 toggles[0].props.onChange({ target: { checked: false } });
 assert.ok(dirty, 'flipping a switch must stage a change');
+
+// Appearance tab: one row per colour role across the four groups (4+4+5+4 = 17).
+find(tree, (node) => node.props?.['data-lanes-settings-tab'] === 'appearance').props.onClick();
+dirty = false;
+tree = render(sidebar.component, { sessionId: 'session-tabs' });
+const colorRows = findAll(tree, (node) => node.props?.['data-lanes-color'] !== undefined);
+assert.equal(colorRows.length, 17, 'the appearance tab must list every colour role');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-color-token'] !== undefined), 'each colour row needs a token dropdown');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-color-reset'] !== undefined), 'each colour row needs a reset control');
 
 const back = find(tree, (node) => node.props?.['data-lanes-settings-back'] !== undefined);
 assert.ok(back, 'the settings page has no back control');

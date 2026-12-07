@@ -113,7 +113,7 @@ test('todo_edit keeps the frontmatter in canonical order however the fields are 
     .filter(Boolean);
   assert.deepEqual(
     keys,
-    ['slug', 'title', 'status', 'line', 'deadline', 'judge', 'updated', 'files'],
+    ['slug', 'title', 'status', 'line', 'deadline', 'judge', 'updated'],
     'meta order must not depend on the order fields were edited',
   );
 }));

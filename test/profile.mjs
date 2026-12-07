@@ -59,6 +59,17 @@ try {
   assert.equal(readProfile(L).behavior.injectPrompt, true, 'untouched switches keep their value');
   assert.throws(() => writeProfile(L, { behavior: { maxSnapshotChars: 10 } }), /within 200–20000/);
 
+  // Colour overrides live in the same profile, validated against the known role
+  // table, replaced wholesale, and carried to the projection so the panel paints
+  // from them. Unknown roles and CSS injection are rejected.
+  const painted = writeProfile(L, { colors: { 'lane.A': '#ff0000', 'quadrant.q1': 'var(--dsw-alias-state-done-primary)' } });
+  assert.equal(painted.colors['lane.A'], '#ff0000');
+  assert.equal(readProfile(L).colors['quadrant.q1'], 'var(--dsw-alias-state-done-primary)');
+  assert.throws(() => writeProfile(L, { colors: { 'lane.Z': '#fff' } }), /unknown color role/);
+  assert.throws(() => writeProfile(L, { colors: { 'lane.A': 'red;}' } }), /invalid color/);
+  writeProfile(L, { colors: { 'lane.B': '#00ff00' } });
+  assert.deepEqual(readProfile(L).colors, { 'lane.B': '#00ff00' }, 'colours replace wholesale, so a dropped key clears');
+
   const soon = new Date();
   soon.setDate(soon.getDate() + 2);
   const soonKey = `${soon.getFullYear()}-${String(soon.getMonth() + 1).padStart(2, '0')}-${String(soon.getDate()).padStart(2, '0')}`;
@@ -98,6 +109,7 @@ try {
   assert.equal(projection.profile.exists, true);
   assert.equal(projection.profile.goals.length, 3);
   assert.equal(projection.profile.creed.length, 1);
+  assert.deepEqual(projection.colors, { 'lane.B': '#00ff00' }, 'colour overrides reach the projection');
   const goalTask = projection.tasks.find((t) => t.slug === 'goal-task');
   const plain = projection.tasks.find((t) => t.slug === 'base-task');
   assert.equal(goalTask.importanceAuto, Math.round((95 * 0.85 + 5.9) * 10) / 10);
@@ -110,6 +122,7 @@ try {
   const read = profileBody(fixture);
   assert.equal(read.ok, true);
   assert.equal(read.goals.length, 3);
+  assert.deepEqual(read.colors, { 'lane.B': '#00ff00' }, 'the profile route publishes colour overrides');
   // The panel offers a reset from these, so the Host must publish the built-in
   // table rather than letting the browser keep its own copy.
   assert.equal(read.defaults.urgencyA, 2.2, 'the profile route must publish the default coefficients');

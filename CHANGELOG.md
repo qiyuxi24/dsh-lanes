@@ -12,6 +12,19 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ### Added
 
+- **A read-only periodic review (`todo_review`).** One tool aggregates the last N days (default 7, up
+  to 366 for an annual view) from the ledger's own records: completed / dropped / created counts, a
+  per-day / per-lane / per-goal breakdown, and what is overdue, due soon or stalled, plus the log's
+  activity actions. It returns structured data only — the weekly or annual narrative is written by the
+  agent from it — so no model call is baked into the plugin.
+- **A single colour palette, editable from an Appearance settings tab.** Every task dot, status chip,
+  week-view schedule block and matrix quadrant now reads its colour from one table
+  (`DEFAULT_PALETTE` in `client.js`) instead of five scattered constants; the four hardcoded status
+  hex values (`#3b82f6` and friends) are gone and use host theme tokens like everything else. The new
+  **Appearance** tab lists each role (status, lane, week-view kind, quadrant) with its swatch, a
+  dropdown of host theme tokens, a custom hex picker and a reset. Overrides persist in a new
+  `## Colors` section of `profile.md` (validated against `COLOR_ROLES`, carried on the projection as a
+  flat `role: value` map) and are read/saved through the same `/lanes/profile` handler.
 - **First run: the panel can create the ledger.** An empty machine used to show only "no ledger at
   the ledger root", a dead end. The empty state now offers a **Create ledger** button that scaffolds
   `_todo/` through the same helper `todo_init` uses, exposed as a new `POST /lanes/init` route (the
@@ -29,6 +42,42 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 - **Export and backup.** The settings Data tab gains **Export JSON** (`GET /lanes/export`, the whole
   ledger as one JSON bundle) and **Back up now** (`POST /lanes/backup`, a timestamped
   `context/backups/ledger-*.json`). No dependencies; both go through the host.
+- **Task templates.** `GET /lanes/templates` lists built-in weekly-report / lab-report / retrospective
+  structures (English and Chinese); the create editor gains a template picker that pre-fills the goal,
+  subtask checklist, acceptance criteria and lane, and `POST /lanes/task-create` accepts a `template`
+  id. A template is only a pre-fill — the ledger is written through the same `cmdSetSection` path, and
+  the create route now also applies explicitly typed body sections.
+- **Search the archive, body included.** `GET /lanes/search?scope=archived&q=…` (`searchLedger` in
+  `lib/search.js`) scans task detail bodies (active and/or archived) for a case-insensitive substring,
+  ranks title/slug hits above body hits and returns a short snippet. History gains a search box that
+  queries it, so finished work is findable by what it actually said, not only its title.
+- **Undo a mis-clicked close.** `POST /lanes/task-restore` (`cmdRestore`) moves an archived record back
+  onto the board, strips the delivery record, clears the archived date and restores the status to
+  `review` for a completion or `todo` for a drop (an explicit `state` is honoured). History rows gain
+  an **Undo archive** button, so an accidental accept or drop is one click away from recovery.
+- **Quick add: capture a task in one line from anywhere in the panel.** `Ctrl/Cmd+K` (or the ⚡
+  toolbar button) opens a single input that parses a tiny DSL — `title #A @2026-12-20 !2h` sets the
+  lane, deadline and effort — and posts to the existing `/lanes/task-create` route. The slug is
+  derived from the title, with a timestamped retry on a collision; the ledger stays the only writer.
+- **Drag a deadline dot to reschedule from the month calendar.** Task dots in the calendar are now
+  draggable; dropping one on another day re-saves the task through `POST /lanes/task` with a new
+  `meta.deadline`, keeping any existing time-of-day, so rescheduling no longer requires opening the
+  editor.
+- **Weekly capacity check on the projection.** `capacityPlan` (new `lib/capacity.js`, `capacity` on the
+  projection) sums the remaining effort of open work due in the next 7 days against
+  `focusHoursPerDay × 7`, reporting `overload`, `overBy` and a per-day split so the panel can warn
+  before a week is over-booked.
+- **Goal progress bars from the weighted goal table.** `goalProgress` (new `lib/goal-progress.js`,
+  `goalProgress` on the projection) reports each goal's task count, finished count and ratio, where a
+  task counts as done in `review` or archived and an unlinked goal reads 0% rather than NaN.
+- **A "do this next" ranking on the projection.** `focusRank` (new `lib/focus.js`, surfaced as
+  `focus` on the projection) orders open tasks by derived importance × urgency ÷ remaining effort, so
+  a quick high-value task outranks a long one of equal scores. Closed, blocked and matrix-hidden tasks
+  are excluded; ties break toward the nearer deadline.
+- **Subscribe to the ledger from a phone calendar.** A new read-only `GET /lanes/ics` serves an
+  RFC 5545 feed: one all-day (or timed) VEVENT per task deadline and one VEVENT per timetable
+  occurrence in the next 60 days, with TEXT escaping and 75-octet line folding. Add the URL as a
+  calendar subscription and deadlines/classes appear without opening DSH. Nothing is written to disk.
 - **Off-conversation reminders through Windows toasts.** A host-level hourly timer now turns tasks due
   within `alarmDays` (overdue included) into real Windows notifications via `powershell.exe`'s WinRT
   toast API, so a deadline reaches you when you are not in a session. Announcements are recorded in
@@ -43,7 +92,35 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   to the month's last day), slug `<slug>-<date>` — while the original is archived as usual. A drop
   stops the series; a task without `repeat` is unchanged and older ledgers stay valid.
 
+### Changed
+
+- **Task files are the single source of truth; `tasks.md` and `todo.md` are generated indexes.** The
+  old model stored each task's status in three places — the queue line, the index row and the detail
+  frontmatter — and refused to render if they disagreed, so one hand edit could brick the panel. Now
+  `lib/store.js` derives the whole list from `tasks/<slug>.md` on every read and rebuilds both index
+  files on every write; a stale index can no longer fail the projection. `deriveState()` is the one
+  reader, and `cmdRemove` unlinks before regenerating so a removed task cannot linger.
+- **`files` is now just the file subset of `## Resources`.** A task's references live in a single
+  `## Resources` list (link / file / session entries); the frontmatter no longer stores a `files:`
+  array and the old `## Related files` mirror is gone. Older tasks with a frontmatter `files:` array
+  or a legacy body list are lifted into `meta.files` on read and folded into Resources on the next
+  edit, so no reference is lost.
+- **A model `priority` is no longer stored.** `suggestedPriority` was never read back into the
+  ladder; it is gone from `todo_add`'s writes and from `META_ORDER`, so only a real human override
+  (`priority` with `prioritySource: human`) can replace the deadline-derived level.
+- **Blocked-ness provenance is derived, not duplicated.** `taskDetail().derived` now exposes `blockedBy`
+  (`dependency` / `manual` / `null`) and `dependsRemaining`, so callers stop re-deriving why a task is
+  blocked. `status` remains the single authoritative state.
+- **One state order, one index reader.** `STATES` now lives only in `lib/store.js`
+  (`doing, todo, review, blocked`) and the projection imports it instead of keeping its own copy; the
+  panel's `ORDER` matches. The projection no longer re-parses `tasks.md`/`todo.md`, and the dead
+  `parseIndex` / `parseQueue` / `detailStatus` readers are gone.
+
 ### Tests
+
+- `test/projection.mjs` now proves the task files win over a stale index and that an index row without
+  a task file is not a task; `test/regressions.mjs` covers the legacy `files` migration and the doctor
+  reporting an invalid-status task.
 
 - `test/dates.mjs` locks the pure date layer; `test/panel-ux.mjs` pins the first-run button, the
   search/filter wiring, and the history / drop / export / backup entries; `test/export.mjs` exercises

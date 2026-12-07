@@ -45,7 +45,7 @@ assert(section.name === 'lanes' && section.order === 180, 'prompt section name/o
 assert(routes.has('/lanes/projection'), 'projection route was not registered');
 assert(routes.has('/lanes/complete'), 'complete route was not registered');
 assert(routes.get('/lanes/projection').kind === 'prefix', 'projection route must be a prefix route');
-const TOOL_NAMES = ['todo_init','todo_list','todo_show','todo_add','todo_describe','todo_edit','todo_status','todo_complete','todo_archive','todo_remove','todo_material','todo_profile','todo_schedule','todo_note','todo_checkpoint','todo_doctor','todo_snapshot','todo_context'];
+const TOOL_NAMES = ['todo_init','todo_list','todo_show','todo_add','todo_describe','todo_edit','todo_status','todo_complete','todo_archive','todo_remove','todo_material','todo_profile','todo_schedule','todo_note','todo_checkpoint','todo_doctor','todo_snapshot','todo_context','todo_review'];
 assert(tools.size === TOOL_NAMES.length, `expected ${TOOL_NAMES.length} tools, got ${tools.size}`);
 for (const name of TOOL_NAMES) {
   assert(tools.has(name), `missing tool ${name}`);

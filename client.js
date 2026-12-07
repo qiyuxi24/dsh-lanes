@@ -12,23 +12,113 @@ window.__ModuleLoader__.load({
     const ORDER = ['doing', 'todo', 'review', 'blocked'];
     const VISIBLE_REFRESH_MS = 5000;
 
-    const TONE = {
-      doing: '#3b82f6',
-      todo: '#94a3b8',
-      review: '#a855f7',
-      blocked: '#ef4444',
+    // ---------------------------------------------------------------------
+    // Colour palette. Every task / schedule / matrix colour is looked up from
+    // this one table instead of being hardcoded at each call site. The defaults
+    // are DSH theme tokens so the panel follows light, dark and custom themes;
+    // a profile may override any role under its `## Colors` section, and those
+    // overrides arrive on the projection as a flat `{ 'lane.A': value }` map.
+    // ---------------------------------------------------------------------
+    const ACCENT = {
       accept: 'var(--dsw-alias-state-success-primary)',
       error: 'var(--dsw-alias-state-error-primary)',
     };
-
-    // Lane tone: A = hard external judge, B = main line, C = craft, D = no judge.
-    // Every tone is a DSH alias token so the panel follows light/dark skins.
-    const LANE_TONE = {
-      A: 'var(--dsw-alias-state-error-primary)',
-      B: 'var(--dsw-alias-state-business-primary)',
-      C: 'var(--dsw-alias-state-done-primary)',
-      D: 'var(--dsw-alias-state-idle-primary)',
+    const DEFAULT_PALETTE = {
+      status: {
+        doing: 'var(--dsw-alias-state-business-primary)',
+        todo: 'var(--dsw-alias-state-idle-primary)',
+        review: 'var(--dsw-alias-state-warning-primary)',
+        blocked: 'var(--dsw-alias-state-error-primary)',
+      },
+      lane: {
+        A: 'var(--dsw-alias-state-error-primary)',
+        B: 'var(--dsw-alias-state-business-primary)',
+        C: 'var(--dsw-alias-state-done-primary)',
+        D: 'var(--dsw-alias-state-idle-primary)',
+      },
+      kind: {
+        course: 'var(--dsw-alias-state-business-primary)',
+        meeting: 'var(--dsw-alias-state-idle-primary)',
+        exam: 'var(--dsw-alias-state-error-primary)',
+        event: 'var(--dsw-alias-state-done-primary)',
+        block: 'var(--dsw-alias-label-tertiary)',
+      },
+      quadrant: {
+        q1: 'var(--dsw-alias-state-error-primary)',
+        q2: 'var(--dsw-alias-state-business-primary)',
+        q3: 'var(--dsw-alias-state-warning-primary, var(--dsw-alias-state-done-primary))',
+        q4: 'var(--dsw-alias-label-tertiary)',
+      },
     };
+    // Human labels for the appearance list, grouped exactly like COLOR_ROLES.
+    const COLOR_GROUPS = [
+      ['status', 'colorGroupStatus', ['doing', 'todo', 'review', 'blocked']],
+      ['lane', 'colorGroupLane', ['A', 'B', 'C', 'D']],
+      ['kind', 'colorGroupKind', ['course', 'meeting', 'exam', 'event', 'block']],
+      ['quadrant', 'colorGroupQuadrant', ['q1', 'q2', 'q3', 'q4']],
+    ];
+    const COLOR_ROLE_LABEL = {
+      status: { doing: 'doing', todo: 'todo', review: 'review', blocked: 'blocked' },
+      lane: { A: 'laneA', B: 'laneB', C: 'laneC', D: 'laneD' },
+      kind: { course: 'kindCourse', meeting: 'kindMeeting', exam: 'kindExam', event: 'kindEvent', block: 'kindBlock' },
+      quadrant: { q1: 'matrixQ1', q2: 'matrixQ2', q3: 'matrixQ3', q4: 'matrixQ4' },
+    };
+    // Host theme tokens offered by the appearance dropdown. Any other value is a
+    // freeform hex/colour kept as a "custom" override.
+    const THEME_TOKENS = [
+      'var(--dsw-alias-state-business-primary)',
+      'var(--dsw-alias-state-error-primary)',
+      'var(--dsw-alias-state-done-primary)',
+      'var(--dsw-alias-state-warning-primary)',
+      'var(--dsw-alias-state-idle-primary)',
+      'var(--dsw-alias-state-success-primary)',
+      'var(--dsw-alias-label-tertiary)',
+    ];
+
+    const clonePalette = () => ({
+      status: { ...DEFAULT_PALETTE.status },
+      lane: { ...DEFAULT_PALETTE.lane },
+      kind: { ...DEFAULT_PALETTE.kind },
+      quadrant: { ...DEFAULT_PALETTE.quadrant },
+    });
+    let PALETTE = clonePalette();
+    let TONE = { ...PALETTE.status, ...ACCENT };
+    let LANE_TONE = { ...PALETTE.lane };
+    let KIND_TONE = { ...PALETTE.kind };
+    let COURSE_PALETTE = [];
+    let QUADRANT = {};
+    // Rebuild every derived lookup the components read. Called once at load and
+    // again whenever the projection carries new colour overrides.
+    const refreshDerived = () => {
+      TONE = { ...PALETTE.status, ...ACCENT };
+      LANE_TONE = { ...PALETTE.lane };
+      KIND_TONE = { ...PALETTE.kind };
+      // Courses keep a stable accent picked by title hash; base the set on the
+      // configurable roles so a custom colour propagates instead of hiding in a
+      // second hardcoded list.
+      COURSE_PALETTE = [PALETTE.kind.course, PALETTE.kind.event, PALETTE.kind.meeting, PALETTE.status.review, PALETTE.status.blocked];
+      QUADRANT = {
+        q1: { color: PALETTE.quadrant.q1, label: 'matrixQ1', hint: 'matrixQ1Hint' },
+        q2: { color: PALETTE.quadrant.q2, label: 'matrixQ2', hint: 'matrixQ2Hint' },
+        q3: { color: PALETTE.quadrant.q3, label: 'matrixQ3', hint: 'matrixQ3Hint' },
+        q4: { color: PALETTE.quadrant.q4, label: 'matrixQ4', hint: 'matrixQ4Hint' },
+      };
+    };
+    /** Apply a flat `{ 'group.role': value }` override map on top of the defaults. */
+    function applyColors(overrides) {
+      PALETTE = clonePalette();
+      if (overrides && typeof overrides === 'object') {
+        for (const key of Object.keys(overrides)) {
+          const [group, role] = String(key).split('.');
+          const value = overrides[key];
+          if (PALETTE[group] && Object.prototype.hasOwnProperty.call(PALETTE[group], role) && typeof value === 'string' && value) {
+            PALETTE[group][role] = value;
+          }
+        }
+      }
+      refreshDerived();
+    }
+    refreshDerived();
     // Lane labels go through the locale table so an English host does not show
     // Chinese lane names (and a custom locale can rename the lanes).
     const LANE_LABEL_KEY = { A: 'laneA', B: 'laneB', C: 'laneC', D: 'laneD' };
@@ -63,6 +153,10 @@ window.__ModuleLoader__.load({
         historyLeftover: '遗留',
         archivedOn: '归档于',
         historyBack: '返回',
+        historyRestore: '撤销归档（恢复到看板）',
+        historySearch: '搜索归档正文…',
+        historyRestored: '已恢复',
+        historyRestoreFailed: '恢复失败',
         dropTask: '丢弃',
         dropConfirm: '确认丢弃这个任务？它会进入归档，可在历史里找回。',
         dropCancel: '取消',
@@ -140,8 +234,19 @@ window.__ModuleLoader__.load({
         milestoneCount: '{done}/{total} 里程碑',
         editTask: '编辑',
         newTask: '新建任务',
+        quickAdd: '速记',
+        quickAddTitle: '速记一条任务',
+        quickAddPlaceholder: '一句话：标题 #A @2026-12-20 !2h',
+        quickAddHint: '标题必填；#A/#B/#C/#D 指定线，@日期 或 @日期 时间 指定截止，!2h 指定工时。回车保存，Esc 取消。',
+        quickAddSave: '建任务',
+        quickAddCancel: '取消',
+        quickAddFailed: '速记失败',
+        quickAddNeedTitle: '标题不能为空',
         editorEditTitle: '编辑任务',
         editorCreateTitle: '新建任务',
+        editorTemplate: '套用模板（周报 / 实验报告 / 复盘）',
+        rescheduleHint: '拖到另一天即可改截止日',
+        rescheduleFailed: '改期失败',
         editorBack: '返回',
         editorSave: '保存',
         editorSaving: '保存中…',
@@ -248,6 +353,21 @@ window.__ModuleLoader__.load({
         settingsTabScoring: '评分',
         settingsTabBehavior: '行为',
         settingsTabData: '数据',
+        settingsTabAppearance: '外观',
+        settingsAppearanceHint: '每个颜色默认取自宿主主题；下拉选一个主题色，或选「自定义」后再挑具体颜色。点「恢复」会重新跟随主题。',
+        settingsAppearanceResetAll: '全部恢复为跟随主题',
+        colorUseDefault: '跟随主题',
+        colorCustom: '自定义…',
+        colorReset: '恢复',
+        colorGroupStatus: '状态',
+        colorGroupLane: '轨',
+        colorGroupKind: '周视图日程',
+        colorGroupQuadrant: '四象限',
+        kindCourse: '课程',
+        kindMeeting: '会议',
+        kindExam: '考试',
+        kindEvent: '事件',
+        kindBlock: '占用',
         settingsGoalsHint: '重要度取自任务所挂目标里的最高权重，所以这张表要少而真。',
         settingsBehaviorInject: '注入提示词',
         settingsBehaviorInjectHint: '关掉后 lanes 规则与快照都不再进入上下文；工具和面板照常可用。',
@@ -340,6 +460,10 @@ window.__ModuleLoader__.load({
         historyLeftover: 'Leftover',
         archivedOn: 'Archived',
         historyBack: 'Back',
+        historyRestore: 'Undo archive (restore to board)',
+        historySearch: 'Search archived text…',
+        historyRestored: 'Restored',
+        historyRestoreFailed: 'Restore failed',
         dropTask: 'Drop',
         dropConfirm: 'Drop this task? It moves to the archive and can be found under History.',
         dropCancel: 'Cancel',
@@ -416,8 +540,19 @@ window.__ModuleLoader__.load({
         milestoneCount: '{done}/{total} milestones',
         editTask: 'Edit',
         newTask: 'New task',
+        quickAdd: 'Quick add',
+        quickAddTitle: 'Quick add a task',
+        quickAddPlaceholder: 'One line: title #A @2026-12-20 !2h',
+        quickAddHint: 'Title is required; #A/#B/#C/#D sets the lane, @date or @date time sets the deadline, !2h sets effort. Enter saves, Esc cancels.',
+        quickAddSave: 'Add task',
+        quickAddCancel: 'Cancel',
+        quickAddFailed: 'Quick add failed',
+        quickAddNeedTitle: 'A title is required',
         editorEditTitle: 'Edit task',
         editorCreateTitle: 'New task',
+        editorTemplate: 'Start from a template (weekly / lab / retro)',
+        rescheduleHint: 'Drag to another day to move the deadline',
+        rescheduleFailed: 'Reschedule failed',
         editorBack: 'Back',
         editorSave: 'Save',
         editorSaving: 'Saving…',
@@ -524,6 +659,21 @@ window.__ModuleLoader__.load({
         settingsTabScoring: 'Scoring',
         settingsTabBehavior: 'Behaviour',
         settingsTabData: 'Data',
+        settingsTabAppearance: 'Appearance',
+        settingsAppearanceHint: 'Every colour defaults to a host theme token; pick a theme colour, or "Custom" to choose a specific one. "Reset" returns it to the theme.',
+        settingsAppearanceResetAll: 'Reset all to theme',
+        colorUseDefault: 'Follow theme',
+        colorCustom: 'Custom…',
+        colorReset: 'Reset',
+        colorGroupStatus: 'Status',
+        colorGroupLane: 'Lane',
+        colorGroupKind: 'Week view',
+        colorGroupQuadrant: 'Matrix',
+        kindCourse: 'Course',
+        kindMeeting: 'Meeting',
+        kindExam: 'Exam',
+        kindEvent: 'Event',
+        kindBlock: 'Block',
         settingsGoalsHint: 'Importance takes the highest weight among the goals a task serves, so keep this table short and honest.',
         settingsBehaviorInject: 'Inject prompt',
         settingsBehaviorInjectHint: 'Off removes both the lanes rules and the snapshot from context; tools and the panel keep working.',
@@ -746,9 +896,15 @@ window.__ModuleLoader__.load({
       settingsHint: { fontSize: '10px', lineHeight: '15px', color: 'var(--dsw-alias-label-tertiary)' },
       settingsSubhead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
       settingsActions: { display: 'flex', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 },
-      settingsTabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '2px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)' },
+      settingsTabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '2px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)', overflowX: 'auto' },
       settingsTab: { flex: '1 1 auto', padding: '3px 6px', background: 'transparent', border: 0, borderRadius: '6px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
       settingsTabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
+      colorGroup: { display: 'flex', flexDirection: 'column', gap: '5px', paddingTop: '4px' },
+      colorRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
+      colorSwatch: { flexShrink: 0, width: '16px', height: '16px', borderRadius: '5px', border: '1px solid var(--dsw-alias-border-l2)' },
+      colorLabel: { flex: '1 1 auto', minWidth: 0, fontSize: '11px', color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      colorSelect: { flexShrink: 0, maxWidth: '128px', font: 'inherit', fontSize: '10.5px', lineHeight: '16px', padding: '2px 4px', borderRadius: '6px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
+      colorPicker: { flexShrink: 0, width: '24px', height: '22px', padding: 0, border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '6px', background: 'transparent', cursor: 'pointer' },
       switchRow: { display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '6px 0', borderTop: '1px solid var(--dsw-alias-border-l1)', cursor: 'pointer' },
       switchText: { display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 },
       switchLabel: { fontSize: '12px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)' },
@@ -1328,7 +1484,7 @@ window.__ModuleLoader__.load({
       return translate('updatedDaysAgo').replace('{n}', String(days));
     }
 
-    function Calendar({ tasks, materials = [], timetable = null, onDayClick, onDayOpen, range, selectedDay }) {
+    function Calendar({ tasks, materials = [], timetable = null, onDayClick, onDayOpen, range, selectedDay, onReschedule }) {
       const dated = tasks.filter((task) => typeof taskDueDate(task) === 'string');
       const datedMaterials = materials.filter((material) => typeof material.date === 'string' && material.date.length === 10);
       const [cursor, setCursor] = React.useState(() => {
@@ -1690,6 +1846,14 @@ window.__ModuleLoader__.load({
                 onMouseLeave: interactive ? () => setHoveredDay(null) : undefined,
                 onFocus: interactive ? () => setHoveredDay(cell.key) : undefined,
                 onBlur: interactive ? () => setHoveredDay(null) : undefined,
+                onDragOver: interactive && typeof onReschedule === 'function' ? (event) => { event.preventDefault(); } : undefined,
+                onDrop: interactive && typeof onReschedule === 'function'
+                  ? (event) => {
+                      event.preventDefault();
+                      const slug = event.dataTransfer?.getData('text/plain') || '';
+                      if (slug) onReschedule(slug, cell.key);
+                    }
+                  : undefined,
               },
               h(
                 'span',
@@ -1734,6 +1898,17 @@ window.__ModuleLoader__.load({
                       h('span', {
                         key: task.slug,
                         style: { ...styles.cellDot, background: LANE_TONE[task.line] ?? 'var(--dsw-alias-state-idle-primary)' },
+                        title: `${translate('rescheduleHint')}: ${task.description} · ${task.slug}`,
+                        draggable: typeof onReschedule === 'function',
+                        'data-lanes-drag-task': task.slug,
+                        onDragStart: typeof onReschedule === 'function'
+                          ? (event) => {
+                              if (event.dataTransfer) {
+                                event.dataTransfer.setData('text/plain', task.slug);
+                                event.dataTransfer.effectAllowed = 'move';
+                              }
+                            }
+                          : undefined,
                       }),
                     ),
                     cell.items.length > 2
@@ -1941,25 +2116,10 @@ window.__ModuleLoader__.load({
     const SNAP_MIN = 5;
     const HOUR_HEIGHT = 46;
     const MIN_BLOCK_HEIGHT = 14;
-    const KIND_TONE = {
-      course: 'var(--dsw-alias-state-business-primary)',
-      meeting: 'var(--dsw-alias-state-idle-primary)',
-      exam: 'var(--dsw-alias-state-error-primary)',
-      event: 'var(--dsw-alias-state-done-primary)',
-      block: 'var(--dsw-alias-label-tertiary)',
-    };
 
-    // Courses get their own accent, picked by a hash of the title, so the same
-    // class keeps one colour all term and two different classes never share one.
-    // Only host theme tokens are used, so light, dark and custom themes all work.
-    const COURSE_PALETTE = [
-      'var(--dsw-alias-state-business-primary)',
-      'var(--dsw-alias-state-done-primary)',
-      'var(--dsw-alias-state-idle-primary)',
-      'var(--dsw-alias-state-success-primary)',
-      'var(--dsw-alias-state-error-primary)',
-    ];
-
+    // Course blocks get their own accent picked by a title hash so the same class
+    // keeps one colour all term; both the base tone and the hash set come from
+    // the one palette above, so a custom colour propagates here too.
     function toneFor(item) {
       if (item.kind !== 'course' || typeof item.title !== 'string' || !item.title) {
         return KIND_TONE[item.kind] ?? KIND_TONE.block;
@@ -2337,13 +2497,9 @@ window.__ModuleLoader__.load({
 
 
     // ---- Eisenhower matrix -------------------------------------------------
+    // QUADRANT (its per-quadrant colour/label/hint) is built by refreshDerived()
+    // from the palette above, so the matrix follows the same colour table.
     const QUADRANT_ORDER = ['q1', 'q2', 'q3', 'q4'];
-    const QUADRANT = {
-      q1: { color: 'var(--dsw-alias-state-error-primary)', label: 'matrixQ1', hint: 'matrixQ1Hint' },
-      q2: { color: 'var(--dsw-alias-state-business-primary)', label: 'matrixQ2', hint: 'matrixQ2Hint' },
-      q3: { color: 'var(--dsw-alias-state-warning-primary, var(--dsw-alias-state-done-primary))', label: 'matrixQ3', hint: 'matrixQ3Hint' },
-      q4: { color: 'var(--dsw-alias-label-tertiary)', label: 'matrixQ4', hint: 'matrixQ4Hint' },
-    };
     const DEFAULT_SPLIT = { urgentAt: 50, importantAt: 50 };
     const clampScore = (n) => Math.max(2, Math.min(98, n));
 
@@ -2651,6 +2807,7 @@ window.__ModuleLoader__.load({
       const [goals, setGoals] = React.useState([]);
       const [scoring, setScoring] = React.useState({});
       const [behavior, setBehavior] = React.useState({});
+      const [colors, setColors] = React.useState({});
       const [defaults, setDefaults] = React.useState({});
       const [ledgerRoot, setLedgerRoot] = React.useState('');
       const [tab, setTab] = React.useState('goals');
@@ -2672,6 +2829,7 @@ window.__ModuleLoader__.load({
             setGoals(Array.isArray(data?.goals) ? data.goals : []);
             setScoring(data?.scoring && typeof data.scoring === 'object' ? data.scoring : {});
             setBehavior(data?.behavior && typeof data.behavior === 'object' ? data.behavior : {});
+            setColors(data?.colors && typeof data.colors === 'object' ? data.colors : {});
             setDefaults(data?.defaults && typeof data.defaults === 'object' ? data.defaults : {});
             setLedgerRoot(typeof data?.root === 'string' ? data.root : '');
             setLoading(false);
@@ -2702,6 +2860,7 @@ window.__ModuleLoader__.load({
               creed: creed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
               scoring,
               behavior,
+              colors,
               goals: goals.map((goal) => ({
                 id: String(goal.id ?? '').trim(),
                 title: String(goal.title ?? '').trim(),
@@ -3043,7 +3202,79 @@ window.__ModuleLoader__.load({
         ),
       );
 
-      const activePanel = tab === 'goals' ? goalsPanel : tab === 'scoring' ? scoringPanel : tab === 'behavior' ? behaviorPanel : dataPanel;
+      // Appearance: one row per colour role. Each row shows the effective
+      // colour, a dropdown of host theme tokens plus a "custom" hex picker, and
+      // a reset that drops the override so the theme default returns.
+      const isHex = (value) => typeof value === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(value);
+      const tokenLabel = (token) => {
+        const hit = /^var\(--dsw-alias-(.+)\)$/.exec(token);
+        return hit ? hit[1].replace(/^state-/, '').replace(/-/g, ' ') : token;
+      };
+      const setColor = (key, value) =>
+        setColors((rows) => {
+          const next = { ...rows };
+          if (value === undefined || value === null || value === '') delete next[key];
+          else next[key] = value;
+          return next;
+        });
+      const colorRow = (group, role) => {
+        const key = `${group}.${role}`;
+        const override = colors[key];
+        const effective = override || DEFAULT_PALETTE[group][role];
+        const isToken = override !== undefined && THEME_TOKENS.includes(override);
+        const selectValue = override === undefined ? '' : isToken ? override : '__custom';
+        const showHex = override !== undefined && !isToken;
+        return h(
+          'div',
+          { key, style: styles.colorRow, 'data-lanes-color': key },
+          h('span', { style: { ...styles.colorSwatch, background: effective }, 'data-lanes-color-swatch': key }),
+          h('span', { style: styles.colorLabel }, translate(COLOR_ROLE_LABEL[group][role])),
+          h(
+            'select',
+            {
+              style: styles.colorSelect,
+              value: selectValue,
+              'data-lanes-color-token': key,
+              onChange: (event) => {
+                const value = event.target.value;
+                if (value === '') setColor(key, undefined);
+                else if (value === '__custom') setColor(key, isHex(override) ? override : '#3b82f6');
+                else setColor(key, value);
+              },
+            },
+            h('option', { value: '' }, translate('colorUseDefault')),
+            THEME_TOKENS.map((token) => h('option', { key: token, value: token }, tokenLabel(token))),
+            h('option', { value: '__custom' }, translate('colorCustom')),
+          ),
+          showHex
+            ? h('input', {
+                type: 'color',
+                style: styles.colorPicker,
+                value: isHex(override) ? override : '#3b82f6',
+                'data-lanes-color-hex': key,
+                onChange: (event) => setColor(key, event.target.value),
+              })
+            : null,
+          h('button', { type: 'button', style: styles.detailBack, 'data-lanes-color-reset': key, onClick: () => setColor(key, undefined) }, translate('colorReset')),
+        );
+      };
+      const appearancePanel = h(
+        'div',
+        { style: styles.settingsSection, 'data-lanes-settings-panel': 'appearance' },
+        h('span', { style: styles.settingsSectionTitle }, translate('settingsTabAppearance')),
+        h('div', { style: styles.settingsHint }, translate('settingsAppearanceHint')),
+        COLOR_GROUPS.map(([group, titleKey, roles]) =>
+          h(
+            'div',
+            { key: group, style: styles.colorGroup },
+            h('div', { style: styles.settingsSubhead }, h('span', null, translate(titleKey))),
+            roles.map((role) => colorRow(group, role)),
+          ),
+        ),
+        h('button', { type: 'button', style: { ...styles.secondary, alignSelf: 'flex-start' }, 'data-lanes-color-reset-all': '', onClick: () => setColors({}) }, translate('settingsAppearanceResetAll')),
+      );
+
+      const activePanel = tab === 'goals' ? goalsPanel : tab === 'scoring' ? scoringPanel : tab === 'appearance' ? appearancePanel : tab === 'behavior' ? behaviorPanel : dataPanel;
 
       return h(
         'div',
@@ -3067,6 +3298,7 @@ window.__ModuleLoader__.load({
           { style: styles.settingsTabs, role: 'tablist', 'data-lanes-settings-tabs': '' },
           tabButton('goals', 'settingsTabGoals'),
           tabButton('scoring', 'settingsTabScoring'),
+          tabButton('appearance', 'settingsTabAppearance'),
           tabButton('behavior', 'settingsTabBehavior'),
           tabButton('data', 'settingsTabData'),
         ),
@@ -3110,6 +3342,7 @@ window.__ModuleLoader__.load({
       const [sections, setSections] = React.useState({ goal: '', subtasks: [], acceptance: '', blocker: '', progress: '' });
       const [milestones, setMilestones] = React.useState([]);
       const [derived, setDerived] = React.useState(null);
+      const [templates, setTemplates] = React.useState([]);
 
       React.useEffect(() => {
         if (create) {
@@ -3165,6 +3398,29 @@ window.__ModuleLoader__.load({
 
       const setField = (key, value) => setForm((rows) => ({ ...rows, [key]: value }));
       const setSection = (key, value) => setSections((rows) => ({ ...rows, [key]: value }));
+
+      // Templates pre-fill a brand-new task's goal / subtasks / acceptance.
+      React.useEffect(() => {
+        if (!create) return undefined;
+        const lang = typeof document !== 'undefined' && /^zh/i.test(document?.documentElement?.lang || '') ? 'zh' : 'en';
+        let alive = true;
+        fetch(`/lanes/templates?lang=${lang}`, { headers: { accept: 'application/json' } })
+          .then((response) => response.json())
+          .then((data) => { if (alive && data?.ok === true) setTemplates(Array.isArray(data.templates) ? data.templates : []); })
+          .catch(() => {});
+        return () => { alive = false; };
+      }, [create]);
+      const applyTemplate = (id) => {
+        const tpl = templates.find((item) => item.id === id);
+        if (!tpl) return;
+        setForm((rows) => ({ ...rows, line: tpl.line || rows.line }));
+        setSections((rows) => ({
+          ...rows,
+          goal: tpl.goal || rows.goal,
+          acceptance: tpl.acceptance || rows.acceptance,
+          subtasks: Array.isArray(tpl.subtasks) ? tpl.subtasks.map((text) => ({ done: false, text })) : rows.subtasks,
+        }));
+      };
       const setSubtask = (index, patch) => setSections((rows) => ({ ...rows, subtasks: rows.subtasks.map((item, at) => (at === index ? { ...item, ...patch } : item)) }));
       const addSubtask = () => setSections((rows) => ({ ...rows, subtasks: [...rows.subtasks, { done: false, text: '' }] }));
       const removeSubtask = (index) => setSections((rows) => ({ ...rows, subtasks: rows.subtasks.filter((_, at) => at !== index) }));
@@ -3302,6 +3558,19 @@ window.__ModuleLoader__.load({
                   h('span', { style: styles.fieldLabel }, translate('editorSlug')),
                   h('span', { style: styles.mono, title: form.slug }, form.slug),
                 ),
+            create && templates.length
+              ? h(
+                  'label',
+                  { style: { ...styles.field, ...styles.editorSpan } },
+                  h('span', { style: styles.fieldLabel }, translate('editorTemplate')),
+                  h(
+                    'select',
+                    { style: styles.input, 'data-lanes-template-select': '', defaultValue: '', onChange: (event) => applyTemplate(event.target.value) },
+                    h('option', { value: '' }, '—'),
+                    templates.map((tpl) => h('option', { key: tpl.id, value: tpl.id }, tpl.name)),
+                  ),
+                )
+              : null,
             field('title', 'editorTitleField', { span: true }),
             field('description', 'editorDescription', { span: true }),
             select('status', 'editorStatus', ORDER.map((state) => [state, translate(state)])),
@@ -3465,9 +3734,11 @@ window.__ModuleLoader__.load({
     // Read-only history: the archived records the board hides. It reads
     // GET /lanes/archive and expands a row's delivery fields inline. It never
     // writes, so a completed task cannot be silently reopened from here.
-    function ArchiveView({ onClose }) {
+    function ArchiveView({ onClose, onRestored }) {
       const [state, setState] = React.useState({ phase: 'loading', items: [], message: '' });
       const [open, setOpen] = React.useState(null);
+      const [busySlug, setBusySlug] = React.useState(null);
+      const [failure, setFailure] = React.useState(null);
       React.useEffect(() => {
         let alive = true;
         fetch('/lanes/archive', { headers: { accept: 'application/json' } })
@@ -3485,6 +3756,50 @@ window.__ModuleLoader__.load({
         };
       }, []);
       const rows = state.items;
+      // Body-level search over the archive (title / slug / body), served by
+      // GET /lanes/search so the History list can find text, not just titles.
+      const [query, setQuery] = React.useState('');
+      const [hits, setHits] = React.useState(null);
+      const [searching, setSearching] = React.useState(false);
+      React.useEffect(() => {
+        const q = query.trim();
+        if (!q) { setHits(null); setSearching(false); return undefined; }
+        let alive = true;
+        setSearching(true);
+        fetch(`/lanes/search?scope=archived&q=${encodeURIComponent(q)}`, { headers: { accept: 'application/json' } })
+          .then((response) => response.json())
+          .then((data) => {
+            if (!alive) return;
+            if (data?.ok !== true) throw new Error(data?.message || 'error');
+            setHits(Array.isArray(data.results) ? data.results : []);
+          })
+          .catch((reason) => {
+            if (alive) setHits([{ kind: 'error', message: String(reason?.message || reason) }]);
+          })
+          .finally(() => { if (alive) setSearching(false); });
+        return () => { alive = false; };
+      }, [query]);
+      // Single-level undo: put an archived record back on the board.
+      const restore = React.useCallback(async (slug) => {
+        setFailure(null);
+        setBusySlug(slug);
+        try {
+          const response = await fetch('/lanes/task-restore', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ slug }),
+          });
+          const body = await response.json().catch(() => ({}));
+          if (!response.ok || body.ok !== true) throw new Error(body.message ?? `HTTP ${response.status}`);
+          setState((current) => ({ ...current, items: current.items.filter((item) => item.slug !== slug) }));
+          setOpen(null);
+          if (typeof onRestored === 'function') onRestored();
+        } catch (reason) {
+          setFailure(`${translate('historyRestoreFailed')}: ${reason?.message ?? reason}`);
+        } finally {
+          setBusySlug(null);
+        }
+      }, [onRestored]);
       return h(
         'div',
         { style: styles.shell, 'data-lanes-panel': '', 'data-lanes-archive': '' },
@@ -3494,12 +3809,39 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', style: styles.detailBack, 'data-lanes-archive-back': '', onClick: onClose }, `‹ ${translate('historyBack')}`),
           h('span', { style: styles.settingsTitle }, translate('historyTitle')),
           h('span', { style: styles.agendaCount }, String(rows.length)),
+          h('input', {
+            type: 'search',
+            value: query,
+            placeholder: translate('historySearch'),
+            'aria-label': translate('historySearch'),
+            'data-lanes-archive-search': '',
+            style: { ...styles.searchInput, marginLeft: 'auto', maxWidth: '180px' },
+            onChange: (event) => setQuery(event.target.value),
+          }),
         ),
         state.phase === 'loading'
           ? h('div', { style: styles.note }, translate('loading'))
           : state.phase === 'error'
             ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-lanes-archive-error': '' }, `${translate('historyLoadFailed')}: ${state.message}`)
-            : rows.length === 0
+            : query.trim()
+              ? searching
+                ? h('div', { style: styles.note }, translate('loading'))
+                : hits && hits.length > 0
+                  ? h(
+                      'ul',
+                      { style: styles.list, 'data-lanes-search-results': '' },
+                      hits.map((hit) =>
+                        h(
+                          'li',
+                          { key: `${hit.kind}-${hit.slug}`, style: styles.item, 'data-lanes-search-hit': hit.slug },
+                          h('div', { style: styles.itemTitle }, hit.title || hit.slug),
+                          h('div', { style: styles.itemMeta }, h('span', { style: styles.slug }, hit.slug), hit.archived ? h('span', { style: styles.dueText }, hit.archived) : null),
+                          hit.snippet ? h('div', { style: styles.materialNote }, hit.snippet) : null,
+                        ),
+                      ),
+                    )
+                  : h('div', { style: styles.emptyState, 'data-lanes-search-empty': '' }, h('div', null, translate('noMatch')))
+              : rows.length === 0
               ? h('div', { style: styles.emptyState, 'data-lanes-archive-empty': '' }, h('div', null, translate('historyEmpty')))
               : h(
                   'ul',
@@ -3527,6 +3869,18 @@ window.__ModuleLoader__.load({
                             h('div', { style: styles.materialNote }, `${translate('historyEvidence')}: ${item.evidence || '—'}`),
                             h('div', { style: styles.materialNote }, `${translate('historySignoff')}: ${item.signoff || '—'}`),
                             item.leftover && item.leftover !== 'none' ? h('div', { style: styles.materialNote }, `${translate('historyLeftover')}: ${item.leftover}`) : null,
+                            h(
+                              'button',
+                              {
+                                type: 'button',
+                                style: { ...styles.secondary, alignSelf: 'flex-start', marginTop: '4px' },
+                                'data-lanes-archive-restore': item.slug,
+                                disabled: busySlug === item.slug,
+                                onClick: () => restore(item.slug),
+                              },
+                              busySlug === item.slug ? translate('loading') : translate('historyRestore'),
+                            ),
+                            failure ? h('div', { style: { color: TONE.error }, 'data-lanes-archive-restore-error': '' }, failure) : null,
                           )
                         : null,
                     ),
@@ -3990,6 +4344,119 @@ window.__ModuleLoader__.load({
       );
     }
 
+    // ---- Quick add -------------------------------------------------------
+    // The highest-frequency entry is "jot one task down right now". A single
+    // input parses a tiny DSL (lane / deadline / effort) and posts to the same
+    // create route the editor uses, so the ledger stays the only writer.
+    function quickSlug(title) {
+      const base = String(title)
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 40);
+      const body = base || `t${Date.now().toString(36)}`;
+      return /^[a-z0-9]/.test(body) ? body : `t-${body.slice(0, 38)}`;
+    }
+
+    function parseQuickAdd(raw) {
+      let text = String(raw ?? '').trim();
+      if (!text) throw new Error(translate('quickAddNeedTitle'));
+      let line;
+      const lineHit = text.match(/(?:^|\s)#([ABCD])\b/);
+      if (lineHit) { line = lineHit[1]; text = text.replace(lineHit[0], ' '); }
+      let deadline;
+      const dateHit = text.match(/(?:^|\s)@(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)/);
+      if (dateHit) { deadline = dateHit[1]; text = text.replace(dateHit[0], ' '); }
+      let effortHuman;
+      const effortHit = text.match(/(?:^|\s)!(\d+(?:\.\d+)?)h?\b/);
+      if (effortHit) { effortHuman = Number(effortHit[1]); text = text.replace(effortHit[0], ' '); }
+      const title = text.replace(/\s+/g, ' ').trim();
+      if (!title) throw new Error(translate('quickAddNeedTitle'));
+      return { slug: quickSlug(title), title, line, deadline, effortHuman };
+    }
+
+    function QuickAddDialog({ sessionId, onClose, onCreated }) {
+      const [text, setText] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+      const [error, setError] = React.useState(null);
+      const inputRef = React.useRef(null);
+      React.useEffect(() => { if (inputRef.current && inputRef.current.focus) inputRef.current.focus(); }, []);
+      React.useEffect(() => {
+        const onKey = (event) => { if (event.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [onClose]);
+
+      async function submit() {
+        setError(null);
+        let draft;
+        try { draft = parseQuickAdd(text); } catch (reason) { setError(String(reason?.message ?? reason)); return; }
+        setBusy(true);
+        try {
+          const meta = { title: draft.title };
+          if (draft.deadline) meta.deadline = draft.deadline;
+          if (draft.line) meta.line = draft.line;
+          if (Number.isFinite(draft.effortHuman)) meta.effortHuman = draft.effortHuman;
+          let response = await fetch(CREATE_ROUTE, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ slug: draft.slug, meta, status: 'todo', sessionId }),
+          });
+          let body = await response.json().catch(() => ({}));
+          if ((!response.ok || body.ok !== true) && /exist/i.test(String(body.message ?? ''))) {
+            const retrySlug = `${draft.slug}-${Date.now().toString(36)}`;
+            response = await fetch(CREATE_ROUTE, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', accept: 'application/json' },
+              body: JSON.stringify({ slug: retrySlug, meta, status: 'todo', sessionId }),
+            });
+            body = await response.json().catch(() => ({}));
+          }
+          if (!response.ok || body.ok !== true) throw new Error(body.message ?? `HTTP ${response.status}`);
+          if (typeof onCreated === 'function') onCreated(body.slug);
+          onClose();
+        } catch (reason) {
+          setError(`${translate('quickAddFailed')}: ${reason?.message ?? reason}`);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      return h(
+        'div',
+        {
+          style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '12vh', zIndex: 60 },
+          'data-lanes-quick-add': '',
+          onMouseDown: (event) => { if (event.target === event.currentTarget) onClose(); },
+        },
+        h(
+          'div',
+          { style: { width: 'min(520px, 92vw)', background: 'var(--dsw-alias-bg-base, #fff)', color: 'var(--dsw-alias-text-primary, #111)', borderRadius: '10px', padding: '14px', boxShadow: '0 12px 40px rgba(0,0,0,0.3)' } },
+          h('div', { style: { fontWeight: 600, marginBottom: '8px' } }, translate('quickAddTitle')),
+          h('input', {
+            ref: inputRef,
+            type: 'text',
+            value: text,
+            placeholder: translate('quickAddPlaceholder'),
+            'aria-label': translate('quickAddTitle'),
+            'data-lanes-quick-input': '',
+            style: { ...styles.input, width: '100%', boxSizing: 'border-box' },
+            onChange: (event) => setText(event.target.value),
+            onKeyDown: (event) => { if (event.key === 'Enter') { event.preventDefault(); submit(); } },
+          }),
+          h('div', { style: { ...styles.settingsHint, marginTop: '6px' } }, translate('quickAddHint')),
+          error ? h('div', { style: { color: TONE.error, marginTop: '6px' }, 'data-lanes-quick-error': '' }, error) : null,
+          h(
+            'div',
+            { style: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '10px' } },
+            h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('quickAddCancel')),
+            h('button', { type: 'button', style: styles.primary, disabled: busy, 'data-lanes-quick-save': '', onClick: submit }, busy ? translate('editorSaving') : translate('quickAddSave')),
+          ),
+        ),
+      );
+    }
+
     function Panel(props) {
       useLocaleRevision();
       const [pending, setPending] = React.useState({});
@@ -4009,15 +4476,31 @@ window.__ModuleLoader__.load({
       const [searchQuery, setSearchQuery] = React.useState('');
       const [statusFilter, setStatusFilter] = React.useState('all');
       const [creating, setCreating] = React.useState(false);
+      const [quickOpen, setQuickOpen] = React.useState(false);
       const bodyRef = React.useRef(null);
       const headerRefs = React.useRef({});
       const sessionId = typeof props?.sessionId === 'string' ? props.sessionId : undefined;
       const { state, refresh } = useLedger(sessionId);
       const data = state.phase === 'ready' ? state.data : null;
+      // Apply the ledger's colour overrides before any child renders so the
+      // whole panel (list, week, matrix) paints from the same palette.
+      applyColors(data?.colors);
       const tasks = Array.isArray(data?.tasks) ? data.tasks : [];
       const materials = Array.isArray(data?.materials) ? data.materials : [];
       const timetable = data?.timetable ?? null;
       const counts = data?.counts ?? {};
+
+      // One keystroke from anywhere in the panel to the quick-add box.
+      React.useEffect(() => {
+        const onKey = (event) => {
+          if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === 'k') {
+            event.preventDefault();
+            setQuickOpen(true);
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, []);
 
       // Search + status filter for the list-like views (board and matrix). They
       // are client-side only — the projection is already in memory — so typing
@@ -4197,6 +4680,29 @@ window.__ModuleLoader__.load({
         [sessionId, refresh],
       );
 
+      // Drag a deadline dot onto another day to reschedule it. This reuses the
+      // same save route the editor uses, preserving the task's due time.
+      const reschedule = React.useCallback(
+        async (slug, dateKey) => {
+          setActionError(null);
+          const task = tasks.find((item) => item.slug === slug);
+          const deadline = task && task.dueTime ? `${dateKey} ${task.dueTime}` : dateKey;
+          try {
+            const response = await fetch(TASK_ROUTE, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', accept: 'application/json' },
+              body: JSON.stringify({ slug, meta: { deadline } }),
+            });
+            const body = await response.json().catch(() => ({}));
+            if (!response.ok || body.ok !== true) throw new Error(body.message ?? `HTTP ${response.status}`);
+            refresh();
+          } catch (error) {
+            setActionError(`${translate('rescheduleFailed')}: ${error?.message ?? error}`);
+          }
+        },
+        [tasks, refresh],
+      );
+
       const note = React.useMemo(() => {
         if (view === 'archive') return null;
         if (state.phase === 'loading') return translate('loading');
@@ -4258,6 +4764,13 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { style: styles.shell, 'data-lanes-panel': '' },
+        quickOpen
+          ? h(QuickAddDialog, {
+              sessionId,
+              onClose: () => setQuickOpen(false),
+              onCreated: () => { if (typeof refresh === 'function') refresh(); },
+            })
+          : null,
         data === null || data.kind !== 'ready'
           ? null
           : h(
@@ -4306,6 +4819,18 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { style: styles.toolbarActions },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    style: styles.iconButton,
+                    'data-lanes-quick-open': '',
+                    title: translate('quickAdd'),
+                    'aria-label': translate('quickAdd'),
+                    onClick: () => setQuickOpen(true),
+                  },
+                  h('span', { style: { fontSize: '13px', lineHeight: 1 } }, '⚡'),
+                ),
                 h(
                   'button',
                   {
@@ -4429,7 +4954,7 @@ window.__ModuleLoader__.load({
             ),
         data === null || data.kind !== 'ready' || view !== 'calendar' || calMode !== 'month'
           ? null
-          : h(Calendar, { tasks, materials, timetable, onDayClick: pickDay, onDayOpen: openDay, range, selectedDay }),
+          : h(Calendar, { tasks, materials, timetable, onDayClick: pickDay, onDayOpen: openDay, range, selectedDay, onReschedule: reschedule }),
         data === null || data.kind !== 'ready' || view !== 'calendar' || calMode !== 'month'
           ? null
           : h(
@@ -4483,7 +5008,7 @@ window.__ModuleLoader__.load({
                 : null,
             )
           : view === 'archive'
-            ? h(ArchiveView, { onClose: () => setView('calendar') })
+            ? h(ArchiveView, { onClose: () => setView('calendar'), onRestored: () => { if (typeof refresh === 'function') refresh(); } })
           : view === 'matrix'
             ? h(MatrixView, { tasks: filteredTasks, onAccept: accept, pending, scoring: data?.scoring, onOpenTask: openTask, onSaved: () => { if (typeof refresh === 'function') refresh(); } })
             : view === 'calendar'

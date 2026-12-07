@@ -38,7 +38,7 @@ try {
   };
 
   mod.apply(ctx, { root: fixture });
-  assert.equal(registered.length, 11, 'apply must register every /lanes route');
+  assert.equal(registered.length, 15, 'apply must register every /lanes route');
   assert.deepEqual(
     registered.map((definition) => definition.path).sort(),
     [
@@ -46,13 +46,17 @@ try {
       '/lanes/backup',
       '/lanes/complete',
       '/lanes/export',
+      '/lanes/ics',
       '/lanes/init',
       '/lanes/profile',
       '/lanes/projection',
+      '/lanes/search',
       '/lanes/section',
       '/lanes/task',
       '/lanes/task-create',
       '/lanes/task-drop',
+      '/lanes/task-restore',
+      '/lanes/templates',
     ],
   );
   for (const definition of registered) {
