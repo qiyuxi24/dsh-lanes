@@ -14,7 +14,7 @@ the single source of truth — `tasks.md` and `todo.md` are generated indexes re
 | `todo_add` | Create a task with a unique kebab-case slug |
 | `todo_describe` | Change only the one-line label the panel shows |
 | `todo_edit` | Change scheduling metadata in place |
-| `todo_status` | Change state; the index and queue rows are regenerated from the task file |
+| `todo_status` | Change state; the index and queue rows are regenerated from the task file. Moving to `review` should carry `review_request` |
 | `todo_complete` | Close and archive a task; requires `evidence` and `signoff` |
 | `todo_archive` | Abandon a task; additionally requires `reason` |
 | `todo_remove` | Delete one entry outright, active or archived; requires `reason` |
@@ -126,7 +126,7 @@ working, the plugin accepts either name):
 _todo/
 ├── todo.md              generated queue: `- [status] slug` (rebuilt from tasks/)
 ├── tasks.md             generated index: `- [status] **slug** — title → [details](tasks/slug.md)`
-├── tasks/<slug>.md      details: goal / subtasks / acceptance / progress / blockers / resources
+├── tasks/<slug>.md      details: goal / subtasks / acceptance / progress / blockers / review request / resources
 ├── archived/<slug>.md   completed, with a ## Delivery record holding the sign-off quote
 ├── schedule.md          timetable entries; not tasks
 ├── profile.md           goals and weights, scoring, behaviour switches, colour overrides

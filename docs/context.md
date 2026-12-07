@@ -17,7 +17,12 @@ On each system-prompt assembly the plugin resolves the global ledger root (`$LAN
 - **[Next milestone]**: the nearest pending milestone of each task inside a 14-day horizon, at most 3
   lines, so a weekly lab report does not flood the deadline board.
 - **[Lane D]**: how many no-judge tasks exist against the cap, and whether there is room.
-- **Awaiting review** (with `(Nd)` days waiting) and **Blocked** slugs.
+- **Awaiting review** (with `(Nd)` days waiting, plus `[no review request]` when the task carries no
+  review section) and **Blocked** slugs.
+- **[Owner actions in the panel since your last ledger write]**: the marked `panel:` log entries —
+  an accept, a drop, a restore, a saved or created task — that came after the last non-panel entry in
+  the log. Panel writes never pass through the agent's tools, so this block is the only way the agent
+  learns what the owner just did.
 - **Progress of doing tasks** (up to 6): the last real line of the task's progress section, 80
   characters at most, and its blocker if any. A state unchanged for 2 or more days is marked
   `(state unchanged for Nd)`, and template placeholders are filtered out.
@@ -32,6 +37,10 @@ At every turn end (`agent/turn-stopping`) the plugin counts write-class operatio
 At 3 or more it appends a factual log entry (tool calls, writes, state changes) without inventing
 semantics. If the turn only wrote notes and never advanced a state, the entry says the state machine
 did not advance.
+
+Panel-side writes append their own `panel: …` entries (accept, drop, restore, save, create). They are
+the trace the snapshot's owner-action block reads, and they are deliberately distinguishable from the
+agent's `todo_*` entries.
 
 It deliberately does not measure from the last `todo_*` write, because a final `todo_note` would
 reset the counter and hide a turn that edited many files but left a single note.

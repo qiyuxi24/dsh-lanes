@@ -249,11 +249,18 @@ def scan_db(path, since_ts, since_epoch):
                 if (int(r["local_type"]) & 0xFFFFFFFF) != 1:  # text only
                     continue
                 text = decode_content(r["message_content"], r["ct"])
+                # Group messages are stored as "<wxid>:\n<content>"; that prefix
+                # would otherwise be parsed as a clock ("...j22:" -> 22:00).
+                prefix_wxid = ""
+                m = re.match(r"^(wxid_[A-Za-z0-9]+)\s*:\s*\n?", text)
+                if m:
+                    prefix_wxid = m.group(1)
+                    text = text[m.end():]
                 ts = datetime.fromtimestamp(r["create_time"])
                 cand = extract(text, ts)
                 if not cand:
                     continue
-                wxid = senders.get(r["real_sender_id"], "")
+                wxid = prefix_wxid or senders.get(r["real_sender_id"], "")
                 out.append({
                     "db": os.path.basename(path),
                     "table": table,

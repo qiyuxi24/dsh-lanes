@@ -138,6 +138,11 @@ through the same path as `todo_complete`, recording the panel click as both the 
 (`accepted from the ledger panel at <ISO timestamp>`). Only `review` tasks can be accepted this way;
 any other state is refused with an inline error rather than an alarm.
 
+A sign-off is never blind: the agent writes a **review request** (`review_request` on `todo_status`,
+stored as the task's review section) saying what has to be accepted and how to check it. The review row
+shows its first lines under the title, and the board shows it in full above the actions — with a
+warning when it is missing. The editor can write one too.
+
 ## History
 
 The clock in the toolbar opens **History**: every archived record, newest first, with its delivery

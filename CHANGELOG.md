@@ -20,6 +20,15 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   list row, so the owner does not have to leave the task to accept it.
 - **Lane and due text on every board row.** The queue answers "which lane, how soon" without opening a
   task; an overdue row's due text is red.
+- **A review request, so a sign-off is no longer blind.** `todo_status` takes an optional
+  `review_request` — what the owner has to accept and how to check it — written into the task's new
+  review section (`Review request` / `待验收`). The panel shows it under a `review` row and in full on
+  the task board above the actions, with a warning when it is missing; the editor can write one too.
+  The snapshot flags a task waiting in review without one, and the prompt section states the rule.
+- **Owner actions reach the agent.** Panel writes (accept, drop, restore, save, create) never pass
+  through the agent's tools, so they now append marked `panel: …` log entries, and the snapshot reports
+  the ones made since the last ledger write in `[Owner actions in the panel since your last ledger write]`.
+  Without it the agent could not tell an accept from a drop, or a moved deadline from its own edit.
 
 ### Fixed
 

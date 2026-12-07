@@ -69,6 +69,11 @@ dsh plugin --profile <profile> add dsh-lanes
 todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note /
 todo_checkpoint / todo_snapshot / todo_doctor / todo_init`
 
+这段提示词里有两条规矩决定人机交接：把任务移到 `review` 时要带 `review_request`（owner 需要验收什么、
+怎么验），面板会把它显示在「通过」按钮旁边，签字不再是盲点；面板里的写入不经过 agent 的工具，所以注入的
+快照会用 `[Owner actions in the panel since your last ledger write]` 报出 owner 刚做的接受 / 丢弃 /
+恢复 / 保存，agent 不会把 owner 刚做过的事重做一遍。
+
 ## 面板
 
 三个视图共用一条标签栏，右端的齿轮打开设置页。

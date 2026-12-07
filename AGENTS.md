@@ -110,7 +110,7 @@ two is recognized.
 ```
 _todo/todo.md            generated queue (rebuilt from tasks/)
 _todo/tasks.md           generated index (rebuilt from tasks/)
-_todo/tasks/<slug>.md    detail (frontmatter + goal / subtasks / acceptance / progress / blocker / resources)
+_todo/tasks/<slug>.md    detail (frontmatter + goal / subtasks / acceptance / progress / blocker / review request / resources)
 _todo/archived/          closure and delivery records
 _todo/schedule.md        timetable entries (course / meeting / exam / event / block); not tasks
 _todo/profile.md          about / goals / creed / scoring / colors; the judge for task importance
@@ -165,6 +165,7 @@ npm test
 | `reminders.mjs` | off-conversation reminders: in-window/overdue candidate selection, once-a-day announce state, pruning, and the Windows toast script escaping |
 | `regressions.mjs` | the audit fixes: frontmatter JSON escaping, slug traversal, tool forwarding of effort/goals, schedule list with no window, newline descriptions, the blank closure gate, resources round-trip, depends_on auto-block, array-comma, slug and doctor-summary fixes |
 | `repeat.mjs` | repeating tasks: `addRepeat` date math (daily/weekly/monthly with month-end clamp), the `repeat` rule round-tripping through `todo_add` / `todo_edit` / projection, the next instance spawned on completion, and no spawn on a non-repeat task or a drop |
+| `handoff.mjs` | the handoff contract: `review_request` on `todo_status` writes the review section and clears the snapshot's `[no review request]` flag, the projection carries it, a heading cannot be smuggled in, and panel writes leave `panel:` log entries the snapshot reports as owner actions |
 
 A test file exits non-zero on failure and prints nothing on success; `test/all.mjs` runs all of them and
 fails the run if any does. `node bin/lanes-context.mjs --action overview --json` must print a `ready`

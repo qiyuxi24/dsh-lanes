@@ -183,6 +183,8 @@ window.__ModuleLoader__.load({
         focusHint: '按 重要度 × 紧急度 ÷ 剩余工时 排序',
         capacityOver: '本周超载 {h} 小时',
         capacityLoad: '{days} 天内到期 {load}h / 可用 {available}h',
+        boardReview: '待验收',
+        boardReviewMissing: '还没有写待验收内容：owner 只能盲签。',
         doing: '进行中',
         todo: '待办',
         review: '待复核',
@@ -295,6 +297,7 @@ window.__ModuleLoader__.load({
         editorSubtasks: '子项',
         editorAcceptance: '验收标准',
         editorBlocker: '阻塞',
+        editorReview: '待验收（给 owner 看）',
         editorMilestones: '里程碑',
         editorProgress: '进度（只读，由 todo_note 追加）',
         editorAddRow: '+ 加一行',
@@ -494,6 +497,8 @@ window.__ModuleLoader__.load({
         focusHint: 'Ranked by importance × urgency ÷ effort left',
         capacityOver: 'Over-booked by {h}h this week',
         capacityLoad: '{load}h due in {days}d / {available}h available',
+        boardReview: 'Review request',
+        boardReviewMissing: 'No review request was written, so this sign-off would be blind.',
         doing: 'In progress',
         todo: 'To do',
         review: 'Awaiting review',
@@ -605,6 +610,7 @@ window.__ModuleLoader__.load({
         editorSubtasks: 'Subtasks',
         editorAcceptance: 'Acceptance criteria',
         editorBlocker: 'Blocker',
+        editorReview: 'Review request (shown to the owner)',
         editorMilestones: 'Milestones',
         editorProgress: 'Progress (read-only, appended by todo_note)',
         editorAddRow: '+ Add row',
@@ -2772,6 +2778,13 @@ window.__ModuleLoader__.load({
                     },
                   },
                   h('span', { style: styles.itemTitle }, task.description),
+                  status === 'review'
+                    ? h(
+                        'span',
+                        { style: { fontSize: '10.5px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }, 'data-lanes-row-review': task.slug },
+                        task.reviewRequest ?? translate('boardReviewMissing'),
+                      )
+                    : null,
                   h(
                     'span',
                     { style: styles.itemMeta },
@@ -3452,7 +3465,7 @@ window.__ModuleLoader__.load({
         priority: '', urgency: '', importance: '', effortHuman: '', effortAi: '', aiDoable: true, matrixHidden: false,
         goals: '', files: '',
       });
-      const [sections, setSections] = React.useState({ goal: '', subtasks: [], acceptance: '', blocker: '', progress: '' });
+      const [sections, setSections] = React.useState({ goal: '', subtasks: [], acceptance: '', blocker: '', review: '', progress: '' });
       const [milestones, setMilestones] = React.useState([]);
       const [derived, setDerived] = React.useState(null);
       const [templates, setTemplates] = React.useState([]);
@@ -3495,6 +3508,7 @@ window.__ModuleLoader__.load({
               subtasks: Array.isArray(data.sections?.subtasks) ? data.sections.subtasks : [],
               acceptance: data.sections?.acceptance ?? '',
               blocker: data.sections?.blocker ?? '',
+              review: data.sections?.review ?? '',
               progress: data.sections?.progress ?? '',
             });
             setMilestones(Array.isArray(data.sections?.milestones) ? data.sections.milestones : []);
@@ -3571,7 +3585,7 @@ window.__ModuleLoader__.load({
             slug: create ? form.slug.trim() : slug,
             meta,
             status: form.status,
-            sections: { goal: sections.goal, acceptance: sections.acceptance, blocker: sections.blocker, subtasks: sections.subtasks },
+            sections: { goal: sections.goal, acceptance: sections.acceptance, blocker: sections.blocker, review: sections.review, subtasks: sections.subtasks },
             milestones: list,
           };
           const response = await fetch(create ? CREATE_ROUTE : TASK_ROUTE, {
@@ -3786,6 +3800,7 @@ window.__ModuleLoader__.load({
           ),
           area('acceptance', 'editorAcceptance', 3),
           area('blocker', 'editorBlocker', 2),
+          area('review', 'editorReview', 3),
           h(
             'div',
             { style: styles.editorSection, 'data-lanes-milestones': '' },
@@ -4227,6 +4242,18 @@ window.__ModuleLoader__.load({
                 h('span', null, translate('dropConfirm')),
                 h('button', { type: 'button', style: styles.danger, 'data-lanes-drop-yes': '', disabled: saving === true, onClick: drop }, translate('dropConfirmBtn')),
                 h('button', { type: 'button', style: styles.secondary, 'data-lanes-drop-no': '', onClick: () => setConfirmDrop(false) }, translate('dropCancel')),
+              )
+            : null,
+          // The review request is what makes an accept an informed decision, so it
+          // sits above the actions rather than inside the progress log.
+          meta.status === 'review' || sections.review
+            ? h(
+                'div',
+                { style: { ...styles.editorSection, borderColor: meta.status === 'review' ? 'var(--dsw-alias-state-warning-primary)' : undefined }, 'data-lanes-board-review': '' },
+                h('div', { style: styles.editorSectionTitle }, h('span', null, translate('boardReview'))),
+                sections.review
+                  ? h('div', { style: { fontSize: '11.5px', lineHeight: 1.5, whiteSpace: 'pre-wrap' }, 'data-lanes-board-review-text': '' }, sections.review)
+                  : h('div', { style: { ...styles.settingsHint, color: 'var(--dsw-alias-state-warning-primary)' } }, translate('boardReviewMissing')),
               )
             : null,
           h(

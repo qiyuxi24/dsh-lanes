@@ -75,6 +75,12 @@ prompt section, and the tool list gains:
 todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note /
 todo_checkpoint / todo_snapshot / todo_doctor / todo_init`
 
+Two rules in that section shape the handoff. Moving a task to `review` carries a `review_request` —
+what the owner has to accept and how to check it — and the panel shows that text beside the accept
+button, so a sign-off is never a blind click. And because panel writes never pass through the agent's
+tools, the injected snapshot reports them in `[Owner actions in the panel since your last ledger write]`
+(an accept, a drop, a restore, a saved task) so the agent never re-does what the owner just did.
+
 ## The panel
 
 Three views share one tab strip; a gear at its end opens the settings page.
