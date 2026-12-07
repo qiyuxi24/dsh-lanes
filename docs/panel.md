@@ -21,9 +21,10 @@ effort, then posts to the same `/lanes/task-create` route. The slug is derived f
 collision is retried with a timestamp suffix.
 
 The **All** and **Matrix** views share a search box and status chips (all + `todo` / `doing` / `review`
-/ `blocked`). The box matches a task's title, slug, description or goals; filtering is client-side over
-the projection already in memory, so it never writes to the ledger. An empty result shows its own
-message rather than a blank board.
+/ `blocked`), each chip carrying that status's count. The box matches a task's title, slug, description or
+goals; filtering is client-side over the projection already in memory, so it never writes to the ledger.
+An empty result shows its own message rather than a blank board. One status row is all there is: a long
+queue is navigated by filtering to a status, not by a second row of badges.
 
 ## The three views
 
@@ -194,9 +195,9 @@ move it and the bottom-right grip to resize it. It is an additional way to view 
 right-sidebar panel remains available, and the window renders the same panel (tab strip, views and
 settings page) inside a frame whose header names it.
 
-Each status group is collapsible: click a group header to fold it. Clicking a status count expands
-that group and scrolls its header to the top of the list, which is how a long queue stays navigable.
-Only the task list scrolls; the counts row and the footer stay put.
+Each status group is collapsible: click a group header to fold it. A long queue is navigated with the
+status chips, which filter the list down to one status and show its count. Only the task list scrolls;
+the toolbar, the filter row and the footer stay put.
 
 The panel reads the same global ledger from every session and every workspace, so switching sessions
 shows the same tasks. Returning focus to the window re-reads the ledger, and the floating panel

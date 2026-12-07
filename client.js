@@ -196,7 +196,6 @@ window.__ModuleLoader__.load({
         resize: '调整窗口大小',
         expandSection: '展开这一组',
         collapseSection: '折叠这一组',
-        jumpTo: '跳到',
         calendar: '日历',
         prevMonth: '上个月',
         nextMonth: '下个月',
@@ -510,7 +509,6 @@ window.__ModuleLoader__.load({
         resize: 'Resize window',
         expandSection: 'Expand this group',
         collapseSection: 'Collapse this group',
-        jumpTo: 'Jump to',
         calendar: 'Calendar',
         prevMonth: 'Previous month',
         nextMonth: 'Next month',
@@ -790,8 +788,10 @@ window.__ModuleLoader__.load({
       shell: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 14px 8px', minHeight: 0, minWidth: 0, flex: '1 1 auto', fontSize: '12px', lineHeight: 1.45, color: 'var(--dsw-alias-label-primary)', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' },
       toolbar: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
       toolbarActions: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, marginLeft: 'auto' },
-      chipRow: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums' },
-      chip: { padding: '2px 9px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', fontSize: '11px', fontWeight: 500, lineHeight: '16px' },
+      // Two sizes for every button family, so a compact control never has to
+      // re-declare font size and padding at the call site.
+      btnSm: { fontSize: '11px', padding: '3px 10px' },
+      btnXs: { fontSize: '11px', padding: '2px 10px' },
       focusCard: { display: 'flex', flexDirection: 'column', gap: '5px', padding: '8px 9px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', flexShrink: 0 },
       focusCapacity: { fontSize: '10.5px', lineHeight: '15px', fontVariantNumeric: 'tabular-nums' },
       focusRow: { display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 0 4px 8px', borderRadius: 0, background: 'transparent', cursor: 'pointer', minWidth: 0 },
@@ -1100,6 +1100,23 @@ window.__ModuleLoader__.load({
         h('path', { d: 'M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z' }));
     }
 
+    // One icon language for the toolbar: stroked 24-grid SVGs at the gear's size
+    // and weight. The emoji glyphs they replace (⚡, ◷) render differently on
+    // every platform and at a different optical weight than the gear.
+    function BoltIcon({ size = 14 }) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        h('path', { d: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z' }));
+    }
+    function PlusIcon({ size = 14 }) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        h('path', { d: 'M12 5v14M5 12h14' }));
+    }
+    function ClockIcon({ size = 14 }) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        h('circle', { cx: 12, cy: 12, r: 9 }),
+        h('path', { d: 'M12 7v5l3 2' }));
+    }
+
     const ledgerResources = new Map();
     const floatingListeners = new Set();
     let floatingRequest = null;
@@ -1320,6 +1337,10 @@ window.__ModuleLoader__.load({
     const LANES_CSS = '@keyframes lanesZoomIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}@keyframes lanesZoomOut{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}@keyframes lanesFadeIn{from{opacity:0}to{opacity:1}}'
       + '[data-lanes-zoom="year"] [data-lanes-year-grid]{animation:lanesZoomOut .2s cubic-bezier(.2,.8,.3,1) both}'
       + '[data-lanes-zoom="month"] [data-lanes-grid-body]{animation:lanesZoomIn .18s cubic-bezier(.2,.8,.3,1) both}'
+      // Inline styles cannot express :focus-visible, and several controls set only
+      // outline-offset, so keyboard focus was left to the host's default. One rule
+      // gives every control in the panel the same visible ring.
+      + '[data-lanes-panel] :is(button,input,select,textarea,a,[role="button"]):focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:1px}'
       + '@media (prefers-reduced-motion: reduce){[data-lanes-year-grid],[data-lanes-grid-body]{animation:none!important}}';
     function ensureLanesCss() {
       try {
@@ -2704,7 +2725,7 @@ window.__ModuleLoader__.load({
                   'button',
                   {
                     type: 'button',
-                    style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' },
+                    style: { ...styles.secondary, ...styles.btnXs },
                     'data-lanes-matrix-edit': picked.task.slug,
                     onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(picked.task.slug); },
                   },
@@ -2714,7 +2735,7 @@ window.__ModuleLoader__.load({
                   'button',
                   {
                     type: 'button',
-                    style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' },
+                    style: { ...styles.secondary, ...styles.btnXs },
                     'data-lanes-matrix-hide': picked.task.slug,
                     onClick: () => toggleHidden(picked.task),
                   },
@@ -2732,7 +2753,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function Section({ status, tasks, onAccept, pending, collapsed, onToggle, headerRef, onOpenTask }) {
+    function Section({ status, tasks, onAccept, pending, collapsed, onToggle, onOpenTask }) {
       if (tasks.length === 0) return null;
       const tone = TONE[status] ?? TONE.todo;
       return h(
@@ -2742,7 +2763,6 @@ window.__ModuleLoader__.load({
           'button',
           {
             type: 'button',
-            ref: headerRef,
             'data-lanes-section-header': status,
             'aria-expanded': collapsed === true ? 'false' : 'true',
             'aria-controls': `lanes-list-${status}`,
@@ -4184,7 +4204,7 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-lanes-board-back': '' }, `‹ ${translate('editorBack')}`),
           h('span', { style: styles.boardTitle, title: meta.description || meta.title }, meta.description || meta.title || slug),
           h('span', { style: styles.boardStatus }, translate(meta.status ?? 'todo')),
-          h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '2px 10px' }, 'data-lanes-board-edit': '', onClick: () => { if (typeof onEdit === 'function') onEdit(slug); } }, translate('boardEdit')),
+          h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnXs }, 'data-lanes-board-edit': '', onClick: () => { if (typeof onEdit === 'function') onEdit(slug); } }, translate('boardEdit')),
         ),
         notice ? h('div', { style: styles.editorNotice, 'data-lanes-board-notice': '' }, notice) : null,
         error ? h('div', { style: styles.editorError, 'data-lanes-board-error': '' }, error) : null,
@@ -4216,13 +4236,13 @@ window.__ModuleLoader__.load({
               },
               ORDER.map((state) => h('option', { key: state, value: state }, translate(state))),
             ),
-            h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-lanes-board-copy': '', onClick: copySlug }, translate('boardCopySlug')),
+            h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnSm }, 'data-lanes-board-copy': '', onClick: copySlug }, translate('boardCopySlug')),
             meta.status === 'review' && typeof onAccept === 'function'
               ? h(
                   'button',
                   {
                     type: 'button',
-                    style: { ...styles.accept, color: TONE.accept, opacity: pending === true || saving === true ? 0.6 : 1, padding: '3px 10px' },
+                    style: { ...styles.accept, ...styles.btnSm, color: TONE.accept, opacity: pending === true || saving === true ? 0.6 : 1 },
                     'data-lanes-board-accept': '',
                     disabled: pending === true || saving === true,
                     onClick: accept,
@@ -4231,9 +4251,9 @@ window.__ModuleLoader__.load({
                 )
               : null,
             typeof meta.sourceSession === 'string' && meta.sourceSession
-              ? h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 10px' }, 'data-lanes-board-source': '', onClick: () => { if (typeof onOpenSource === 'function') onOpenSource(meta.sourceSession); } }, translate('boardSource'))
+              ? h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnSm }, 'data-lanes-board-source': '', onClick: () => { if (typeof onOpenSource === 'function') onOpenSource(meta.sourceSession); } }, translate('boardSource'))
               : null,
-            h('button', { type: 'button', style: { ...styles.danger, fontSize: '11px', padding: '3px 10px' }, 'data-lanes-task-drop': '', disabled: saving === true, onClick: () => setConfirmDrop(true) }, translate('dropTask')),
+            h('button', { type: 'button', style: { ...styles.danger, ...styles.btnSm }, 'data-lanes-task-drop': '', disabled: saving === true, onClick: () => setConfirmDrop(true) }, translate('dropTask')),
           ),
           confirmDrop
             ? h(
@@ -4327,7 +4347,7 @@ window.__ModuleLoader__.load({
               ),
               h('input', { style: { ...styles.input, flex: '1 1 auto', minWidth: 0, fontSize: '11px' }, placeholder: translate('boardResourceTarget'), value: draft.target, 'data-lanes-resource-target': '', onChange: (event) => setDraft((rows) => ({ ...rows, target: event.target.value })) }),
               h('input', { style: { ...styles.input, width: '96px', fontSize: '11px', flexShrink: 0 }, placeholder: translate('boardResourceTitle'), value: draft.title, 'data-lanes-resource-title': '', onChange: (event) => setDraft((rows) => ({ ...rows, title: event.target.value })) }),
-              h('button', { type: 'button', style: { ...styles.secondary, fontSize: '11px', padding: '3px 8px' }, disabled: saving === true, 'data-lanes-resource-add': '', onClick: addResource }, '+'),
+              h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnSm }, disabled: saving === true, 'data-lanes-resource-add': '', onClick: addResource }, '+'),
             ),
           ),
           h(
@@ -4655,8 +4675,6 @@ window.__ModuleLoader__.load({
       const [statusFilter, setStatusFilter] = React.useState('all');
       const [creating, setCreating] = React.useState(false);
       const [quickOpen, setQuickOpen] = React.useState(false);
-      const bodyRef = React.useRef(null);
-      const headerRefs = React.useRef({});
       const sessionId = typeof props?.sessionId === 'string' ? props.sessionId : undefined;
       const { state, refresh } = useLedger(sessionId);
       const data = state.phase === 'ready' ? state.data : null;
@@ -4817,19 +4835,6 @@ window.__ModuleLoader__.load({
 
       const toggleSection = (status) => {
         setCollapsed((current) => ({ ...current, [status]: current[status] !== true }));
-      };
-
-      const jumpToSection = (status) => {
-        const scroll = () => {
-          const scroller = bodyRef.current;
-          const header = headerRefs.current[status];
-          if (!scroller || !header) return;
-          scroller.scrollTop += header.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-        };
-        setView('board');
-        setCollapsed((current) => (current[status] === true ? { ...current, [status]: false } : current));
-        if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(scroll);
-        else scroll();
       };
 
       // Returns true when the ledger accepted the closure, false when it refused,
@@ -5014,7 +5019,7 @@ window.__ModuleLoader__.load({
                     'aria-label': translate('quickAdd'),
                     onClick: () => setQuickOpen(true),
                   },
-                  h('span', { style: { fontSize: '13px', lineHeight: 1 } }, '⚡'),
+                  h(BoltIcon, { size: 14 }),
                 ),
                 h(
                   'button',
@@ -5026,7 +5031,7 @@ window.__ModuleLoader__.load({
                     'aria-label': translate('newTask'),
                     onClick: () => setEditorSlug(''),
                   },
-                  h('span', { style: { fontSize: '15px', lineHeight: 1, marginTop: '-2px' } }, '+'),
+                  h(PlusIcon, { size: 14 }),
                 ),
                 h(
                   'button',
@@ -5038,7 +5043,7 @@ window.__ModuleLoader__.load({
                     'aria-label': translate('history'),
                     onClick: () => setView('archive'),
                   },
-                  h('span', { style: { fontSize: '13px', lineHeight: 1 } }, '◷'),
+                  h(ClockIcon, { size: 14 }),
                 ),
                 h(
                   'button',
@@ -5071,6 +5076,9 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { style: styles.filterChips, role: 'group', 'aria-label': translate('filterAll') },
+                // One status row, not two: the filter chips carry the counts, so a
+                // long queue is navigated by filtering to a status instead of by a
+                // second row of badges that scrolled with the list.
                 ['all', ...ORDER].map((status) =>
                   h(
                     'button',
@@ -5082,7 +5090,9 @@ window.__ModuleLoader__.load({
                       style: { ...styles.filterChip, ...(statusFilter === status ? styles.filterChipActive : null) },
                       onClick: () => setStatusFilter(status),
                     },
-                    status === 'all' ? translate('filterAll') : translate(status),
+                    status === 'all'
+                      ? `${translate('filterAll')} ${tasks.length}`
+                      : `${translate(status)} ${counts[status] ?? 0}`,
                   ),
                 ),
               ),
@@ -5093,26 +5103,6 @@ window.__ModuleLoader__.load({
         state.phase === 'error' && data !== null
           ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-lanes-stale': '' }, translate('stale'))
           : null,
-        data === null || data.kind !== 'ready' || view === 'calendar' || view === 'archive' || ORDER.every((status) => (counts[status] ?? 0) === 0)
-          ? null
-          : h(
-              'div',
-              { style: styles.chipRow, 'data-lanes-chip-row': '' },
-              ORDER.filter((status) => (counts[status] ?? 0) > 0).map((status) =>
-                h(
-                  'span',
-                  {
-                    key: status,
-                    style: { ...styles.chip, color: TONE[status] ?? TONE.todo, cursor: 'pointer' },
-                    title: `${translate('jumpTo')} ${translate(status)}`,
-                    'aria-label': `${translate('jumpTo')} ${translate(status)}`,
-                    'data-lanes-chip': status,
-                    onClick: () => jumpToSection(status),
-                  },
-                  `${translate(status)} ${counts[status]}`,
-                ),
-              ),
-            ),
         data === null || data.kind !== 'ready' || view !== 'board' || filtering
           ? null
           : h(FocusStrip, { focus: data.focus, capacity: data.capacity, onOpenTask: openTask }),
@@ -5234,7 +5224,7 @@ window.__ModuleLoader__.load({
                       )
                     : h(
                         'div',
-                        { ref: bodyRef, style: styles.body },
+                        { style: styles.body },
                         ORDER.map((status) =>
                           h(Section, {
                             key: status,
@@ -5245,9 +5235,6 @@ window.__ModuleLoader__.load({
                             collapsed: collapsed[status] === true,
                             onToggle: toggleSection,
                             onOpenTask: openTask,
-                            headerRef: (node) => {
-                              headerRefs.current[status] = node;
-                            },
                           }),
                         ),
                       ),

@@ -29,6 +29,15 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   through the agent's tools, so they now append marked `panel: …` log entries, and the snapshot reports
   the ones made since the last ledger write in `[Owner actions in the panel since your last ledger write]`.
   Without it the agent could not tell an accept from a drop, or a moved deadline from its own edit.
+- **One icon language in the toolbar.** Quick add, new task and history were platform-dependent emoji
+  glyphs (⚡, ◷, a text `+`) sitting beside an SVG gear; all four are now stroked 24-grid SVGs at the
+  same size and weight.
+- **One status row.** The All and Matrix views showed two rows of status chips — filters and count
+  badges that jumped to a section — with the same four numbers in both. The filter chips now carry the
+  counts and the badge row is gone, so a long queue is navigated by filtering to a status.
+- **Two shared compact button sizes** (`btnSm` / `btnXs`) replace the per-call-site `fontSize` +
+  `padding` overrides, and every control in the panel gets the same `:focus-visible` ring — inline
+  styles cannot express it, so keyboard focus was left to the host default.
 
 ### Fixed
 

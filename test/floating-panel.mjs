@@ -218,7 +218,6 @@ assert.match(source, /review: 'var\(--dsw-alias-state-warning-primary\)'/, 'the 
 assert.match(source, /blocked: 'var\(--dsw-alias-state-error-primary\)'/, 'the blocked tone follows the theme error token');
 assert.match(source, /accept: 'var\(--dsw-alias-state-success-primary\)'/, 'the accept action must use the success state token');
 assert.match(source, /item: \{[^}]*background: 'var\(--dsw-alias-bg-layer-2\)'/, 'task rows must sit on the host nested surface token');
-assert.match(source, /chip: \{[^}]*border: '1px solid var\(--dsw-alias-border-l1\)'/, 'count chips must use the host subtle border token');
 assert.match(source, /sectionTitle: \{[^}]*color: 'var\(--dsw-alias-label-secondary\)'/, 'section titles must use the host secondary label token');
 assert.equal(launchButton.props.style.background, 'transparent', 'composer launcher must sit flat in the dock, not as a filled chip');
 assert.equal(launchButton.props.style.border, 0, 'composer launcher must not draw a border around itself');
@@ -243,10 +242,14 @@ assert.match(source, /body: \{[^}]*flex: '1 1 auto'[^}]*overflowY: 'auto'/, 'the
 const autoScrollKeys = [...source.matchAll(/([A-Za-z]+): \{[^}]*overflow: 'auto'/g)].map((match) => match[1]).filter((key) => key !== 'timelineScroller');
 assert.deepEqual(autoScrollKeys, [], 'the window frame and its wrapper must not scroll; only the task list does');
 assert.equal(visit(overlay, (node) => node.type === 'section').props.style.overflow, 'hidden', 'the window frame itself must clip, not scroll');
-assert.match(source, /'data-lanes-chip': status,[\s\S]{0,400}?onClick: \(\) => jumpToSection\(status\)/, 'the status badge must be a clickable jump control');
-assert.match(source, /jumpToSection = \(status\) =>/, 'no jump handler exists for the status badges');
-assert.match(source, /scrollTop \+= header\.getBoundingClientRect\(\)\.top - scroller\.getBoundingClientRect\(\)\.top/, 'the jump must align the section header with the top of the list without scrolling the page');
-assert.match(source, /requestAnimationFrame\(scroll\)/, 'the jump must wait for a collapsed section to re-expand before measuring');
+// One status row, not two: the filter chips carry the counts, and a long queue is
+// navigated by filtering to a status. A second row of jump badges would scroll
+// with the list and duplicate the same four numbers.
+assert.doesNotMatch(source, /data-lanes-chip-row/, 'the duplicate status badge row must be gone');
+assert.doesNotMatch(source, /jumpToSection/, 'the jump handler goes with the badge row it served');
+assert.match(source, /'data-lanes-filter': status,[\s\S]{0,600}?counts\[status\] \?\? 0/, 'the filter chips must carry the per-status counts');
+assert.match(source, /filterChip: \{[^}]*border: '1px solid var\(--dsw-alias-border-l1\)'/, 'the status chips must use the host subtle border token');
+assert.match(source, /focus-visible\{outline:2px solid var\(--dsw-alias-state-business-primary\)/, 'every control needs the same visible keyboard focus ring');
 assert.match(source, /'data-lanes-section-header': status,[\s\S]{0,500}?aria-expanded/, 'each section header needs an expanded state for screen readers');
 assert.match(source, /'data-lanes-section-header': status,[\s\S]{0,600}?onClick: \(\) => onToggle\(status\)/, 'section headers are not collapsible');
 assert.match(source, /collapsed === true\s*\?\s*null\s*:\s*h\(\s*'ul'/, 'a collapsed section must drop its task list');
