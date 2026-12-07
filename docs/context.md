@@ -38,7 +38,9 @@ stale session cannot revive a stale task list.
 At every turn end (`agent/turn-stopping`) the plugin counts write-class operations per turn boundary.
 At 3 or more it appends a factual log entry (tool calls, writes, state changes) without inventing
 semantics. If the turn only wrote notes and never advanced a state, the entry says the state machine
-did not advance.
+did not advance. A turn that wrote nothing to the ledger and has no task `doing` appends nothing: there
+is no drift to record, and the log used to fill with turns that had nothing to say. The snapshot's
+`⚠` warning follows the same rule and names the task in progress.
 
 Panel-side writes append their own `panel: …` entries (accept, drop, restore, save, create). They are
 the trace the snapshot's owner-action block reads, and they are deliberately distinguishable from the

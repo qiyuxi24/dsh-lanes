@@ -56,6 +56,15 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 - **A real drop reason.** Dropping a task from the board now asks why and keeps the answer in the
   archive record; the fixed `dropped from the ledger panel` string was later read by the agent as a
   decision nobody made. An empty reason still falls back to it.
+- **Nothing is destroyed: `todo_remove` moves to `trash/`, and `todo_restore` (tool 21) undoes it.**
+  Deleting a task outright was the one irreversible path in a ledger whose panel model is "everything
+  is recoverable". The entry keeps its reason and stamp in a `Removal` section, the ledger stays
+  doctor-clean, the panel's History lists removed entries with a restore action, and the agent can undo
+  its own mistake instead of re-creating a task that would lose its history, milestones and dependencies.
+- **The write-class warning stopped crying wolf.** Three write-class operations since the last ledger
+  write triggered a warning and a turn-end log entry even on turns that only edited files. Both now
+  require something to be `doing`: the warning names the task in progress, and a turn with nothing in
+  progress and no ledger write leaves no log entry.
 
 ### Fixed
 

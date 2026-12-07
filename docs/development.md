@@ -92,6 +92,8 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `repeat.mjs` | repeating tasks: `addRepeat` date math with month-end clamp, the `repeat` rule through `todo_add` / `todo_edit`, and the next instance spawned on completion (never on a drop or a non-repeat task) |
 | `handoff.mjs` | the handoff contract: `review_request` writes the review section and clears the snapshot's missing-request flag, the projection carries it, panel writes leave `panel:` log entries the snapshot reports as owner actions, and another session's task is marked |
 | `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board, `all` silences the window, an expired ack alarms again, and a bad slug is refused |
+| `trash.mjs` | `todo_remove` moves to `trash/` with the reason, the ledger stays doctor-clean, `todo_restore` brings a removed entry back, and the panel's archive body carries the trash list |
+| `accounting.mjs` | the write-class warning only fires while a task is `doing`, and names it |
 | `review.mjs` | the periodic review aggregator: window bounds, completed/dropped/created counts, created de-dup from the log, overdue/dueSoon/stalled selection, per-day/per-lane/per-goal splits, and empty inputs staying total |
 
 ## Release

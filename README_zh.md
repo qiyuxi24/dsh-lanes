@@ -67,7 +67,7 @@ dsh plugin --profile <profile> add dsh-lanes
 
 `todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule /
 todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note /
-todo_checkpoint / todo_snapshot / todo_doctor / todo_init / todo_alarm`
+todo_checkpoint / todo_snapshot / todo_doctor / todo_init / todo_alarm / todo_restore`
 
 这段提示词里有两条规矩决定人机交接：把任务移到 `review` 时要带 `review_request`（owner 需要验收什么、
 怎么验），面板会把它显示在「通过」按钮旁边，签字不再是盲点；面板里的写入不经过 agent 的工具，所以注入的

@@ -17,7 +17,8 @@ the single source of truth — `tasks.md` and `todo.md` are generated indexes re
 | `todo_status` | Change state; the index and queue rows are regenerated from the task file. Moving to `review` should carry `review_request` |
 | `todo_complete` | Close and archive a task; requires `evidence` and `signoff` |
 | `todo_archive` | Abandon a task; additionally requires `reason` |
-| `todo_remove` | Delete one entry outright, active or archived; requires `reason` |
+| `todo_remove` | Move one entry to `trash/`, active or archived, with the reason; recoverable with `todo_restore` |
+| `todo_restore` | Undo a closure or a removal: put an archived or removed entry back on the board |
 | `todo_material` | `add` / `list` / `remove` dated file and link references |
 | `todo_profile` | Read or update the owner's goals, creed, scoring and behaviour switches |
 | `todo_schedule` | `list` / `add` / `remove` timetable entries |

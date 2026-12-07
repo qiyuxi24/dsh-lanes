@@ -59,7 +59,7 @@ nothing until the bundle is reinstalled.
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
 cordis.patch.yml        one insert: lanes -> ./lib/index.js (root optional, defaults to the global ledger)
 client.js               browser half: sidebar tab, floating window, three views + history + the settings page (plain ESM, no build)
-lib/index.js            plugin entry: prompt section, 20 `todo_*` tools, /lanes routes, turn-stopping log
+lib/index.js            plugin entry: prompt section, 21 `todo_*` tools, /lanes routes, turn-stopping log
 lib/home.js             dshHome() + globalRoot(): $LANES_ROOT, else $DSH_HOME/lanes (a pre-rename $DSH_HOME/rails that still holds a ledger wins, and $RAILS_ROOT is honoured)
 lib/store.js            ledger read/write: task files are the source of truth, tasks.md/todo.md are generated indexes, archive, context, snapshot
 lib/format.js           the EN/ZH template table and alias map — single source of section headings
@@ -87,7 +87,7 @@ lib/context-contract.js envelope contract constants shared by the tool and the C
 lib/context-reader.js   read-only reader: dispatch() over overview/tasks/task/checkpoint/logs/log
 bin/lanes-context.mjs   `lanes-context` executable: flag parsing + text/JSON rendering
 README.md / README_zh.md  front page: what it is, install, the three views, configuration (English / Chinese)
-docs/tools.md           the 19 tools, the ledger format, the `lanes-context` command line
+docs/tools.md           the 21 tools, the ledger format, the `lanes-context` command line
 docs/panel.md           the three views, the task board, the floating window, the host routes
 docs/context.md         the injected snapshot, retention, the dependency model and the state machine
 docs/development.md     repository layout, the test table, release checks, upgrading from `dsh-rails`
@@ -99,7 +99,7 @@ CHANGELOG.md            Keep a Changelog; releases of this plugin only
 test/*.mjs              host-free checks; test/all.mjs runs them all
 ```
 
-The tool list is fixed at 20 (see `lib/index.js`); the tool reference in `docs/tools.md`, the README
+The tool list is fixed at 21 (see `lib/index.js`); the tool reference in `docs/tools.md`, the README
 summary and the prompt section must grow together when a tool is added or renamed.
 
 ## Data layout (written into the ledger root)
@@ -112,6 +112,7 @@ _todo/todo.md            generated queue (rebuilt from tasks/)
 _todo/tasks.md           generated index (rebuilt from tasks/)
 _todo/tasks/<slug>.md    detail (frontmatter + goal / subtasks / acceptance / progress / blocker / review request / resources)
 _todo/archived/          closure and delivery records
+_todo/trash/             removed entries, with the reason and stamp, until todo_restore / the panel History brings them back
 _todo/schedule.md        timetable entries (course / meeting / exam / event / block); not tasks
 _todo/profile.md          about / goals / creed / scoring / colors; the judge for task importance
 _todo/materials/YYYY-MM-DD.md  dated file/link references (todo_material)
@@ -168,6 +169,8 @@ npm test
 | `repeat.mjs` | repeating tasks: `addRepeat` date math (daily/weekly/monthly with month-end clamp), the `repeat` rule round-tripping through `todo_add` / `todo_edit` / projection, the next instance spawned on completion, and no spawn on a non-repeat task or a drop |
 | `handoff.mjs` | the handoff contract: `review_request` on `todo_status` writes the review section and clears the snapshot's `[no review request]` flag, the projection carries it, a heading cannot be smuggled in, panel writes leave `panel:` log entries the snapshot reports as owner actions, and a task from another session is marked `[other session]` (or `[bound to a session]` when the host exposes no id) |
 | `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board and the rest keep alarming, `all` silences the whole window, an expired ack alarms again, the ack is logged, and a missing or traversing slug is refused |
+| `trash.mjs` | `todo_remove` moves to `trash/` with the reason instead of deleting, the ledger stays doctor-clean, `todo_restore` brings a removed entry (active or archived) back without the removal note, a live slug blocks a restore, and the panel's archive body carries the trash list |
+| `accounting.mjs` | the write-class warning only fires when a task is `doing`: an idle ledger stays quiet at any write count, an in-progress one names the task, and below the threshold nothing is said |
 
 A test file exits non-zero on failure and prints nothing on success; `test/all.mjs` runs all of them and
 fails the run if any does. `node bin/lanes-context.mjs --action overview --json` must print a `ready`

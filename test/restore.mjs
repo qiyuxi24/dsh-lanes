@@ -39,7 +39,7 @@ try {
   assert.equal(readTask(L, 'pinned').meta.status, 'doing', 'an explicit state wins');
 
   // Guards.
-  assert.throws(() => cmdRestore(L, { slug: 'nope' }), /No archived task/);
+  assert.throws(() => cmdRestore(L, { slug: 'nope' }), /No archived or removed task/);
   cmdAdd(L, { slug: 'taken', title: 'Taken' });
   cmdAccept(L, closure('taken'));
   // cmdAdd refuses a slug whose archive still exists, so a live collision can

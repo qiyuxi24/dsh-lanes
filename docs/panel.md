@@ -157,6 +157,10 @@ fields behind a tap (outcome, evidence, sign-off, leftover). It is not a black h
 task returns to `review`, a dropped task to `todo` — with the delivery record stripped, so an
 accidental accept or drop is one click away from recovery.
 
+Underneath the archive list sits **Removed (recoverable)**: entries `todo_remove` moved to `trash/`,
+each with its reason and the day it was removed, and a restore action. Nothing in the ledger is
+destroyed from the panel.
+
 A task can be **dropped** from its board (a confirmation with a reason field appears first). The reason
 is kept in the archive record — the agent later reads it as history, so it has to be the owner's words;
 an empty reason falls back to `dropped from the ledger panel`. Dropping is a *soft* archive,

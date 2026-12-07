@@ -154,6 +154,10 @@ window.__ModuleLoader__.load({
         archivedOn: '归档于',
         historyBack: '返回',
         historyRestore: '撤销归档（恢复到看板）',
+        historyTrash: '已移除（可恢复）',
+        historyRemovedOn: '移除于',
+        historyTrashReason: '理由',
+        historyTrashRestore: '恢复到看板',
         historySearch: '搜索归档正文…',
         historyRestored: '已恢复',
         historyRestoreFailed: '恢复失败',
@@ -473,6 +477,10 @@ window.__ModuleLoader__.load({
         archivedOn: 'Archived',
         historyBack: 'Back',
         historyRestore: 'Undo archive (restore to board)',
+        historyTrash: 'Removed (recoverable)',
+        historyRemovedOn: 'Removed',
+        historyTrashReason: 'Reason',
+        historyTrashRestore: 'Restore to board',
         historySearch: 'Search archived text…',
         historyRestored: 'Restored',
         historyRestoreFailed: 'Restore failed',
@@ -3929,7 +3937,7 @@ window.__ModuleLoader__.load({
           .then((data) => {
             if (!alive) return;
             if (data?.ok !== true) throw new Error(data?.message || 'error');
-            setState({ phase: 'ready', items: Array.isArray(data.items) ? data.items : [], message: '' });
+            setState({ phase: 'ready', items: Array.isArray(data.items) ? data.items : [], trash: Array.isArray(data.trash) ? data.trash : [], message: '' });
           })
           .catch((reason) => {
             if (alive) setState({ phase: 'error', items: [], message: String(reason?.message || reason) });
@@ -3974,7 +3982,7 @@ window.__ModuleLoader__.load({
           });
           const body = await response.json().catch(() => ({}));
           if (!response.ok || body.ok !== true) throw new Error(body.message ?? `HTTP ${response.status}`);
-          setState((current) => ({ ...current, items: current.items.filter((item) => item.slug !== slug) }));
+          setState((current) => ({ ...current, items: current.items.filter((item) => item.slug !== slug), trash: (current.trash ?? []).filter((item) => item.slug !== slug) }));
           setOpen(null);
           if (typeof onRestored === 'function') onRestored();
         } catch (reason) {
@@ -4069,6 +4077,44 @@ window.__ModuleLoader__.load({
                     ),
                   ),
                 ),
+        // Removed entries are not gone: `todo_remove` moves them to `trash/` with
+        // the reason, so a mistaken removal is one click away from coming back.
+        (state.trash ?? []).length === 0
+          ? null
+          : h(
+              'div',
+              { style: { padding: '8px 10px 0', display: 'flex', flexDirection: 'column', gap: '4px' }, 'data-lanes-trash': '' },
+              h('div', { style: styles.sectionTitle }, `${translate('historyTrash')} · ${(state.trash ?? []).length}`),
+              h(
+                'ul',
+                { style: styles.list, 'data-lanes-trash-list': '' },
+                (state.trash ?? []).map((item) =>
+                  h(
+                    'li',
+                    { key: `${item.slug}-${item.was}`, style: styles.item, 'data-lanes-trash-row': item.slug },
+                    h('div', { style: styles.itemTitle }, item.title),
+                    h(
+                      'div',
+                      { style: styles.itemMeta },
+                      h('span', { style: styles.slug }, item.slug),
+                      h('span', { style: styles.dueText }, `${translate('historyRemovedOn')} ${item.removed || '—'}`),
+                    ),
+                    h('div', { style: styles.materialNote }, `${translate('historyTrashReason')}: ${item.reason || '—'}`),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        style: { ...styles.secondary, ...styles.btnSm, alignSelf: 'flex-start', marginTop: '4px' },
+                        'data-lanes-trash-restore': item.slug,
+                        disabled: busySlug === item.slug,
+                        onClick: () => restore(item.slug),
+                      },
+                      busySlug === item.slug ? translate('loading') : translate('historyTrashRestore'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
       );
     }
 
