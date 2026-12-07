@@ -18,7 +18,9 @@ On each system-prompt assembly the plugin resolves the global ledger root (`$LAN
   lines, so a weekly lab report does not flood the deadline board.
 - **[Lane D]**: how many no-judge tasks exist against the cap, and whether there is room.
 - **Awaiting review** (with `(Nd)` days waiting, plus `[no review request]` when the task carries no
-  review section) and **Blocked** slugs.
+  review section) and **Blocked** slugs. A task created in another DSH session is marked
+  `[other session]`, or `[bound to a session]` when the host exposes no session id — the ownership rule
+  in the prompt section is otherwise unenforceable.
 - **[Owner actions in the panel since your last ledger write]**: the marked `panel:` log entries —
   an accept, a drop, a restore, a saved or created task — that came after the last non-panel entry in
   the log. Panel writes never pass through the agent's tools, so this block is the only way the agent
@@ -163,6 +165,16 @@ announced *today* with the same countdown, and shows each as a Windows toast (`p
 no dependencies). Announced tasks are recorded in `context/reminders.json`, once per day per countdown
 value, capped at five per tick, and pruned after 30 days. It never writes a task and never touches
 another machine; set `LANES_REMINDERS=off` to disable it (the test runner does).
+
+## Silencing the alarm
+
+The prompt rule says the agent must raise a `[Deadline board]` in its reply, and until now nothing told
+it how to stop. `todo_alarm ack <slug>` (or `all`) drops those tasks from the board for `days` days
+(default 1) and records it in `context/alarm.json`; `todo_alarm list` shows what is alarming and what
+is silenced, and until when. The silence is ledger state, so it survives a new session, and an expired
+acknowledgement lets the task alarm again. The agent may only ack when the user asked to stop being
+reminded — the rule text says so, because a silently dropped alarm is the failure this plugin exists to
+prevent.
 
 ## What is not solved
 

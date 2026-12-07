@@ -46,6 +46,16 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   page are views without a tab and the views are not one tab panel; it is now a `group` of
   `aria-pressed` buttons. Matrix dots grew from 11 to 14 px, and the detail card's action says **Open**
   because it opens the task board rather than the editor.
+- **`todo_alarm` (tool 20): the deadline alarm can be silenced.** The prompt rule told the agent to raise
+  a `[Deadline board]` every turn and gave it no way to honour "stop reminding me". `ack <slug>` (or
+  `all`) drops those tasks from the board for N days in `context/alarm.json`, `list` reports what is
+  alarming and what is silenced, and the rule text forbids acking on the agent's own initiative.
+- **Ownership is now visible.** The prompt section makes another session's entry read-only without the
+  owner's confirmation, but nothing showed whose entry it was. The snapshot marks those tasks
+  `[other session]`, or `[bound to a session]` when the host exposes no session id.
+- **A real drop reason.** Dropping a task from the board now asks why and keeps the answer in the
+  archive record; the fixed `dropped from the ledger panel` string was later read by the agent as a
+  decision nobody made. An empty reason still falls back to it.
 
 ### Fixed
 

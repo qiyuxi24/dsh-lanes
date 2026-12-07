@@ -158,6 +158,7 @@ window.__ModuleLoader__.load({
         historyRestored: '已恢复',
         historyRestoreFailed: '恢复失败',
         dropTask: '丢弃',
+        dropReasonPlaceholder: '为什么丢弃？（会写进归档记录）',
         dropConfirm: '确认丢弃这个任务？它会进入归档，可在历史里找回。',
         dropCancel: '取消',
         dropConfirmBtn: '确认丢弃',
@@ -476,6 +477,7 @@ window.__ModuleLoader__.load({
         historyRestored: 'Restored',
         historyRestoreFailed: 'Restore failed',
         dropTask: 'Drop',
+        dropReasonPlaceholder: 'Why drop it? (kept in the archive record)',
         dropConfirm: 'Drop this task? It moves to the archive and can be found under History.',
         dropCancel: 'Cancel',
         dropConfirmBtn: 'Confirm drop',
@@ -4078,6 +4080,7 @@ window.__ModuleLoader__.load({
       const [saving, setSaving] = React.useState(false);
       const [draft, setDraft] = React.useState({ kind: 'link', target: '', title: '' });
       const [confirmDrop, setConfirmDrop] = React.useState(false);
+      const [dropReason, setDropReason] = React.useState('');
 
       const load = React.useCallback(() => {
         if (typeof slug !== 'string' || !slug) return;
@@ -4162,7 +4165,7 @@ window.__ModuleLoader__.load({
           const response = await fetch('/lanes/task-drop', {
             method: 'POST',
             headers: { 'content-type': 'application/json', accept: 'application/json' },
-            body: JSON.stringify({ slug, reason: 'dropped from the ledger panel' }),
+            body: JSON.stringify({ slug, reason: dropReason.trim() || 'dropped from the ledger panel' }),
           });
           const data = await response.json().catch(() => ({}));
           if (data?.ok !== true) throw new Error(data?.message || translate('dropFailed'));
@@ -4293,8 +4296,17 @@ window.__ModuleLoader__.load({
                 'div',
                 { style: { ...styles.note, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }, 'data-lanes-drop-confirm': '' },
                 h('span', null, translate('dropConfirm')),
+                // The archive keeps this reason, and the agent reads it later as
+                // history; a hardcoded string would read as a decision nobody made.
+                h('input', {
+                  style: { ...styles.input, flex: '1 1 160px', minWidth: 0 },
+                  value: dropReason,
+                  placeholder: translate('dropReasonPlaceholder'),
+                  'data-lanes-drop-reason': '',
+                  onChange: (event) => setDropReason(event.target.value),
+                }),
                 h('button', { type: 'button', style: styles.danger, 'data-lanes-drop-yes': '', disabled: saving === true, onClick: drop }, translate('dropConfirmBtn')),
-                h('button', { type: 'button', style: styles.secondary, 'data-lanes-drop-no': '', onClick: () => setConfirmDrop(false) }, translate('dropCancel')),
+                h('button', { type: 'button', style: styles.secondary, 'data-lanes-drop-no': '', onClick: () => { setConfirmDrop(false); setDropReason(''); } }, translate('dropCancel')),
               )
             : null,
           // The review request is what makes an accept an informed decision, so it

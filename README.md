@@ -73,7 +73,7 @@ prompt section, and the tool list gains:
 
 `todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule /
 todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note /
-todo_checkpoint / todo_snapshot / todo_doctor / todo_init`
+todo_checkpoint / todo_snapshot / todo_doctor / todo_init / todo_alarm`
 
 Two rules in that section shape the handoff. Moving a task to `review` carries a `review_request` —
 what the owner has to accept and how to check it — and the panel shows that text beside the accept

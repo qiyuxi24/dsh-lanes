@@ -22,6 +22,7 @@ the single source of truth — `tasks.md` and `todo.md` are generated indexes re
 | `todo_profile` | Read or update the owner's goals, creed, scoring and behaviour switches |
 | `todo_schedule` | `list` / `add` / `remove` timetable entries |
 | `todo_note` | Append to the log, and optionally to a task's progress section |
+| `todo_alarm` | `ack` silences the deadline alarm for one slug or `all` for N days; `list` shows what is alarming and what is silenced |
 | `todo_checkpoint` | Overwrite the current-goal file |
 | `todo_doctor` | Two-way consistency check |
 | `todo_snapshot` | Read-only: the snapshot that would be injected right now |

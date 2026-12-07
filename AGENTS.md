@@ -59,7 +59,7 @@ nothing until the bundle is reinstalled.
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
 cordis.patch.yml        one insert: lanes -> ./lib/index.js (root optional, defaults to the global ledger)
 client.js               browser half: sidebar tab, floating window, three views + history + the settings page (plain ESM, no build)
-lib/index.js            plugin entry: prompt section, 19 `todo_*` tools, /lanes routes, turn-stopping log
+lib/index.js            plugin entry: prompt section, 20 `todo_*` tools, /lanes routes, turn-stopping log
 lib/home.js             dshHome() + globalRoot(): $LANES_ROOT, else $DSH_HOME/lanes (a pre-rename $DSH_HOME/rails that still holds a ledger wins, and $RAILS_ROOT is honoured)
 lib/store.js            ledger read/write: task files are the source of truth, tasks.md/todo.md are generated indexes, archive, context, snapshot
 lib/format.js           the EN/ZH template table and alias map — single source of section headings
@@ -99,7 +99,7 @@ CHANGELOG.md            Keep a Changelog; releases of this plugin only
 test/*.mjs              host-free checks; test/all.mjs runs them all
 ```
 
-The tool list is fixed at 19 (see `lib/index.js`); the tool reference in `docs/tools.md`, the README
+The tool list is fixed at 20 (see `lib/index.js`); the tool reference in `docs/tools.md`, the README
 summary and the prompt section must grow together when a tool is added or renamed.
 
 ## Data layout (written into the ledger root)
@@ -120,6 +120,7 @@ _todo/context/now.md     current goal (todo_checkpoint)
 _todo/context/log.md     append-only log
 _todo/context/language   the scaffold language chosen for this ledger (en or zh)
 _todo/context/reminders.json  reminder bookkeeping: which task was announced on which day (plugin-owned)
+_todo/context/alarm.json      deadline-alarm acknowledgements: slug -> day until which the board stays silent (plugin-owned)
 ```
 
 ## Verification
@@ -165,7 +166,8 @@ npm test
 | `reminders.mjs` | off-conversation reminders: in-window/overdue candidate selection, once-a-day announce state, pruning, and the Windows toast script escaping |
 | `regressions.mjs` | the audit fixes: frontmatter JSON escaping, slug traversal, tool forwarding of effort/goals, schedule list with no window, newline descriptions, the blank closure gate, resources round-trip, depends_on auto-block, array-comma, slug and doctor-summary fixes |
 | `repeat.mjs` | repeating tasks: `addRepeat` date math (daily/weekly/monthly with month-end clamp), the `repeat` rule round-tripping through `todo_add` / `todo_edit` / projection, the next instance spawned on completion, and no spawn on a non-repeat task or a drop |
-| `handoff.mjs` | the handoff contract: `review_request` on `todo_status` writes the review section and clears the snapshot's `[no review request]` flag, the projection carries it, a heading cannot be smuggled in, and panel writes leave `panel:` log entries the snapshot reports as owner actions |
+| `handoff.mjs` | the handoff contract: `review_request` on `todo_status` writes the review section and clears the snapshot's `[no review request]` flag, the projection carries it, a heading cannot be smuggled in, panel writes leave `panel:` log entries the snapshot reports as owner actions, and a task from another session is marked `[other session]` (or `[bound to a session]` when the host exposes no id) |
+| `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board and the rest keep alarming, `all` silences the whole window, an expired ack alarms again, the ack is logged, and a missing or traversing slug is refused |
 
 A test file exits non-zero on failure and prints nothing on success; `test/all.mjs` runs all of them and
 fails the run if any does. `node bin/lanes-context.mjs --action overview --json` must print a `ready`

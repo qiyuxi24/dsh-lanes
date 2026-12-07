@@ -58,6 +58,17 @@ try {
   cmdAdd(L, { slug: 'later', title: 'Later', line: 'B', language: 'en' });
   assert.equal(completeBody(fixture, { slug: 'later' }).ok, false);
 
+  // Ownership: the prompt rule makes another session's entry read-only, and that
+  // rule was unenforceable while nothing showed whose entry it is.
+  cmdAdd(L, { slug: 'theirs', title: 'Theirs', line: 'B', sourceSession: 'session-other', language: 'en' });
+  cmdStatus(L, { slug: 'theirs', state: 'doing' });
+  assert.match(snapshot(L, { alarm: false, sessionId: 'session-mine' }), /theirs[^\n]*\[other session\]/);
+  assert.doesNotMatch(snapshot(L, { alarm: false, sessionId: 'session-other' }), /\[other session\]/);
+  // With no session id the plugin cannot tell whose it is, so it says so instead of
+  // guessing "other" — the agent then treats it as read-only until the user says
+  // otherwise.
+  assert.match(snapshot(L, { alarm: false }), /theirs[^\n]*\[bound to a session\]/);
+
   console.log('handoff: ok');
 } finally {
   rmSync(fixture, { recursive: true, force: true });
