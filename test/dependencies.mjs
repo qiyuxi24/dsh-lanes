@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cmdAdd, cmdArchive, cmdComplete, cmdDoctor, cmdStatus, layout, readTask, taskDetail } from '../lib/store.js';
 
-function fixture(fn) {
-  const root = mkdtempSync(join(tmpdir(), 'todo-dependency-'));
-  try { fn(layout(root)); } finally { rmSync(root, { recursive: true, force: true }); }
-}
+import { withLedger } from './_fixture.mjs';
+import { cmdAdd, cmdStatus } from '../lib/task-repo.js';
+import { cmdArchive, cmdComplete } from '../lib/completion.js';
+import { cmdDoctor, taskDetail } from '../lib/snapshot.js';
+import { layout } from '../lib/ledger-paths.js';
+import { readTask } from '../lib/task-io.js';
+
+const fixture = (fn) => withLedger('dependency', fn);
 
 function registered(L, slug) {
   const index = readFileSync(L.index, 'utf8');

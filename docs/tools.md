@@ -1,6 +1,6 @@
 # Tools
 
-The plugin registers 19 `todo_*` tools and one read-only command line over the same implementation.
+The plugin registers 21 `todo_*` tools and one read-only command line over the same implementation.
 Everything reaches the ledger through these; the Markdown is never hand-edited. Each task's own file is
 the single source of truth — `tasks.md` and `todo.md` are generated indexes rebuilt from it.
 

@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { cmdAdd, cmdArchive, cmdComplete, cmdEdit, layout, readTask } from '../lib/store.js';
+
+import { cmdArchive, cmdComplete } from '../lib/completion.js';
+import { layout } from '../lib/ledger-paths.js';
+import { readTask } from '../lib/task-io.js';
+import { cmdAdd, cmdEdit } from '../lib/task-repo.js';
 import { addRepeat } from '../lib/dates.js';
 
-function fixture(fn) {
-  const root = mkdtempSync(join(tmpdir(), 'todo-repeat-'));
-  try { fn(layout(root)); } finally { rmSync(root, { recursive: true, force: true }); }
-}
+import { withLedger } from './_fixture.mjs';
+
+const fixture = (fn) => withLedger('repeat', fn);
 
 const closure = (slug) => ({ slug, evidence: 'Acceptance verified', signoff: 'Owner approved', confirmedBy: 'human' });
 

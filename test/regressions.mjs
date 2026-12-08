@@ -12,21 +12,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import plugin from '../lib/index.js';
-import {
-  appendLog,
-  appendTaskProgress,
-  cmdAdd,
-  cmdComplete,
-  cmdDescribe,
-  cmdDoctor,
-  cmdEdit,
-  cmdList,
-  cmdSetResources,
-  cmdStatus,
-  layout,
-  readTask,
-  taskDetail,
-} from '../lib/store.js';
+import { cmdComplete } from '../lib/completion.js';
+import { layout } from '../lib/ledger-paths.js';
+import { appendLog } from '../lib/log.js';
+import { cmdDoctor, taskDetail } from '../lib/snapshot.js';
+import { readTask } from '../lib/task-io.js';
+import { appendTaskProgress, cmdAdd, cmdDescribe, cmdEdit, cmdList, cmdSetResources, cmdStatus } from '../lib/task-repo.js';
 import { fieldValue } from '../lib/format.js';
 
 const root = mkdtempSync(join(tmpdir(), 'lanes-regress-'));
@@ -139,7 +130,7 @@ try {
         { kind: 'file', target: 'docs/plain.md' },
       ],
     });
-    const { sections } = (await import('../lib/store.js')).taskDetail(Lx, 'a');
+    const { sections } = (await import('../lib/snapshot.js')).taskDetail(Lx, 'a');
     assert.equal(sections.resources.length, 3, 'a panel load+save would drop resources');
     assert.ok(sections.resources.some((item) => item.target === 'https://x.test/a(b)'), 'a URL with parentheses was dropped');
     assert.ok(sections.resources.some((item) => item.target === 'docs/my file.md'), 'a file path with a space was dropped');

@@ -10,6 +10,31 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ## [Unreleased]
 
+### Changed
+
+- **`client.js` is layered, and the layering is enforced.** The panel has to stay one ESM file (the
+  host loads it through `__ModuleLoader__` and the repo forbids a bundler), so the split lives inside
+  the file: eleven `§` sections — `constants · palette · i18n · http · styles · floating · state ·
+  ledger · calendar-math · views · register` — in dependency order. `test/client-sections.mjs` is what
+  makes that real: the banners must exist once each in order, every top-level declaration must sit
+  under one, and no declaration may reference one from a later section. The rule was
+  negative-controlled by making a palette constant call `Calendar`, which fails the test with
+  `palette -> views`.
+- **`task-repo.js` split by concern: 673 → 329 lines.** `todo_edit` became `lib/task-edit.js` (276
+  lines — one function, one atomic frontmatter rewrite) and the input-coercion rules became
+  `lib/task-fields.js` (87 lines: repeat rule, dependency graph, 0–100 score, effort hours, goal tags).
+  Both modules are imported directly; `task-repo.js` re-exports `cmdEdit` only so the existing
+  callers keep one import path.
+- **`bridge.js` is gone, split into four route modules.** It had grown to 548 lines and 29 exports
+  covering four unrelated concerns behind one import block. The families now live in
+  `lib/routes/tasks.js` (160), `records.js` (211), `profile.js` (62) and `panel.js` (146), and
+  `index.js` imports each handler from the module that defines it — no barrel. The move was proved
+  behaviour-identical before the file was deleted: `test/bridge-golden.mjs` records every body and
+  every handler (mounted and unbound) into `test/bridge-golden.json`, and that snapshot passed on the
+  split. `test/single-source.mjs` now refuses a revived `bridge.js` the same way it refuses
+  `store.js`. Writing the golden test also surfaced a real, long-standing bug: `searchBody` called
+  `searchLedger` without importing it, so `/lanes/search` had never worked in the panel.
+
 ### Added
 
 - **A "Next up" strip on the All view.** The projection already carried `focus` (importance × urgency ÷
@@ -75,6 +100,69 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   and label tokens and declares `role="dialog"` with `aria-modal`.
 - **The primary button no longer hardcodes white text.** It uses `--dsw-alias-label-on-color`, so a
   light or custom business colour stays legible.
+- **A stored priority override now reaches the panel.** The projection decoded a task header with its
+  own regex and never picked up `priority` / `prioritySource`, so a human override saved through
+  `todo_edit` or the editor read back as the deadline-derived level (`P0` became `P3`). The projection
+  now reads the header through `frontmatter.readFrontmatter`, the one decoder, and carries the pair
+  through to `priorityFor`.
+- **A quoted frontmatter value is decoded once.** The same second regex stripped only the outer quotes,
+  so `judge: "Dr \"Q\" Smith"` reached the panel as `Dr \"Q\" Smith`. Both bugs were the duplicate
+  decoder; `projection.js` and `schedule.js` now share `readFrontmatter`, and `daysUntil` takes an
+  optional pinned clock so the projection no longer keeps a second copy of the day arithmetic.
+
+### Changed
+
+- **The `store.js` facade is gone.** Every importer — the tools, the panel routes, the `lanes-context`
+  CLI and all 43 test files — now imports the module that actually defines each name, so the barrel had
+  nothing left to do and was deleted. It was kept for one release only to make the split a pure internal
+  refactor; `test/single-source.mjs` now fails if a `lib/store.js` reappears or if anything imports one.
+- **One rule, one home — enforced, not documented.** Three rules had drifted into multiple copies and
+  each copy was a real bug waiting to happen. The slug pattern lived in five modules, and the copy in
+  `bridge.js` had silently lost the 100-character limit, so a slug the panel accepted was refused by the
+  tool API; it is now `lib/slug.js` alone. The panel's `weekIndexOf` mirror of `dates.weekNumber` had no
+  test at all; `test/client-parity.mjs` now sweeps 2,500+ date pairs including leap days and a term that
+  crosses the new year. `test/single-source.mjs` additionally pins the tool-name tables, the milestone
+  and frontmatter parsers, and the "declared pure" modules that must not import `node:fs`.
+- **The panel routes' HTTP plumbing has its own module.** `methodOf` / `queryOf` / `sendJson` /
+  `readJsonBody` / `rootOf` were file-private helpers in the middle of `bridge.js`, which is why every
+  route had to live in that one file. They touch nothing but `req`/`res` and now live in `lib/http.js`.
+- **Tests share one fixture helper.** Twenty-four test files each rolled their own `mkdtempSync` setup,
+  and they had drifted (one cleaned up only on the success path, several had a temp prefix that no longer
+  matched the test). `test/_fixture.mjs` now owns `withLedger` / `withLedgerRoot` / `makeLedger`;
+  `test/all.mjs` skips `_`-prefixed files so a shared helper is never run as a test.
+- **`test/layering.mjs` covers the whole tree and declares 50 modules**, and `docs/architecture.md`'s
+  layer table plus its decoupling ledger were rebuilt from the live module graph.
+
+
+- **`index.js` is no longer a 1600-line file.** The 21 `todo_*` definitions moved into `lib/tools/`, one
+  module per domain — `tasks` (10 tools), `context` (6), `admin` (2), and one each for `profile`,
+  `schedule` and `materials` — registered by a single loop. The injected prompt section moved to
+  `prompt.js`, the tool-call accounting to `accounting.js`, and the mounted-surface map `todo_doctor`
+  reports to `route-state.js`. `index.js` is now 308 lines of composition: root resolution, route
+  mounting, the turn log, and the registry loop. Adding a tool touches one domain module plus the docs.
+- **The tool-name sets are one table.** `TODO_WRITE_TOOLS` and `STATUS_TOOLS` were string literals
+  repeated beside the definitions, so renaming a tool silently stopped the write-class accounting from
+  firing. Both now live in `lib/tool-names.js`, and `test/tool-names.mjs` fails if they, the registered
+  set, `TOOL_ORDER`, or `docs/tools.md` disagree — the count and every name must match the reference.
+- **The tool registration order is pinned.** It used to be implied by the order of definitions in one
+  file, so grouping them by domain would have reshuffled the list the model reads on every turn. It is
+  now `TOOL_ORDER`, and the registry sorts by it. The split was verified behaviour-preserving: the
+  registered schemas and the injected prompt section are byte-identical to the previous commit.
+- **`test/layering.mjs` now recurses into `lib/tools/`**, so an edge from a tool module to a lower layer
+  is checked like any other instead of escaping the rule.
+
+- **`store.js` is no longer the god module.** It went from 1862 lines to a 108-line re-export facade; the
+  implementation now lives one concern per module — `ledger-state.js` (scaffold, derived index,
+  `context/now.md`), `task-repo.js` (task CRUD and sections), `completion.js` (the closure gate, the
+  delivery record, repeats), `snapshot.js` (the injected snapshot, task detail, overview, doctor),
+  `archive.js` (archived records, trash, restore), `export.js` (bundle and backup) and `alarm.js`
+  (acknowledgements). The bottom layers (`ledger-paths.js`, `ledger-markdown.js`, `task-io.js`,
+  `language.js`, `log.js`) had already moved out. Every public name is still re-exported, so the tools,
+  the routes, the CLI and the tests needed no change.
+- **The one-way dependency rule is now a test.** `test/layering.mjs` reads every import edge under `lib/`
+  and fails on an undeclared module, an upward edge, an import cycle, or a `client.js` that imports
+  `lib/`. It caught three real backward edges (`materials.js`, `search.js`, `ics.js` → `store.js`) while
+  the split was in progress, which is exactly the class of coupling it is meant to prevent.
 
 ### Added
 

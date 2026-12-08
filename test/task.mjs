@@ -3,19 +3,12 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readProjection } from '../lib/projection.js';
-import {
-  cmdAdd,
-  cmdSetMilestones,
-  cmdSetSection,
-  ensureLayout,
-  layout,
-  nextMilestone,
-  parseChecklist,
-  parseMilestones,
-  snapshot,
-  taskDetail,
-} from '../lib/store.js';
-import { createTaskBody, saveTaskBody, taskBody } from '../lib/bridge.js';
+import { layout } from '../lib/ledger-paths.js';
+import { ensureLayout } from '../lib/ledger-state.js';
+import { nextMilestone, parseChecklist, parseMilestones } from '../lib/milestones.js';
+import { snapshot, taskDetail } from '../lib/snapshot.js';
+import { cmdAdd, cmdSetMilestones, cmdSetSection } from '../lib/task-repo.js';
+import { createTaskBody, saveTaskBody, taskBody } from '../lib/routes/tasks.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-task-'));
 const L = layout(fixture);

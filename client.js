@@ -4,6 +4,10 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const h = React.createElement;
 
+    // ===== § constants =========================================================
+    // ids, route paths and the one refresh interval
+    // =====================================================================
+
     const TYPE_ID = 'dsh-lanes:ledger';
     const KIND = 'lanes';
     const ROUTE = '/lanes/projection';
@@ -11,6 +15,10 @@ window.__ModuleLoader__.load({
     const CREATE_ROUTE = '/lanes/task-create';
     const ORDER = ['doing', 'todo', 'review', 'blocked'];
     const VISIBLE_REFRESH_MS = 5000;
+
+    // ===== § palette ===========================================================
+    // the colour table; every role is a theme token unless profile.md overrides it
+    // =====================================================================
 
     // ---------------------------------------------------------------------
     // Colour palette. Every task / schedule / matrix colour is looked up from
@@ -119,6 +127,10 @@ window.__ModuleLoader__.load({
       refreshDerived();
     }
     refreshDerived();
+    // ===== § i18n ==============================================================
+    // the message table and the locale bridge into the host
+    // =====================================================================
+
     // Lane labels go through the locale table so an English host does not show
     // Chinese lane names (and a custom locale can rename the lanes).
     const LANE_LABEL_KEY = { A: 'laneA', B: 'laneB', C: 'laneC', D: 'laneD' };
@@ -797,12 +809,20 @@ window.__ModuleLoader__.load({
       }, []);
     }
 
+    // ===== § http ==============================================================
+    // the one read of /lanes/projection
+    // =====================================================================
+
     async function load(sessionId, signal) {
       const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
       const response = await fetch(`${ROUTE}${query}`, { signal, headers: { accept: 'application/json' } });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
     }
+
+    // ===== § styles ============================================================
+    // inline style objects — no CSS framework, no class names
+    // =====================================================================
 
     const styles = {
       shell: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 14px 8px', minHeight: 0, minWidth: 0, flex: '1 1 auto', fontSize: '12px', lineHeight: 1.45, color: 'var(--dsw-alias-label-primary)', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' },
@@ -1063,6 +1083,10 @@ window.__ModuleLoader__.load({
       timelineWideInner: { minWidth: '1100px', display: 'flex', flexDirection: 'column', gap: '10px', paddingBottom: '4px' },
     };
 
+    // ===== § floating ==========================================================
+    // the floating window: bounds, persistence and its icons
+    // =====================================================================
+
     const LAYOUT_KEY = 'dsh-lanes:floating-layout';
     // Keys written before the rename, read once so a saved window position
     // survives the upgrade instead of snapping back to the centre.
@@ -1140,6 +1164,10 @@ window.__ModuleLoader__.load({
         h('path', { d: 'M12 7v5l3 2' }));
     }
 
+    // ===== § state =============================================================
+    // the module-level stores and their subscribe hooks
+    // =====================================================================
+
     const ledgerResources = new Map();
     const floatingListeners = new Set();
     let floatingRequest = null;
@@ -1186,6 +1214,10 @@ window.__ModuleLoader__.load({
       }, []);
       return sessionId;
     }
+
+    // ===== § ledger ============================================================
+    // the ledger resource: fetch, cache, retry, and useLedger()
+    // =====================================================================
 
     const RETRY_START_MS = 1000;
     const RETRY_MAX_MS = 10000;
@@ -1340,6 +1372,10 @@ window.__ModuleLoader__.load({
 
       return { state: resource.state, refresh };
     }
+
+    // ===== § calendar-math =====================================================
+    // pure date, lunar and layout helpers — no React, no host
+    // =====================================================================
 
     // ---- 农历 --------------------------------------------------------------
     // The browser already carries the Chinese lunisolar calendar inside ICU
@@ -1544,6 +1580,10 @@ window.__ModuleLoader__.load({
       if (days === 1) return translate('updatedYesterday');
       return translate('updatedDaysAgo').replace('{n}', String(days));
     }
+
+    // ===== § views =============================================================
+    // every React component, in call order
+    // =====================================================================
 
     function Calendar({ tasks, materials = [], timetable = null, onDayClick, onDayOpen, range, selectedDay, onReschedule }) {
       const dated = tasks.filter((task) => typeof taskDueDate(task) === 'string');
@@ -5474,6 +5514,10 @@ window.__ModuleLoader__.load({
       }, h('svg', { width: 10, height: 10, viewBox: '0 0 10 10', 'aria-hidden': 'true' },
         h('path', { d: 'M9 1 1 9M9 5 5 9', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round', fill: 'none' })))));
     }
+
+    // ===== § register ==========================================================
+    // the host registration the module exports
+    // =====================================================================
 
     return {
       name: 'lanes-panel',

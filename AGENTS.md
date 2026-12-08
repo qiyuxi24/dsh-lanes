@@ -58,10 +58,30 @@ nothing until the bundle is reinstalled.
 ```
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
 cordis.patch.yml        one insert: lanes -> ./lib/index.js (root optional, defaults to the global ledger)
-client.js               browser half: sidebar tab, floating window, three views + history + the settings page (plain ESM, no build)
-lib/index.js            plugin entry: prompt section, 21 `todo_*` tools, /lanes routes, turn-stopping log
+client.js               browser half: eleven `§` sections (constants · palette · i18n · http · styles · floating · state · ledger · calendar-math · views · register), plain ESM, no build — `test/client-sections.mjs` enforces the order and the no-forward-reference rule
+lib/index.js            plugin entry: root resolution, route mounting, turn log, the tool registry loop (~310 lines)
+lib/prompt.js           the injected prompt section: the rules text and the snapshot that follows it
+lib/tool-names.js       the canonical tool-name sets and TOOL_ORDER (the order the model reads tools in)
+lib/accounting.js       tool-call accounting over a session's event stream (snapshot + turn log numbers)
+lib/route-state.js      which host surfaces mounted, reported by todo_doctor
+lib/http.js             the panel routes' shared HTTP plumbing (method/query/JSON body/root getter)
+lib/slug.js             what a task slug may be — the one copy of the pattern
+lib/tools/*.js          the 21 tool definitions, one module per domain: tasks / schedule / materials / profile / context / admin
 lib/home.js             dshHome() + globalRoot(): $LANES_ROOT, else $DSH_HOME/lanes (a pre-rename $DSH_HOME/rails that still holds a ledger wins, and $RAILS_ROOT is honoured)
-lib/store.js            ledger read/write: task files are the source of truth, tasks.md/todo.md are generated indexes, archive, context, snapshot
+lib/ledger-state.js     scaffold the tree, derive the index from the task files, context/now.md
+lib/task-repo.js        task CRUD: add/list/show/status/describe/remove, sections, milestones, resources, progress
+lib/task-edit.js        the `todo_edit` metadata command — one atomic frontmatter rewrite, field by field
+lib/task-fields.js      field validation: repeat rule, dependency graph, 0–100 score, effort hours, goal tags
+lib/completion.js       the closure gate, the delivery record, dependency promotion, the repeat spawner
+lib/snapshot.js         read-only: the injected snapshot, task detail, overview, doctor, the task directory
+lib/archive.js          archived records, the recoverable trash, and the restore path
+lib/export.js           the JSON bundle and the timestamped backup file
+lib/alarm.js            deadline-alarm acknowledgements (`context/alarm.json`)
+lib/ledger-paths.js     ledger tree shape: layout/findRoot/ledgerDirName, LEDGER_DIRS, STATES (no content, no write)
+lib/ledger-markdown.js  pure markdown transforms: renderIndex/renderQueue, section replace/remove, parse/renderResources, lastRealLine
+lib/task-io.js          task-file I/O: readTask/writeTaskAt/activeTasks, the legacy-`files` migration, displayText
+lib/language.js         the scaffold language (`context/language`): ledgerLang/setLedgerLang
+lib/log.js              the append-only context log: parseLog/appendLog/logEntry/logDirectory
 lib/format.js           the EN/ZH template table and alias map — single source of section headings
 lib/dates.js            pure date math: localDay/localStamp, deadline parse, priority ladder, DST-proof weekNumber (one copy)
 lib/frontmatter.js      task-header parse/render — the only place the on-disk frontmatter shape and JSON escaping live
@@ -82,7 +102,10 @@ lib/capacity.js         pure weekly capacity check: remaining effort due in the 
 lib/search.js           read-only full-text search across active and archived task files
 lib/templates.js        built-in task templates (weekly report / lab report / retro) that pre-fill sections
 lib/ics.js              read-only iCalendar feed: task deadlines + near timetable occurrences as RFC 5545 text
-lib/bridge.js           the panel routes (projection / complete / profile / task / task-create / templates / init / archive / task-drop / task-restore / search / export / ics / backup); every handler takes one `rootFor` getter (the `/lanes/section` preview route lives in index.js)
+lib/routes/tasks.js     panel routes: task read / save / create (one family per module; every handler takes one `rootFor` getter)
+lib/routes/records.js   panel routes: complete / restore / drop / archive / export / backup
+lib/routes/profile.js   panel route: read and save `profile.md`
+lib/routes/panel.js     panel routes: projection / init / templates / search / ics (the `/lanes/section` preview route lives in index.js)
 lib/context-contract.js envelope contract constants shared by the tool and the CLI
 lib/context-reader.js   read-only reader: dispatch() over overview/tasks/task/checkpoint/logs/log
 bin/lanes-context.mjs   `lanes-context` executable: flag parsing + text/JSON rendering
@@ -99,8 +122,10 @@ CHANGELOG.md            Keep a Changelog; releases of this plugin only
 test/*.mjs              host-free checks; test/all.mjs runs them all
 ```
 
-The tool list is fixed at 21 (see `lib/index.js`); the tool reference in `docs/tools.md`, the README
-summary and the prompt section must grow together when a tool is added or renamed.
+The tool list is fixed at 21 (see `lib/tool-names.js` and `lib/tools/`); the tool reference in
+`docs/tools.md`, the README summary and the prompt section must grow together when a tool is added or
+renamed. `test/tool-names.mjs` fails when the registered set, `WRITE_TOOLS` / `STATUS_TOOLS`,
+`TOOL_ORDER` and `docs/tools.md` disagree.
 
 ## Data layout (written into the ledger root)
 
@@ -132,7 +157,12 @@ npm test
 
 | File | Covers |
 |---|---|
-| `smoke.mjs` | prompt-section registration and snapshot rendering, the 19 tool schemas, init → add → status → note → checkpoint → doctor → complete/archive, refusal to close without signoff; interop with the `lanes-context` CLI when `LANES_CLI` points at `bin/lanes-context.mjs` |
+| `smoke.mjs` | prompt-section registration and snapshot rendering, the 21 tool schemas, init → add → status → note → checkpoint → doctor → complete/archive, refusal to close without signoff; interop with the `lanes-context` CLI when `LANES_CLI` points at `bin/lanes-context.mjs` |
+| `layering.mjs` | the one-way dependency rule: every module under `lib/` and `lib/tools/` has a declared layer, no edge points upward, no import cycle, and `client.js` never imports `lib/` |
+| `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place |
+| `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
+| `client-sections.mjs` | `client.js`'s logical layering: the eleven `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section (the panel cannot be split into files, so this is what keeps it layered) |
+| `tool-names.mjs` | the tool registry: the registered order matches `TOOL_ORDER`, every name in `WRITE_TOOLS` / `STATUS_TOOLS` is real, the subset relationships hold, and the count plus every name agrees with `docs/tools.md` |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion, `review` does not unblock |
 | `edit.mjs` | `todo_edit`: deadline / lane / judge / files / priority override, and the derived priority ladder |
 | `materials.mjs` | dated materials: ledger-relative targets, no traversal, removal leaves the target |
@@ -173,7 +203,9 @@ npm test
 | `accounting.mjs` | the write-class warning only fires when a task is `doing`: an idle ledger stays quiet at any write count, an in-progress one names the task, and below the threshold nothing is said |
 
 A test file exits non-zero on failure and prints nothing on success; `test/all.mjs` runs all of them and
-fails the run if any does. `node bin/lanes-context.mjs --action overview --json` must print a `ready`
+fails the run if any does. Files prefixed `_` are shared helpers, not tests (`_fixture.mjs` owns the
+throwaway-ledger helper every fixture-using test shares).
+`node bin/lanes-context.mjs --action overview --json` must print a `ready`
 envelope and exit 0 (`0` also when the ledger is missing, `1` on an inconsistent ledger, `2` on bad
 arguments).
 

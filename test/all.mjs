@@ -15,7 +15,8 @@ const runner = fileURLToPath(import.meta.url);
 // this env var; it is inherited by every child test process).
 process.env.LANES_REMINDERS = 'off';
 const files = readdirSync(here)
-  .filter((name) => name.endsWith('.mjs') && join(here, name) !== runner)
+  // `_`-prefixed files are shared helpers, not tests (`_fixture.mjs`).
+  .filter((name) => name.endsWith('.mjs') && !name.startsWith('_') && join(here, name) !== runner)
   .sort();
 
 if (files.length === 0) {

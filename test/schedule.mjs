@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addEntry, occurrences, removeEntry, scheduleSummary } from '../lib/schedule.js';
-import { layout } from '../lib/store.js';
+import { addEntry, occurrences, readSchedule, removeEntry, scheduleSummary } from '../lib/schedule.js';
+import { layout } from '../lib/ledger-paths.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-schedule-'));
 try {
@@ -43,6 +43,15 @@ try {
 
   removeEntry(L, { index: 2 });
   assert.equal(scheduleSummary(L).entries.length, 1);
+
+  // The header decodes through the one frontmatter reader: a legacy file whose
+  // values were written with quotes reads back without them, and `termStart`
+  // still validates as a day.
+  writeFileSync(join(L.base, 'schedule.md'), '---\ntermStart: "2026-09-07"\nupdated: "2026-09-01"\n---\n\n# Schedule\n\n- course | 线性代数 | Tue 10:00-11:40 | 教西A102 | 1-16\n');
+  const quoted = readSchedule(L);
+  assert.equal(quoted.termStart, '2026-09-07', 'a quoted termStart must decode once');
+  assert.equal(quoted.entries.length, 1);
+  assert.equal(quoted.entries[0].title, '线性代数');
 
   console.log('schedule: ok');
 } finally {

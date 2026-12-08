@@ -3,8 +3,13 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readProjection } from '../lib/projection.js';
-import { cmdAdd, cmdStatus, ensureLayout, layout, readLog, snapshot, taskDetail } from '../lib/store.js';
-import { completeBody, saveTaskBody } from '../lib/bridge.js';
+import { layout } from '../lib/ledger-paths.js';
+import { ensureLayout } from '../lib/ledger-state.js';
+import { snapshot, taskDetail } from '../lib/snapshot.js';
+import { readLog } from '../lib/log.js';
+import { cmdAdd, cmdStatus } from '../lib/task-repo.js';
+import { completeBody } from '../lib/routes/records.js';
+import { saveTaskBody } from '../lib/routes/tasks.js';
 
 // The handoff contract: a task in `review` carries what the owner has to accept,
 // and writes made in the panel (never through the agent's tools) leave a marked

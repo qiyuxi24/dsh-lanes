@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { ensureLayout, layout } from '../lib/store.js';
+import { layout } from '../lib/ledger-paths.js';
+import { ensureLayout } from '../lib/ledger-state.js';
 import {
   buildReminderText,
   markAnnounced,

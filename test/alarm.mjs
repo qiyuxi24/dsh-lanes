@@ -2,17 +2,12 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  alarmAcked,
-  cmdAdd,
-  cmdAlarmAck,
-  cmdStatus,
-  ensureLayout,
-  layout,
-  readAlarmAcks,
-  readLog,
-  snapshot,
-} from '../lib/store.js';
+import { alarmAcked, cmdAlarmAck, readAlarmAcks } from '../lib/alarm.js';
+import { layout } from '../lib/ledger-paths.js';
+import { ensureLayout } from '../lib/ledger-state.js';
+import { readLog } from '../lib/log.js';
+import { snapshot } from '../lib/snapshot.js';
+import { cmdAdd, cmdStatus } from '../lib/task-repo.js';
 
 // The alarm has to be raisable *and* stoppable: the prompt rule told the agent to
 // raise a [Deadline board] every turn and gave it no way to honour "stop reminding
@@ -51,7 +46,7 @@ try {
   // An expired acknowledgement lets the task alarm again.
   const expired = { ...readAlarmAcks(L) };
   for (const slug of Object.keys(expired)) expired[slug] = '2000-01-01';
-  const { writeAlarmAcks } = await import('../lib/store.js');
+  const { writeAlarmAcks } = await import('../lib/alarm.js');
   writeAlarmAcks(L, expired);
   assert.match(snapshot(L, { alarm: true, alarmDays: 7 }), /\[Deadline board\]/);
 

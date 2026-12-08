@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const mod = await import('../lib/index.js');
-const { initBody } = await import('../lib/bridge.js');
+const { initBody } = await import('../lib/routes/panel.js');
 process.env.LANES_REMINDERS = 'off';
 
 assert.deepEqual(

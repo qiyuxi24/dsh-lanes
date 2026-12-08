@@ -5,10 +5,35 @@
 ```
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
 cordis.patch.yml        one insert: lanes -> ./lib/index.js (root optional, defaults to the global ledger)
-client.js               browser half: sidebar tab, floating window, three views, settings page (plain ESM)
-lib/index.js            plugin entry: prompt section, 19 todo_* tools, /lanes routes, turn-stopping log
+client.js               browser half: eleven `§` sections in dependency order, plain ESM; `test/client-sections.mjs` enforces the order and the no-forward-reference rule
+lib/index.js            plugin entry: root resolution, route mounting, turn log, the tool registry loop
+lib/prompt.js           the injected prompt section: the rules text and the snapshot that follows it
+lib/tool-names.js       the canonical tool-name sets and TOOL_ORDER (the order the model reads tools in)
+lib/accounting.js       tool-call accounting over a session's event stream (snapshot + turn log numbers)
+lib/route-state.js      which host surfaces mounted, reported by todo_doctor
+lib/http.js             the panel routes' shared HTTP plumbing (method/query/JSON body/root getter)
+lib/slug.js             what a task slug may be — the one copy of the pattern
+lib/tools/tasks.js      the 10 task-lifecycle tools (list/show/add/describe/edit/status/complete/archive/remove/restore)
+lib/tools/context.js    the 6 context tools (context/note/checkpoint/alarm/snapshot/doctor)
+lib/tools/admin.js      the 2 admin tools (init/review)
+lib/tools/profile.js    the todo_profile tool
+lib/tools/schedule.js   the todo_schedule tool
+lib/tools/materials.js  the todo_material tool
 lib/home.js             dshHome() + globalRoot()
-lib/store.js            ledger read/write: queue, index, task detail, archive, context, snapshot
+lib/ledger-state.js     scaffold the tree, derive the index from the task files, context/now.md
+lib/task-repo.js        task CRUD: add/list/show/status/describe/remove, sections, milestones, resources, progress
+lib/task-edit.js        the `todo_edit` metadata command — one atomic frontmatter rewrite, field by field
+lib/task-fields.js      field validation: repeat rule, dependency graph, 0–100 score, effort hours, goal tags
+lib/completion.js       the closure gate, the delivery record, dependency promotion, the repeat spawner
+lib/snapshot.js         read-only: the injected snapshot, task detail, overview, doctor, the task directory
+lib/archive.js          archived records, the recoverable trash, and the restore path
+lib/export.js           the JSON bundle and the timestamped backup file
+lib/alarm.js            deadline-alarm acknowledgements (`context/alarm.json`)
+lib/ledger-paths.js     the ledger tree shape: layout / findRoot / ledgerDirName, LEDGER_DIRS, STATES
+lib/ledger-markdown.js  pure markdown transforms: index/queue rendering, section replace/remove, resources
+lib/task-io.js          task-file I/O: readTask / writeTaskAt / activeTasks, the legacy-`files` migration
+lib/language.js         the scaffold language (`context/language`): ledgerLang / setLedgerLang
+lib/log.js              the append-only context log: parseLog / appendLog / logEntry / logDirectory
 lib/format.js           the EN/ZH template table and alias map, the single source of section headings
 lib/dates.js            pure date math: localDay/localStamp, deadline parse, priority ladder, DST-proof weekNumber
 lib/frontmatter.js      task-header parse/render, the only place the frontmatter shape and JSON escaping live
@@ -23,7 +48,11 @@ lib/urgency.js          derived urgency
 lib/profile.js          `profile.md`: about / goals / creed / scoring / colors
 lib/importance.js       derived importance
 lib/projection.js       read-only task and material projection for the panel
-lib/bridge.js           the panel routes (projection / complete / profile / task / task-create / init / archive / task-drop / export / backup); the `/lanes/section` preview lives in index.js
+lib/routes/tasks.js     panel routes: task read / save / create; every handler takes one `rootFor` getter
+lib/routes/records.js   panel routes: complete / restore / drop / archive / export / backup
+lib/routes/profile.js   panel route: read and save `profile.md`
+lib/routes/panel.js     panel routes: projection / init / templates / search / ics (the `/lanes/section` preview lives in index.js)
+lib/http.js             the panel routes' shared HTTP plumbing (method/query/JSON body/root getter)
 lib/context-contract.js envelope constants shared by the tool and the CLI
 lib/context-reader.js   read-only reader over overview / tasks / task / checkpoint / logs / log
 bin/lanes-context.mjs   the `lanes-context` executable
@@ -63,7 +92,12 @@ $env:LANES_ROOT = '<tmp-dir>'
 
 | File | Covers |
 |---|---|
-| `smoke.mjs` | prompt-section registration and snapshot rendering, the 19 tool schemas, the full init to add to status to note to checkpoint to doctor to complete/archive flow, refusal to close without signoff, and interop with the `lanes-context` CLI when `LANES_CLI` points at it |
+| `smoke.mjs` | prompt-section registration and snapshot rendering, the 21 tool schemas, the full init to add to status to note to checkpoint to doctor to complete/archive flow, refusal to close without signoff, and interop with the `lanes-context` CLI when `LANES_CLI` points at it |
+| `layering.mjs` | the one-way dependency rule from `docs/architecture.md`: a declared layer per module (recursing into `lib/tools/`), no upward edge, no import cycle, and `client.js` staying HTTP-only |
+| `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place |
+| `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
+| `client-sections.mjs` | `client.js`'s logical layering: the eleven `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section (the panel cannot be split into files, so this is what keeps it layered) |
+| `tool-names.mjs` | the tool registry: the registered order matches `TOOL_ORDER`, every name in `WRITE_TOOLS` / `STATUS_TOOLS` is a real tool, and the count plus every name agrees with `docs/tools.md` |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion; `review` does not unblock |
 | `edit.mjs` | `todo_edit`: deadline, lane, judge, files, priority override, and the derived priority ladder |
 | `materials.mjs` | dated materials: ledger-relative targets, no traversal, removal leaves the target |

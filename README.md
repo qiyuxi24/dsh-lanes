@@ -27,7 +27,7 @@ This plugin moves the list somewhere durable and puts it back in the prompt on i
   step to forget.
 - **Survives compaction.** State lives in `_todo/`; a snapshot of it is rebuilt on every prompt
   assembly, so a stale session cannot revive a stale list.
-- **No shell assembly.** 19 tools with schema validation and readable errors.
+- **No shell assembly.** 21 tools with schema validation and readable errors.
 
 ## Install
 
@@ -153,7 +153,7 @@ custom hex, and is stored in the `## Colors` section of `_todo/profile.md`.
 
 | | |
 |---|---|
-| [Tools](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | All 19 `todo_*` tools, the ledger format, and the `lanes-context` command line |
+| [Tools](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | All 21 `todo_*` tools, the ledger format, and the `lanes-context` command line |
 | [Panel](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) | The three views, the task board, the floating window, and the host routes |
 | [Context](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/context.md) | What the injected snapshot contains, how retention works, and the dependency model |
 | [Development](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/development.md) | Repository layout, tests, release checks, and upgrading from `dsh-rails` |

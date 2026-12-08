@@ -2,21 +2,16 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { archiveBody } from '../lib/bridge.js';
+import { archiveBody } from '../lib/routes/records.js';
 import { sectionText } from '../lib/format.js';
-import {
-  cmdAccept,
-  cmdAdd,
-  cmdDoctor,
-  cmdRemove,
-  cmdRestore,
-  ensureLayout,
-  layout,
-  listTrash,
-  readLog,
-  readTask,
-  taskDetail,
-} from '../lib/store.js';
+import { readLog } from '../lib/log.js';
+import { cmdRestore, listTrash } from '../lib/archive.js';
+import { cmdAccept } from '../lib/completion.js';
+import { layout } from '../lib/ledger-paths.js';
+import { ensureLayout } from '../lib/ledger-state.js';
+import { cmdDoctor, taskDetail } from '../lib/snapshot.js';
+import { readTask } from '../lib/task-io.js';
+import { cmdAdd, cmdRemove } from '../lib/task-repo.js';
 
 // `todo_remove` used to unlink the file: the one irreversible path in a ledger
 // whose panel model is "everything is recoverable". It now moves the entry to

@@ -4,8 +4,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import plugin from '../lib/index.js';
-import { completeBody } from '../lib/bridge.js';
-import { cmdAcceptDrop, findRoot, layout } from '../lib/store.js';
+import { completeBody } from '../lib/routes/records.js';
+import { cmdAcceptDrop } from '../lib/completion.js';
+import { findRoot, layout } from '../lib/ledger-paths.js';
 
 const fixture = join(tmpdir(), 'dsh-lanes-smoke');
 rmSync(fixture, { recursive: true, force: true });

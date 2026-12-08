@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { completeBody, createCompleteHandler } from '../lib/bridge.js';
+import { completeBody, createCompleteHandler } from '../lib/routes/records.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'todo-accept-'));
 try {

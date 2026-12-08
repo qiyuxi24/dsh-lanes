@@ -4,9 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readProfile, writeProfile } from '../lib/profile.js';
 import { dependencyCounts, importanceOf } from '../lib/importance.js';
-import { cmdAdd, cmdEdit, layout, readTask, snapshot } from '../lib/store.js';
+import { layout } from '../lib/ledger-paths.js';
+import { snapshot } from '../lib/snapshot.js';
+import { readTask } from '../lib/task-io.js';
+import { cmdAdd, cmdEdit } from '../lib/task-repo.js';
 import { readProjection } from '../lib/projection.js';
-import { profileBody, saveProfileBody } from '../lib/bridge.js';
+import { profileBody, saveProfileBody } from '../lib/routes/profile.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-profile-'));
 try {

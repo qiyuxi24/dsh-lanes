@@ -39,6 +39,22 @@ try {
   assert.equal(readProjection(fixture).kind, 'inconsistent');
   rmSync(join(base, 'tasks', 'broken.md'));
 
+  // The projection must decode a task header through the one frontmatter
+  // reader, not a second regex: a value written with JSON escaping survives
+  // verbatim, and a stored human priority override outranks the deadline
+  // ladder exactly as `taskDetail` reports it.
+  writeFileSync(
+    join(base, 'tasks', 'quoted.md'),
+    '---\nslug: quoted\nstatus: todo\ntitle: Quoted\nline: B\njudge: "Dr \\"Q\\" Smith"\npriority: P0\nprioritySource: human\ndeadline: "2099-12-31 09:30"\ngoals: ["g-one", "g-two"]\n---\n\n## Progress\n',
+  );
+  const quoted = readProjection(fixture).tasks.find((task) => task.slug === 'quoted');
+  assert.equal(quoted.judge, 'Dr "Q" Smith', 'a quoted frontmatter value must decode once, not twice');
+  assert.equal(quoted.priority, 'P0', 'a stored human override must reach the projection');
+  assert.equal(quoted.dueDate, '2099-12-31');
+  assert.equal(quoted.dueTime, '09:30');
+  assert.deepEqual(quoted.goals, ['g-one', 'g-two'], 'a JSON array field decodes as an array');
+  rmSync(join(base, 'tasks', 'quoted.md'));
+
   // The projection is a pure function of the root: no cwd lookup, no upward walk.
   const nested = join(fixture, 'deep', 'nested');
   mkdirSync(nested, { recursive: true });

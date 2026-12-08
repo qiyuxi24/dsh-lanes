@@ -1,18 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cmdAdd, cmdEdit, cmdStatus, layout, priorityFor, readTask, snapshot } from '../lib/store.js';
+import { priorityFor } from '../lib/dates.js';
+import { layout } from '../lib/ledger-paths.js';
+import { snapshot } from '../lib/snapshot.js';
+import { readTask } from '../lib/task-io.js';
+import { cmdAdd, cmdEdit, cmdStatus } from '../lib/task-repo.js';
 
-function fixture(fn) {
-  const root = mkdtempSync(join(tmpdir(), 'lanes-edit-'));
-  try {
-    fn(layout(root));
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
+import { withLedger } from './_fixture.mjs';
+
+const fixture = (fn) => withLedger('edit', fn);
 
 const iso = (offsetDays) => {
   const at = new Date();

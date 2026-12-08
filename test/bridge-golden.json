@@ -1,0 +1,582 @@
+{
+  "unbound": {
+    "projectionBody": {
+      "kind": "unbound"
+    },
+    "profileBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "archiveBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "exportBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "backupBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "initBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "dropBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "restoreBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "taskBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "saveTaskBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "createTaskBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "completeBody": {
+      "ok": false,
+      "kind": "unbound"
+    },
+    "saveProfileBody": {
+      "ok": false,
+      "kind": "unbound"
+    }
+  },
+  "empty": {
+    "projectionKind": "ready",
+    "projectionCounts": {
+      "doing": 0,
+      "todo": 0,
+      "review": 0,
+      "blocked": 0
+    },
+    "profileOk": true,
+    "profileDefaults": {
+      "goalFactor": 0.85,
+      "leverageMax": 15,
+      "unlinked": 20,
+      "urgentAt": 50,
+      "importantAt": 50,
+      "focusHoursPerDay": 8,
+      "urgencyA": 2.2,
+      "urgencyB": 1.6,
+      "urgencyC": 0.6
+    },
+    "templates": [
+      "weekly-report",
+      "lab-report",
+      "retro"
+    ],
+    "templatesZh": [
+      "weekly-report",
+      "lab-report",
+      "retro"
+    ],
+    "archiveKeys": [
+      "items",
+      "kind",
+      "ok",
+      "root",
+      "trash"
+    ],
+    "exportKeys": [
+      "exportedAt",
+      "fileCount",
+      "files",
+      "kind",
+      "ok",
+      "root"
+    ],
+    "backupKeys": [
+      "backedUpAt",
+      "fileCount",
+      "kind",
+      "ok",
+      "path",
+      "root"
+    ]
+  },
+  "created": {
+    "ok": true,
+    "kind": "created",
+    "slug": "golden-task"
+  },
+  "one": {
+    "projectionTaskSlugs": [
+      "golden-task"
+    ],
+    "projectionCounts": {
+      "doing": 0,
+      "todo": 1,
+      "review": 0,
+      "blocked": 0
+    },
+    "projectionHasFocus": true,
+    "projectionHasCapacity": true,
+    "taskKeys": [
+      "derived",
+      "kind",
+      "meta",
+      "ok",
+      "root",
+      "sections",
+      "slug"
+    ],
+    "taskMetaKeys": [],
+    "taskSectionKeys": [],
+    "taskMissing": {
+      "hasJsonHeader": false,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "missing",
+      "message": "Task not found: nope"
+    },
+    "taskInvalid": {
+      "hasJsonHeader": false,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "invalid task slug"
+    },
+    "archiveItemSlugs": [],
+    "searchHits": [
+      "golden-task"
+    ],
+    "searchTotal": 1,
+    "searchMissKind": "search",
+    "completeNotReview": {
+      "hasJsonHeader": false,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "not-review",
+      "message": "only a task awaiting review can be accepted (current: todo)"
+    },
+    "restoreMissing": {
+      "hasJsonHeader": false,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "No archived or removed task: nope"
+    },
+    "dropInvalid": {
+      "hasJsonHeader": false,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "invalid task slug"
+    }
+  },
+  "saved": {
+    "ok": true,
+    "kind": "saved",
+    "appliedCount": 3
+  },
+  "profileSaved": {
+    "ok": true,
+    "kind": "saved"
+  },
+  "handlers": {
+    "projection:GET": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "capacity",
+        "colors",
+        "counts",
+        "cwd",
+        "dir",
+        "focus",
+        "goalProgress",
+        "kind",
+        "materials",
+        "profile",
+        "root",
+        "scoring",
+        "tasks",
+        "timetable"
+      ],
+      "kind": "ready"
+    },
+    "projection:POST": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "capacity",
+        "colors",
+        "counts",
+        "cwd",
+        "dir",
+        "focus",
+        "goalProgress",
+        "kind",
+        "materials",
+        "profile",
+        "root",
+        "scoring",
+        "tasks",
+        "timetable"
+      ],
+      "kind": "ready"
+    },
+    "init:POST": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "ok",
+        "root"
+      ],
+      "ok": true,
+      "kind": "created"
+    },
+    "init:GET": {
+      "status": 405,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "POST required"
+    },
+    "task:GET": {
+      "status": 400,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "invalid task slug"
+    },
+    "task:POST": {
+      "status": 400,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "invalid task slug"
+    },
+    "taskCreate:POST": {
+      "status": 400,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "slug must be kebab-case, e.g. rebuild-store"
+    },
+    "taskCreate:GET": {
+      "status": 405,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "POST required"
+    },
+    "profile:GET": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "about",
+        "behavior",
+        "colors",
+        "creed",
+        "defaults",
+        "exists",
+        "goals",
+        "kind",
+        "ok",
+        "root",
+        "scoring"
+      ],
+      "ok": true,
+      "kind": "profile"
+    },
+    "profile:POST": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "about",
+        "behavior",
+        "colors",
+        "creed",
+        "goals",
+        "kind",
+        "ok",
+        "scoring"
+      ],
+      "ok": true,
+      "kind": "saved"
+    },
+    "complete:POST": {
+      "status": 400,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "invalid task slug"
+    },
+    "complete:GET": {
+      "hasJsonHeader": false,
+      "keys": "string"
+    },
+    "archive:GET": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "items",
+        "kind",
+        "ok",
+        "root",
+        "trash"
+      ],
+      "ok": true,
+      "kind": "archive"
+    },
+    "archive:POST": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "items",
+        "kind",
+        "ok",
+        "root",
+        "trash"
+      ],
+      "ok": true,
+      "kind": "archive"
+    },
+    "restore:POST": {
+      "status": 400,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "invalid task slug"
+    },
+    "restore:GET": {
+      "status": 405,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "POST required"
+    },
+    "drop:POST": {
+      "status": 400,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "invalid task slug"
+    },
+    "drop:GET": {
+      "status": 405,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "POST required"
+    },
+    "templates:GET": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "ok",
+        "templates"
+      ],
+      "ok": true,
+      "kind": "templates"
+    },
+    "templates:POST": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "ok",
+        "templates"
+      ],
+      "ok": true,
+      "kind": "templates"
+    },
+    "search:GET": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "ok",
+        "query",
+        "results",
+        "scope",
+        "total"
+      ],
+      "ok": true,
+      "kind": "search"
+    },
+    "search:POST": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "ok",
+        "query",
+        "results",
+        "scope",
+        "total"
+      ],
+      "ok": true,
+      "kind": "search"
+    },
+    "export:GET": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "exportedAt",
+        "fileCount",
+        "files",
+        "kind",
+        "ok",
+        "root"
+      ],
+      "ok": true,
+      "kind": "export"
+    },
+    "export:POST": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "exportedAt",
+        "fileCount",
+        "files",
+        "kind",
+        "ok",
+        "root"
+      ],
+      "ok": true,
+      "kind": "export"
+    },
+    "ics:GET": {
+      "status": 200,
+      "hasJsonHeader": false,
+      "keys": "string"
+    },
+    "ics:POST": {
+      "status": 200,
+      "hasJsonHeader": false,
+      "keys": "string"
+    },
+    "backup:POST": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "backedUpAt",
+        "fileCount",
+        "kind",
+        "ok",
+        "path",
+        "root"
+      ],
+      "ok": true,
+      "kind": "backup"
+    },
+    "backup:GET": {
+      "status": 405,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "message",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "invalid",
+      "message": "POST required"
+    }
+  },
+  "unboundHandler": {
+    "projection": {
+      "status": 200,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind"
+      ],
+      "kind": "unbound"
+    },
+    "archive": {
+      "status": 400,
+      "hasJsonHeader": true,
+      "keys": [
+        "kind",
+        "ok"
+      ],
+      "ok": false,
+      "kind": "unbound"
+    }
+  }
+}

@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addMaterial, parseMaterialDay, readMaterialDay, readMaterials, removeMaterial } from '../lib/materials.js';
 import { readProjection } from '../lib/projection.js';
-import { cmdAdd, layout, readTask } from '../lib/store.js';
+import { layout } from '../lib/ledger-paths.js';
+import { readTask } from '../lib/task-io.js';
+import { cmdAdd } from '../lib/task-repo.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-materials-'));
 try {

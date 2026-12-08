@@ -3,18 +3,13 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  backupLedger,
-  cmdAccept,
-  cmdAdd,
-  cmdStatus,
-  ensureLayout,
-  exportBundle,
-  layout,
-  listArchived,
-  readArchived,
-} from '../lib/store.js';
-import { archiveBody, dropBody, exportBody } from '../lib/bridge.js';
+import { listArchived, readArchived } from '../lib/archive.js';
+import { cmdAccept } from '../lib/completion.js';
+import { backupLedger, exportBundle } from '../lib/export.js';
+import { layout } from '../lib/ledger-paths.js';
+import { ensureLayout } from '../lib/ledger-state.js';
+import { cmdAdd, cmdStatus } from '../lib/task-repo.js';
+import { archiveBody, dropBody, exportBody } from '../lib/routes/records.js';
 
 // History (archived records), the JSON export and the one-click backup are the
 // data-safety surfaces added on top of the board. They are read-only except for

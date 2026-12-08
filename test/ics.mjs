@@ -3,7 +3,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { cmdAdd, ensureLayout, layout } from '../lib/store.js';
+import { layout } from '../lib/ledger-paths.js';
+import { ensureLayout } from '../lib/ledger-state.js';
+import { cmdAdd } from '../lib/task-repo.js';
 import { addEntry } from '../lib/schedule.js';
 import { buildIcs, icsBody } from '../lib/ics.js';
 

@@ -3,7 +3,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { cmdAccept, cmdAdd, cmdSetSection, layout } from '../lib/store.js';
+import { cmdAccept } from '../lib/completion.js';
+import { layout } from '../lib/ledger-paths.js';
+import { cmdAdd, cmdSetSection } from '../lib/task-repo.js';
 import { searchLedger } from '../lib/search.js';
 
 // Full-text search over active and archived task files: title/slug matches rank

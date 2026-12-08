@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addEntry, occurrences } from '../lib/schedule.js';
 import { holidayList, holidayOn, holidaysBetween, isRestDay } from '../lib/holidays.js';
-import { layout } from '../lib/store.js';
+import { layout } from '../lib/ledger-paths.js';
 
 // Public-holiday calendar: rest days cancel recurring classes, make-up workdays
 // (调休补班) do not, and the shipped list is what the panel renders.

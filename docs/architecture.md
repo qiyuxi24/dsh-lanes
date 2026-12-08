@@ -18,21 +18,28 @@ If yes, the two are coupled and the shared logic belongs in a lower layer with o
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────┐
-│ L4  adaptation    index.js (19 tools) · routes/↔bridge.js · bin/lanes-context│
-│                   registers surfaces; contains no ledger arithmetic          │
+│ L5  composition   index.js — root resolution, route mounting, registry loop  │
+│                   wires the layers; no ledger arithmetic of its own          │
 ├───────────────────────────────────────────────────────────────────────────┤
-│ L3  use cases     snapshot.js · overview · completion · task-repo (cmds)     │
-│                   composes L2 into "add/edit/complete/read the ledger"       │
+│ L4  adaptation    tools/* (21 tools) · prompt.js · routes/* · bin/           │
+│                   registers surfaces; shapes I/O, computes nothing           │
 ├───────────────────────────────────────────────────────────────────────────┤
-│ L2  domain        task-repo · completion · log · profile · materials ·       │
-│                   schedule · milestones · urgency · importance · projection  │
+│ L3  use cases     ledger-state · task-repo · task-edit · completion ·        │
+│                   snapshot · archive · export · projection                   │
+│                   "add/edit/complete/read/dump the ledger"                   │
+├───────────────────────────────────────────────────────────────────────────┤
+│ L2  domain        log · profile · materials · schedule · milestones ·        │
+│                   urgency · importance · focus · review · alarm · reminders  │
+│                   task-fields (the task field validation rules)              │
 │                   one concern each; depend only on L0/L1                     │
 ├───────────────────────────────────────────────────────────────────────────┤
 │ L1  primitives    frontmatter.js (parse/render) · ledger-markdown.js         │
-│                   (index/queue/section text) — pure string ↔ string          │
+│                   (index/queue/section text) · accounting · route-state      │
+│                   — pure transforms over plain data                          │
 ├───────────────────────────────────────────────────────────────────────────┤
 │ L0  foundation    format.js · defaults.js · home.js · holidays.js ·          │
-│                   dates.js · context-contract.js — pure, depend on nothing   │
+│                   dates.js · ledger-paths.js · context-contract.js ·         │
+│                   tool-names.js — pure, depend on nothing                    │
 └───────────────────────────────────────────────────────────────────────────┘
         ▲                                                        ▲
    host (DSH)                                              client.js (browser)
@@ -43,28 +50,76 @@ If yes, the two are coupled and the shared logic belongs in a lower layer with o
 `__ModuleLoader__` module that talks to the host *only* through the ten `/lanes/*` routes. It never
 imports `lib/`. That is the cleanest seam in the codebase — protect it.
 
-## Current state (after the first pass)
+## Current state (after the fifth pass)
 
 | Module | Lines | Depends on | Layer |
 |---|---|---|---|
-| `dates.js` | 123 | defaults | L0 ✅ |
-| `frontmatter.js` | 118 | — | L1 ✅ |
-| `milestones.js` | 52 | format, dates | L2 ✅ |
-| `format.js` / `defaults.js` / `home.js` / `holidays.js` / `context-contract.js` | — | — | L0 ✅ |
-| `schedule.js` | 331 | dates, holidays | L2 ✅ (no longer imports store) |
-| `materials.js` | 176 | store, dates | L2 ⚠ still needs `appendLog`/`readTask` from store |
-| `projection.js` | 216 | milestones, dates, format, and `findRoot`/`STATES`/`LEDGER_DIRS` from store | L2 ⚠ |
-| `store.js` | 1428 | defaults, profile, dates, frontmatter, milestones, format | L3 ⚠ still the god module |
-| `bridge.js` | 326 | projection, store, profile | L4 |
-| `index.js` | 1366 | bridge, context-reader, home, materials, schedule, profile, store | L4 |
-| `client.js` | 4391 | (none) — HTTP only | L5 ✅ |
+| `defaults.js` / `format.js` / `home.js` / `holidays.js` / `context-contract.js` / `ledger-paths.js` / `tool-names.js` / `slug.js` | — | nothing inside the plugin | L0 ✅ |
+| `frontmatter.js` | 116 | — | L1 ✅ |
+| `dates.js` | 152 | defaults | L1 ✅ |
+| `ledger-markdown.js` | 142 | defaults, format, frontmatter, ledger-paths | L1 ✅ |
+| `language.js` | 28 | format | L1 ✅ |
+| `task-io.js` | 100 | format, frontmatter, ledger-markdown, language | L1 ✅ |
+| `log.js` | 111 | defaults, dates, frontmatter | L1 ✅ |
+| `accounting.js` | 86 | tool-names | L1 ✅ |
+| `route-state.js` | 42 | — | L1 ✅ |
+| `http.js` | 75 | — | L1 ✅ |
+| `milestones.js` | 51 | format, dates | L2 ✅ |
+| `schedule.js` | 330 | dates, frontmatter, holidays | L2 ✅ |
+| `materials.js` | 177 | task-io, log, dates | L2 ✅ |
+| `alarm.js` | 75 | defaults, dates, log, task-io, reminders, slug | L2 ✅ |
+| `ledger-state.js` | 177 | format, dates, frontmatter, ledger-paths, ledger-markdown, language, task-io, profile | L3 ✅ |
+| `task-repo.js` | 329 | ledger-state, task-edit, task-fields, the L1 primitives, profile, slug | L3 ✅ |
+| `task-edit.js` | 276 | task-fields, task-io, ledger-state, ledger-markdown, dates, slug | L3 ✅ |
+| `task-fields.js` | 87 | dates, format, profile, slug, task-io | L2 ✅ |
+| `completion.js` | 154 | task-repo, ledger-state, dates, format, log | L3 ✅ |
+| `snapshot.js` | 356 | ledger-state, task-repo, alarm, the L2 domains | L3 ✅ |
+| `archive.js` | 140 | task-repo, ledger-state, format, frontmatter, ledger-markdown, slug | L3 ✅ |
+| `export.js` | 46 | dates | L3 ✅ |
+| `projection.js` | 210 | ledger-paths, task-io, the L2 domain helpers | L3 ✅ |
+| `tools/tasks.js` | 521 | task-repo, completion, archive, ledger-paths | L4 ✅ |
+| `tools/context.js` | 284 | task-repo, snapshot, alarm, ledger-state, log, task-io, profile, reminders, context-reader, accounting, route-state | L4 ✅ |
+| `tools/profile.js` | 130 | snapshot, profile, log | L4 ✅ |
+| `tools/schedule.js` | 101 | schedule, dates | L4 ✅ |
+| `tools/admin.js` | 98 | archive, ledger-state, log, language, dates, ledger-paths | L4 ✅ |
+| `tools/materials.js` | 73 | materials | L4 ✅ |
+| `prompt.js` | 158 | profile, ledger-paths, store-free (snapshot, ledger-state, context-contract) | L4 ✅ |
+| `routes/tasks.js` | 160 | task-repo, ledger-paths, slug, http, log | L4 ✅ |
+| `routes/records.js` | 211 | completion, archive, export, ledger-paths, slug, http | L4 ✅ |
+| `routes/profile.js` | 62 | profile, http | L4 ✅ |
+| `routes/panel.js` | 146 | projection, ledger-state, templates, search, ics, ledger-paths, http | L4 ✅ |
+| `context-reader.js` | 333 | ledger-paths, ledger-state, snapshot, log, task-io, home, context-contract | L4 ✅ |
+| `index.js` | 313 | routes/*, the tools, prompt, accounting, route-state, tool-names, log, ledger-paths | L5 ✅ |
 
-`store.js` re-exports everything that moved (`dates`, `frontmatter`, `milestones`) so no caller broke
-during the move. That **compat barrel stays until the callers are migrated**, then it shrinks.
+There is **no facade module**. Both barrels the repo used to carry are deleted: `store.js` (the L3
+re-export) and `bridge.js` (the panel-route re-export). Each was retired once every importer — the
+tools, the routes, the `lanes-context` CLI and all 44 test files — pointed at the module that actually
+defines each name. They are deleted, not kept as compatibility barrels: a barrel is exactly the shape
+that lets new code say "I need everything" in one import, and `test/single-source.mjs` fails if
+`lib/store.js` or `lib/bridge.js` comes back.
+
+`index.js` (313 lines) is a composition root: it resolves the ledger root, mounts the routes, installs
+the turn log, and runs one registry loop over `lib/tools/*.js`. Adding a tool means adding a definition
+to one domain module — not appending 130 lines to `apply()`. The tool order the model reads is pinned
+separately in `TOOL_ORDER`, because grouping the definitions by file must not reshuffle the list.
+
+Three other rules now have exactly one home, each enforced by a test rather than by convention:
+
+| Rule | Home | Guard |
+|---|---|---|
+| What a task slug may be | `lib/slug.js` | `test/single-source.mjs` — no second copy of the pattern |
+| The tool-name sets and their order | `lib/tool-names.js` | `test/tool-names.mjs` + `test/single-source.mjs` |
+| Week-number arithmetic | `lib/dates.js` (host) + `client.js` (mirror) | `test/client-parity.mjs` sweeps 2500+ dates |
+| Milestone parsing, frontmatter decoding | `lib/milestones.js`, `lib/frontmatter.js` | `test/single-source.mjs` |
+| The one-way import graph | `test/layering.mjs` (49 modules) | itself |
+
+The layer table is **enforced by `test/layering.mjs`**, which reads these same import edges and fails on
+an upward edge or a cycle. A documented rule that nothing checks rots the first time someone takes a
+shortcut; this one cannot.
 
 ## Decoupling ledger
 
-Done in this pass:
+Done in the first pass:
 
 - **`dates.js`** — one copy of `localDay/localStamp/parseDeadline/daysUntil/daysSince/priorityFor/humanAge`
   and `weekNumber`. `schedule.js` and `projection.js` now import the week/deadline math from here.
@@ -74,38 +129,82 @@ Done in this pass:
   reaching into `store.js`.
 - **`store.js`** shrank by ~210 lines and now spends them on imports, not on duplicated primitives.
 
+Done in the second pass:
+
+- **The duplicate header decoder is gone.** `projection.js` kept its own regex over the frontmatter and
+  that cost two real bugs: a quoted value was decoded twice (`Dr \"Q\" Smith` reached the panel) and
+  `priority` / `prioritySource` were never picked up, so a human override read back as the
+  deadline-derived level. Both modules now call `frontmatter.readFrontmatter`.
+- **`ledger-markdown.js`** — `renderIndex/renderQueue`, `sectionBounds/replaceSection/removeSection`,
+  `parseResources/renderResources`, `lastRealLine`, `sectionGuard` and the head constants. Pure
+  `string ⇄ string`, zero `node:fs`.
+- **`ledger-paths.js`** — `layout/findRoot/ledgerDirName/LEDGER_DIRS/STATES`. Read-only consumers
+  (`projection.js`, `ics.js`, `search.js`, `routes/*.js`, `context-reader.js`) now import the tree shape
+  from here instead of from the writer.
+- **`language.js` / `task-io.js` / `log.js`** — the scaffold language, the task-file read/write path, and
+  the append-only context log. These are what `materials.js`, `search.js` and `ics.js` actually needed
+  from `store.js`, so the backward `L2 → L3` edges are gone: **no domain module imports the writer any
+  more.**
+- **`test/layering.mjs`** — the one-way rule is now a test, not a sentence.
+
+Done in the third pass:
+
+- **`store.js` finished.** The command layer moved out whole, one module per concern: `task-repo.js`
+  (create/relabel/retitle/re-status/edit/sections/milestones/resources/progress/trash),
+  `completion.js` (the closure gate, the delivery record, dependency promotion, the repeat spawner),
+  `snapshot.js` (the injected snapshot, task detail, overview, `doctor`), `archive.js` (archived
+  records, trash, restore), `export.js` (JSON bundle, backup file) and `alarm.js` (acknowledgements).
+  `store.js` went from 1862 to 108 lines and defined nothing: it was a re-export facade.
+- **One home per rule.** "An agent cannot close its own task" is now a property of `completion.js`
+  alone, and the doctor's integrity checks of `snapshot.js`; neither is buried in a parser file.
+
+Done in the fourth pass:
+
+- **`index.js` split.** 1632 lines → 308. The 21 tool definitions moved to `lib/tools/` — one module per
+  domain (`tasks` 10, `context` 6, `admin` 2, `profile` / `schedule` / `materials` 1 each) — registered
+  by one loop. The prompt section moved to `prompt.js`, the tool-call accounting to `accounting.js`, and
+  the mounted-surface map to `route-state.js`. The extraction was verified behaviour-preserving by
+  diffing the registered tool schemas and the injected section against the previous commit: identical.
+- **The tool-name sets are one table.** `TODO_WRITE_TOOLS` / `STATUS_TOOLS` were string literals repeated
+  beside the definitions, so a rename silently stopped the write-class accounting from firing.
+  `lib/tool-names.js` is now the single copy, and `test/tool-names.mjs` fails when it, the registered set,
+  `TOOL_ORDER`, or `docs/tools.md` disagree.
+- **The registration order is pinned.** It used to be implied by the order of the definitions in one
+  file. Grouping them by domain would have reshuffled the list the model reads every turn, so the order
+  is now an explicit `TOOL_ORDER` and the registry sorts by it.
+- **`test/layering.mjs` recurses.** It resolved only `lib/*.js`; with `lib/tools/` it now walks the whole
+  tree, so an edge from a tool module to a low layer is checked the same as any other.
+
 ## Roadmap (next passes, each keeps the suite green)
 
-1. **Extract `ledger-markdown.js`** — move `parseIndex/renderIndex/parseQueue/renderQueue`,
-   `sectionBounds/replaceSection`, `parseResources/renderResources`, `lastRealLine` out of `store.js`.
-   These are pure `string → string`/`string → object` transforms and the last big chunk of L1 still
-   inside the god module.
-2. **Extract the L2 services** from `store.js` one at a time, each behind the compat barrel:
-   `log.js` (`appendLog/parseLog/resolveLogRef/logDirectory`), `completion.js`
-   (`archivedOutcome/reconcileCompletion/finalize/cmdComplete/cmdArchive/cmdAccept`),
-   `task-repo.js` (`readTask/activeTasks/cmdAdd/cmdEdit/cmdStatus/cmdDescribe/cmdList/cmdRemove`),
-   `snapshot.js` (`snapshot/overview/checkpointInfo` — the presentation of "what the model sees").
-   After this `store.js` is a thin barrel and can be deleted.
-3. **Finish decoupling `materials.js` / `projection.js`** — they still need `appendLog`/`readTask`/`findRoot`
-   from store. Give them the L1 primitives plus an injected `log`/`path` function, so no domain module
-   imports the god module.
-4. **Split `index.js`** by domain: `tools/{tasks,schedule,materials,profile,context,admin}.js` registered
-   by one `registerTools(ctx)`, and `routes/{projection,complete,profile,task,task-create}.js`; the prompt
-   section moves to `prompt.js`. Adding a tool should touch one file plus the docs.
-5. **`client.js` under the no-build red line.** The panel must stay a single ESM file (the host loads it
-   through `__ModuleLoader__`; multi-file relative `import` is not verified to work and the repo forbids a
-   bundler). So decouple *logically*: keep the factory body partitioned by banner comments —
-   `§ i18n · § styles · § api(useLedger) · § algorithms(lunar/solar/week) · § views · § register` — with
-   the discipline that views call only `useLedger()` and the `/lanes/*` routes, never each other. Any
-   pure algorithm the host also owns is mirrored and **locked by a test**.
+1. **~~`client.js` logical layering.~~ Done, and enforced.** The panel must stay a single ESM file
+   (the host loads it through `__ModuleLoader__`; multi-file relative `import` is not verified to work
+   and the repo forbids a bundler), so the decoupling is inside the one file and the test suite is what
+   makes it real rather than decorative. The factory body carries eleven `§` sections in dependency
+   order — `constants · palette · i18n · http · styles · floating · state · ledger · calendar-math ·
+   views · register` — and `test/client-sections.mjs` asserts three things: each banner exists exactly
+   once in that order with its one-line description, every top-level declaration sits under some
+   banner (only `React`/`h` may precede them), and **no declaration references one from a later
+   section**. That last rule was negative-controlled: making a palette const call `Calendar` fails the
+   test with `NEGATIVE_CONTROL (§palette) -> Calendar (§views)`. The two mirrors of host maths stay
+   separately pinned — `weekIndexOf` against `dates.weekNumber` in `test/client-parity.mjs`.
+2. **~~`bridge.js` by route family.~~ Done.** `lib/bridge.js` is deleted. The four families live in
+   `lib/routes/tasks.js` / `records.js` / `profile.js` / `panel.js` (62–211 lines each) and
+   `index.js` imports each handler from the module that defines it. The moved code was proved
+   behaviour-identical first: `test/bridge-golden.mjs` records every body and every handler — both
+   mounted and unbound — into `test/bridge-golden.json`, and the snapshot passed on the split
+   before the barrel was removed. `test/single-source.mjs` now refuses a revived `bridge.js` barrel
+   the same way it refuses `store.js`.
 
 ## Constraints that shape the plan (do not break)
 
 - **No dependencies, no build step, `client.js` shipped as-is.** This rules out a real multi-file
   frontend and any transpile; the panel gets logical layering, not physical.
-- **`store.js` stays the only writer of the ledger.** Tools and routes both go through it — that single
-  writer is a feature, not coupling to remove.
+- **There is one write path per concern, not one god module.** Tools and routes both go through the
+  command modules (`task-repo.js`, `completion.js`, `archive.js`, …), which share `ledger-state.js` for
+  the derived index. That single source of truth is a feature, not coupling to remove.
 - **Tests stay host-free and point at `$LANES_ROOT` fixtures.** Every extraction above is proven by
-  `npm test` (currently 23 files), which is why the barrel-and-migrate order is safe.
+  `npm test` (41 files, including the layering and tool-registry checks), which is why the
+  barrel-and-migrate order is safe.
 - **The prompt section and docs move together.** Adding/renaming a tool or a template label means
   `docs/tools.md`, the README and the prompt section change in the same commit (AGENTS.md red line).
