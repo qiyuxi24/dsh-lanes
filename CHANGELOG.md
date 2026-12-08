@@ -92,6 +92,13 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ### Fixed
 
+- **The panel and the CLI no longer disagree about which directory is the ledger.** `ledgerDirName`
+  returned the first of `_todo/` / `todo/` that merely *existed*, while `findRoot` and the projection
+  looked for the one holding a `tasks.md`. A root carrying an empty `_todo/` (an aborted init) beside a
+  populated `todo/` was therefore read two ways: the panel showed the real tasks, `lanes-context` and
+  the prompt section reported `absent`. One rule now lives in `ledgerDirName` — a directory holding a
+  ledger beats one that merely exists — and `projection.js` calls `layout()` instead of re-deriving it.
+  `test/home.mjs` pins both the shadowed case and the neither-has-a-ledger-yet case.
 - **Accepting a `review` row no longer also opens the task.** The accept button sat inside a clickable
   row without stopping propagation, so one click both archived the task and navigated into its board.
 - **The quick-add dialog follows the theme.** It fell back to `--dsw-alias-bg-base` / `--dsw-alias-text-primary`

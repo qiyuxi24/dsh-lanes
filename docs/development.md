@@ -119,7 +119,7 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `editor.mjs` | the task board, the timeline mode, and the editor's load/save/create round-trip |
 | `keyboard.mjs` | the grid's WAI-ARIA keyboard model, month picker, overflow marker and relative day label |
 | `floating-panel.mjs` | the floating window: restore, drag and resize bounds, status groups |
-| `home.mjs` | ledger root resolution, including the pre-rename directory and environment variable |
+| `home.mjs` | ledger root resolution, including the pre-rename directory and environment variable; and which directory is the ledger when both `_todo/` and `todo/` exist — one holding a `tasks.md` wins over an empty one |
 | `dates.mjs` | the pure date layer: deadline parse/reject, the priority ladder, wall-clock local stamps, and a DST-proof `weekNumber` |
 | `panel-ux.mjs` | the first-run create-ledger button (absent state → `/lanes/init`) and the board/matrix search + status filter wiring |
 | `export.mjs` | history list/read, the JSON export bundle, the timestamped backup file, and the recoverable soft-drop path |

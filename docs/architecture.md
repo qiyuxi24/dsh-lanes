@@ -111,6 +111,7 @@ Three other rules now have exactly one home, each enforced by a test rather than
 | The tool-name sets and their order | `lib/tool-names.js` | `test/tool-names.mjs` + `test/single-source.mjs` |
 | Week-number arithmetic | `lib/dates.js` (host) + `client.js` (mirror) | `test/client-parity.mjs` sweeps 2500+ dates |
 | Milestone parsing, frontmatter decoding | `lib/milestones.js`, `lib/frontmatter.js` | `test/single-source.mjs` |
+| Which directory is the ledger | `lib/ledger-paths.js` (`ledgerDirName`) | `test/home.mjs` — a stray empty `_todo/` must not shadow a populated `todo/` |
 | The one-way import graph | `test/layering.mjs` (55 modules) | itself |
 
 The layer table is **enforced by `test/layering.mjs`**, which reads these same import edges and fails on
@@ -140,7 +141,11 @@ Done in the second pass:
   `string ⇄ string`, zero `node:fs`.
 - **`ledger-paths.js`** — `layout/findRoot/ledgerDirName/LEDGER_DIRS/STATES`. Read-only consumers
   (`projection.js`, `ics.js`, `search.js`, `routes/*.js`, `context-reader.js`) now import the tree shape
-  from here instead of from the writer.
+  from here instead of from the writer. `ledgerDirName` is the **one** rule for "which directory is the
+  ledger": a directory holding a `tasks.md` beats one that merely exists, so a stray empty `_todo/`
+  cannot shadow a populated `todo/`. `projection.js` used to re-derive that rule inline; the two
+  readings disagreed on exactly that root shape, and the panel and the CLI then described different
+  ledgers.
 - **`language.js` / `task-io.js` / `log.js`** — the scaffold language, the task-file read/write path, and
   the append-only context log. These are what `materials.js`, `search.js` and `ics.js` actually needed
   from `store.js`, so the backward `L2 → L3` edges are gone: **no domain module imports the writer any

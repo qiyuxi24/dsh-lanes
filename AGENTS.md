@@ -77,7 +77,7 @@ lib/snapshot.js         read-only: the injected snapshot, task detail, overview,
 lib/archive.js          archived records, the recoverable trash, and the restore path
 lib/export.js           the JSON bundle and the timestamped backup file
 lib/alarm.js            deadline-alarm acknowledgements (`context/alarm.json`)
-lib/ledger-paths.js     ledger tree shape: layout/findRoot/ledgerDirName, LEDGER_DIRS, STATES (no content, no write)
+lib/ledger-paths.js     ledger tree shape: layout/findRoot/ledgerDirName (the one rule for which directory is the ledger: one holding tasks.md beats one that merely exists), LEDGER_DIRS, STATES (no content, no write)
 lib/ledger-markdown.js  pure markdown transforms: renderIndex/renderQueue, section replace/remove, parse/renderResources, lastRealLine
 lib/task-io.js          task-file I/O: readTask/writeTaskAt/activeTasks, the legacy-`files` migration, displayText
 lib/language.js         the scaffold language (`context/language`): ledgerLang/setLedgerLang
@@ -184,7 +184,7 @@ npm test
 | `editor.mjs` | the task board, the timeline mode, and the editor's load/save/create round-trip |
 | `keyboard.mjs` | the grid's WAI-ARIA keyboard model, month picker, `+N` overflow and relative day label |
 | `floating-panel.mjs` | the floating window: restore, drag/resize bounds, status groups |
-| `home.mjs` | ledger root resolution, including the pre-rename directory and environment variable |
+| `home.mjs` | ledger root resolution, including the pre-rename directory and environment variable; and which directory is the ledger when both `_todo/` and `todo/` exist — one holding a `tasks.md` wins over an empty one |
 | `dates.mjs` | the pure date layer: deadline parse/reject, the priority ladder, wall-clock local stamps, and a DST-proof `weekNumber` |
 | `panel-ux.mjs` | the first-run create-ledger button (absent state → `/lanes/init`), the board/matrix search + status filter wiring, and the Ctrl/Cmd+K quick-add dialog (route reuse + the lane/deadline/effort DSL) |
 | `export.mjs` | history list/read, the JSON export bundle, the timestamped backup file, and the recoverable soft-drop path |

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LEGACY_ROOT_ENV, ROOT_ENV, globalRoot } from '../lib/home.js';
+import { findRoot, layout } from '../lib/ledger-paths.js';
 
 // The plugin was renamed from `dsh-rails` to `dsh-lanes`, and so was the
 // directory it keeps its ledger in. These checks pin the promise made to an
@@ -68,6 +69,25 @@ try {
   mkdirSync(join(both, 'lanes', '_todo'), { recursive: true });
   mkdirSync(join(both, 'rails', '_todo'), { recursive: true });
   assert.equal(withEnv({ DSH_HOME: both }, globalRoot), join(both, 'lanes'));
+
+  // 7. `_todo/` and `todo/` can both exist under one root. The directory that
+  //    actually holds a ledger wins, even when the other name exists too —
+  //    otherwise a stray empty `_todo/` (an aborted init) shadows a populated
+  //    `todo/`, and `findRoot`, which looks for `tasks.md`, disagrees with
+  //    `layout` about which tree is the ledger.
+  const shadowed = join(scratch, 'shadowed');
+  mkdirSync(join(shadowed, '_todo'), { recursive: true }); // exists, empty
+  mkdirSync(join(shadowed, 'todo', 'tasks'), { recursive: true });
+  writeFileSync(join(shadowed, 'todo', 'tasks.md'), '| slug | status |\n', 'utf8');
+  assert.equal(layout(shadowed).dir, 'todo', 'a stray empty _todo/ must not shadow a real todo/');
+  assert.equal(findRoot(shadowed), shadowed);
+
+  // 8. Neither name holds a ledger yet: the preferred name wins, so a fresh
+  //    scaffold and a later read agree before anything is written.
+  const neither = join(scratch, 'neither');
+  mkdirSync(join(neither, '_todo'), { recursive: true });
+  mkdirSync(join(neither, 'todo'), { recursive: true });
+  assert.equal(layout(neither).dir, '_todo');
 
   console.log('home: ok');
 } finally {
