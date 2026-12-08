@@ -73,6 +73,30 @@ assert.deepEqual(
   `these modules are re-export barrels — import the module that defines the name instead: ${barrels.join(', ')}`,
 );
 
+// 3c. The same trick in its other shape: `export { a, b };` with a local
+//     clause. It looks harmless because there is no `from`, but when `a` was
+//     imported rather than defined here, it lets a caller reach a third module
+//     through this one — and the caller never sees the real home. Three of
+//     these survived the split (profile, task-io, context-reader) because this
+//     check only matched the `from` form. A name may be re-exported only if
+//     this module defines it.
+const passThrough = [];
+for (const m of modules) {
+  for (const clause of m.text.matchAll(/^\s*export\s*\{([^}]*)\}\s*;?\s*$/gm)) {
+    for (const part of clause[1].split(',')) {
+      const name = part.trim().split(/\s+as\s+/)[0].trim();
+      if (!name) continue;
+      const defined = new RegExp(`(?:^|\\n)\\s*(?:export\\s+)?(?:async\\s+)?(?:function|const|let|class)\\s+${name}\\b`).test(m.text);
+      if (!defined) passThrough.push(`${m.name}: ${name}`);
+    }
+  }
+}
+assert.deepEqual(
+  passThrough,
+  [],
+  `these modules re-export a name they only imported — import it from the module that defines it: ${passThrough.join(', ')}`,
+);
+
 // 4. The facades stay retired. `store.js` and `bridge.js` each re-exported a
 //    whole layer so callers never had to move; keeping either would let new code
 //    re-couple to "everything" in one import, which is exactly the coupling the
