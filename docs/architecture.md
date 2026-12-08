@@ -77,7 +77,8 @@ imports `lib/`. That is the cleanest seam in the codebase — protect it.
 | `archive.js` | 140 | task-repo, ledger-state, format, frontmatter, ledger-markdown, slug | L3 ✅ |
 | `export.js` | 46 | dates | L3 ✅ |
 | `projection.js` | 210 | ledger-paths, task-io, the L2 domain helpers | L3 ✅ |
-| `tools/tasks.js` | 522 | task-repo, completion, archive, ledger-paths | L4 ✅ |
+| `tools/tasks-read.js` | 80 | task-repo, ledger-paths | L4 ✅ |
+| `tools/tasks-write.js` | 471 | task-repo, task-edit, completion, archive, ledger-paths | L4 ✅ |
 | `tools/context.js` | 284 | task-repo, snapshot, alarm, ledger-state, log, task-io, profile, reminders, context-reader, accounting, route-state | L4 ✅ |
 | `tools/profile.js` | 129 | snapshot, profile, log | L4 ✅ |
 | `tools/schedule.js` | 101 | schedule, dates | L4 ✅ |

@@ -13,7 +13,8 @@ lib/accounting.js       tool-call accounting over a session's event stream (snap
 lib/route-state.js      which host surfaces mounted, reported by todo_doctor
 lib/http.js             the panel routes' shared HTTP plumbing (method/query/JSON body/root getter)
 lib/slug.js             what a task slug may be — the one copy of the pattern
-lib/tools/tasks.js      the 10 task-lifecycle tools (list/show/add/describe/edit/status/complete/archive/remove/restore)
+lib/tools/tasks-read.js   the 2 read tools (list/show) — what an agent calls before any write
+lib/tools/tasks-write.js  the 8 write tools (add/describe/edit/status/complete/archive/remove/restore)
 lib/tools/context.js    the 6 context tools (context/note/checkpoint/alarm/snapshot/doctor)
 lib/tools/admin.js      the 2 admin tools (init/review)
 lib/tools/profile.js    the todo_profile tool

@@ -66,7 +66,7 @@ lib/accounting.js       tool-call accounting over a session's event stream (snap
 lib/route-state.js      which host surfaces mounted, reported by todo_doctor
 lib/http.js             the panel routes' shared HTTP plumbing (method/query/JSON body/root getter)
 lib/slug.js             what a task slug may be — the one copy of the pattern
-lib/tools/*.js          the 21 tool definitions, one module per domain: tasks / schedule / materials / profile / context / admin
+lib/tools/*.js          the 21 tool definitions, one module per domain: tasks-read / tasks-write / schedule / materials / profile / context / admin
 lib/home.js             dshHome() + globalRoot(): $LANES_ROOT, else $DSH_HOME/lanes (a pre-rename $DSH_HOME/rails that still holds a ledger wins, and $RAILS_ROOT is honoured)
 lib/ledger-state.js     scaffold the tree, derive the index from the task files, context/now.md
 lib/task-repo.js        task CRUD: add/list/show/status/describe/remove, sections, milestones, resources, progress

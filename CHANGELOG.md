@@ -12,6 +12,12 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ### Changed
 
+- **The 10 task tools split into a read half and a write half.** `lib/tools/tasks.js` (522 lines) held
+  `todo_list` / `todo_show` beside eight mutators; the two reads are what an agent calls before every
+  write, and they touch nothing the writer owns. They now live in `lib/tools/tasks-read.js` (80) and the
+  eight writers in `lib/tools/tasks-write.js` (471). The registration order is unchanged — it comes from
+  `TOOL_ORDER`, not from file order — and the move was proved byte-identical by dumping all 21 tool
+  definitions (name / description / parameters / output schema) before and after: same SHA-256.
 - **`client.js` is layered, and the layering is enforced.** The panel has to stay one ESM file (the
   host loads it through `__ModuleLoader__` and the repo forbids a bundler), so the split lives inside
   the file: eleven `§` sections — `constants · palette · i18n · http · styles · floating · state ·
