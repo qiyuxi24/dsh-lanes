@@ -73,7 +73,7 @@ imports `lib/`. That is the cleanest seam in the codebase — protect it.
 | `task-edit.js` | 276 | task-fields, task-io, ledger-state, ledger-markdown, dates, slug | L3 ✅ |
 | `task-fields.js` | 107 | dates, format, profile, slug, task-io | L2 ✅ |
 | `completion.js` | 155 | task-repo, ledger-state, dates, format, log | L3 ✅ |
-| `snapshot.js` | 356 | ledger-state, task-repo, alarm, the L2 domains | L3 ✅ |
+| `snapshot.js` | 378 | ledger-state, task-repo, alarm, the L2 domains | L3 ✅ |
 | `archive.js` | 140 | task-repo, ledger-state, format, frontmatter, ledger-markdown, slug | L3 ✅ |
 | `export.js` | 46 | dates | L3 ✅ |
 | `projection.js` | 210 | ledger-paths, task-io, the L2 domain helpers | L3 ✅ |
@@ -201,6 +201,20 @@ Done in the fourth pass:
    mounted and unbound — into `test/bridge-golden.json`, and the snapshot passed on the split
    before the barrel was removed. `test/single-source.mjs` now refuses a revived `bridge.js` barrel
    the same way it refuses `store.js`.
+3. **~~`tools/tasks.js` by read/write.~~ Done.** The 10 task tools were one 522-line module where
+   `todo_add` spent 103 of its 132 lines on JSON schema and 29 on logic. They now live in
+   `lib/tools/tasks-read.js` (80 — `todo_list`, `todo_show`, the two an agent calls before every
+   mutation) and `lib/tools/tasks-write.js` (471). The split was proved a pure move before it landed:
+   a `git worktree` at the previous commit and the working tree were asked to dump every registered
+   tool's `name` / `description` / `parameters` / `output.schema`, and the two 47,341-byte dumps hashed
+   identically. `test/layering.mjs` refused the new modules until each was given a declared layer,
+   which is the intended behaviour rather than an obstacle.
+4. **~~`snapshot.js` by block.~~ Done.** The injected snapshot assembled six unrelated blocks —
+   deadline board, next milestone, the lane-D cap, review, owner actions, in-progress — inside one
+   166-line function. Three of them are now pure functions beside it (`deadlineBoard`,
+   `nextMilestoneBlock`, `laneDBlock`), each taking the live task list and its own window, so
+   `snapshot()` assembles instead of formatting. Proven by a six-task fixture whose 1,748-byte output
+   hashed identically before and after.
 
 ## Constraints that shape the plan (do not break)
 
