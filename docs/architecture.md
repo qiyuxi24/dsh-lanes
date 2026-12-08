@@ -187,9 +187,9 @@ Done in the fourth pass:
 1. **~~`client.js` logical layering.~~ Done, and enforced.** The panel must stay a single ESM file
    (the host loads it through `__ModuleLoader__`; multi-file relative `import` is not verified to work
    and the repo forbids a bundler), so the decoupling is inside the one file and the test suite is what
-   makes it real rather than decorative. The factory body carries eleven `§` sections in dependency
+   makes it real rather than decorative. The factory body carries thirteen `§` sections in dependency
    order — `constants · palette · i18n · http · styles · floating · state · ledger · calendar-math ·
-   views · register` — and `test/client-sections.mjs` asserts three things: each banner exists exactly
+   views-primitives · views · shell · register` — and `test/client-sections.mjs` asserts three things: each banner exists exactly
    once in that order with its one-line description, every top-level declaration sits under some
    banner (only `React`/`h` may precede them), and **no declaration references one from a later
    section**. That last rule was negative-controlled: making a palette const call `Calendar` fails the
@@ -216,6 +216,14 @@ Done in the fourth pass:
    `nextMilestoneBlock`, `laneDBlock`), each taking the live task list and its own window, so
    `snapshot()` assembles instead of formatting. Proven by a six-task fixture whose 1,748-byte output
    hashed identically before and after.
+5. **~~`§views` into three bands.~~ Done.** The 41 top-level declarations under one banner were a flat
+   list where `Panel` (606 lines) sat next to one-line helpers, so nothing stopped a helper from
+   reaching into a view. They now sit in `§views-primitives` (28 — pure helpers, leaf components,
+   matrix/calendar maths), `§views` (10 — every view and its dialog) and `§shell` (3 — `Panel`,
+   `ComposerLauncher`, `FloatingOverlay`). The existing no-forward-reference rule is the whole
+   enforcement: a primitive that reaches a view fails, and so does a view that reaches the shell. The
+   split was a pure reordering, checked by multiset-diffing every non-blank body line of the file
+   before and after — the only differences were the three new banner descriptions replacing one.
 
 ## Constraints that shape the plan (do not break)
 

@@ -1581,8 +1581,609 @@ window.__ModuleLoader__.load({
       return translate('updatedDaysAgo').replace('{n}', String(days));
     }
 
+    // ===== § views-primitives ==================================================
+    // the small helpers and leaf components the views draw on: nothing here may need a view
+    // =====================================================================
+
+    function SourceButton({ sourceSession, onOpenSource }) {
+      if (typeof sourceSession !== 'string' || sourceSession.length === 0) return null;
+      const available = typeof sessionService?.open === 'function' && typeof onOpenSource === 'function';
+      return h(
+        'button',
+        {
+          type: 'button',
+          style: { ...styles.sourceButton, opacity: available ? 1 : 0.55, cursor: available ? 'pointer' : 'default' },
+          disabled: !available,
+          title: available ? translate('sourceTitle') : translate('sourceUnavailable'),
+          'aria-label': translate('sourceTitle'),
+          'data-lanes-source': '',
+          onClick: available ? () => onOpenSource(sourceSession) : undefined,
+        },
+        translate('source'),
+      );
+    }
+
+    function TaskAgendaRow({ task, onOpenSource, onOpenTask }) {
+      return h(
+        'div',
+        {
+          style: { ...styles.recentRow, borderLeft: `2px solid ${LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}`, cursor: 'pointer' },
+          'data-lanes-range-row': task.slug,
+          role: 'button',
+          tabIndex: 0,
+          onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
+          onKeyDown: (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              if (typeof onOpenTask === 'function') onOpenTask(task.slug);
+            }
+          },
+        },
+        h(
+          'span',
+          { style: styles.recentHead },
+          h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', fontWeight: 500 }, title: task.description }, task.description),
+          task.milestoneTotal
+            ? h('span', { style: { ...styles.slug, flexShrink: 0 }, title: translate('editorMilestones') }, `${task.milestoneDone ?? 0}/${task.milestoneTotal}`)
+            : null,
+          h(SourceButton, { sourceSession: task.sourceSession, onOpenSource }),
+        ),
+        h(
+          'span',
+          { style: styles.recentMeta },
+          h(
+            'span',
+            { style: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 } },
+            h(
+              'span',
+              {
+                style: {
+                  ...styles.lanePill,
+                  color: LANE_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)',
+                  borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
+                },
+              },
+              task.line ? `${task.line}·${LANE_LABEL_KEY[task.line] ? translate(LANE_LABEL_KEY[task.line]) : ''}` : '—',
+            ),
+            h('span', null, translate(task.status)),
+          ),
+          h(
+            'span',
+            {
+              style: {
+                ...styles.dueText,
+                color: (task.daysLeft ?? 0) < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)',
+              },
+            },
+            relativeDue(task.daysLeft),
+          ),
+        ),
+      );
+    }
+
+    function MaterialRow({ material, onOpenSource }) {
+      const external = /^https?:\/\//i.test(material.target);
+      return h(
+        'div',
+        { style: styles.recentRow, 'data-lanes-material-row': `${material.date}/${material.id}` },
+        h(
+          'span',
+          { style: styles.recentHead },
+          h('span', { style: styles.materialTitle, title: material.title }, material.title),
+          h(SourceButton, { sourceSession: material.sourceSession, onOpenSource }),
+        ),
+        h(
+          'span',
+          { style: styles.recentMeta },
+          external
+            ? h('a', { href: material.target, target: '_blank', rel: 'noreferrer', style: styles.materialTarget, title: material.target }, material.target)
+            : h('span', { style: { ...styles.materialTarget, color: 'inherit', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' }, title: material.target }, material.target),
+          material.slug ? h('span', { style: styles.slug }, material.slug) : null,
+        ),
+        material.note ? h('span', { style: styles.materialNote }, material.note) : null,
+      );
+    }
+
+    function DateDetails({ tasks, materials, courses = [], singleDay, onOpenSource, onOpenTask }) {
+      return h(
+        'div',
+        { style: styles.body, 'data-lanes-date-details': '' },
+        h(
+          'section',
+          { style: styles.detailSection, 'data-lanes-date-tasks': '' },
+          h('div', { style: styles.detailHeading }, h('span', null, translate('tasksLabel')), h('span', { style: styles.detailCount }, String(tasks.length))),
+          tasks.length === 0
+            ? h(
+                'div',
+                { style: styles.emptyState, 'data-lanes-agenda-empty': '' },
+                h('span', { style: styles.emptyGlyph }, '✓'),
+                h('span', null, singleDay ? translate('dayEmpty') : translate('rangeEmpty')),
+                singleDay ? h('span', { style: styles.emptyHint }, translate('dayEmptyHint')) : null,
+              )
+            : tasks.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))).map((task) => h(TaskAgendaRow, { key: task.slug, task, onOpenSource, onOpenTask })),
+        ),
+        h(
+          'section',
+          { style: styles.detailSection, 'data-lanes-date-courses': '' },
+          h('div', { style: styles.detailHeading }, h('span', null, translate('coursesLabel')), h('span', { style: styles.detailCount }, String(courses.length))),
+          courses.length === 0
+            ? h('div', { style: styles.note, 'data-lanes-courses-empty': '' }, translate('coursesEmpty'))
+            : courses
+                .slice()
+                .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.start ?? '').localeCompare(String(b.start ?? '')))
+                .map((item, index) =>
+                  h(
+                    'div',
+                    { key: `${item.date}/${item.title}/${index}`, style: { ...styles.recentRow, borderLeft: `2px solid ${toneFor(item)}` }, 'data-lanes-course-row': `${item.date}/${item.title}` },
+                    h(
+                      'span',
+                      { style: styles.recentHead },
+                      h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', fontWeight: 500 }, title: item.title }, item.title),
+                      h('span', { style: styles.courseTime }, `${singleDay ? '' : `${item.date.slice(5)} `}${item.start ?? ''}${item.end ? `-${item.end}` : ''}`),
+                    ),
+                    item.place ? h('span', { style: styles.recentMeta }, h('span', null, `@${item.place}`)) : null,
+                  ),
+                ),
+        ),
+        h(
+          'section',
+          { style: styles.detailSection, 'data-lanes-date-materials': '' },
+          h('div', { style: styles.detailHeading }, h('span', null, translate('materialsLabel')), h('span', { style: styles.detailCount }, String(materials.length))),
+          materials.length === 0
+            ? h('div', { style: styles.note, 'data-lanes-materials-empty': '' }, translate('materialsEmpty'))
+            : materials.slice().sort((a, b) => a.date.localeCompare(b.date) || Number(a.id.slice(1)) - Number(b.id.slice(1))).map((material) => h(MaterialRow, { key: `${material.date}/${material.id}`, material, onOpenSource })),
+        ),
+      );
+    }
+
+    // Monday-first week containing the anchor day.
+
+    function weekOf(anchorKey) {
+      const days = daysFromToday(anchorKey);
+      const at = days === undefined ? new Date() : new Date(`${anchorKey}T00:00:00`);
+      at.setHours(0, 0, 0, 0);
+      at.setDate(at.getDate() - ((at.getDay() + 6) % 7));
+      const keys = [];
+      for (let i = 0; i < 7; i += 1) {
+        const day = new Date(at.getFullYear(), at.getMonth(), at.getDate() + i);
+        keys.push(`${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`);
+      }
+      return keys;
+    }
+
+    // ---- week timetable ----------------------------------------------------
+    // The month grid reads the server's 180-day expansion; the week view can
+    // navigate to any week, so it expands the visible week from the same raw
+    // entries and applies the same rules as `occurrences()` in lib/schedule.js.
+    // Positions use real minutes (a 08:10-09:50 class is 100 minutes tall) and
+    // block edges snap to SNAP_MIN so adjacent columns stay aligned.
+
+    const SNAP_MIN = 5;
+
+    const HOUR_HEIGHT = 46;
+
+    const MIN_BLOCK_HEIGHT = 14;
+
+    // Course blocks get their own accent picked by a title hash so the same class
+    // keeps one colour all term; both the base tone and the hash set come from
+    // the one palette above, so a custom colour propagates here too.
+
+    function toneFor(item) {
+      if (item.kind !== 'course' || typeof item.title !== 'string' || !item.title) {
+        return KIND_TONE[item.kind] ?? KIND_TONE.block;
+      }
+      let hash = 0;
+      for (const ch of item.title) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+      return COURSE_PALETTE[hash % COURSE_PALETTE.length];
+    }
+
+    const padTwo = (n) => String(n).padStart(2, '0');
+
+    function minutesOf(text) {
+      if (typeof text !== 'string') return undefined;
+      const hit = text.trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (!hit) return undefined;
+      const hours = Number(hit[1]);
+      const minutes = Number(hit[2]);
+      if (hours > 24 || minutes > 59) return undefined;
+      return hours * 60 + minutes;
+    }
+
+    function clock(minutes) {
+      return `${padTwo(Math.floor(minutes / 60))}:${padTwo(minutes % 60)}`;
+    }
+
+    /** 1-based week index relative to termStart — mirrors weekNumber() in lib/schedule.js. */
+
+    function weekIndexOf(termStart, key) {
+      const [y, m, d] = termStart.split('-').map(Number);
+      const [ky, km, kd] = key.split('-').map(Number);
+      // Integer whole weeks on the UTC calendar — a local-midnight subtraction
+      // loses an hour across a DST change and the week number stalls a week behind.
+      const startUTC = Date.UTC(y, m - 1, d);
+      const atUTC = Date.UTC(ky, km - 1, kd);
+      return Math.floor((atUTC - startUTC) / (7 * 86400000)) + 1;
+    }
+
+    /** date key → holiday row ({date, name, rest}) for the dates the panel ships. */
+
+    function holidayMapOf(timetable) {
+      const map = new Map();
+      const list = Array.isArray(timetable?.holidays) ? timetable.holidays : [];
+      for (const row of list) {
+        if (row && typeof row.date === 'string') map.set(row.date, row);
+      }
+      return map;
+    }
+
+    /**
+     * Expand the timetable's raw entries into the visible week. Returns a Map of
+     * date key → items, each item already carrying minutes-since-midnight. A
+     * dated entry without a start time is an all-day item. Recurring entries
+     * falling on a public holiday are dropped: the day's classes do not meet.
+     */
+
+    function weekScheduleDays(timetable, keys, holidays) {
+      const entries = Array.isArray(timetable?.entries) ? timetable.entries : [];
+      const termStart = typeof timetable?.termStart === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(timetable.termStart)
+        ? timetable.termStart
+        : undefined;
+      const days = new Map();
+      for (const key of keys) {
+        const iso = (new Date(`${key}T00:00:00`).getDay() + 6) % 7; // Monday = 0
+        const week = termStart ? weekIndexOf(termStart, key) : undefined;
+        const items = [];
+        for (const entry of entries) {
+          const when = entry?.when;
+          if (!when || typeof entry.title !== 'string' || !entry.title.trim()) continue;
+          let startMin;
+          let endMin;
+          if (when.kind === 'date') {
+            if (when.date !== key) continue;
+            startMin = minutesOf(when.start);
+            endMin = minutesOf(when.end);
+          } else {
+            if (!Array.isArray(when.days) || !when.days.includes(iso)) continue;
+            if (holidays && holidays.get(key)?.rest === true) continue;
+            if (week !== undefined) {
+              if (week < 1) continue; // before the term starts
+              const spec = entry.weeks;
+              if (spec && typeof spec === 'object') {
+                if (spec.parity === 'odd' && week % 2 === 0) continue;
+                if (spec.parity === 'even' && week % 2 === 1) continue;
+                if (Array.isArray(spec.weeks) && !spec.weeks.includes(week)) continue;
+              }
+            }
+            startMin = minutesOf(when.start);
+            endMin = minutesOf(when.end);
+          }
+          const allDay = startMin === undefined;
+          items.push({
+            id: `${entry.kind}|${entry.title}|${when.kind}|${startMin ?? 'all-day'}`,
+            kind: entry.kind,
+            title: entry.title,
+            place: entry.place,
+            allDay,
+            startMin,
+            endMin: allDay ? undefined : endMin !== undefined && endMin > startMin ? endMin : startMin + 45,
+          });
+        }
+        items.sort((a, b) => (a.startMin ?? -1) - (b.startMin ?? -1) || a.title.localeCompare(b.title));
+        days.set(key, items);
+      }
+      return days;
+    }
+
+    /** Give overlapping classes one lane each so they sit side by side. */
+
+    function layoutLanes(items) {
+      const timed = items.filter((item) => item.allDay !== true);
+      const laneEnds = [];
+      for (const item of timed) {
+        let lane = -1;
+        for (let index = 0; index < laneEnds.length; index += 1) {
+          if (laneEnds[index] <= item.startMin) {
+            lane = index;
+            break;
+          }
+        }
+        if (lane < 0) {
+          lane = laneEnds.length;
+          laneEnds.push(0);
+        }
+        laneEnds[lane] = item.endMin;
+        item.lane = lane;
+      }
+      for (const item of timed) item.lanes = Math.max(1, laneEnds.length);
+      return timed;
+    }
+
+    /** The hour window the grid must cover: the week's own span, never below 8:00-22:00. */
+
+    function weekHourRange(days) {
+      let first = Infinity;
+      let last = -Infinity;
+      for (const items of days.values()) {
+        for (const item of items) {
+          if (item.allDay === true) continue;
+          first = Math.min(first, item.startMin);
+          last = Math.max(last, item.endMin);
+        }
+      }
+      if (!Number.isFinite(first)) return { fromHour: 8, toHour: 22 };
+      const fromHour = Math.max(0, Math.floor(first / 60));
+      let toHour = Math.min(24, Math.ceil(last / 60));
+      if (toHour - fromHour < 4) toHour = Math.min(24, fromHour + 4);
+      return { fromHour, toHour };
+    }
+
+    const QUADRANT_ORDER = ['q1', 'q2', 'q3', 'q4'];
+
+    const DEFAULT_SPLIT = { urgentAt: 50, importantAt: 50 };
+
+    const clampScore = (n) => Math.max(2, Math.min(98, n));
+
+    function splitOf(scoring) {
+      const urgentAt = Number(scoring?.urgentAt);
+      const importantAt = Number(scoring?.importantAt);
+      return {
+        urgentAt: Number.isFinite(urgentAt) ? Math.max(5, Math.min(95, urgentAt)) : DEFAULT_SPLIT.urgentAt,
+        importantAt: Number.isFinite(importantAt) ? Math.max(5, Math.min(95, importantAt)) : DEFAULT_SPLIT.importantAt,
+      };
+    }
+
+    /**
+     * Every active task gets an (urgency, importance) pair in 0–100. A task from
+     * an older ledger has no scores, so it is placed from what it does have:
+     * urgency from the deadline, importance from the lane. Explicit scores win.
+     */
+
+    function scoresFor(task) {
+      let u = typeof task.urgency === 'number' ? task.urgency : typeof task.urgencyAuto === 'number' ? task.urgencyAuto : undefined;
+      let i = typeof task.importance === 'number' ? task.importance : undefined;
+      if (u === undefined) {
+        const d = task.daysLeft;
+        u = typeof d !== 'number' ? 25 : d < 0 ? 95 : d <= 2 ? 90 : d <= 7 ? 62 : 22;
+      }
+      if (i === undefined) i = typeof task.importanceAuto === 'number' ? task.importanceAuto : task.line === 'A' ? 85 : task.line === 'B' ? 72 : task.line === 'C' ? 58 : task.line === 'D' ? 28 : 50;
+      return { u: Math.max(0, Math.min(100, u)), i: Math.max(0, Math.min(100, i)) };
+    }
+
+    function quadrantOf(u, i, split = DEFAULT_SPLIT) {
+      return u >= split.urgentAt ? (i >= split.importantAt ? 'q1' : 'q3') : (i >= split.importantAt ? 'q2' : 'q4');
+    }
+
+    // Deterministic nudge so two tasks at the same score do not hide each other.
+
+    function hashJitter(text) {
+      let h = 0;
+      for (const ch of String(text)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+      return { dx: (h % 7) - 3, dy: ((h >> 3) % 7) - 3 };
+    }
+
+    function Section({ status, tasks, onAccept, pending, collapsed, onToggle, onOpenTask }) {
+      if (tasks.length === 0) return null;
+      const tone = TONE[status] ?? TONE.todo;
+      return h(
+        'div',
+        { 'data-lanes-section': status },
+        h(
+          'button',
+          {
+            type: 'button',
+            'data-lanes-section-header': status,
+            'aria-expanded': collapsed === true ? 'false' : 'true',
+            'aria-controls': `lanes-list-${status}`,
+            title: collapsed === true ? translate('expandSection') : translate('collapseSection'),
+            onClick: () => onToggle(status),
+            style: { ...styles.sectionTitle, ...styles.sectionToggle },
+          },
+          h('span', { style: styles.chevron }, collapsed === true ? '▸' : '▾'),
+          h('span', { style: styles.sectionLabel }, h('span', { style: { ...styles.dot, background: tone } }), translate(status)),
+          h('span', { style: { ...styles.countPill, color: tone } }, String(tasks.length)),
+        ),
+        collapsed === true
+          ? null
+          : h(
+              'ul',
+              { id: `lanes-list-${status}`, style: styles.list },
+              tasks.map((task) =>
+                h(
+                  'li',
+                  {
+                    key: task.slug,
+                    style: { ...styles.item, borderLeft: `2px solid ${tone}`, cursor: 'pointer' },
+                    title: `${task.description} · ${task.slug}`,
+                    role: 'button',
+                    tabIndex: 0,
+                    'data-lanes-task-row': task.slug,
+                    onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
+                    onKeyDown: (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        if (typeof onOpenTask === 'function') onOpenTask(task.slug);
+                      }
+                    },
+                  },
+                  h('span', { style: styles.itemTitle }, task.description),
+                  status === 'review'
+                    ? h(
+                        'span',
+                        { style: { fontSize: '10.5px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }, 'data-lanes-row-review': task.slug },
+                        task.reviewRequest ?? translate('boardReviewMissing'),
+                      )
+                    : null,
+                  h(
+                    'span',
+                    { style: styles.itemMeta },
+                    h(
+                      'span',
+                      { style: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 } },
+                      // The board is the queue people scan before anything else, so a
+                      // row has to answer "which lane, how soon" without opening the
+                      // task: the lane pill and the relative due text come first.
+                      h(
+                        'span',
+                        {
+                          style: {
+                            ...styles.lanePill,
+                            color: LANE_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)',
+                            borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
+                          },
+                          title: translate('lane'),
+                          'data-lanes-row-lane': task.slug,
+                        },
+                        task.line ?? '—',
+                      ),
+                      h('span', { style: styles.slug }, task.slug),
+                      task.milestoneTotal
+                        ? h(
+                            'span',
+                            { style: { ...styles.slug, color: 'var(--dsw-alias-label-tertiary)' }, title: translate('editorMilestones'), 'data-lanes-milestone-count': task.slug },
+                            `${task.milestoneDone ?? 0}/${task.milestoneTotal}`,
+                          )
+                        : null,
+                    ),
+                    h(
+                      'span',
+                      { style: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 } },
+                      typeof task.daysLeft === 'number'
+                        ? h(
+                            'span',
+                            {
+                              style: {
+                                ...styles.dueText,
+                                color: task.daysLeft < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)',
+                              },
+                              'data-lanes-row-due': task.slug,
+                            },
+                            relativeDue(task.daysLeft),
+                          )
+                        : null,
+                      status === 'review' && typeof onAccept === 'function'
+                        ? h(
+                            'button',
+                            {
+                              type: 'button',
+                              style: { ...styles.accept, color: TONE.accept, opacity: pending === true ? 0.6 : 1 },
+                              disabled: pending === true,
+                              'data-lanes-row-accept': task.slug,
+                              // The row itself opens the task. Accepting must not also
+                              // navigate: stop the click and the Enter/Space keydown
+                              // before they reach the row handler.
+                              onClick: (event) => {
+                                event.stopPropagation();
+                                onAccept(task.slug);
+                              },
+                              onKeyDown: (event) => event.stopPropagation(),
+                            },
+                            pending === true ? translate('accepting') : translate('accept'),
+                          )
+                        : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      );
+    }
+
+    // The projection already answers "what should I do next" (focus) and "does
+    // this week fit" (capacity). Nothing in the panel read either field, so the
+    // ranking was only reachable by opening tasks one by one. This puts both at
+    // the top of the board, read-only, and clickable through to the task.
+
+    function FocusStrip({ focus, capacity, onOpenTask }) {
+      const rows = Array.isArray(focus) ? focus : [];
+      const cap = capacity && typeof capacity === 'object' ? capacity : null;
+      if (rows.length === 0 && (!cap || !(cap.count > 0))) return null;
+      const loadText = cap
+        ? translate('capacityLoad')
+            .replace('{load}', String(cap.load))
+            .replace('{days}', String(cap.days))
+            .replace('{available}', String(cap.available))
+        : '';
+      return h(
+        'div',
+        { style: styles.focusCard, 'data-lanes-focus': '' },
+        h(
+          'div',
+          { style: styles.editorSectionTitle },
+          h('span', null, translate('focusTitle')),
+          h('span', { style: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)' } }, translate('focusHint')),
+        ),
+        cap && cap.count > 0
+          ? h(
+              'div',
+              {
+                style: { ...styles.focusCapacity, color: cap.overload ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)' },
+                'data-lanes-capacity': cap.overload ? 'overload' : 'ok',
+              },
+              cap.overload ? `${translate('capacityOver').replace('{h}', String(Math.round(cap.overBy * 10) / 10))} · ${loadText}` : loadText,
+            )
+          : null,
+        rows.map((task) =>
+          h(
+            'div',
+            {
+              key: task.slug,
+              style: { ...styles.focusRow, borderLeft: `2px solid ${LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}` },
+              role: 'button',
+              tabIndex: 0,
+              title: task.description,
+              'data-lanes-focus-row': task.slug,
+              onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
+              onKeyDown: (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  if (typeof onOpenTask === 'function') onOpenTask(task.slug);
+                }
+              },
+            },
+            h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', minWidth: 0 } }, task.description),
+            typeof task.daysLeft === 'number'
+              ? h('span', { style: { ...styles.dueText, color: task.daysLeft < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)' } }, relativeDue(task.daysLeft))
+              : null,
+            h('span', { style: styles.slug }, `${Math.round((task.focusEffort ?? 0) * 10) / 10}h`),
+          ),
+        ),
+      );
+    }
+
+    // The profile is the owner's policy: goals weight importance; about and
+    // creed shape how the agent talks. Editing it here is the only in-panel
+    // write path, and it goes through the same /lanes/profile handler the tool uses.
+
+    function quickSlug(title) {
+      const base = String(title)
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 40);
+      const body = base || `t${Date.now().toString(36)}`;
+      return /^[a-z0-9]/.test(body) ? body : `t-${body.slice(0, 38)}`;
+    }
+
+    function parseQuickAdd(raw) {
+      let text = String(raw ?? '').trim();
+      if (!text) throw new Error(translate('quickAddNeedTitle'));
+      let line;
+      const lineHit = text.match(/(?:^|\s)#([ABCD])\b/);
+      if (lineHit) { line = lineHit[1]; text = text.replace(lineHit[0], ' '); }
+      let deadline;
+      const dateHit = text.match(/(?:^|\s)@(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)/);
+      if (dateHit) { deadline = dateHit[1]; text = text.replace(dateHit[0], ' '); }
+      let effortHuman;
+      const effortHit = text.match(/(?:^|\s)!(\d+(?:\.\d+)?)h?\b/);
+      if (effortHit) { effortHuman = Number(effortHit[1]); text = text.replace(effortHit[0], ' '); }
+      const title = text.replace(/\s+/g, ' ').trim();
+      if (!title) throw new Error(translate('quickAddNeedTitle'));
+      return { slug: quickSlug(title), title, line, deadline, effortHuman };
+    }
+
     // ===== § views =============================================================
-    // every React component, in call order
+    // every view, in call order — each renders primitives only, never another view
     // =====================================================================
 
     function Calendar({ tasks, materials = [], timetable = null, onDayClick, onDayOpen, range, selectedDay, onReschedule }) {
@@ -2043,328 +2644,6 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SourceButton({ sourceSession, onOpenSource }) {
-      if (typeof sourceSession !== 'string' || sourceSession.length === 0) return null;
-      const available = typeof sessionService?.open === 'function' && typeof onOpenSource === 'function';
-      return h(
-        'button',
-        {
-          type: 'button',
-          style: { ...styles.sourceButton, opacity: available ? 1 : 0.55, cursor: available ? 'pointer' : 'default' },
-          disabled: !available,
-          title: available ? translate('sourceTitle') : translate('sourceUnavailable'),
-          'aria-label': translate('sourceTitle'),
-          'data-lanes-source': '',
-          onClick: available ? () => onOpenSource(sourceSession) : undefined,
-        },
-        translate('source'),
-      );
-    }
-
-    function TaskAgendaRow({ task, onOpenSource, onOpenTask }) {
-      return h(
-        'div',
-        {
-          style: { ...styles.recentRow, borderLeft: `2px solid ${LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}`, cursor: 'pointer' },
-          'data-lanes-range-row': task.slug,
-          role: 'button',
-          tabIndex: 0,
-          onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
-          onKeyDown: (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              if (typeof onOpenTask === 'function') onOpenTask(task.slug);
-            }
-          },
-        },
-        h(
-          'span',
-          { style: styles.recentHead },
-          h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', fontWeight: 500 }, title: task.description }, task.description),
-          task.milestoneTotal
-            ? h('span', { style: { ...styles.slug, flexShrink: 0 }, title: translate('editorMilestones') }, `${task.milestoneDone ?? 0}/${task.milestoneTotal}`)
-            : null,
-          h(SourceButton, { sourceSession: task.sourceSession, onOpenSource }),
-        ),
-        h(
-          'span',
-          { style: styles.recentMeta },
-          h(
-            'span',
-            { style: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 } },
-            h(
-              'span',
-              {
-                style: {
-                  ...styles.lanePill,
-                  color: LANE_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)',
-                  borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
-                },
-              },
-              task.line ? `${task.line}·${LANE_LABEL_KEY[task.line] ? translate(LANE_LABEL_KEY[task.line]) : ''}` : '—',
-            ),
-            h('span', null, translate(task.status)),
-          ),
-          h(
-            'span',
-            {
-              style: {
-                ...styles.dueText,
-                color: (task.daysLeft ?? 0) < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)',
-              },
-            },
-            relativeDue(task.daysLeft),
-          ),
-        ),
-      );
-    }
-
-    function MaterialRow({ material, onOpenSource }) {
-      const external = /^https?:\/\//i.test(material.target);
-      return h(
-        'div',
-        { style: styles.recentRow, 'data-lanes-material-row': `${material.date}/${material.id}` },
-        h(
-          'span',
-          { style: styles.recentHead },
-          h('span', { style: styles.materialTitle, title: material.title }, material.title),
-          h(SourceButton, { sourceSession: material.sourceSession, onOpenSource }),
-        ),
-        h(
-          'span',
-          { style: styles.recentMeta },
-          external
-            ? h('a', { href: material.target, target: '_blank', rel: 'noreferrer', style: styles.materialTarget, title: material.target }, material.target)
-            : h('span', { style: { ...styles.materialTarget, color: 'inherit', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' }, title: material.target }, material.target),
-          material.slug ? h('span', { style: styles.slug }, material.slug) : null,
-        ),
-        material.note ? h('span', { style: styles.materialNote }, material.note) : null,
-      );
-    }
-
-    function DateDetails({ tasks, materials, courses = [], singleDay, onOpenSource, onOpenTask }) {
-      return h(
-        'div',
-        { style: styles.body, 'data-lanes-date-details': '' },
-        h(
-          'section',
-          { style: styles.detailSection, 'data-lanes-date-tasks': '' },
-          h('div', { style: styles.detailHeading }, h('span', null, translate('tasksLabel')), h('span', { style: styles.detailCount }, String(tasks.length))),
-          tasks.length === 0
-            ? h(
-                'div',
-                { style: styles.emptyState, 'data-lanes-agenda-empty': '' },
-                h('span', { style: styles.emptyGlyph }, '✓'),
-                h('span', null, singleDay ? translate('dayEmpty') : translate('rangeEmpty')),
-                singleDay ? h('span', { style: styles.emptyHint }, translate('dayEmptyHint')) : null,
-              )
-            : tasks.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))).map((task) => h(TaskAgendaRow, { key: task.slug, task, onOpenSource, onOpenTask })),
-        ),
-        h(
-          'section',
-          { style: styles.detailSection, 'data-lanes-date-courses': '' },
-          h('div', { style: styles.detailHeading }, h('span', null, translate('coursesLabel')), h('span', { style: styles.detailCount }, String(courses.length))),
-          courses.length === 0
-            ? h('div', { style: styles.note, 'data-lanes-courses-empty': '' }, translate('coursesEmpty'))
-            : courses
-                .slice()
-                .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.start ?? '').localeCompare(String(b.start ?? '')))
-                .map((item, index) =>
-                  h(
-                    'div',
-                    { key: `${item.date}/${item.title}/${index}`, style: { ...styles.recentRow, borderLeft: `2px solid ${toneFor(item)}` }, 'data-lanes-course-row': `${item.date}/${item.title}` },
-                    h(
-                      'span',
-                      { style: styles.recentHead },
-                      h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', fontWeight: 500 }, title: item.title }, item.title),
-                      h('span', { style: styles.courseTime }, `${singleDay ? '' : `${item.date.slice(5)} `}${item.start ?? ''}${item.end ? `-${item.end}` : ''}`),
-                    ),
-                    item.place ? h('span', { style: styles.recentMeta }, h('span', null, `@${item.place}`)) : null,
-                  ),
-                ),
-        ),
-        h(
-          'section',
-          { style: styles.detailSection, 'data-lanes-date-materials': '' },
-          h('div', { style: styles.detailHeading }, h('span', null, translate('materialsLabel')), h('span', { style: styles.detailCount }, String(materials.length))),
-          materials.length === 0
-            ? h('div', { style: styles.note, 'data-lanes-materials-empty': '' }, translate('materialsEmpty'))
-            : materials.slice().sort((a, b) => a.date.localeCompare(b.date) || Number(a.id.slice(1)) - Number(b.id.slice(1))).map((material) => h(MaterialRow, { key: `${material.date}/${material.id}`, material, onOpenSource })),
-        ),
-      );
-    }
-
-    // Monday-first week containing the anchor day.
-    function weekOf(anchorKey) {
-      const days = daysFromToday(anchorKey);
-      const at = days === undefined ? new Date() : new Date(`${anchorKey}T00:00:00`);
-      at.setHours(0, 0, 0, 0);
-      at.setDate(at.getDate() - ((at.getDay() + 6) % 7));
-      const keys = [];
-      for (let i = 0; i < 7; i += 1) {
-        const day = new Date(at.getFullYear(), at.getMonth(), at.getDate() + i);
-        keys.push(`${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`);
-      }
-      return keys;
-    }
-
-    // ---- week timetable ----------------------------------------------------
-    // The month grid reads the server's 180-day expansion; the week view can
-    // navigate to any week, so it expands the visible week from the same raw
-    // entries and applies the same rules as `occurrences()` in lib/schedule.js.
-    // Positions use real minutes (a 08:10-09:50 class is 100 minutes tall) and
-    // block edges snap to SNAP_MIN so adjacent columns stay aligned.
-    const SNAP_MIN = 5;
-    const HOUR_HEIGHT = 46;
-    const MIN_BLOCK_HEIGHT = 14;
-
-    // Course blocks get their own accent picked by a title hash so the same class
-    // keeps one colour all term; both the base tone and the hash set come from
-    // the one palette above, so a custom colour propagates here too.
-    function toneFor(item) {
-      if (item.kind !== 'course' || typeof item.title !== 'string' || !item.title) {
-        return KIND_TONE[item.kind] ?? KIND_TONE.block;
-      }
-      let hash = 0;
-      for (const ch of item.title) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
-      return COURSE_PALETTE[hash % COURSE_PALETTE.length];
-    }
-
-    const padTwo = (n) => String(n).padStart(2, '0');
-
-    function minutesOf(text) {
-      if (typeof text !== 'string') return undefined;
-      const hit = text.trim().match(/^(\d{1,2}):(\d{2})$/);
-      if (!hit) return undefined;
-      const hours = Number(hit[1]);
-      const minutes = Number(hit[2]);
-      if (hours > 24 || minutes > 59) return undefined;
-      return hours * 60 + minutes;
-    }
-
-    function clock(minutes) {
-      return `${padTwo(Math.floor(minutes / 60))}:${padTwo(minutes % 60)}`;
-    }
-
-    /** 1-based week index relative to termStart — mirrors weekNumber() in lib/schedule.js. */
-    function weekIndexOf(termStart, key) {
-      const [y, m, d] = termStart.split('-').map(Number);
-      const [ky, km, kd] = key.split('-').map(Number);
-      // Integer whole weeks on the UTC calendar — a local-midnight subtraction
-      // loses an hour across a DST change and the week number stalls a week behind.
-      const startUTC = Date.UTC(y, m - 1, d);
-      const atUTC = Date.UTC(ky, km - 1, kd);
-      return Math.floor((atUTC - startUTC) / (7 * 86400000)) + 1;
-    }
-
-    /** date key → holiday row ({date, name, rest}) for the dates the panel ships. */
-    function holidayMapOf(timetable) {
-      const map = new Map();
-      const list = Array.isArray(timetable?.holidays) ? timetable.holidays : [];
-      for (const row of list) {
-        if (row && typeof row.date === 'string') map.set(row.date, row);
-      }
-      return map;
-    }
-
-    /**
-     * Expand the timetable's raw entries into the visible week. Returns a Map of
-     * date key → items, each item already carrying minutes-since-midnight. A
-     * dated entry without a start time is an all-day item. Recurring entries
-     * falling on a public holiday are dropped: the day's classes do not meet.
-     */
-    function weekScheduleDays(timetable, keys, holidays) {
-      const entries = Array.isArray(timetable?.entries) ? timetable.entries : [];
-      const termStart = typeof timetable?.termStart === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(timetable.termStart)
-        ? timetable.termStart
-        : undefined;
-      const days = new Map();
-      for (const key of keys) {
-        const iso = (new Date(`${key}T00:00:00`).getDay() + 6) % 7; // Monday = 0
-        const week = termStart ? weekIndexOf(termStart, key) : undefined;
-        const items = [];
-        for (const entry of entries) {
-          const when = entry?.when;
-          if (!when || typeof entry.title !== 'string' || !entry.title.trim()) continue;
-          let startMin;
-          let endMin;
-          if (when.kind === 'date') {
-            if (when.date !== key) continue;
-            startMin = minutesOf(when.start);
-            endMin = minutesOf(when.end);
-          } else {
-            if (!Array.isArray(when.days) || !when.days.includes(iso)) continue;
-            if (holidays && holidays.get(key)?.rest === true) continue;
-            if (week !== undefined) {
-              if (week < 1) continue; // before the term starts
-              const spec = entry.weeks;
-              if (spec && typeof spec === 'object') {
-                if (spec.parity === 'odd' && week % 2 === 0) continue;
-                if (spec.parity === 'even' && week % 2 === 1) continue;
-                if (Array.isArray(spec.weeks) && !spec.weeks.includes(week)) continue;
-              }
-            }
-            startMin = minutesOf(when.start);
-            endMin = minutesOf(when.end);
-          }
-          const allDay = startMin === undefined;
-          items.push({
-            id: `${entry.kind}|${entry.title}|${when.kind}|${startMin ?? 'all-day'}`,
-            kind: entry.kind,
-            title: entry.title,
-            place: entry.place,
-            allDay,
-            startMin,
-            endMin: allDay ? undefined : endMin !== undefined && endMin > startMin ? endMin : startMin + 45,
-          });
-        }
-        items.sort((a, b) => (a.startMin ?? -1) - (b.startMin ?? -1) || a.title.localeCompare(b.title));
-        days.set(key, items);
-      }
-      return days;
-    }
-
-    /** Give overlapping classes one lane each so they sit side by side. */
-    function layoutLanes(items) {
-      const timed = items.filter((item) => item.allDay !== true);
-      const laneEnds = [];
-      for (const item of timed) {
-        let lane = -1;
-        for (let index = 0; index < laneEnds.length; index += 1) {
-          if (laneEnds[index] <= item.startMin) {
-            lane = index;
-            break;
-          }
-        }
-        if (lane < 0) {
-          lane = laneEnds.length;
-          laneEnds.push(0);
-        }
-        laneEnds[lane] = item.endMin;
-        item.lane = lane;
-      }
-      for (const item of timed) item.lanes = Math.max(1, laneEnds.length);
-      return timed;
-    }
-
-    /** The hour window the grid must cover: the week's own span, never below 8:00-22:00. */
-    function weekHourRange(days) {
-      let first = Infinity;
-      let last = -Infinity;
-      for (const items of days.values()) {
-        for (const item of items) {
-          if (item.allDay === true) continue;
-          first = Math.min(first, item.startMin);
-          last = Math.max(last, item.endMin);
-        }
-      }
-      if (!Number.isFinite(first)) return { fromHour: 8, toHour: 22 };
-      const fromHour = Math.max(0, Math.floor(first / 60));
-      let toHour = Math.min(24, Math.ceil(last / 60));
-      if (toHour - fromHour < 4) toHour = Math.min(24, fromHour + 4);
-      return { fromHour, toHour };
-    }
-
     function WeekView({ anchor, timetable, tasks, onDayClick, onShiftWeek }) {
       const keys = weekOf(anchor);
       const now = new Date();
@@ -2600,45 +2879,6 @@ window.__ModuleLoader__.load({
     // ---- Eisenhower matrix -------------------------------------------------
     // QUADRANT (its per-quadrant colour/label/hint) is built by refreshDerived()
     // from the palette above, so the matrix follows the same colour table.
-    const QUADRANT_ORDER = ['q1', 'q2', 'q3', 'q4'];
-    const DEFAULT_SPLIT = { urgentAt: 50, importantAt: 50 };
-    const clampScore = (n) => Math.max(2, Math.min(98, n));
-
-    function splitOf(scoring) {
-      const urgentAt = Number(scoring?.urgentAt);
-      const importantAt = Number(scoring?.importantAt);
-      return {
-        urgentAt: Number.isFinite(urgentAt) ? Math.max(5, Math.min(95, urgentAt)) : DEFAULT_SPLIT.urgentAt,
-        importantAt: Number.isFinite(importantAt) ? Math.max(5, Math.min(95, importantAt)) : DEFAULT_SPLIT.importantAt,
-      };
-    }
-
-    /**
-     * Every active task gets an (urgency, importance) pair in 0–100. A task from
-     * an older ledger has no scores, so it is placed from what it does have:
-     * urgency from the deadline, importance from the lane. Explicit scores win.
-     */
-    function scoresFor(task) {
-      let u = typeof task.urgency === 'number' ? task.urgency : typeof task.urgencyAuto === 'number' ? task.urgencyAuto : undefined;
-      let i = typeof task.importance === 'number' ? task.importance : undefined;
-      if (u === undefined) {
-        const d = task.daysLeft;
-        u = typeof d !== 'number' ? 25 : d < 0 ? 95 : d <= 2 ? 90 : d <= 7 ? 62 : 22;
-      }
-      if (i === undefined) i = typeof task.importanceAuto === 'number' ? task.importanceAuto : task.line === 'A' ? 85 : task.line === 'B' ? 72 : task.line === 'C' ? 58 : task.line === 'D' ? 28 : 50;
-      return { u: Math.max(0, Math.min(100, u)), i: Math.max(0, Math.min(100, i)) };
-    }
-
-    function quadrantOf(u, i, split = DEFAULT_SPLIT) {
-      return u >= split.urgentAt ? (i >= split.importantAt ? 'q1' : 'q3') : (i >= split.importantAt ? 'q2' : 'q4');
-    }
-
-    // Deterministic nudge so two tasks at the same score do not hide each other.
-    function hashJitter(text) {
-      let h = 0;
-      for (const ch of String(text)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-      return { dx: (h % 7) - 3, dy: ((h >> 3) % 7) - 3 };
-    }
 
     function MatrixView({ tasks, onAccept, pending, scoring, onOpenTask, onSaved }) {
       const split = splitOf(scoring);
@@ -2816,197 +3056,6 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function Section({ status, tasks, onAccept, pending, collapsed, onToggle, onOpenTask }) {
-      if (tasks.length === 0) return null;
-      const tone = TONE[status] ?? TONE.todo;
-      return h(
-        'div',
-        { 'data-lanes-section': status },
-        h(
-          'button',
-          {
-            type: 'button',
-            'data-lanes-section-header': status,
-            'aria-expanded': collapsed === true ? 'false' : 'true',
-            'aria-controls': `lanes-list-${status}`,
-            title: collapsed === true ? translate('expandSection') : translate('collapseSection'),
-            onClick: () => onToggle(status),
-            style: { ...styles.sectionTitle, ...styles.sectionToggle },
-          },
-          h('span', { style: styles.chevron }, collapsed === true ? '▸' : '▾'),
-          h('span', { style: styles.sectionLabel }, h('span', { style: { ...styles.dot, background: tone } }), translate(status)),
-          h('span', { style: { ...styles.countPill, color: tone } }, String(tasks.length)),
-        ),
-        collapsed === true
-          ? null
-          : h(
-              'ul',
-              { id: `lanes-list-${status}`, style: styles.list },
-              tasks.map((task) =>
-                h(
-                  'li',
-                  {
-                    key: task.slug,
-                    style: { ...styles.item, borderLeft: `2px solid ${tone}`, cursor: 'pointer' },
-                    title: `${task.description} · ${task.slug}`,
-                    role: 'button',
-                    tabIndex: 0,
-                    'data-lanes-task-row': task.slug,
-                    onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
-                    onKeyDown: (event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        if (typeof onOpenTask === 'function') onOpenTask(task.slug);
-                      }
-                    },
-                  },
-                  h('span', { style: styles.itemTitle }, task.description),
-                  status === 'review'
-                    ? h(
-                        'span',
-                        { style: { fontSize: '10.5px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }, 'data-lanes-row-review': task.slug },
-                        task.reviewRequest ?? translate('boardReviewMissing'),
-                      )
-                    : null,
-                  h(
-                    'span',
-                    { style: styles.itemMeta },
-                    h(
-                      'span',
-                      { style: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 } },
-                      // The board is the queue people scan before anything else, so a
-                      // row has to answer "which lane, how soon" without opening the
-                      // task: the lane pill and the relative due text come first.
-                      h(
-                        'span',
-                        {
-                          style: {
-                            ...styles.lanePill,
-                            color: LANE_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)',
-                            borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
-                          },
-                          title: translate('lane'),
-                          'data-lanes-row-lane': task.slug,
-                        },
-                        task.line ?? '—',
-                      ),
-                      h('span', { style: styles.slug }, task.slug),
-                      task.milestoneTotal
-                        ? h(
-                            'span',
-                            { style: { ...styles.slug, color: 'var(--dsw-alias-label-tertiary)' }, title: translate('editorMilestones'), 'data-lanes-milestone-count': task.slug },
-                            `${task.milestoneDone ?? 0}/${task.milestoneTotal}`,
-                          )
-                        : null,
-                    ),
-                    h(
-                      'span',
-                      { style: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 } },
-                      typeof task.daysLeft === 'number'
-                        ? h(
-                            'span',
-                            {
-                              style: {
-                                ...styles.dueText,
-                                color: task.daysLeft < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)',
-                              },
-                              'data-lanes-row-due': task.slug,
-                            },
-                            relativeDue(task.daysLeft),
-                          )
-                        : null,
-                      status === 'review' && typeof onAccept === 'function'
-                        ? h(
-                            'button',
-                            {
-                              type: 'button',
-                              style: { ...styles.accept, color: TONE.accept, opacity: pending === true ? 0.6 : 1 },
-                              disabled: pending === true,
-                              'data-lanes-row-accept': task.slug,
-                              // The row itself opens the task. Accepting must not also
-                              // navigate: stop the click and the Enter/Space keydown
-                              // before they reach the row handler.
-                              onClick: (event) => {
-                                event.stopPropagation();
-                                onAccept(task.slug);
-                              },
-                              onKeyDown: (event) => event.stopPropagation(),
-                            },
-                            pending === true ? translate('accepting') : translate('accept'),
-                          )
-                        : null,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-      );
-    }
-
-    // The projection already answers "what should I do next" (focus) and "does
-    // this week fit" (capacity). Nothing in the panel read either field, so the
-    // ranking was only reachable by opening tasks one by one. This puts both at
-    // the top of the board, read-only, and clickable through to the task.
-    function FocusStrip({ focus, capacity, onOpenTask }) {
-      const rows = Array.isArray(focus) ? focus : [];
-      const cap = capacity && typeof capacity === 'object' ? capacity : null;
-      if (rows.length === 0 && (!cap || !(cap.count > 0))) return null;
-      const loadText = cap
-        ? translate('capacityLoad')
-            .replace('{load}', String(cap.load))
-            .replace('{days}', String(cap.days))
-            .replace('{available}', String(cap.available))
-        : '';
-      return h(
-        'div',
-        { style: styles.focusCard, 'data-lanes-focus': '' },
-        h(
-          'div',
-          { style: styles.editorSectionTitle },
-          h('span', null, translate('focusTitle')),
-          h('span', { style: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)' } }, translate('focusHint')),
-        ),
-        cap && cap.count > 0
-          ? h(
-              'div',
-              {
-                style: { ...styles.focusCapacity, color: cap.overload ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)' },
-                'data-lanes-capacity': cap.overload ? 'overload' : 'ok',
-              },
-              cap.overload ? `${translate('capacityOver').replace('{h}', String(Math.round(cap.overBy * 10) / 10))} · ${loadText}` : loadText,
-            )
-          : null,
-        rows.map((task) =>
-          h(
-            'div',
-            {
-              key: task.slug,
-              style: { ...styles.focusRow, borderLeft: `2px solid ${LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}` },
-              role: 'button',
-              tabIndex: 0,
-              title: task.description,
-              'data-lanes-focus-row': task.slug,
-              onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
-              onKeyDown: (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  if (typeof onOpenTask === 'function') onOpenTask(task.slug);
-                }
-              },
-            },
-            h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', minWidth: 0 } }, task.description),
-            typeof task.daysLeft === 'number'
-              ? h('span', { style: { ...styles.dueText, color: task.daysLeft < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)' } }, relativeDue(task.daysLeft))
-              : null,
-            h('span', { style: styles.slug }, `${Math.round((task.focusEffort ?? 0) * 10) / 10}h`),
-          ),
-        ),
-      );
-    }
-
-    // The profile is the owner's policy: goals weight importance; about and
-    // creed shape how the agent talks. Editing it here is the only in-panel
-    // write path, and it goes through the same /lanes/profile handler the tool uses.
     function SettingsView({ root, onClose, onSaved, onRefresh, embedded, goalProgress }) {
       const [loading, setLoading] = React.useState(true);
       const [error, setError] = React.useState(null);
@@ -3550,6 +3599,7 @@ window.__ModuleLoader__.load({
     // The same settings page is also a section in DSH's own Settings dialog, so
     // the ledger's parameters are reachable without opening the sidebar panel.
     // The shell renders it with a `close` callback and owns the surrounding chrome.
+
     function LanesSettingsSection({ close }) {
       return h(SettingsView, { embedded: true, onClose: typeof close === 'function' ? close : () => {} });
     }
@@ -3557,6 +3607,7 @@ window.__ModuleLoader__.load({
     // Task editor: the only in-panel path that rewrites a task's frontmatter and
     // its body sections. Every write goes through the same store functions the
     // tools use, so the index and queue never drift from the files.
+
     function TaskEditorView({ slug, onClose, onSaved }) {
       const create = !slug;
       const [loading, setLoading] = React.useState(create === false);
@@ -3965,6 +4016,7 @@ window.__ModuleLoader__.load({
     // Read-only history: the archived records the board hides. It reads
     // GET /lanes/archive and expands a row's delivery fields inline. It never
     // writes, so a completed task cannot be silently reopened from here.
+
     function ArchiveView({ onClose, onRestored }) {
       const [state, setState] = React.useState({ phase: 'loading', items: [], message: '' });
       const [open, setOpen] = React.useState(null);
@@ -4494,6 +4546,7 @@ window.__ModuleLoader__.load({
     // Timeline: every long task becomes one horizontal track from its first node
     // to its deadline. This is where "select a task and see its milestones as a
     // line across time" lives; the month grid only carries small markers.
+
     function TimelineView({ tasks, onOpenTask, wide }) {
       const rows = React.useMemo(
         () =>
@@ -4672,33 +4725,6 @@ window.__ModuleLoader__.load({
     // The highest-frequency entry is "jot one task down right now". A single
     // input parses a tiny DSL (lane / deadline / effort) and posts to the same
     // create route the editor uses, so the ledger stays the only writer.
-    function quickSlug(title) {
-      const base = String(title)
-        .toLowerCase()
-        .normalize('NFKD')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 40);
-      const body = base || `t${Date.now().toString(36)}`;
-      return /^[a-z0-9]/.test(body) ? body : `t-${body.slice(0, 38)}`;
-    }
-
-    function parseQuickAdd(raw) {
-      let text = String(raw ?? '').trim();
-      if (!text) throw new Error(translate('quickAddNeedTitle'));
-      let line;
-      const lineHit = text.match(/(?:^|\s)#([ABCD])\b/);
-      if (lineHit) { line = lineHit[1]; text = text.replace(lineHit[0], ' '); }
-      let deadline;
-      const dateHit = text.match(/(?:^|\s)@(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)/);
-      if (dateHit) { deadline = dateHit[1]; text = text.replace(dateHit[0], ' '); }
-      let effortHuman;
-      const effortHit = text.match(/(?:^|\s)!(\d+(?:\.\d+)?)h?\b/);
-      if (effortHit) { effortHuman = Number(effortHit[1]); text = text.replace(effortHit[0], ' '); }
-      const title = text.replace(/\s+/g, ' ').trim();
-      if (!title) throw new Error(translate('quickAddNeedTitle'));
-      return { slug: quickSlug(title), title, line, deadline, effortHuman };
-    }
 
     function QuickAddDialog({ sessionId, onClose, onCreated }) {
       const [text, setText] = React.useState('');
@@ -4785,6 +4811,10 @@ window.__ModuleLoader__.load({
         ),
       );
     }
+
+    // ===== § shell =============================================================
+    // the three components that mount the app: they own the views, no view owns them
+    // =====================================================================
 
     function Panel(props) {
       useLocaleRevision();

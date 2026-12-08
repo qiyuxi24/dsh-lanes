@@ -58,7 +58,7 @@ nothing until the bundle is reinstalled.
 ```
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
 cordis.patch.yml        one insert: lanes -> ./lib/index.js (root optional, defaults to the global ledger)
-client.js               browser half: eleven `§` sections (constants · palette · i18n · http · styles · floating · state · ledger · calendar-math · views · register), plain ESM, no build — `test/client-sections.mjs` enforces the order and the no-forward-reference rule
+client.js               browser half: thirteen `§` sections (constants · palette · i18n · http · styles · floating · state · ledger · calendar-math · views-primitives · views · shell · register), plain ESM, no build — `test/client-sections.mjs` enforces the order and the no-forward-reference rule
 lib/index.js            plugin entry: root resolution, route mounting, turn log, the tool registry loop (~310 lines)
 lib/prompt.js           the injected prompt section: the rules text and the snapshot that follows it
 lib/tool-names.js       the canonical tool-name sets and TOOL_ORDER (the order the model reads tools in)
@@ -162,7 +162,7 @@ npm test
 | `layering.mjs` | the one-way dependency rule: every module under `lib/` and `lib/tools/` has a declared layer, no edge points upward, no import cycle, and `client.js` never imports `lib/` |
 | `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place; no module is a re-export barrel, in either the `export {...} from` form or the `export {...}` form that passes on a name it only imported |
 | `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
-| `client-sections.mjs` | `client.js`'s logical layering: the eleven `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section (the panel cannot be split into files, so this is what keeps it layered) |
+| `client-sections.mjs` | `client.js`'s logical layering: the thirteen `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section (the panel cannot be split into files, so this is what keeps it layered) |
 | `tool-names.mjs` | the tool registry: the registered order matches `TOOL_ORDER`, every name in `WRITE_TOOLS` / `STATUS_TOOLS` is real, the subset relationships hold, and the count plus every name agrees with `docs/tools.md` |
 | `dead-code.mjs` | nothing is left unreachable: every import is used by the code that follows it, and every named export is reachable from outside its own module — no barrel re-exports, no orphaned helpers (it self-tests by planting one violation of each kind and requiring the scan to catch both) |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion, `review` does not unblock |

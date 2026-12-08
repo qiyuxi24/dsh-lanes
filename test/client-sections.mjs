@@ -29,7 +29,9 @@ const SECTIONS = [
   ['state', 'the module-level stores and their subscribe hooks'],
   ['ledger', 'the ledger resource: fetch, cache, retry, and useLedger()'],
   ['calendar-math', 'pure date, lunar and layout helpers — no React, no host'],
-  ['views', 'every React component, in call order'],
+  ['views-primitives', 'the small helpers and leaf components the views draw on: nothing here may need a view'],
+  ['views', 'every view, in call order — each renders primitives only, never another view'],
+  ['shell', 'the three components that mount the app: they own the views, no view owns them'],
   ['register', 'the host registration the module exports'],
 ];
 
