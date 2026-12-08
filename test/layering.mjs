@@ -39,6 +39,7 @@ const LAYER = {
   'route-state.js': 1,
   'http.js': 1,
   'milestones.js': 2,
+  'schedule-parse.js': 1,
   // L2 — domain: one concern each, no I/O except its own file.
   'profile.js': 2,
   'urgency.js': 2,

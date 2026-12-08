@@ -42,6 +42,7 @@ lib/milestones.js       milestone/checklist parse+render, shared by the store an
 lib/reminders.js        off-conversation deadline reminders: candidate selection + context/reminders.json state
 lib/notify-win.js       Windows toast channel (powershell.exe WinRT), best-effort, no-op off Windows
 lib/materials.js        dated material references, validation, source-session metadata
+lib/schedule-parse.js   the schedule's pure half: line grammar, `parseWhen`/`parseWeeks`, no I/O
 lib/schedule.js         the `_todo/schedule.md` model
 lib/holidays.js         Chinese public-holiday table
 lib/defaults.js         every shipped default: behaviour, scoring, colour roles, priority ladder, lane cap, text budgets
