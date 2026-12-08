@@ -7,7 +7,8 @@ import { dependencyCounts, importanceOf } from '../lib/importance.js';
 import { layout } from '../lib/ledger-paths.js';
 import { snapshot } from '../lib/snapshot.js';
 import { readTask } from '../lib/task-io.js';
-import { cmdAdd, cmdEdit } from '../lib/task-repo.js';
+import { cmdAdd } from '../lib/task-repo.js';
+import { cmdEdit } from '../lib/task-edit.js';
 import { readProjection } from '../lib/projection.js';
 import { profileBody, saveProfileBody } from '../lib/routes/profile.js';
 

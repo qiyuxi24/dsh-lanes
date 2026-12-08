@@ -106,6 +106,7 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
 | `projection.mjs` | panel projection: an absent ledger is reported, task files are the source of truth, and a stale index never breaks the view |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
+| `e2e.mjs` | the whole plugin mounted as the host mounts it: 21 tools plus 15 routes, then init → add → status → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
 | `route.mjs` | the `/lanes/*` handlers over real `http` request and response objects |
 | `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots |
 | `week.mjs` | the timetable week grid: seven columns, the adaptive hour axis, minute-accurate block geometry, the all-day strip, and week-number parity filtering |

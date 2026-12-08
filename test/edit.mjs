@@ -6,7 +6,8 @@ import { priorityFor } from '../lib/dates.js';
 import { layout } from '../lib/ledger-paths.js';
 import { snapshot } from '../lib/snapshot.js';
 import { readTask } from '../lib/task-io.js';
-import { cmdAdd, cmdEdit, cmdStatus } from '../lib/task-repo.js';
+import { cmdAdd, cmdStatus } from '../lib/task-repo.js';
+import { cmdEdit } from '../lib/task-edit.js';
 
 import { withLedger } from './_fixture.mjs';
 

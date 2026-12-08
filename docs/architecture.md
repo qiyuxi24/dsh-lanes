@@ -69,9 +69,9 @@ imports `lib/`. That is the cleanest seam in the codebase — protect it.
 | `materials.js` | 177 | task-io, log, dates | L2 ✅ |
 | `alarm.js` | 75 | defaults, dates, log, task-io, reminders, slug | L2 ✅ |
 | `ledger-state.js` | 177 | format, dates, frontmatter, ledger-paths, ledger-markdown, language, task-io, profile | L3 ✅ |
-| `task-repo.js` | 329 | ledger-state, task-edit, task-fields, the L1 primitives, profile, slug | L3 ✅ |
-| `task-edit.js` | 276 | task-fields, task-io, ledger-state, ledger-markdown, dates, slug | L3 ✅ |
-| `task-fields.js` | 87 | dates, format, profile, slug, task-io | L2 ✅ |
+| `task-repo.js` | 327 | ledger-state, task-edit, task-fields, the L1 primitives, profile, slug | L3 ✅ |
+| `task-edit.js` | 277 | task-fields, task-io, ledger-state, ledger-markdown, dates, slug | L3 ✅ |
+| `task-fields.js` | 108 | dates, format, profile, slug, task-io | L2 ✅ |
 | `completion.js` | 154 | task-repo, ledger-state, dates, format, log | L3 ✅ |
 | `snapshot.js` | 356 | ledger-state, task-repo, alarm, the L2 domains | L3 ✅ |
 | `archive.js` | 140 | task-repo, ledger-state, format, frontmatter, ledger-markdown, slug | L3 ✅ |
@@ -89,7 +89,7 @@ imports `lib/`. That is the cleanest seam in the codebase — protect it.
 | `routes/profile.js` | 62 | profile, http | L4 ✅ |
 | `routes/panel.js` | 146 | projection, ledger-state, templates, search, ics, ledger-paths, http | L4 ✅ |
 | `context-reader.js` | 333 | ledger-paths, ledger-state, snapshot, log, task-io, home, context-contract | L4 ✅ |
-| `index.js` | 313 | routes/*, the tools, prompt, accounting, route-state, tool-names, log, ledger-paths | L5 ✅ |
+| `index.js` | 314 | routes/*, the tools, prompt, accounting, route-state, tool-names, log, ledger-paths | L5 ✅ |
 
 There is **no facade module**. Both barrels the repo used to carry are deleted: `store.js` (the L3
 re-export) and `bridge.js` (the panel-route re-export). Each was retired once every importer — the

@@ -17,7 +17,8 @@ import { layout } from '../lib/ledger-paths.js';
 import { appendLog } from '../lib/log.js';
 import { cmdDoctor, taskDetail } from '../lib/snapshot.js';
 import { readTask } from '../lib/task-io.js';
-import { appendTaskProgress, cmdAdd, cmdDescribe, cmdEdit, cmdList, cmdSetResources, cmdStatus } from '../lib/task-repo.js';
+import { appendTaskProgress, cmdAdd, cmdDescribe, cmdList, cmdSetResources, cmdStatus } from '../lib/task-repo.js';
+import { cmdEdit } from '../lib/task-edit.js';
 import { fieldValue } from '../lib/format.js';
 
 const root = mkdtempSync(join(tmpdir(), 'lanes-regress-'));

@@ -59,6 +59,20 @@ assert.match(client, /7 \* 86400000/, 'client.js lost its week-number mirror —
 const toolLists = where(/export const (WRITE_TOOLS|STATUS_TOOLS|TOOL_ORDER)\b/);
 assert.deepEqual(toolLists.sort(), ['tool-names.js'], `tool-name lists leaked into: ${toolLists.join(', ')}`);
 
+// 3b. No module may be a barrel: a pure re-export line ("export {...} from")
+//     exists only to let old callers keep an import path, which is exactly the
+//     coupling the split removed. `store.js` and `bridge.js` went first, then
+//     `task-repo.js` kept re-exporting `validSlug`/`cmdEdit`; the last two are
+//     already dead weight the day they are written.
+const barrels = modules
+  .filter((m) => /^\s*export\s*\{[^}]*\}\s*from\s*'/m.test(m.text))
+  .map((m) => m.name);
+assert.deepEqual(
+  barrels,
+  [],
+  `these modules are re-export barrels — import the module that defines the name instead: ${barrels.join(', ')}`,
+);
+
 // 4. The facades stay retired. `store.js` and `bridge.js` each re-exported a
 //    whole layer so callers never had to move; keeping either would let new code
 //    re-couple to "everything" in one import, which is exactly the coupling the

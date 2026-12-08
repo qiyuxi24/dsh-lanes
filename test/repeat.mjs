@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { cmdArchive, cmdComplete } from '../lib/completion.js';
 import { layout } from '../lib/ledger-paths.js';
 import { readTask } from '../lib/task-io.js';
-import { cmdAdd, cmdEdit } from '../lib/task-repo.js';
+import { cmdAdd } from '../lib/task-repo.js';
+import { cmdEdit } from '../lib/task-edit.js';
 import { addRepeat } from '../lib/dates.js';
 
 import { withLedger } from './_fixture.mjs';

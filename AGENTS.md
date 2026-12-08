@@ -171,6 +171,7 @@ npm test
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
 | `projection.mjs` | panel projection: absent ledger, and an index/queue disagreement, are reported not guessed |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
+| `e2e.mjs` | the whole plugin mounted as the host mounts it: 21 tools plus 15 routes, then init → add → status → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
 | `route.mjs` | the `/lanes/*` handlers over real `http` request/response objects |
 | `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots |
 | `week.mjs` | the timetable week grid: seven day columns, the adaptive hour axis, minute-accurate block geometry, the all-day strip, and week-number parity filtering (`odd:`/`even:` drops out) |
