@@ -93,12 +93,12 @@ imports `lib/`. That is the cleanest seam in the codebase — protect it.
 
 There is **no facade module**. Both barrels the repo used to carry are deleted: `store.js` (the L3
 re-export) and `bridge.js` (the panel-route re-export). Each was retired once every importer — the
-tools, the routes, the `lanes-context` CLI and all 44 test files — pointed at the module that actually
+tools, the routes, the `lanes-context` CLI and all 47 test files — pointed at the module that actually
 defines each name. They are deleted, not kept as compatibility barrels: a barrel is exactly the shape
 that lets new code say "I need everything" in one import, and `test/single-source.mjs` fails if
-`lib/store.js` or `lib/bridge.js` comes back.
+`lib/store.js` or `lib/bridge.js` comes back, while `test/dead-code.mjs` fails on any new one.
 
-`index.js` (313 lines) is a composition root: it resolves the ledger root, mounts the routes, installs
+`index.js` (312 lines) is a composition root: it resolves the ledger root, mounts the routes, installs
 the turn log, and runs one registry loop over `lib/tools/*.js`. Adding a tool means adding a definition
 to one domain module — not appending 130 lines to `apply()`. The tool order the model reads is pinned
 separately in `TOOL_ORDER`, because grouping the definitions by file must not reshuffle the list.
@@ -111,7 +111,7 @@ Three other rules now have exactly one home, each enforced by a test rather than
 | The tool-name sets and their order | `lib/tool-names.js` | `test/tool-names.mjs` + `test/single-source.mjs` |
 | Week-number arithmetic | `lib/dates.js` (host) + `client.js` (mirror) | `test/client-parity.mjs` sweeps 2500+ dates |
 | Milestone parsing, frontmatter decoding | `lib/milestones.js`, `lib/frontmatter.js` | `test/single-source.mjs` |
-| The one-way import graph | `test/layering.mjs` (49 modules) | itself |
+| The one-way import graph | `test/layering.mjs` (55 modules) | itself |
 
 The layer table is **enforced by `test/layering.mjs`**, which reads these same import edges and fails on
 an upward edge or a cycle. A documented rule that nothing checks rots the first time someone takes a
