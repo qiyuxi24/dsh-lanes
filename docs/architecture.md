@@ -68,28 +68,28 @@ imports `lib/`. That is the cleanest seam in the codebase — protect it.
 | `schedule.js` | 330 | dates, frontmatter, holidays | L2 ✅ |
 | `materials.js` | 177 | task-io, log, dates | L2 ✅ |
 | `alarm.js` | 75 | defaults, dates, log, task-io, reminders, slug | L2 ✅ |
-| `ledger-state.js` | 177 | format, dates, frontmatter, ledger-paths, ledger-markdown, language, task-io, profile | L3 ✅ |
-| `task-repo.js` | 327 | ledger-state, task-edit, task-fields, the L1 primitives, profile, slug | L3 ✅ |
-| `task-edit.js` | 277 | task-fields, task-io, ledger-state, ledger-markdown, dates, slug | L3 ✅ |
-| `task-fields.js` | 108 | dates, format, profile, slug, task-io | L2 ✅ |
-| `completion.js` | 154 | task-repo, ledger-state, dates, format, log | L3 ✅ |
+| `ledger-state.js` | 161 | format, dates, frontmatter, ledger-paths, ledger-markdown, language, task-io, profile | L3 ✅ |
+| `task-repo.js` | 316 | ledger-state, task-edit, task-fields, the L1 primitives, profile, slug | L3 ✅ |
+| `task-edit.js` | 276 | task-fields, task-io, ledger-state, ledger-markdown, dates, slug | L3 ✅ |
+| `task-fields.js` | 107 | dates, format, profile, slug, task-io | L2 ✅ |
+| `completion.js` | 155 | task-repo, ledger-state, dates, format, log | L3 ✅ |
 | `snapshot.js` | 356 | ledger-state, task-repo, alarm, the L2 domains | L3 ✅ |
 | `archive.js` | 140 | task-repo, ledger-state, format, frontmatter, ledger-markdown, slug | L3 ✅ |
 | `export.js` | 46 | dates | L3 ✅ |
 | `projection.js` | 210 | ledger-paths, task-io, the L2 domain helpers | L3 ✅ |
-| `tools/tasks.js` | 521 | task-repo, completion, archive, ledger-paths | L4 ✅ |
+| `tools/tasks.js` | 522 | task-repo, completion, archive, ledger-paths | L4 ✅ |
 | `tools/context.js` | 284 | task-repo, snapshot, alarm, ledger-state, log, task-io, profile, reminders, context-reader, accounting, route-state | L4 ✅ |
-| `tools/profile.js` | 130 | snapshot, profile, log | L4 ✅ |
+| `tools/profile.js` | 129 | snapshot, profile, log | L4 ✅ |
 | `tools/schedule.js` | 101 | schedule, dates | L4 ✅ |
 | `tools/admin.js` | 98 | archive, ledger-state, log, language, dates, ledger-paths | L4 ✅ |
 | `tools/materials.js` | 73 | materials | L4 ✅ |
-| `prompt.js` | 158 | profile, ledger-paths, store-free (snapshot, ledger-state, context-contract) | L4 ✅ |
-| `routes/tasks.js` | 160 | task-repo, ledger-paths, slug, http, log | L4 ✅ |
+| `prompt.js` | 156 | profile, ledger-paths, store-free (snapshot, ledger-state, context-contract) | L4 ✅ |
+| `routes/tasks.js` | 161 | task-repo, ledger-paths, slug, http, log | L4 ✅ |
 | `routes/records.js` | 211 | completion, archive, export, ledger-paths, slug, http | L4 ✅ |
 | `routes/profile.js` | 62 | profile, http | L4 ✅ |
 | `routes/panel.js` | 146 | projection, ledger-state, templates, search, ics, ledger-paths, http | L4 ✅ |
-| `context-reader.js` | 333 | ledger-paths, ledger-state, snapshot, log, task-io, home, context-contract | L4 ✅ |
-| `index.js` | 314 | routes/*, the tools, prompt, accounting, route-state, tool-names, log, ledger-paths | L5 ✅ |
+| `context-reader.js` | 325 | ledger-paths, ledger-state, snapshot, log, task-io, home, context-contract | L4 ✅ |
+| `index.js` | 312 | routes/*, the tools, prompt, accounting, route-state, tool-names, log, ledger-paths | L5 ✅ |
 
 There is **no facade module**. Both barrels the repo used to carry are deleted: `store.js` (the L3
 re-export) and `bridge.js` (the panel-route re-export). Each was retired once every importer — the
