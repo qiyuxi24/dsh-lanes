@@ -20,11 +20,10 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   under one, and no declaration may reference one from a later section. The rule was
   negative-controlled by making a palette constant call `Calendar`, which fails the test with
   `palette -> views`.
-- **`task-repo.js` split by concern: 673 → 329 lines.** `todo_edit` became `lib/task-edit.js` (276
+- **`task-repo.js` split by concern: 673 → 316 lines.** `todo_edit` became `lib/task-edit.js` (276
   lines — one function, one atomic frontmatter rewrite) and the input-coercion rules became
-  `lib/task-fields.js` (87 lines: repeat rule, dependency graph, 0–100 score, effort hours, goal tags).
-  Both modules are imported directly; `task-repo.js` re-exports `cmdEdit` only so the existing
-  callers keep one import path.
+  `lib/task-fields.js` (107 lines: repeat rule, dependency graph, 0–100 score, effort hours, goal
+  tags). Both modules are imported directly by their callers; `task-repo.js` re-exports neither.
 - **`bridge.js` is gone, split into four route modules.** It had grown to 548 lines and 29 exports
   covering four unrelated concerns behind one import block. The families now live in
   `lib/routes/tasks.js` (160), `records.js` (211), `profile.js` (62) and `panel.js` (146), and
@@ -282,6 +281,21 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   reminder selection, the announce state and the toast-script escaping; `test/route.mjs` now expects
   eleven routes, exercises `initBody` on an empty directory, and checks the `/lanes/section` preview;
   `test/repeat.mjs` locks the repeat date math (month-end clamp) and the next-instance spawn.
+
+- `test/dead-code.mjs` is new: it fails when an import is never used after its line, or when a named
+  export is reachable from nowhere outside its own module. It plants one violation of each kind in a
+  scratch copy and requires the scan to catch both, so a silently broken scanner cannot pass. Its first
+  run found 11 dead imports left by the split (all in `task-repo.js`, `prompt.js`, `index.js`,
+  `ledger-state.js`, `routes/records.js`, `schedule.js`, `tools/profile.js`) plus 11 dead exports
+  (`byteLengthOf`, `exitCodeFor`, `dispatch`, `langFor`, `discover`, `readNow`, `SECTION`, `FIELD`,
+  `DETAIL_LABEL`, `headingPattern`, `detailPattern`), all now removed. `test/e2e.mjs` mounts the plugin
+  the way the host does — 21 tools and 15 routes — and drives init → add → status → note → a refused
+  sign-off-free close → list → snapshot, then projection / search / section / ics / backup over real
+  `http` request and response objects.
+- `test/_strip.mjs` learned two things it was silently getting wrong: a regex literal can contain a
+  backtick (`/[\`*[\]]/g` in `lib/profile.js`), which used to open a phantom template string and blank
+  out the rest of the file, and every stripped file is now asserted to keep its exact length and line
+  count so an offset drift cannot hide.
 
 ## [0.7.3] - 2026-12-05
 

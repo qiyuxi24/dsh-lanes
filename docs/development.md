@@ -98,6 +98,7 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
 | `client-sections.mjs` | `client.js`'s logical layering: the eleven `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section (the panel cannot be split into files, so this is what keeps it layered) |
 | `tool-names.mjs` | the tool registry: the registered order matches `TOOL_ORDER`, every name in `WRITE_TOOLS` / `STATUS_TOOLS` is a real tool, and the count plus every name agrees with `docs/tools.md` |
+| `dead-code.mjs` | nothing left unreachable: every import is used by the code after it, and every named export is reachable from outside its own module — no barrel re-exports, no orphaned helpers; the scan self-tests by planting one violation of each kind |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion; `review` does not unblock |
 | `edit.mjs` | `todo_edit`: deadline, lane, judge, files, priority override, and the derived priority ladder |
 | `materials.mjs` | dated materials: ledger-relative targets, no traversal, removal leaves the target |
