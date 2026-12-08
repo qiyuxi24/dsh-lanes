@@ -209,7 +209,7 @@ Done in the fourth pass:
   command modules (`task-repo.js`, `completion.js`, `archive.js`, …), which share `ledger-state.js` for
   the derived index. That single source of truth is a feature, not coupling to remove.
 - **Tests stay host-free and point at `$LANES_ROOT` fixtures.** Every extraction above is proven by
-  `npm test` (41 files, including the layering and tool-registry checks), which is why the
+  `npm test` (47 files, including the layering, tool-registry and dead-code checks), which is why the
   barrel-and-migrate order is safe.
 - **The prompt section and docs move together.** Adding/renaming a tool or a template label means
   `docs/tools.md`, the README and the prompt section change in the same commit (AGENTS.md red line).
