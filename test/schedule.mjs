@@ -3,6 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addEntry, occurrences, readSchedule, removeEntry, scheduleSummary } from '../lib/schedule.js';
+import { sameEventTitle } from '../lib/schedule-parse.js';
+import { cmdAdd } from '../lib/task-repo.js';
 import { layout } from '../lib/ledger-paths.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-schedule-'));
@@ -52,6 +54,24 @@ try {
   assert.equal(quoted.termStart, '2026-09-07', 'a quoted termStart must decode once');
   assert.equal(quoted.entries.length, 1);
   assert.equal(quoted.entries[0].title, '线性代数');
+
+  // One event, one record. Title folding only removes a "(…)" detail, so the
+  // task "大学英语六级 CET-6（15:00）" and the schedule "大学英语六级 CET-6" are
+  // the same event, while `高等数学` must NOT match `高等数学作业`.
+  assert.equal(sameEventTitle('大学英语六级 CET-6（2026-12-12 15:00）', '大学英语六级 CET-6'), true);
+  assert.equal(sameEventTitle('高等数学作业', '高等数学'), false);
+  assert.equal(sameEventTitle('', ''), false);
+
+  cmdAdd(L, { slug: 'exam-cet6', title: '大学英语六级 CET-6（2026-12-12 15:00）', deadline: '2026-12-12' });
+  assert.throws(
+    () => addEntry(L, { kind: 'exam', title: '大学英语六级 CET-6', when: '2026-12-12 15:00-17:25' }),
+    /already a task/,
+  );
+  addEntry(L, { kind: 'meeting', title: '组会', when: '2026-12-20 19:00-21:00' });
+  assert.throws(
+    () => cmdAdd(L, { slug: 'group-meeting', title: '组会', deadline: '2026-12-20' }),
+    /already in the schedule/,
+  );
 
   console.log('schedule: ok');
 } finally {

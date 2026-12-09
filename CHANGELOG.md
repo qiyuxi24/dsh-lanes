@@ -10,8 +10,37 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ## [Unreleased]
 
+### Fixed
+
+- **An event registered as both a task and a schedule entry is no longer drawn twice.** An exam added as
+  a task (with a deadline) and again as a `todo_schedule` exam is one event, but the panel showed a
+  deadline dot and a schedule dot on the same day and two rows in the day agenda. The panel now drops a
+  schedule copy when a task on the same day names the same event — the name is compared after removing a
+  trailing `(time / place)` detail, so `大学英语六级 CET-6（15:00）` and `大学英语六级 CET-6` fold
+  together. Applies to the month grid, the day agenda, the week timetable and the day page; the one rule
+  is `sameEventTitle` in `lib/schedule-parse.js`. Future double entry is refused at the source:
+  `addEntry` throws when a task already covers a one-off event, and `cmdAdd` throws when a one-off
+  schedule entry already names it. Existing records are left intact — de-duplication is display-only.
+  Touches `client.js`, `schedule.js`, `schedule-parse.js`, `task-repo.js`, `test/schedule.mjs` and
+  `test/calendar.mjs`; `npm test` stays green at 47/47.
+
 ### Changed
 
+- **Task names are short; the detailed description moves under the title.** `title` is now the task
+  name shown in the index, calendar, matrix and prompt snapshot; `description` is the longer detail
+  rendered beneath the title on the board. `displayText` prefers `title`, `todo_describe` edits the
+  detail (not the name), `todo_edit title` renames, the iCalendar `SUMMARY` uses the short title, and
+  the prompt now asks the model for a few-word title with the paragraph in the description. Touches
+  `client.js`, `projection.js`, `task-io.js`, `ics.js`, `prompt.js`, the tool docs and the tests;
+  `npm test` stays green at 47/47.
+- **README rebuilt to the Standard Readme spec, with architecture diagrams.** The landing page now
+  follows the Standard Readme section order (banner, badges, short and long description, table of
+  contents, Background, Install, Usage, custom sections, API, Maintainers, Acknowledgements,
+  Contributing, License) and adds four Mermaid diagrams: the system context, the L0-L5 layer map, the
+  agent-to-owner sign-off sequence, and the task lifecycle. The tool inventory was corrected to the
+  canonical 21 (the old copy said 18 and listed 20, missing `todo_review`), the hero banner was
+  replaced with the new poster, and `package.json` now carries the matching one-line description.
+  Prose, one image and metadata only; no runtime behaviour changed.
 - **The 10 task tools split into a read half and a write half.** `lib/tools/tasks.js` (522 lines) held
   `todo_list` / `todo_show` beside eight mutators; the two reads are what an agent calls before every
   write, and they touch nothing the writer owns. They now live in `lib/tools/tasks-read.js` (80) and the

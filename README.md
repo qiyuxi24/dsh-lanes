@@ -1,55 +1,67 @@
 # dsh-lanes
 
-![dsh-lanes banner](https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/banner.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/banner.png" alt="dsh-lanes: The AI can finish it. It still can't close it.">
+</p>
 
-[![npm](https://img.shields.io/npm/v/dsh-lanes)](https://www.npmjs.com/package/dsh-lanes) [![release](https://img.shields.io/github/v/tag/qiyuxi24/dsh-lanes?sort=semver)](https://github.com/qiyuxi24/dsh-lanes/tags) [![license](https://img.shields.io/github/license/qiyuxi24/dsh-lanes)](LICENSE)
+[![npm](https://img.shields.io/npm/v/dsh-lanes?style=flat-square)](https://www.npmjs.com/package/dsh-lanes)
+[![release](https://img.shields.io/github/v/tag/qiyuxi24/dsh-lanes?sort=semver&style=flat-square)](https://github.com/qiyuxi24/dsh-lanes/tags)
+[![license](https://img.shields.io/github/license/qiyuxi24/dsh-lanes?style=flat-square)](LICENSE)
+[![node](https://img.shields.io/badge/node-%3E%3D22-339933?style=flat-square)](https://nodejs.org)
+[![for DeepSeek Harness](https://img.shields.io/badge/for-DeepSeek%20Harness-4B7BEC?style=flat-square)](https://github.com/deepseek-ai)
+[![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
 
-[English](README.md) | [中文](README_zh.md)
+Persistent tasks and context for DeepSeek Harness: an always-on prompt, 21 tools, and a sidebar panel.
 
-A task ledger for DeepSeek Harness that survives the conversation.
+A task ledger that outlives the conversation. Every task lives in one global `_todo/` directory as plain Markdown, so it survives a new session, a compaction and a restart, and it stays readable and greppable with nothing but a text editor.
 
-Tasks live in one global `_todo/` directory as plain Markdown, so they outlast a session, a
-compaction and a restart. The plugin puts that ledger in front of the model three ways: a prompt
-section injected on every step, 18 native `todo_*` tools, and a sidebar panel with a calendar, a
-weekly timetable and an Eisenhower matrix.
+*The AI can finish it. It still can't close it.* The model does the work, but a task only closes when its owner accepts it, with evidence and a real signature. That boundary is the whole point of the ledger, and the plugin is built so a handoff cannot quietly become a blind click.
 
-<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="440" alt="The calendar tab: a month grid with lunar dates, lane-coloured deadline dots and a Month / Week / Timeline switch">
+## Table of Contents
 
-## Why
+- [Background](#background)
+- [Install](#install)
+- [Usage](#usage)
+- [Architecture](#architecture)
+- [Features](#features)
+- [The panel](#the-panel)
+- [The ledger](#the-ledger)
+- [Configuration](#configuration)
+- [Documentation](#documentation)
+- [API](#api)
+- [Maintainers](#maintainers)
+- [Acknowledgements](#acknowledgements)
+- [Contributing](#contributing)
+- [License](#license)
 
-The usual setup keeps the task list in a skill or `AGENTS.md`. The model has to remember to read it,
-and the system `todo_write` list is overwritten every turn, so progress disappears at the first
-compaction.
+## Background
 
-This plugin moves the list somewhere durable and puts it back in the prompt on its own:
+The usual setup keeps the task list in a skill or an `AGENTS.md` file. The model has to remember to read it, and the system `todo_write` list is overwritten every turn, so progress disappears at the first compaction.
 
-- **Always present.** A host-level `systemPrompt.section`, not a file to load, so there is no read
-  step to forget.
-- **Survives compaction.** State lives in `_todo/`; a snapshot of it is rebuilt on every prompt
-  assembly, so a stale session cannot revive a stale list.
-- **No shell assembly.** 21 tools with schema validation and readable errors.
+dsh-lanes moves the list somewhere durable and puts it back into the prompt on its own. Four principles follow from that:
+
+- **Always present.** A host-level `systemPrompt.section`, not a file to load, so there is no read step to forget.
+- **Compaction-proof.** State lives in `_todo/`, and a snapshot is rebuilt on every prompt assembly, so a stale session cannot revive a stale list.
+- **Native tools.** 21 `todo_*` tools with schema validation and readable errors, instead of hand-assembled shell commands.
+- **Owner sign-off.** An agent can move work to `review`, but closing a task needs the owner's own words. Only the owner accepts.
 
 ## Install
 
-Requires DeepSeek Harness `0.1.0` to `0.2.x` and Node `>= 22`. No dependencies, no build step, no
-install script.
+Requires DeepSeek Harness `0.1.0` to `0.2.x` and Node `>= 22`. No dependencies, no build step, no install script.
 
 ```powershell
 plugin_manager install_bundle --target "dsh-lanes"
 ```
 
-Or by hand, from a checkout, or from Git:
+<details>
+<summary>Install from a checkout or Git, or copy by hand</summary>
 
 ```powershell
 plugin_manager install_bundle --target "<path-to-plugin>"
 plugin_manager install_bundle --target "git+https://github.com/qiyuxi24/dsh-lanes.git"
 ```
 
-<details>
-<summary>Manual copy, and the Web / CLI equivalents</summary>
-
-Copy the directory to `$HOME/.dsh/profiles/<profile>/node_modules/dsh-lanes`, then append this row
-to the profile's `cordis.patch.yml`:
+Manually, copy the directory to `$HOME/.dsh/profiles/<profile>/node_modules/dsh-lanes`, then append this row to the profile's `cordis.patch.yml`:
 
 ```yaml
 - insert:
@@ -57,7 +69,7 @@ to the profile's `cordis.patch.yml`:
       name: './lib/index.js'
 ```
 
-The same install is available to humans through the Web plugin page ("Add plugin") or the CLI:
+The same install is available through the Web plugin page ("Add plugin") or the CLI:
 
 ```powershell
 dsh plugin --profile <profile> add dsh-lanes
@@ -65,70 +77,177 @@ dsh plugin --profile <profile> add dsh-lanes
 
 </details>
 
-Restart DSH after installing or updating: the host half loads at start-up. The panel is plain client
-JavaScript and appears after a page refresh.
+Restart DSH after installing or updating: the host half loads at start-up. The panel is plain client JavaScript and appears after a page refresh.
 
-Every new session then carries a `[lanes · cross-session tasks and context (injected by dsh-lanes)]`
-prompt section, and the tool list gains:
+## Usage
 
-`todo_context / todo_list / todo_add / todo_describe / todo_edit / todo_material / todo_schedule /
-todo_profile / todo_show / todo_status / todo_complete / todo_archive / todo_remove / todo_note /
-todo_checkpoint / todo_snapshot / todo_doctor / todo_init / todo_alarm / todo_restore`
+Installing is the whole setup. Every new session then carries a `[lanes · cross-session tasks and context (injected by dsh-lanes)]` prompt section and gains all 21 tools. The agent reads the ledger through `todo_context` / `todo_list` and writes it through `todo_add`, `todo_status`, `todo_complete` and the rest.
 
-Two rules in that section shape the handoff. Moving a task to `review` carries a `review_request` —
-what the owner has to accept and how to check it — and the panel shows that text beside the accept
-button, so a sign-off is never a blind click. And because panel writes never pass through the agent's
-tools, the injected snapshot reports them in `[Owner actions in the panel since your last ledger write]`
-(an accept, a drop, a restore, a saved task) so the agent never re-does what the owner just did.
+```text
+todo_add   title: "Ship v0.8"   line: "B"   deadline: "2026-12-20"   effortHuman: 3
+todo_status slug: "ship-v08"   state: "review"   review_request: "Run npm test; check the panel renders."
+```
+
+A panel-only workflow works too: create, edit, accept and drop from the sidebar without any tool call.
+
+### CLI
+
+The package installs a `lanes-context` binary for scripts, editors and agents that prefer a shell to a tool call. It prints compact text by default; `--json` prints the same envelope the tools return.
+
+```powershell
+lanes-context --action overview
+lanes-context --action logs --limit 5
+lanes-context --action task --slug ship-v08
+```
+
+`--action` is one of `overview` / `tasks` / `task` / `checkpoint` / `logs` / `log`. Exit codes: `0` success (a missing ledger also exits `0` and says so), `1` inconsistent ledger or internal error, `2` invalid arguments.
+
+## Architecture
+
+dsh-lanes is a host plugin with three surfaces over one plain-Markdown ledger. The model never touches files directly: the prompt section and the 21 tools are the only way in, and the browser panel talks to the host over `/lanes/*` routes. Everything funnels into the same writers, so the task files stay the single source of truth.
+
+```mermaid
+flowchart LR
+  U(["Owner"])
+  subgraph DSH["DeepSeek Harness"]
+    direction TB
+    AG["Agent / model"]
+    PS["Prompt section<br/>always injected"]
+    TL["21 todo_* tools"]
+    RT["/lanes/* routes"]
+  end
+  LD[("_todo/ ledger<br/>plain Markdown")]
+  PN["Sidebar panel<br/>(browser)"]
+
+  U --> AG
+  U --> PN
+  PS -.-> AG
+  AG <--> TL
+  TL <--> LD
+  PN <--> RT
+  RT <--> LD
+```
+
+Internally the library keeps a strict one-way dependency rule: arrows point from volatile code down to stable primitives, never back up. Tools and routes may call a use case; a use case may call a domain helper; a helper may never reach upward. `test/layering.mjs` enforces the graph, so the rule cannot silently rot.
+
+```mermaid
+flowchart TB
+  L5["L5 · composition<br/>index.js"]
+  L4["L4 · adaptation<br/>tools · prompt · routes · bin"]
+  L3["L3 · use cases<br/>task-repo · completion · snapshot · projection · archive"]
+  L2["L2 · domain<br/>profile · schedule · materials · urgency · importance"]
+  L1["L1 · primitives<br/>frontmatter · ledger-markdown · dates"]
+  L0["L0 · foundation<br/>format · defaults · home · holidays · paths"]
+  CL["client.js<br/>(browser, HTTP only)"]
+  L5 --> L4 --> L3 --> L2 --> L1 --> L0
+  CL -. "/lanes/*" .-> L4
+```
+
+The panel boundary is the cleanest seam in the code: `client.js` is a separate `__ModuleLoader__` module that never imports `lib/`. See [docs/architecture.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/architecture.md) for the full layer map and the module table.
+
+### Owner sign-off
+
+The one flow the ledger is built around is the handoff from agent to owner. The model can do the work and file it for review, but only the owner closes it:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant A as Agent
+  participant L as "_todo/ ledger"
+  participant P as Panel
+  participant O as Owner
+  A->>L: todo_status review (+ review_request)
+  L-->>P: projection carries the review request
+  P-->>O: accept button, with what to check
+  O->>P: Accept
+  P->>L: archive with evidence + signoff
+  L-->>O: task closed
+```
+
+## Features
+
+| Capability | What you get |
+|---|---|
+| **Always-on prompt** | A host-level prompt section on every step, plus a per-turn snapshot of what is due, in progress and awaiting review. |
+| **Compaction-proof state** | The ledger is rebuilt from `_todo/` on every assembly, so a long session never drifts from disk. |
+| **21 native tools** | Read, write, schedule, profile, material and review tools, each with JSON schema and readable errors. |
+| **Derived scores** | Urgency and importance are computed from deadlines, effort, AI-doability and goal weights. Nothing is typed in, so nothing drifts. |
+| **Owner sign-off** | `review` is the only pre-close state, and closing needs both `evidence` and the owner's `signoff`. |
+| **Three panel views** | Calendar (month / week / timeline), a status board, and an Eisenhower matrix, all over the same ledger. |
+| **Host integration** | Panel routes, `sessions.open` deep links, and a subscribable iCalendar feed of deadlines and classes. |
+| **Two languages** | The scaffold ships in English and Chinese, chosen per ledger and read back in either form. |
 
 ## The panel
 
-Three views share one tab strip; a gear at its end opens the settings page.
+Three views share one tab strip, and a gear at its end opens the settings page.
 
 | View | What it shows |
 |---|---|
-| **Calendar** | Month grid, weekly timetable, or a timeline of long tasks, switched in place. Deadline dots are coloured by lane, hollow dots are classes, and each cell carries the lunar date. |
-| **All** | The status board: doing, to do, awaiting review, blocked, with a count each and an Accept button on review rows. |
-| **Matrix** | Every active task on urgency against importance, split into four quadrants. Both scores are derived, never typed in. |
+| **Calendar** | A month grid, a weekly timetable or a timeline of long tasks, switched in place. Deadline dots are coloured by lane, hollow dots are classes, and each cell carries the lunar date. |
+| **All** | The status board: doing, to do, awaiting review, blocked, each with a count and an Accept button on review rows. |
+| **Matrix** | Every active task plotted on urgency against importance and split into four quadrants. Both scores are derived, never typed in. |
 
 <p>
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="440" alt="The calendar tab: a month grid with lunar dates, lane-coloured deadline dots and a Month / Week / Timeline switch">
 <img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/all-tab.png" width="330" alt="The All tab: four collapsible status groups with counts, milestone progress on rows, and an Accept button on the review row">
 <img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/matrix.png" width="330" alt="The Matrix tab: a four-quadrant scatter with a count per quadrant and one dot per active task">
 </p>
 
-Clicking a task opens its board: state, deadline, milestones you can tick, resources, and the
-progress log. The board's **Edit** page writes through the same functions the tools use; the index
-and queue are generated from the task files, so they cannot drift. A book launcher below the composer opens the same panel as
-a movable, resizable window.
+Clicking a task opens its board: state, deadline, milestones you can tick, resources and the progress log. The board's **Edit** page writes through the same functions the tools use, so the index and queue cannot drift from the task files. A book launcher below the composer opens the same panel as a movable, resizable window.
 
-See [docs/panel.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) for the views in
-detail, the five host routes and the settings page.
+See [docs/panel.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) for the views in detail, the host routes and the settings page.
 
 ## The ledger
 
-One global `_todo/` directory per machine, at `$DSH_HOME/lanes` unless configured otherwise. The
-working directory no longer matters: a task added in one project is visible from every other.
+One global `_todo/` directory per machine, at `$DSH_HOME/lanes` unless configured otherwise. The working directory no longer matters: a task added in one project is visible from every other.
 
 ```
 _todo/
-├── todo.md              queue
-├── tasks.md             index
-├── tasks/<slug>.md      one task: goal, subtasks, acceptance, progress, blocker, files
+├── todo.md              generated queue (rebuilt from tasks/)
+├── tasks.md             generated index (rebuilt from tasks/)
+├── tasks/<slug>.md      one task: goal, subtasks, acceptance, progress, blockers, resources
 ├── archived/            closure records, with the sign-off quote
 ├── schedule.md          classes and meetings; not tasks, no status
 ├── profile.md           goals and weights, scoring, behaviour switches, colour overrides
 ├── materials/           dated file and link references, one file per day
-└── context/             now.md (current goal) and log.md (append-only)
+└── context/             now.md (current goal), log.md (append-only), backups/
 ```
 
-States are `todo`, `doing`, `blocked` and `review`. There is no `done`: `review` means the work is
-finished and waiting for the owner, and closing it requires both `evidence` and the owner's own
-`signoff`. Only a real completion unblocks a dependent task; `review` does not count.
+States are `todo`, `doing`, `blocked` and `review`. There is no `done`: `review` means the work is finished and waiting for the owner. Only a real completion unblocks a dependent task; `review` does not count.
 
-The scaffold ships in English and Chinese. `todo_init` and `todo_add` take an optional `language`,
-the plugin writes that form from then on, and both forms are read back.
+```mermaid
+stateDiagram-v2
+  [*] --> todo
+  todo --> doing: start
+  todo --> blocked: waiting on someone
+  doing --> blocked: waiting on someone
+  doing --> review: work done
+  blocked --> doing: unblocked
+  review --> doing: changes requested
+  review --> archived: owner accepts (evidence + signoff)
+  todo --> archived: dropped (reason)
+  archived --> review: undo archive
+```
 
-## Configure
+The scaffold ships in English and Chinese. `todo_init` and `todo_add` take an optional `language`, the plugin writes that form from then on, and both forms are read back.
+
+### Short names, longer detail
+
+Every task has two levels of text. The `title` is the name: a few words, imperative, kept short so the
+board, calendar, matrix and prompt snapshot stay scannable. The `description` is the detailed text and
+is shown under the title when you open the task. Rename a task with `todo_edit title`; change the
+detail with `todo_describe`. The index, the calendar chips, the prompt snapshot and the iCalendar feed
+all use the short title, never the paragraph.
+
+### Manually confirming completion
+
+A task is built to be finished by the agent and closed by you. When the work is ready the agent moves
+it to `review` and writes a review request: what to accept, where it is, how to check it. To close it,
+open the task and click **Accept** on its review row or its board. That click is recorded as both the
+evidence and your sign-off, and the task is archived with its delivery record. There is no separate
+"mark done" step, and the agent cannot close a task on its own.
+
+## Configuration
 
 This row in `cordis.patch.yml` can be adjusted:
 
@@ -141,13 +260,7 @@ This row in `cordis.patch.yml` can be adjusted:
     maxSnapshotChars: 4000    # snapshot size limit, default 4000
 ```
 
-`$LANES_ROOT` overrides the default location, and `~/.dsh/lanes` is used when `DSH_HOME` is unset.
-The behaviour switches (whether to inject the section, include the snapshot, show the deadline
-alarm, and how many days ahead it reaches) live in `_todo/profile.md` and are editable from the
-panel's settings page. They are read at prompt-assembly time, so a change applies from the next
-turn without a restart. Every task, schedule and matrix colour is likewise editable from the
-**Appearance** tab: it follows the host theme by default, can be overridden with a theme token or a
-custom hex, and is stored in the `## Colors` section of `_todo/profile.md`.
+`$LANES_ROOT` overrides the default location, and `~/.dsh/lanes` is used when `DSH_HOME` is unset. The behaviour switches (whether to inject the section, include the snapshot, show the deadline alarm, and how many days ahead it reaches) live in `_todo/profile.md` and are editable from the panel's settings page. They are read at prompt-assembly time, so a change applies from the next turn without a restart. Every task, schedule and matrix colour is likewise editable from the **Appearance** tab: it follows the host theme by default, can be overridden with a theme token or a custom hex, and is stored in the `## Colors` section of `_todo/profile.md`.
 
 ## Documentation
 
@@ -156,33 +269,44 @@ custom hex, and is stored in the `## Colors` section of `_todo/profile.md`.
 | [Tools](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | All 21 `todo_*` tools, the ledger format, and the `lanes-context` command line |
 | [Panel](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) | The three views, the task board, the floating window, and the host routes |
 | [Context](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/context.md) | What the injected snapshot contains, how retention works, and the dependency model |
+| [Architecture](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/architecture.md) | The layer model, the one-way dependency rule, and the module map |
 | [Development](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/development.md) | Repository layout, tests, release checks, and upgrading from `dsh-rails` |
 
-## Verify
+## API
 
-No dependencies and no build step; the tests are plain `node` scripts and run without DSH.
+The plugin's public surface is the 21 `todo_*` tools plus the read-only `lanes-context` CLI. Both go through one implementation, so a tool and its CLI action behave the same.
 
-```powershell
-npm test                 # or: node test/all.mjs, runs every test/*.mjs
-node test/smoke.mjs      # one file
-node bin/lanes-context.mjs --action overview   # read-only CLI smoke
-npm run preflight        # release gate: version, changelog, metadata, no personal paths, clean tree
-```
+<details>
+<summary><strong>All 21 tools</strong></summary>
 
-`npm publish` runs `prepublishOnly` (`npm test && npm run preflight`), so a bad version, a missing
-CHANGELOG entry, a stray machine path or an uncommitted tree blocks the release instead of shipping.
-Tests only ever write to `$LANES_ROOT` fixtures, never the global ledger.
+| Group | Tools |
+|---|---|
+| Read | `todo_context` · `todo_list` · `todo_show` · `todo_snapshot` · `todo_doctor` · `todo_review` |
+| Write | `todo_add` · `todo_describe` · `todo_edit` · `todo_status` · `todo_complete` · `todo_archive` · `todo_remove` · `todo_restore` |
+| Schedule and materials | `todo_schedule` · `todo_material` |
+| Profile and context | `todo_profile` · `todo_note` · `todo_checkpoint` · `todo_alarm` |
+| Setup | `todo_init` |
 
-## Uninstall
+</details>
 
-```powershell
-plugin_manager remove_bundle --target dsh-lanes
-```
+Every tool accepts an optional `root` to work on a ledger other than the global one, and `todo_doctor { root: "<ledger-root>" }` is the consistency check. Full signatures and caveats are in [docs/tools.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md).
 
-The plugin removes only its own registrations. The `_todo/` directory, including `context/`, is left
-untouched.
+## Maintainers
+
+- [@qiyuxi24](https://github.com/qiyuxi24)
+
+## Acknowledgements
+
+- Derived from [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger); its MIT notice is retained in [LICENSE](LICENSE).
+- Built on [DeepSeek Harness](https://github.com/deepseek-ai) plugin APIs.
+- The banners and screenshots in `assets/` are part of this repository.
+
+## Contributing
+
+Questions, bug reports and feature requests are welcome in the [issue tracker](https://github.com/qiyuxi24/dsh-lanes/issues). Pull requests are accepted.
+
+Before sending a PR, run `npm test`. The tests are host-free and drive the real code paths, so a change that breaks the ledger, the panel or a tool surfaces there first. There are no dependencies and no build step; keep it that way. See [docs/development.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/development.md) and [AGENTS.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/AGENTS.md) for the repository rules.
 
 ## License
 
-MIT. Derived from [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger), whose notice is
-retained in [LICENSE](LICENSE).
+[MIT](LICENSE) © the dsh-lanes contributors. Derived from [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger); the original MIT notice is retained in the [LICENSE](LICENSE) file.

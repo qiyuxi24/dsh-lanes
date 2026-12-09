@@ -124,9 +124,10 @@ test('todo_edit leaves the body and the index row intact', () => fixture((L) => 
   assert.equal(readTask(L, 'keep').body, before, 'editing metadata must not touch the markdown body');
 
   const index = readFileSync(L.index, 'utf8');
-  assert.match(index, /^- \[todo\] \*\*keep\*\* — Keeps its body/m, 'the index keeps the description as its label');
+  assert.match(index, /^- \[todo\] \*\*keep\*\* — Keep/m, 'the index shows the short title as its label');
   cmdEdit(L, { slug: 'keep', title: 'Renamed' });
-  assert.match(readFileSync(L.index, 'utf8'), /Keeps its body/, 'a retitle without a description change keeps the description label');
+  assert.match(readFileSync(L.index, 'utf8'), /— Renamed\b/m, 'a retitle shows the new short name in the index');
+  assert.equal(readTask(L, 'keep').meta.description, 'Keeps its body', 'the detailed description survives a retitle');
 }));
 
 test('todo_edit records each change in the ledger log and reports it', () => fixture((L) => {

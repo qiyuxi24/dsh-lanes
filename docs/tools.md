@@ -32,12 +32,14 @@ the single source of truth — `tasks.md` and `todo.md` are generated indexes re
 
 ### `todo_add`
 
-Takes an optional `description` (the one-line label the panel shows instead of the title), optional
-`urgency` and `importance` scores (0 to 100 floats) for the matrix view, the effort estimates
+Takes a short `title` (the task name) and an optional `description` (the detailed text shown below the
+title), optional `urgency` and `importance` scores (0 to 100 floats) for the matrix view, the effort estimates
 `effortHuman` and `effortAi` in focus hours plus `aiDoable` that drive the derived urgency, `goals`
 (ids from `profile.md`) that drive the derived importance, `depends_on` (a list of slugs), and
 `repeat` (`daily` / `weekly` / `monthly`) that makes the task recurring: when it is completed, the
-next instance is created automatically with the deadline advanced by that rule.
+next instance is created automatically with the deadline advanced by that rule. A task whose deadline
+lands on a day that already holds a one-off schedule entry naming the same event is refused — an event
+lives in one record, so drop the schedule entry (or edit it) instead of registering it twice.
 
 ### `todo_edit`
 
@@ -52,10 +54,9 @@ deadline-derived until a human override replaces it.
 
 ### `todo_describe`
 
-Rewrites the `description` frontmatter field and the `tasks.md` index row so the panel picks it up on
-the next read. Slug, state and `depends_on` are untouched. `title` is the task's short name (the file
-`# heading` and panel headline); `description` is the one-line label shown in the board and index,
-falling back to `title` when absent.
+Rewrites the `description` frontmatter field, the detailed text shown below a task's title in the
+board. The short name is the `title` (the file `# heading` and the panel name); rename it with
+`todo_edit`. Slug, state and `depends_on` are untouched.
 
 ### `todo_material`
 
@@ -70,7 +71,9 @@ never deletes its target.
 ### `todo_schedule`
 
 Recurring and one-off entries of kind `course`, `meeting`, `exam`, `event` or `block`, stored in
-`_todo/schedule.md`. A schedule entry is not a task: it has no status and nothing to accept.
+`_todo/schedule.md`. A schedule entry is not a task: it has no status and nothing to accept. A one-off
+entry that a task on the same day already names is refused — register an event once; the panel also
+draws such a duplicate once, on the task side.
 
 ### `todo_profile`
 

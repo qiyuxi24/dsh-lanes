@@ -279,8 +279,8 @@ window.__ModuleLoader__.load({
         editorSaving: '保存中…',
         editorSaved: '已保存',
         editorSlug: 'slug（创建后不可改）',
-        editorTitleField: '标题',
-        editorDescription: '一句话描述',
+        editorTitleField: '任务名（简短）',
+        editorDescription: '详细描述（显示在标题下方）',
         editorStatus: '状态',
         editorLine: '轨道',
         editorDeadline: '截止日',
@@ -601,8 +601,8 @@ window.__ModuleLoader__.load({
         editorSaving: 'Saving…',
         editorSaved: 'Saved',
         editorSlug: 'slug (fixed after creation)',
-        editorTitleField: 'Title',
-        editorDescription: 'One-line description',
+        editorTitleField: 'Task name (short)',
+        editorDescription: 'Detailed description (shown below the title)',
         editorStatus: 'Status',
         editorLine: 'Lane',
         editorDeadline: 'Deadline',
@@ -825,169 +825,169 @@ window.__ModuleLoader__.load({
     // =====================================================================
 
     const styles = {
-      shell: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 14px 8px', minHeight: 0, minWidth: 0, flex: '1 1 auto', fontSize: '12px', lineHeight: 1.45, color: 'var(--dsw-alias-label-primary)', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' },
-      toolbar: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
-      toolbarActions: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, marginLeft: 'auto' },
+      shell: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '12px', padding: '14px 16px 10px', minHeight: 0, minWidth: 0, flex: '1 1 auto', fontSize: '12.5px', lineHeight: 1.48, color: 'var(--dsw-alias-label-primary)', WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' },
+      toolbar: { display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 },
+      toolbarActions: { display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0, marginLeft: 'auto' },
       // Two sizes for every button family, so a compact control never has to
       // re-declare font size and padding at the call site.
-      btnSm: { fontSize: '11px', padding: '3px 10px' },
-      btnXs: { fontSize: '11px', padding: '2px 10px' },
-      focusCard: { display: 'flex', flexDirection: 'column', gap: '5px', padding: '8px 9px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', flexShrink: 0 },
-      focusCapacity: { fontSize: '10.5px', lineHeight: '15px', fontVariantNumeric: 'tabular-nums' },
-      focusRow: { display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 0 4px 8px', borderRadius: 0, background: 'transparent', cursor: 'pointer', minWidth: 0 },
-      filterRow: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 },
-      searchInput: { flex: '1 1 auto', minWidth: 0, padding: '4px 9px', font: 'inherit', fontSize: '12px', lineHeight: '16px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
-      filterChips: { display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0 },
-      filterChip: { padding: '2px 8px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', font: 'inherit', fontSize: '10.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
-      filterChipActive: { background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600 },
-      createLedger: { marginTop: '8px', padding: '5px 12px', font: 'inherit', fontSize: '12px', fontWeight: 600, borderRadius: '8px', border: '1px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-state-business-tertiary)', color: 'var(--dsw-alias-label-primary)', cursor: 'pointer' },
+      btnSm: { fontSize: '11.5px', padding: '4px 12px' },
+      btnXs: { fontSize: '11px', padding: '3px 10px' },
+      focusCard: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', borderRadius: '14px', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, var(--dsw-alias-border-l1))', background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 4%, var(--dsw-alias-bg-layer-2))', flexShrink: 0 },
+      focusCapacity: { fontSize: '11px', lineHeight: '16px', fontVariantNumeric: 'tabular-nums' },
+      focusRow: { display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 8px', borderRadius: '8px', background: 'transparent', cursor: 'pointer', minWidth: 0, transition: 'background-color .14s ease' },
+      filterRow: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
+      searchInput: { flex: '1 1 auto', minWidth: 0, padding: '6px 12px', font: 'inherit', fontSize: '12px', lineHeight: '16px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', transition: 'border-color .14s ease, background-color .14s ease' },
+      filterChips: { display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 },
+      filterChip: { padding: '3px 10px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease, color .14s ease, border-color .14s ease' },
+      filterChipActive: { background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 13%, transparent)', borderColor: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, transparent)', color: 'var(--dsw-alias-state-business-primary)', fontWeight: 600 },
+      createLedger: { marginTop: '10px', padding: '7px 16px', font: 'inherit', fontSize: '12px', fontWeight: 600, borderRadius: '999px', border: '1px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer', transition: 'opacity .14s ease, transform .14s ease' },
       body: { display: 'flex', flexDirection: 'column', gap: '16px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarGutter: 'stable', paddingRight: 4 },
-      sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', textTransform: 'uppercase', letterSpacing: '.07em', fontSize: '11px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', padding: '2px 0' },
+      sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', textTransform: 'uppercase', letterSpacing: '.06em', fontSize: '11px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', padding: '2px 2px' },
       sectionToggle: { width: '100%', background: 'transparent', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', textAlign: 'left' },
-      chevron: { width: '10px', flexShrink: 0, opacity: 0.55 },
+      chevron: { width: '10px', flexShrink: 0, opacity: 0.6 },
       sectionLabel: { display: 'flex', alignItems: 'center', gap: '7px', flex: '1 1 auto', minWidth: 0 },
-      dot: { width: '6px', height: '6px', borderRadius: '50%', display: 'inline-block' },
-      countPill: { padding: '0 7px', borderRadius: '999px', fontSize: '10px', fontWeight: 600, lineHeight: '16px', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-secondary)' },
-      list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '6px' },
-      item: { display: 'flex', flexDirection: 'column', gap: '3px', padding: '7px 9px 7px 10px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)', border: 0, lineHeight: 1.4 },
-      itemTitle: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.35, fontWeight: 500 },
-      itemMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' },
-      accept: { background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', padding: '2px 10px', font: 'inherit', fontSize: '10.5px', fontWeight: 600, cursor: 'pointer' },
-      slug: { color: 'var(--dsw-alias-label-secondary)', fontSize: '10.5px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' },
-      note: { color: 'var(--dsw-alias-label-secondary)', padding: '8px 0', flexShrink: 0, fontSize: '11.5px', lineHeight: 1.5 },
-      footer: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', color: 'var(--dsw-alias-label-secondary)', fontSize: '10.5px', flexShrink: 0 },
-      path: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' },
-      action: { background: 'transparent', border: 0, padding: '2px 0', color: 'var(--dsw-alias-label-secondary)', font: 'inherit', fontSize: '11px', cursor: 'pointer', textDecoration: 'none' },
+      dot: { width: '7px', height: '7px', borderRadius: '50%', display: 'inline-block' },
+      countPill: { padding: '1px 8px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 600, lineHeight: '16px', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-secondary)' },
+      list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '7px' },
+      item: { display: 'flex', flexDirection: 'column', gap: '5px', padding: '10px 12px', borderRadius: '12px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 55%, transparent)', lineHeight: 1.42, transition: 'background-color .14s ease, border-color .14s ease, box-shadow .14s ease' },
+      itemTitle: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4, fontWeight: 550, fontSize: '12.5px' },
+      itemMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
+      accept: { background: 'color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, transparent)', borderRadius: '999px', padding: '2px 11px', font: 'inherit', fontSize: '11px', fontWeight: 600, cursor: 'pointer', transition: 'background-color .14s ease' },
+      slug: { color: 'var(--dsw-alias-label-tertiary)', fontSize: '10.5px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' },
+      note: { color: 'var(--dsw-alias-label-secondary)', padding: '10px 0', flexShrink: 0, fontSize: '12px', lineHeight: 1.5 },
+      footer: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', color: 'var(--dsw-alias-label-tertiary)', fontSize: '10.5px', flexShrink: 0, paddingTop: '2px' },
+      path: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
+      action: { background: 'transparent', border: 0, padding: '2px 6px', borderRadius: '999px', color: 'var(--dsw-alias-label-secondary)', font: 'inherit', fontSize: '11px', cursor: 'pointer', textDecoration: 'none', transition: 'background-color .14s ease, color .14s ease' },
       calendar: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', flexShrink: 0, padding: 0, border: 0, borderRadius: 0, background: 'transparent' },
-      monthTrigger: { display: 'inline-flex', alignItems: 'baseline', gap: '7px', minWidth: 0, padding: 0, margin: 0, border: 0, borderRadius: '6px', background: 'transparent', font: 'inherit', cursor: 'pointer', outlineOffset: '2px' },
+      monthTrigger: { display: 'inline-flex', alignItems: 'baseline', gap: '7px', minWidth: 0, padding: '2px 6px', margin: '0 -6px', border: 0, borderRadius: '8px', background: 'transparent', font: 'inherit', cursor: 'pointer', outlineOffset: '2px', transition: 'background-color .14s ease' },
       monthTriggerHover: { background: 'var(--dsw-alias-interactive-bg-hover)' },
       gridRow: { display: 'contents' },
-      cellMore: { fontSize: '9px', lineHeight: '10px', fontWeight: 600, color: 'var(--dsw-alias-label-tertiary)' },
+      cellMore: { fontSize: '9.5px', lineHeight: '10px', fontWeight: 600, color: 'var(--dsw-alias-label-tertiary)' },
       agendaRel: { fontSize: '11px', fontWeight: 500, color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' },
       calendarTop: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', padding: '0 0 2px' },
       calendarMonth: { fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: '18px', letterSpacing: '-.02em', color: 'var(--dsw-alias-label-primary)', lineHeight: '22px' },
-      calendarYear: { fontVariantNumeric: 'tabular-nums', fontWeight: 500, fontSize: '11px', color: 'var(--dsw-alias-label-secondary)', lineHeight: '22px' },
+      calendarYear: { fontVariantNumeric: 'tabular-nums', fontWeight: 500, fontSize: '11.5px', color: 'var(--dsw-alias-label-secondary)', lineHeight: '22px' },
       calendarLunar: { fontSize: '11px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-      calendarNav: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '2px', borderRadius: '9px', border: 0, background: 'var(--dsw-alias-bg-layer-2)' },
-      navButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px', padding: 0, background: 'transparent', border: 0, borderRadius: '7px', font: 'inherit', fontSize: '15px', lineHeight: 1, color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', outlineOffset: '1px' },
+      calendarNav: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '999px', border: 0, background: 'var(--dsw-alias-bg-layer-2)' },
+      navButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px', padding: 0, background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '15px', lineHeight: 1, color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', outlineOffset: '1px', transition: 'background-color .14s ease, color .14s ease' },
       navHover: { background: 'var(--dsw-alias-interactive-bg-hover)', color: 'var(--dsw-alias-label-primary)' },
-      todayButton: { height: '24px', padding: '0 8px', background: 'transparent', border: 0, borderRadius: '7px', font: 'inherit', fontSize: '11px', fontWeight: 600, lineHeight: 1, color: 'var(--dsw-alias-label-primary)', cursor: 'pointer', outlineOffset: '1px' },
-      grid: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', rowGap: '2px', columnGap: '0px' },
+      todayButton: { height: '24px', padding: '0 10px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 600, lineHeight: 1, color: 'var(--dsw-alias-label-primary)', cursor: 'pointer', outlineOffset: '1px', transition: 'background-color .14s ease' },
+      grid: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', rowGap: '3px', columnGap: '2px' },
       weekday: { textAlign: 'center', fontSize: '11px', fontWeight: 600, letterSpacing: '.02em', color: 'var(--dsw-alias-label-secondary)', padding: '2px 0 4px', lineHeight: '14px' },
       weekdayRest: { color: 'var(--dsw-alias-label-quaternary)' },
-      cell: { position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '1px', padding: '3px 0 13px', minHeight: '42px', minWidth: 0, width: '100%', border: 0, borderRadius: '9px', background: 'transparent', font: 'inherit', fontSize: '13px', fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-primary)', textAlign: 'center', cursor: 'default', outlineOffset: '-1px', transition: 'background-color .12s ease' },
+      cell: { position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '1px', padding: '3px 0 13px', minHeight: '44px', minWidth: 0, width: '100%', border: 0, borderRadius: '11px', background: 'transparent', font: 'inherit', fontSize: '13px', fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-primary)', textAlign: 'center', cursor: 'default', outlineOffset: '-1px', transition: 'background-color .14s ease' },
       cellInteractive: { cursor: 'pointer' },
       cellHover: { background: 'var(--dsw-alias-interactive-bg-hover)' },
-      cellBlank: { minHeight: '42px' },
+      cellBlank: { minHeight: '44px' },
       cellOutside: { color: 'var(--dsw-alias-label-quaternary)' },
-      cellDay: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '26px', height: '24px', borderRadius: '999px', lineHeight: 1, padding: '0 2px', fontSize: '13px' },
+      cellDay: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '26px', height: '26px', borderRadius: '999px', lineHeight: 1, padding: '0 2px', fontSize: '13px', transition: 'background-color .14s ease, color .14s ease' },
       cellToday: { color: 'var(--dsw-alias-state-business-primary)', boxShadow: 'inset 0 0 0 1.5px var(--dsw-alias-state-business-primary)', fontWeight: 700 },
-      cellDaySelected: { background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color)', boxShadow: 'none', fontWeight: 700 },
+      cellDaySelected: { background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color)', boxShadow: '0 2px 6px color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, transparent)', fontWeight: 700 },
       cellDayRange: { background: 'var(--dsw-alias-state-business-tertiary)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600 },
       cellBusy: { fontWeight: 600 },
       cellMark: { maxWidth: '100%', fontSize: '10px', lineHeight: '11px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
       cellMarkFestival: { color: 'var(--dsw-alias-state-error-primary)' },
       cellMarkTerm: { color: 'var(--dsw-alias-state-business-primary)' },
-      cellDots: { position: 'absolute', bottom: '2px', left: 0, right: 0, height: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', pointerEvents: 'none' },
+      cellDots: { position: 'absolute', bottom: '3px', left: 0, right: 0, height: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', pointerEvents: 'none' },
       cellDot: { width: '4px', height: '4px', borderRadius: '50%', display: 'inline-block' },
       calendarHint: { display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '5px', flexShrink: 0, marginTop: '2px', paddingTop: '8px', borderTop: '1px solid var(--dsw-alias-border-l1)', fontSize: '10.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-tertiary)' },
       hintKey: { padding: '0 5px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '5px', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-secondary)', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', fontSize: '10px', lineHeight: '15px' },
       agendaHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, paddingTop: '10px', marginTop: '2px', borderTop: '1px solid var(--dsw-alias-border-l1)' },
       agendaTitle: { display: 'flex', alignItems: 'center', gap: '7px', minWidth: 0 },
-      agendaDate: { display: 'inline-flex', alignItems: 'baseline', gap: '6px', fontSize: '12.5px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
-      agendaCount: { fontSize: '10.5px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', background: 'var(--dsw-alias-bg-layer-2)', border: 0, borderRadius: '999px', padding: '0 7px', lineHeight: '16px' },
-      lanePill: { flexShrink: 0, fontSize: '10px', padding: '0 5px', borderRadius: '999px', border: '1px solid', lineHeight: '15px' },
-      dueText: { flexShrink: 0, fontSize: '10.5px', fontVariantNumeric: 'tabular-nums' },
-      tabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-2)' },
-      tab: { flex: '1 1 auto', padding: '4px 10px', background: 'transparent', border: 0, borderRadius: '8px', font: 'inherit', fontSize: '12px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
-      tabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.10)' },
-      rangeClear: { flexShrink: 0, padding: '1px 8px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10.5px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      agendaDate: { display: 'inline-flex', alignItems: 'baseline', gap: '6px', fontSize: '13px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+      agendaCount: { fontSize: '10.5px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', background: 'var(--dsw-alias-bg-layer-2)', border: 0, borderRadius: '999px', padding: '1px 8px', lineHeight: '16px' },
+      lanePill: { flexShrink: 0, fontSize: '10.5px', fontWeight: 600, padding: '0 6px', borderRadius: '999px', border: '1px solid', lineHeight: '16px' },
+      dueText: { flexShrink: 0, fontSize: '11px', fontVariantNumeric: 'tabular-nums', fontWeight: 500 },
+      tabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)' },
+      tab: { flex: '1 1 auto', padding: '4px 12px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '12px', fontWeight: 500, lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background-color .14s ease, color .14s ease, box-shadow .14s ease' },
+      tabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 3px rgba(0, 0, 0, 0.10)' },
+      rangeClear: { flexShrink: 0, padding: '2px 9px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10.5px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
       cellPicked: { background: 'var(--dsw-alias-state-business-tertiary)', color: 'var(--dsw-alias-label-primary)' },
       cellAnchor: { boxShadow: 'inset 0 0 0 1px var(--dsw-alias-state-business-primary)' },
-      detailSection: { display: 'flex', flexDirection: 'column', gap: '4px' },
-      emptyState: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '3px', padding: '10px 0 12px', borderRadius: 0, border: 0, color: 'var(--dsw-alias-label-secondary)', textAlign: 'left' },
+      detailSection: { display: 'flex', flexDirection: 'column', gap: '5px' },
+      emptyState: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px', padding: '12px 0 14px', borderRadius: 0, border: 0, color: 'var(--dsw-alias-label-secondary)', textAlign: 'left' },
       emptyGlyph: { display: 'none' },
-      emptyHint: { fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)' },
-      detailHeading: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', padding: '2px 0 1px', fontSize: '11px', fontWeight: 600, letterSpacing: '.02em', color: 'var(--dsw-alias-label-secondary)' },
+      emptyHint: { fontSize: '11.5px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)' },
+      detailHeading: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', padding: '2px 0 1px', fontSize: '11.5px', fontWeight: 600, letterSpacing: '.02em', color: 'var(--dsw-alias-label-secondary)' },
       detailCount: { fontSize: '10.5px', fontWeight: 500, fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-tertiary)' },
       materialTitle: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '12px' },
-      materialTarget: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-state-business-primary)', textDecoration: 'none', fontSize: '10.5px' },
+      materialTarget: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-state-business-primary)', textDecoration: 'none', fontSize: '11px' },
       materialNote: { fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-tertiary)', whiteSpace: 'normal' },
-      sourceButton: { flexShrink: 0, padding: '0 5px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      sourceButton: { flexShrink: 0, padding: '1px 7px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease' },
       cellMaterialDot: { width: '4px', height: '4px', borderRadius: '1px', display: 'inline-block', background: 'var(--dsw-alias-state-business-primary)', transform: 'rotate(45deg)' },
       cellScheduleDot: { width: '4px', height: '4px', borderRadius: '50%', display: 'inline-block', background: 'transparent', border: '1px solid var(--dsw-alias-label-tertiary)', boxSizing: 'border-box' },
-      recentRow: { display: 'flex', flexDirection: 'column', gap: '3px', padding: '7px 0 7px 9px', borderRadius: 0, background: 'transparent', border: 0, borderLeft: '2px solid transparent' },
+      recentRow: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 10px', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 45%, transparent)', transition: 'background-color .14s ease' },
       recentHead: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
       recentMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-tertiary)' },
-      matrixWrap: { display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
-      matrixCounts: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '5px 8px', fontSize: '11px', flexShrink: 0 },
-      matrixCount: { display: 'inline-flex', alignItems: 'center', gap: '5px', padding: 0, border: 0, background: 'transparent', color: 'var(--dsw-alias-label-secondary)' },
-      matrixSwatch: { width: '7px', height: '7px', borderRadius: '2px', flexShrink: 0 },
-      matrixPlot: { position: 'relative', width: '100%', height: '300px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', overflow: 'hidden', flexShrink: 0, background: 'var(--dsw-alias-bg-layer-1)' },
+      matrixWrap: { display: 'flex', flexDirection: 'column', gap: '10px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
+      matrixCounts: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px 10px', fontSize: '11.5px', flexShrink: 0 },
+      matrixCount: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: 0, border: 0, background: 'transparent', color: 'var(--dsw-alias-label-secondary)' },
+      matrixSwatch: { width: '8px', height: '8px', borderRadius: '3px', flexShrink: 0 },
+      matrixPlot: { position: 'relative', width: '100%', height: '300px', borderRadius: '14px', border: '1px solid var(--dsw-alias-border-l1)', overflow: 'hidden', flexShrink: 0, background: 'var(--dsw-alias-bg-layer-1)' },
       matrixQuad: { position: 'absolute', width: '50%', height: '50%', pointerEvents: 'none' },
       matrixMidV: { position: 'absolute', left: '50%', top: 0, bottom: 0, borderLeft: '1px dashed var(--dsw-alias-border-l1)', pointerEvents: 'none', zIndex: 1 },
       matrixMidH: { position: 'absolute', top: '50%', left: 0, right: 0, borderTop: '1px dashed var(--dsw-alias-border-l1)', pointerEvents: 'none', zIndex: 1 },
-      matrixDot: { position: 'absolute', width: '14px', height: '14px', padding: 0, borderRadius: '50%', border: '1px solid', transform: 'translate(-50%, 50%)', cursor: 'pointer', boxSizing: 'border-box', zIndex: 3 },
-      matrixDotActive: { boxShadow: '0 0 0 2px var(--dsw-alias-label-primary)' },
-      matrixAxisX: { position: 'absolute', right: '6px', bottom: '2px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', pointerEvents: 'none', zIndex: 2 },
-      matrixAxisY: { position: 'absolute', left: '4px', top: '3px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', pointerEvents: 'none', zIndex: 2 },
+      matrixDot: { position: 'absolute', width: '14px', height: '14px', padding: 0, borderRadius: '50%', border: '1.5px solid', transform: 'translate(-50%, 50%)', cursor: 'pointer', boxSizing: 'border-box', zIndex: 3, transition: 'transform .14s ease, box-shadow .14s ease' },
+      matrixDotActive: { boxShadow: '0 0 0 2.5px var(--dsw-alias-label-primary)' },
+      matrixAxisX: { position: 'absolute', right: '8px', bottom: '4px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', pointerEvents: 'none', zIndex: 2 },
+      matrixAxisY: { position: 'absolute', left: '6px', top: '4px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', pointerEvents: 'none', zIndex: 2 },
       matrixHint: { fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', flexShrink: 0 },
-      matrixDetail: { display: 'flex', flexDirection: 'column', gap: '3px', padding: '8px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', flexShrink: 0 },
+      matrixDetail: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '10px 12px', borderRadius: '12px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', flexShrink: 0 },
       matrixDetailHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
-      matrixDetailTitle: { fontSize: '12px', fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-      matrixDetailRow: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      matrixDetailTitle: { fontSize: '12.5px', fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      matrixDetailRow: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
       field: { display: 'flex', flexDirection: 'column', gap: '4px' },
-      fieldLabel: { fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' },
-      input: { width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: '12px', padding: '5px 7px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit' },
+      fieldLabel: { fontSize: '11px', fontWeight: 500, color: 'var(--dsw-alias-label-tertiary)' },
+      input: { width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: '12px', padding: '6px 9px', borderRadius: '9px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit', transition: 'border-color .14s ease' },
       danger: { border: 'none', background: 'transparent', color: TONE.error, cursor: 'pointer', fontSize: '14px', lineHeight: 1 },
       // The settings surface is a full page inside the panel, not a floating
       // sheet: the header pins, the body scrolls, and the save bar stays put.
-      iconButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '26px', height: '26px', padding: 0, marginLeft: 0, background: 'transparent', border: 0, borderRadius: '7px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', outlineOffset: '1px' },
+      iconButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '28px', height: '28px', padding: 0, marginLeft: 0, background: 'transparent', border: 0, borderRadius: '999px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', outlineOffset: '1px', transition: 'background-color .14s ease, color .14s ease' },
       iconButtonActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
-      settingsPage: { display: 'flex', flexDirection: 'column', gap: '10px', flex: '1 1 auto', minHeight: 0, minWidth: 0 },
+      settingsPage: { display: 'flex', flexDirection: 'column', gap: '12px', flex: '1 1 auto', minHeight: 0, minWidth: 0 },
       settingsHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
-      settingsTitle: { fontSize: '14px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)' },
+      settingsTitle: { fontSize: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', letterSpacing: '-.01em' },
       settingsBody: { display: 'flex', flexDirection: 'column', gap: '12px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
-      settingsSection: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)' },
+      settingsSection: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px', borderRadius: '12px', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent)', background: 'var(--dsw-alias-bg-layer-2)' },
       settingsSectionTitle: { fontSize: '11px', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--dsw-alias-label-secondary)' },
-      settingsHint: { fontSize: '10px', lineHeight: '15px', color: 'var(--dsw-alias-label-tertiary)' },
-      settingsSubhead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      settingsHint: { fontSize: '10.5px', lineHeight: '15px', color: 'var(--dsw-alias-label-tertiary)' },
+      settingsSubhead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
       settingsActions: { display: 'flex', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 },
-      settingsTabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '2px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)', overflowX: 'auto' },
-      settingsTab: { flex: '1 1 auto', padding: '3px 6px', background: 'transparent', border: 0, borderRadius: '6px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
+      settingsTabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', overflowX: 'auto' },
+      settingsTab: { flex: '1 1 auto', padding: '4px 9px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background-color .14s ease, color .14s ease' },
       settingsTabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
       colorGroup: { display: 'flex', flexDirection: 'column', gap: '5px', paddingTop: '4px' },
       colorRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
       colorSwatch: { flexShrink: 0, width: '16px', height: '16px', borderRadius: '5px', border: '1px solid var(--dsw-alias-border-l2)' },
-      colorLabel: { flex: '1 1 auto', minWidth: 0, fontSize: '11px', color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-      colorSelect: { flexShrink: 0, maxWidth: '128px', font: 'inherit', fontSize: '10.5px', lineHeight: '16px', padding: '2px 4px', borderRadius: '6px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
+      colorLabel: { flex: '1 1 auto', minWidth: 0, fontSize: '11.5px', color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      colorSelect: { flexShrink: 0, maxWidth: '128px', font: 'inherit', fontSize: '10.5px', lineHeight: '16px', padding: '3px 6px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
       colorPicker: { flexShrink: 0, width: '24px', height: '22px', padding: 0, border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '6px', background: 'transparent', cursor: 'pointer' },
-      switchRow: { display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '6px 0', borderTop: '1px solid var(--dsw-alias-border-l1)', cursor: 'pointer' },
+      switchRow: { display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '7px 0', borderTop: '1px solid var(--dsw-alias-border-l1)', cursor: 'pointer' },
       switchText: { display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 },
       switchLabel: { fontSize: '12px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)' },
-      goalCard: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', padding: '8px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)' },
+      goalCard: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', padding: '10px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)' },
       goalCardHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', gridColumn: '1 / -1' },
       goalBarHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' },
-      goalBarTrack: { height: '5px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', overflow: 'hidden' },
+      goalBarTrack: { height: '6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', overflow: 'hidden' },
       goalBarFill: { height: '100%', borderRadius: '999px', background: 'var(--dsw-alias-state-business-primary)' },
       goalSpan: { gridColumn: '1 / -1' },
       scoreGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' },
       dataRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
-      mono: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontSize: '10px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', color: 'var(--dsw-alias-label-secondary)' },
-      primary: { font: 'inherit', fontSize: '12px', padding: '5px 12px', borderRadius: '7px', border: '1px solid transparent', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer' },
-      secondary: { font: 'inherit', fontSize: '12px', padding: '5px 12px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'inherit', cursor: 'pointer' },
-      matrixQuadPill: { fontSize: '10px', padding: '0 6px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)' },
+      mono: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontSize: '10.5px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', color: 'var(--dsw-alias-label-secondary)' },
+      primary: { font: 'inherit', fontSize: '12px', fontWeight: 600, padding: '6px 14px', borderRadius: '999px', border: '1px solid transparent', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer', transition: 'opacity .14s ease, transform .14s ease' },
+      secondary: { font: 'inherit', fontSize: '12px', fontWeight: 500, padding: '6px 14px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'inherit', cursor: 'pointer', transition: 'background-color .14s ease' },
+      matrixQuadPill: { fontSize: '10.5px', padding: '1px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)' },
       weekTop: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, padding: '0 2px 4px' },
-      weekRange: { fontSize: '12px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+      weekRange: { fontSize: '12.5px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
       weekGrid: { display: 'flex', flexDirection: 'column', gap: '4px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', scrollbarGutter: 'stable', paddingRight: 2 },
-      weekHead: { display: 'flex', alignItems: 'flex-end', flexShrink: 0, borderBottom: '1px solid var(--dsw-alias-border-l1)', paddingBottom: '3px' },
+      weekHead: { display: 'flex', alignItems: 'flex-end', flexShrink: 0, borderBottom: '1px solid var(--dsw-alias-border-l1)', paddingBottom: '4px' },
       weekGutterCell: { width: '32px', flexShrink: 0, fontSize: '10px', lineHeight: '12px', color: 'var(--dsw-alias-label-tertiary)', textAlign: 'right', paddingRight: '4px' },
-      weekHeadDay: { flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1px', padding: '1px 0', border: 0, borderBottom: '2px solid transparent', background: 'transparent', font: 'inherit', cursor: 'pointer', borderRadius: '6px 6px 0 0' },
+      weekHeadDay: { flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1px', padding: '2px 0', border: 0, borderBottom: '2px solid transparent', background: 'transparent', font: 'inherit', cursor: 'pointer', borderRadius: '8px 8px 0 0', transition: 'background-color .14s ease' },
       weekHeadToday: { background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent)', borderBottomColor: 'var(--dsw-alias-state-business-primary)' },
       weekHeadName: { fontSize: '11px', lineHeight: '13px', color: 'var(--dsw-alias-label-secondary)' },
       weekHeadHoliday: { fontSize: '9px', lineHeight: '11px', color: 'var(--dsw-alias-state-error-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' },
       weekHeadMonth: { fontSize: '10px', lineHeight: '12px', color: 'var(--dsw-alias-label-secondary)' },
-      weekHeadNum: { fontSize: '13px', lineHeight: '15px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-primary)' },
+      weekHeadNum: { fontSize: '13px', lineHeight: '16px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-primary)' },
       weekNo: { fontSize: '11px', fontWeight: 600, color: 'var(--dsw-alias-state-business-primary)', whiteSpace: 'nowrap' },
       weekAllDay: { display: 'flex', alignItems: 'flex-start', flexShrink: 0, gap: '6px', paddingBottom: '4px', borderBottom: '1px solid var(--dsw-alias-border-l1)' },
       weekAllDayCell: { flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px', padding: '0 1px' },
@@ -995,18 +995,18 @@ window.__ModuleLoader__.load({
       weekBandLabel: { width: '32px', flexShrink: 0, fontSize: '10px', lineHeight: '16px', color: 'var(--dsw-alias-label-tertiary)', textAlign: 'right', paddingRight: '4px' },
       weekBandItems: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '3px', flex: '1 1 auto', minWidth: 0 },
       weekBandDay: { fontWeight: 700, opacity: 0.75, marginRight: '4px' },
-      weekAllDayChip: { fontSize: '10px', lineHeight: '14px', padding: '0 4px', borderRadius: '5px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      weekAllDayChip: { fontSize: '10px', lineHeight: '15px', padding: '0 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
       weekDeadlineBand: { display: 'flex', alignItems: 'stretch', flexShrink: 0, gap: 0, paddingBottom: '2px', borderBottom: '1px solid var(--dsw-alias-border-l1)' },
       weekDeadlineLine: { position: 'absolute', left: '4px', right: '4px', borderTop: '1px dashed var(--dsw-alias-state-error-primary)', zIndex: 4, pointerEvents: 'none' },
-      weekDeadlineLabel: { position: 'absolute', right: 0, top: '-10px', fontSize: '9px', lineHeight: '10px', padding: '0 3px', borderRadius: '3px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-state-error-primary)', color: 'var(--dsw-alias-state-error-primary)', whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' },
+      weekDeadlineLabel: { position: 'absolute', right: 0, top: '-10px', fontSize: '9px', lineHeight: '10px', padding: '0 4px', borderRadius: '4px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-state-error-primary)', color: 'var(--dsw-alias-state-error-primary)', whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' },
       weekCanvas: { position: 'relative', flexShrink: 0, marginTop: '2px' },
       weekHourLabel: { position: 'absolute', left: 0, width: '30px', paddingRight: '4px', textAlign: 'right', fontSize: '10px', lineHeight: '11px', color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums', transform: 'translateY(-50%)' },
       weekLine: { position: 'absolute', left: '32px', right: 0, borderTop: '1px solid var(--dsw-alias-border-l1)', pointerEvents: 'none' },
-      weekLineHalf: { position: 'absolute', left: '32px', right: 0, borderTop: '1px dashed var(--dsw-alias-border-l1)', opacity: 0.5, pointerEvents: 'none' },
+      weekLineHalf: { position: 'absolute', left: '32px', right: 0, borderTop: '1px dashed var(--dsw-alias-border-l1)', opacity: 0.45, pointerEvents: 'none' },
       weekColumns: { position: 'absolute', left: '32px', right: 0, top: 0, bottom: 0, display: 'flex' },
       weekColumn: { position: 'relative', flex: '1 1 0', minWidth: 0, borderLeft: '1px solid var(--dsw-alias-border-l1)' },
-      weekColumnToday: { background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 6%, transparent)' },
-      weekBlock: { position: 'absolute', display: 'flex', flexDirection: 'column', padding: '2px 4px', borderRadius: '6px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', borderLeftWidth: '3px', borderLeftStyle: 'solid', overflow: 'hidden', boxSizing: 'border-box', lineHeight: 1.15 },
+      weekColumnToday: { background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 5%, transparent)' },
+      weekBlock: { position: 'absolute', display: 'flex', flexDirection: 'column', padding: '3px 5px', borderRadius: '7px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 70%, transparent)', borderLeftWidth: '3px', borderLeftStyle: 'solid', overflow: 'hidden', boxSizing: 'border-box', lineHeight: 1.18, boxShadow: '0 1px 2px rgba(0,0,0,0.04)' },
       weekBlockTitle: { fontSize: '10.5px', fontWeight: 600, whiteSpace: 'normal', overflow: 'hidden', color: 'var(--dsw-alias-label-primary)' },
       weekBlockTime: { fontSize: '10px', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', marginTop: '1px' },
       weekBlockPlace: { fontSize: '10px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'normal', overflow: 'hidden' },
@@ -1014,50 +1014,51 @@ window.__ModuleLoader__.load({
       // labels in three tight rows, one small dot when a month has anything on
       // it. It has to read as a zoomed-out version of the month, not as a new
       // panel that happens to be full of boxes.
-      yearMonths: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '2px', flex: '0 0 auto', minHeight: '184px', alignContent: 'space-between' },
-      yearCell: { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px 2px 7px', border: '1px solid transparent', borderRadius: '7px', background: 'transparent', font: 'inherit', fontSize: '12px', fontWeight: 600, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums', cursor: 'pointer', outlineOffset: '-1px', transition: 'background-color .12s ease, color .12s ease, border-color .12s ease' },
+      yearMonths: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '4px', flex: '0 0 auto', minHeight: '184px', alignContent: 'space-between' },
+      yearCell: { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '7px 2px 8px', border: '1px solid transparent', borderRadius: '10px', background: 'transparent', font: 'inherit', fontSize: '12px', fontWeight: 600, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums', cursor: 'pointer', outlineOffset: '-1px', transition: 'background-color .14s ease, color .14s ease, border-color .14s ease' },
       yearCellActive: { background: 'var(--dsw-alias-state-business-primary)', borderColor: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color)' },
       yearCellNow: { borderColor: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-state-business-primary)' },
-      yearBusyDot: { position: 'absolute', left: '50%', bottom: '1px', width: '3px', height: '3px', marginLeft: '-1.5px', borderRadius: '50%', background: 'currentColor', opacity: 0.5, pointerEvents: 'none' },
+      yearBusyDot: { position: 'absolute', left: '50%', bottom: '2px', width: '3px', height: '3px', marginLeft: '-1.5px', borderRadius: '50%', background: 'currentColor', opacity: 0.55, pointerEvents: 'none' },
       yearMonth: { fontSize: '12px', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
-      detailBar: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 },
+      detailBar: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
       // Month / week are one calendar surface: a two-button segmented control,
       // the way Google Calendar and Outlook switch density inside one view.
       calModeRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, marginTop: '-2px' },
-      calMode: { display: 'inline-flex', alignItems: 'center', gap: '2px', padding: 0, borderRadius: '8px', background: 'transparent' },
-      calModeBtn: { padding: '2px 9px', background: 'transparent', border: 0, borderRadius: '7px', font: 'inherit', fontSize: '11.5px', fontWeight: 500, lineHeight: '18px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
-      calModeBtnActive: { background: 'transparent', color: 'var(--dsw-alias-label-primary)', fontWeight: 650, boxShadow: 'none' },
-      courseTime: { flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontSize: '10px', color: 'var(--dsw-alias-label-secondary)' },
-      detailBack: { padding: '1px 7px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '6px', font: 'inherit', fontSize: '10px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      calMode: { display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '2px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)' },
+      calModeBtn: { padding: '2px 10px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '18px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease, color .14s ease' },
+      calModeBtnActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
+      courseTime: { flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)' },
+      detailBack: { padding: '3px 10px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease' },
       detailDay: { fontSize: '14px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums' },
       // Task editor: the same full-page pattern as settings — pinned head,
       // scrolling body, pinned save bar.
       editorHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
-      editorTitle: { fontSize: '14px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      editorTitle: { fontSize: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-.01em' },
       editorBody: { display: 'flex', flexDirection: 'column', gap: '10px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
       editorGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' },
       editorSpan: { gridColumn: '1 / -1' },
-      editorSection: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '9px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)' },
+      editorSection: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '11px 12px', borderRadius: '12px', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent)', background: 'var(--dsw-alias-bg-layer-2)' },
       editorSectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '11px', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--dsw-alias-label-secondary)' },
-      editorRow: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 },
-      editorCheck: { width: '13px', height: '13px', flexShrink: 0, margin: 0, accentColor: 'var(--dsw-alias-state-business-primary)' },
+      editorRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
+      editorCheck: { width: '14px', height: '14px', flexShrink: 0, margin: 0, accentColor: 'var(--dsw-alias-state-business-primary)' },
       editorCheckText: { flex: '1 1 auto', minWidth: 0 },
-      editorDate: { width: '116px', flexShrink: 0, boxSizing: 'border-box', font: 'inherit', fontSize: '11px', padding: '3px 5px', borderRadius: '6px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit' },
-      editorMini: { padding: '1px 7px', background: 'transparent', border: '1px dashed var(--dsw-alias-border-l1)', borderRadius: '6px', font: 'inherit', fontSize: '10px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', alignSelf: 'flex-start' },
-      editorBar: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexShrink: 0, paddingTop: '2px' },
-      editorNotice: { fontSize: '10px', color: 'var(--dsw-alias-state-success-primary)' },
-      editorError: { fontSize: '10px', color: TONE.error },
-      editorProgress: { margin: 0, padding: '6px 8px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', fontSize: '10px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'pre-wrap', maxHeight: '120px', overflowY: 'auto' },
+      editorDate: { width: '116px', flexShrink: 0, boxSizing: 'border-box', font: 'inherit', fontSize: '11px', padding: '4px 6px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit' },
+      editorMini: { padding: '2px 9px', background: 'transparent', border: '1px dashed var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', alignSelf: 'flex-start' },
+      editorBar: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexShrink: 0, paddingTop: '4px' },
+      editorNotice: { fontSize: '10.5px', color: 'var(--dsw-alias-state-success-primary)' },
+      editorError: { fontSize: '10.5px', color: TONE.error },
+      editorProgress: { margin: 0, padding: '8px 10px', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', fontSize: '10.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'pre-wrap', maxHeight: '120px', overflowY: 'auto' },
       // Task board: read-first summary; editing is one action among several.
       boardHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
-      boardTitle: { flex: '1 1 auto', minWidth: 0, fontSize: '14px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-      boardStatus: { fontSize: '10px', padding: '1px 7px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', flexShrink: 0 },
-      boardMeta: { display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      boardTitle: { flex: '1 1 auto', minWidth: 0, fontSize: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-.01em' },
+      boardDetail: { margin: 0, fontSize: '11.5px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'pre-wrap' },
+      boardStatus: { fontSize: '10.5px', fontWeight: 600, padding: '2px 9px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', flexShrink: 0 },
+      boardMeta: { display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' },
       boardActions: { display: 'flex', flexWrap: 'wrap', gap: '6px', flexShrink: 0 },
       boardMiniTrack: { position: 'relative', height: '26px', margin: '2px 8px 4px' },
-      boardResRow: { display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' },
-      boardResTarget: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-state-business-primary)', textDecoration: 'none', fontSize: '11px' },
-      boardResKind: { fontSize: '9px', padding: '0 5px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 },
+      boardResRow: { display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' },
+      boardResTarget: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-state-business-primary)', textDecoration: 'none', fontSize: '11.5px' },
+      boardResKind: { fontSize: '9.5px', padding: '0 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 },
       // Timeline: one horizontal track per long task, nodes on the day of each
       // milestone, a dashed marker for the deadline and a full-height today line.
       timelineWrap: { display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
@@ -1065,17 +1066,17 @@ window.__ModuleLoader__.load({
       timelineScale: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 },
       timelineCanvas: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', flexShrink: 0 },
       timelineToday: { position: 'absolute', top: 0, bottom: 0, borderLeft: '1px dashed var(--dsw-alias-state-business-primary)', opacity: 0.55, pointerEvents: 'none', zIndex: 2 },
-      timelineRow: { display: 'flex', flexDirection: 'column', gap: '3px', padding: '5px 6px', borderRadius: '8px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', cursor: 'pointer' },
-      timelineRowHead: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', minWidth: 0 },
-      timelineRowTitle: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-label-primary)' },
-      timelineCount: { fontSize: '10px', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 },
+      timelineRow: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 10px', borderRadius: '11px', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 55%, transparent)', background: 'var(--dsw-alias-bg-layer-2)', cursor: 'pointer', transition: 'background-color .14s ease' },
+      timelineRowHead: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', minWidth: 0 },
+      timelineRowTitle: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-label-primary)', fontWeight: 550 },
+      timelineCount: { fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 },
       timelineTrack: { position: 'relative', height: '16px', margin: '0 6px' },
       timelineLine: { position: 'absolute', top: '7px', height: '2px', borderRadius: '1px', background: 'var(--dsw-alias-border-l2)' },
-      timelineNode: { position: 'absolute', top: '3px', width: '10px', height: '10px', marginLeft: '-5px', borderRadius: '50%', boxSizing: 'border-box', border: '1px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-bg-layer-1)', zIndex: 3 },
+      timelineNode: { position: 'absolute', top: '3px', width: '10px', height: '10px', marginLeft: '-5px', borderRadius: '50%', boxSizing: 'border-box', border: '1.5px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-bg-layer-1)', zIndex: 3 },
       timelineNodeDone: { background: 'var(--dsw-alias-state-done-primary)', borderColor: 'var(--dsw-alias-state-done-primary)' },
       timelineNodeOverdue: { borderColor: 'var(--dsw-alias-state-error-primary)', background: 'var(--dsw-alias-state-error-primary)' },
       timelineDeadline: { position: 'absolute', top: '1px', width: '2px', height: '14px', marginLeft: '-1px', background: 'var(--dsw-alias-state-error-primary)', opacity: 0.8, zIndex: 3 },
-      timelineEmpty: { padding: '10px 0 12px', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)' },
+      timelineEmpty: { padding: '10px 0 12px', fontSize: '11.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)' },
       timelineWide: { display: 'flex', flexDirection: 'column', gap: '4px', flex: '1 1 auto', minHeight: 0 },
       timelineRulerRow: { display: 'flex', alignItems: 'flex-end', gap: '0', flexShrink: 0 },
       timelineRuler: { position: 'relative', display: 'flex', flex: '1 1 auto', borderBottom: '1px solid var(--dsw-alias-border-l1)', paddingBottom: '2px' },
@@ -1396,6 +1397,16 @@ window.__ModuleLoader__.load({
     const LANES_CSS = '@keyframes lanesZoomIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}@keyframes lanesZoomOut{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}@keyframes lanesFadeIn{from{opacity:0}to{opacity:1}}'
       + '[data-lanes-zoom="year"] [data-lanes-year-grid]{animation:lanesZoomOut .2s cubic-bezier(.2,.8,.3,1) both}'
       + '[data-lanes-zoom="month"] [data-lanes-grid-body]{animation:lanesZoomIn .18s cubic-bezier(.2,.8,.3,1) both}'
+      // Material-inspired interactive states: subtle tonal hover, scale on
+      // matrix dots, crisp focus rings, and quiet thin scrollbars.
+      + '[data-lanes-panel] [data-lanes-task-row]:hover,[data-lanes-panel] [data-lanes-focus-row]:hover,[data-lanes-panel] [data-lanes-timeline-row]:hover{background:var(--dsw-alias-interactive-bg-hover)!important}'
+      + '[data-lanes-panel] [data-lanes-toolbar] button:hover{background:var(--dsw-alias-interactive-bg-hover)!important;color:var(--dsw-alias-label-primary)!important}'
+      + '[data-lanes-panel] [data-lanes-tab][aria-pressed="true"]:hover{background:var(--dsw-alias-bg-layer-1)!important}'
+      + '[data-lanes-panel] [data-lanes-matrix-dot]:hover{transform:translate(-50%,50%) scale(1.26)!important;z-index:5}'
+      + '[data-lanes-panel] [data-lanes-row-accept]:hover{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 18%,transparent)!important}'
+      + '[data-lanes-panel] ::-webkit-scrollbar{width:5px;height:5px}'
+      + '[data-lanes-panel] ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dsw-alias-label-tertiary) 35%,transparent);border-radius:999px}'
+      + '[data-lanes-panel] ::-webkit-scrollbar-track{background:transparent}'
       // Inline styles cannot express :focus-visible, and several controls set only
       // outline-offset, so keyboard focus was left to the host's default. One rule
       // gives every control in the panel the same visible ring.
@@ -1516,6 +1527,29 @@ window.__ModuleLoader__.load({
       const time = taskDueTime(task);
       return `${day ?? ''}${time ? ` ${time}` : ''}`.trim();
     };
+
+    // An exam (or any one-off event) can be registered twice: once as a task
+    // with a deadline and once as a schedule entry. They describe one event, so
+    // every calendar surface must show it once. Two titles match when they name
+    // the same thing after dropping a trailing "(time / place)" detail and
+    // whitespace — "大学英语六级 CET-6（15:00）" and "大学英语六级 CET-6" are one.
+    function eventTitleKey(text) {
+      return String(text ?? '')
+        .replace(/[（(][^）)]*[）)]/g, '')
+        .replace(/\s+/g, '')
+        .toLowerCase();
+    }
+    function sameEventTitle(a, b) {
+      const x = eventTitleKey(a);
+      const y = eventTitleKey(b);
+      return Boolean(x) && x === y;
+    }
+    const taskName = (task) => `${task?.title ?? ''}`.trim() || `${task?.description ?? ''}`.trim();
+    // True when a task on `day` already describes the schedule item `title`.
+    function taskCoversEvent(task, title, day) {
+      if (taskDueDate(task) !== day) return false;
+      return sameEventTitle(taskName(task), title);
+    }
 
     // Whole days from today to a YYYY-MM-DD key; negative means past.
     function daysFromToday(key) {
@@ -1992,7 +2026,7 @@ window.__ModuleLoader__.load({
                   'li',
                   {
                     key: task.slug,
-                    style: { ...styles.item, borderLeft: `2px solid ${tone}`, cursor: 'pointer' },
+                    style: { ...styles.item, cursor: 'pointer' },
                     title: `${task.description} · ${task.slug}`,
                     role: 'button',
                     tabIndex: 0,
@@ -2005,7 +2039,12 @@ window.__ModuleLoader__.load({
                       }
                     },
                   },
-                  h('span', { style: styles.itemTitle }, task.description),
+                  h(
+                    'span',
+                    { style: { display: 'flex', alignItems: 'flex-start', gap: '7px' } },
+                    h('span', { style: { ...styles.dot, background: tone, marginTop: '5px', flexShrink: 0 } }),
+                    h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', minWidth: 0 } }, task.description),
+                  ),
                   status === 'review'
                     ? h(
                         'span',
@@ -2094,6 +2133,7 @@ window.__ModuleLoader__.load({
     // the top of the board, read-only, and clickable through to the task.
 
     function FocusStrip({ focus, capacity, onOpenTask }) {
+      const [open, setOpen] = React.useState(true);
       const rows = Array.isArray(focus) ? focus : [];
       const cap = capacity && typeof capacity === 'object' ? capacity : null;
       if (rows.length === 0 && (!cap || !(cap.count > 0))) return null;
@@ -2107,12 +2147,17 @@ window.__ModuleLoader__.load({
         'div',
         { style: styles.focusCard, 'data-lanes-focus': '' },
         h(
-          'div',
-          { style: styles.editorSectionTitle },
-          h('span', null, translate('focusTitle')),
-          h('span', { style: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)' } }, translate('focusHint')),
+          'button',
+          {
+            type: 'button',
+            onClick: () => setOpen((v) => !v),
+            'aria-expanded': open ? 'true' : 'false',
+            style: { ...styles.editorSectionTitle, ...styles.sectionToggle },
+          },
+          h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } }, h('span', { style: styles.chevron }, open ? '▾' : '▸'), translate('focusTitle')),
+          h('span', { style: { fontSize: '10px', fontWeight: 500, textTransform: 'none', letterSpacing: 0, color: 'var(--dsw-alias-label-tertiary)' } }, translate('focusHint')),
         ),
-        cap && cap.count > 0
+        open && cap && cap.count > 0
           ? h(
               'div',
               {
@@ -2122,7 +2167,7 @@ window.__ModuleLoader__.load({
               cap.overload ? `${translate('capacityOver').replace('{h}', String(Math.round(cap.overBy * 10) / 10))} · ${loadText}` : loadText,
             )
           : null,
-        rows.map((task) =>
+        open ? rows.map((task) =>
           h(
             'div',
             {
@@ -2146,7 +2191,7 @@ window.__ModuleLoader__.load({
               : null,
             h('span', { style: styles.slug }, `${Math.round((task.focusEffort ?? 0) * 10) / 10}h`),
           ),
-        ),
+        ) : null,
       );
     }
 
@@ -2247,11 +2292,15 @@ window.__ModuleLoader__.load({
         const days = Array.isArray(timetable?.days) ? timetable.days : [];
         for (const day of days) {
           if (!day || typeof day.date !== 'string') continue;
-          const items = Array.isArray(day.items) ? day.items : [];
+          // A schedule copy that a task on the same day already names is the
+          // same event registered twice; show the task once and drop the copy.
+          const items = (Array.isArray(day.items) ? day.items : []).filter(
+            (item) => !tasks.some((task) => taskCoversEvent(task, item.title, day.date)),
+          );
           if (items.length > 0) map.set(day.date, items);
         }
         return map;
-      }, [timetable]);
+      }, [timetable, tasks]);
       // Public holidays get their own label in the cell, even on the second and
       // third day of a week-long break where the lunar label alone is silent.
       const holidayByDay = React.useMemo(() => {
@@ -2656,8 +2705,18 @@ window.__ModuleLoader__.load({
         if (!day) continue;
         dueByDay.set(day, [...(dueByDay.get(day) ?? []), task]);
       }
-      const timedDue = (key) => (dueByDay.get(key) ?? []).filter((task) => typeof taskDueTime(task) === 'string');
-      const allDayDue = (key) => (dueByDay.get(key) ?? []).filter((task) => typeof taskDueTime(task) !== 'string');
+      // The week grid is time-first: when a schedule block and a task describe
+      // the same event on a day, keep the block (it carries the hour and place)
+      // and drop the task's duplicate chip, so the event still shows once.
+      const scheduleTitlesByDay = new Map();
+      for (const [key, items] of days) scheduleTitlesByDay.set(key, items.map((item) => item.title));
+      const coveredBySchedule = (task) => {
+        const day = taskDueDate(task);
+        const titles = day ? (scheduleTitlesByDay.get(day) ?? []) : [];
+        return titles.some((title) => sameEventTitle(taskName(task), title));
+      };
+      const timedDue = (key) => (dueByDay.get(key) ?? []).filter((task) => typeof taskDueTime(task) === 'string' && !coveredBySchedule(task));
+      const allDayDue = (key) => (dueByDay.get(key) ?? []).filter((task) => typeof taskDueTime(task) !== 'string' && !coveredBySchedule(task));
       const weekdays = (translate('weekday') || '').split(',');
       const head = keys[0] ?? anchor;
       const tail = keys[6] ?? anchor;
@@ -4376,10 +4435,11 @@ window.__ModuleLoader__.load({
           'div',
           { style: styles.boardHead },
           h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-lanes-board-back': '' }, `‹ ${translate('editorBack')}`),
-          h('span', { style: styles.boardTitle, title: meta.description || meta.title }, meta.description || meta.title || slug),
+          h('span', { style: styles.boardTitle, title: meta.title || meta.description }, meta.title || meta.description || slug),
           h('span', { style: styles.boardStatus }, translate(meta.status ?? 'todo')),
           h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnXs }, 'data-lanes-board-edit': '', onClick: () => { if (typeof onEdit === 'function') onEdit(slug); } }, translate('boardEdit')),
         ),
+        meta.description && meta.description.trim() !== String(meta.title ?? '').trim() ? h('p', { style: styles.boardDetail, 'data-lanes-board-detail': '' }, meta.description) : null,
         notice ? h('div', { style: styles.editorNotice, 'data-lanes-board-notice': '' }, notice) : null,
         error ? h('div', { style: styles.editorError, 'data-lanes-board-error': '' }, error) : null,
         h(
@@ -4776,19 +4836,19 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         {
-          style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '12vh', zIndex: 60 },
+          style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.34)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '12vh', zIndex: 60 },
           'data-lanes-quick-add': '',
           onMouseDown: (event) => { if (event.target === event.currentTarget) onClose(); },
         },
         h(
           'div',
           {
-            style: { width: 'min(520px, 92vw)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '10px', padding: '14px', boxShadow: '0 12px 40px rgba(0,0,0,0.3)' },
+            style: { width: 'min(520px, 92vw)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '16px', padding: '18px', boxShadow: '0 18px 48px rgba(0,0,0,0.28)' },
             role: 'dialog',
             'aria-modal': 'true',
             'aria-label': translate('quickAddTitle'),
           },
-          h('div', { style: { fontWeight: 600, marginBottom: '8px' } }, translate('quickAddTitle')),
+          h('div', { style: { fontSize: '14px', fontWeight: 650, marginBottom: '10px', letterSpacing: '-.01em' } }, translate('quickAddTitle')),
           h('input', {
             ref: inputRef,
             type: 'text',
@@ -4972,20 +5032,26 @@ window.__ModuleLoader__.load({
         const out = [];
         for (const day of days) {
           if (typeof day?.date !== 'string' || day.date < from || day.date > to) continue;
-          for (const item of day.items ?? []) out.push({ ...item, date: day.date });
+          for (const item of day.items ?? []) {
+            if (tasks.some((task) => taskCoversEvent(task, item.title, day.date))) continue;
+            out.push({ ...item, date: day.date });
+          }
         }
         return out;
-      }, [timetable, range, selectedDay]);
+      }, [timetable, range, selectedDay, tasks]);
 
       const coursesOn = React.useCallback((key) => {
         const days = Array.isArray(timetable?.days) ? timetable.days : [];
         const out = [];
         for (const day of days) {
           if (day?.date !== key) continue;
-          for (const item of day.items ?? []) out.push({ ...item, date: key });
+          for (const item of day.items ?? []) {
+            if (tasks.some((task) => taskCoversEvent(task, item.title, key))) continue;
+            out.push({ ...item, date: key });
+          }
         }
         return out;
-      }, [timetable]);
+      }, [timetable, tasks]);
 
       const openSource = React.useCallback(async (sourceSession) => {
         setActionError(null);

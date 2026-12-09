@@ -107,14 +107,32 @@ const payload = {
       status: 'todo',
       line: 'D',
     },
+    // Same event as the scheduled class below, registered once as a task too.
+    // The month grid must show the deadline marker only — the schedule copy is
+    // the same event and must not paint a second marker.
+    {
+      slug: 'math-final',
+      title: 'Higher Mathematics（08:00）',
+      description: 'Higher Mathematics（08:00）',
+      status: 'todo',
+      line: 'A',
+      deadline: TODAY_KEY,
+      dueDate: TODAY_KEY,
+      daysLeft: 0,
+    },
   ],
   // A scheduled class on today with no deadline of its own: the month grid has
-  // to show it too, otherwise a full teaching week reads as empty.
+  // to show it too, otherwise a full teaching week reads as empty. A second
+  // class (Physics) is un-duplicated and must keep its own marker.
   timetable: {
     days: [
       {
         date: TODAY_KEY,
         items: [{ kind: 'course', title: 'Higher Mathematics', start: '08:00', end: '09:40', place: 'A101', allDay: false }],
+      },
+      {
+        date: keyOf(new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 3)),
+        items: [{ kind: 'course', title: 'Physics', start: '10:00', end: '11:30', place: 'B202', allDay: false }],
       },
     ],
   },
@@ -378,11 +396,16 @@ const collectSchedule = (node) => {
   collectSchedule(node.children);
 };
 collectSchedule(tree);
-assert.equal(scheduleDots.length, 1, `the scheduled class marker is missing from the month grid (got ${scheduleDots.length})`);
+assert.equal(scheduleDots.length, 1, `the scheduled class marker is missing or duplicated in the month grid (got ${scheduleDots.length})`);
 assert.equal(scheduleDots[0].props['data-lanes-schedule-dot'], 'course', 'the class marker must carry its kind');
+assert.equal(
+  scheduleDots.filter((dot) => /Higher Mathematics/.test(String(dot.props.title))).length,
+  0,
+  'a class the same event as a same-day task must not paint a second marker',
+);
 const scheduleStyle = JSON.stringify(scheduleDots[0].props.style);
 assert.match(scheduleStyle, /--dsw-alias-label-tertiary/, 'a class marker must use a quiet label token, not a lane colour');
 assert.doesNotMatch(scheduleStyle, /--dsw-alias-state-error-primary/, 'a class must never look like a hard deadline');
-assert.match(String(scheduleDots[0].props.title), /08:00 Higher Mathematics/, 'the class marker lost its time and title tooltip');
+assert.match(String(scheduleDots[0].props.title), /10:00 Physics/, 'the class marker lost its time and title tooltip');
 
 console.log('✓ task-first tabs, calendar month grid, day agenda, today marker and lane dots passed');

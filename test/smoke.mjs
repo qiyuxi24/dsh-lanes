@@ -79,8 +79,8 @@ assert(existsSync(resolve(fixture, '_todo/context/now.md')), 'init did not creat
 assert(before.includes('Do not initialize one unless the user asks or confirms'), 'missing-ledger initialization must remain opt-in');
 assert(before.includes('todo_status, todo_describe, todo_note'), 'the write-tool list must name todo_describe');
 assert(
-  before.includes('The one-line label the panel shows for a task is its description: change it with todo_describe, not by editing files.'),
-  'the prompt section must say the panel label is the description and who edits it',
+  before.includes("A task's name is its short title") && before.includes('longer detail shown under the title'),
+  'the prompt section must state the short-title naming rule and that description is the detail below',
 );
 const intakeRules = [
   'When a ledger exists, register substantive new work requested by the user before implementation.',
@@ -177,9 +177,10 @@ assert(describedTask.includes('description: "Relabeled row for the panel"'), 'th
 assert(/^# (.*)$/m.exec(describedTask)?.[1] === headingTitle, 'todo_describe must not rewrite the heading title');
 assert(/^status: "([a-z]+)"$/m.exec(describedTask)?.[1] === statusBefore, 'todo_describe must not change the state');
 const describedIndex = readFileSync(resolve(fixture, '_todo/tasks.md'), 'utf8');
-assert(describedIndex.includes('Relabeled row for the panel'), 'the index row still shows the old label');
+assert(describedIndex.includes('Demo task'), 'the index row shows the short title as its name');
+assert(!describedIndex.includes('Relabeled row for the panel'), 'the index label is the short title, not the detail');
 assert(describedIndex.includes('**demo-task**'), 'the index row lost the stable slug');
-assert(sectionText().includes('Relabeled row for the panel'), 'the injected snapshot did not pick up the new description');
+assert(sectionText().includes('- [doing] demo-task — Demo task'), 'the snapshot names the task by its short title');
 let rejected = false;
 try {
   await run('todo_describe', { slug: 'demo-task', description: '   ' });

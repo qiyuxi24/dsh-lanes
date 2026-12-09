@@ -168,14 +168,14 @@ npm test
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion, `review` does not unblock |
 | `edit.mjs` | `todo_edit`: deadline / lane / judge / files / priority override, and the derived priority ladder |
 | `materials.mjs` | dated materials: ledger-relative targets, no traversal, removal leaves the target |
-| `schedule.mjs` | weekly and one-off entries round-trip; summary keys absent (not undefined) for a one-off |
+| `schedule.mjs` | weekly and one-off entries round-trip; summary keys absent (not undefined) for a one-off; a one-off event already held as a task (and vice versa) is refused |
 | `holidays.mjs` | public-holiday table: rest days cancel recurring classes, 调休补班 days keep them, week ranges are labelled |
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
 | `projection.mjs` | panel projection: absent ledger, and an index/queue disagreement, are reported not guessed |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
 | `e2e.mjs` | the whole plugin mounted as the host mounts it: 21 tools plus 15 routes, then init → add → status → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
 | `route.mjs` | the `/lanes/*` handlers over real `http` request/response objects |
-| `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots |
+| `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots; a schedule copy of a same-day task is drawn once |
 | `week.mjs` | the timetable week grid: seven day columns, the adaptive hour axis, minute-accurate block geometry, the all-day strip, and week-number parity filtering (`odd:`/`even:` drops out) |
 | `matrix.mjs` | the Eisenhower matrix: float urgency/importance placement, the configurable quadrant split (50/50 default), four distinct quadrant colours, and the read-only dot detail |
 | `urgency.mjs` | derived urgency: the focus-hour curve (far/near/walled/overdue), the `aiDoable: false` penalty, missing inputs, and the effort estimates round-tripping through `todo_add` / `todo_edit` / projection |
