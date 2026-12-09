@@ -10,6 +10,8 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-09
+
 ### Fixed
 
 - **An event registered as both a task and a schedule entry is no longer drawn twice.** An exam added as

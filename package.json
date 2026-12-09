@@ -1,6 +1,6 @@
 {
   "name": "dsh-lanes",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "Persistent tasks and context for DeepSeek Harness: an always-on prompt, 21 tools, and a sidebar panel.",
   "type": "module",
   "license": "MIT",
