@@ -96,6 +96,12 @@ const payload = {
     { slug: 'ping', description: 'Answer ping', status: 'todo', urgency: 90, importance: 10, updated: '2026-01-03' },
     { slug: 'idle', description: 'Idle chore', status: 'todo', urgency: 20, importance: 15, line: 'D', updated: '2026-01-04' },
     { slug: 'done-item', description: 'Already done, awaiting signoff', status: 'review', urgency: 10, importance: 95, updated: '2026-01-05' },
+    // A recurring course and a shift: the projection marks them recurring, so
+    // they stay out of the matrix even though they carry scores.
+    { slug: 'course-01', description: 'High math', status: 'doing', urgency: 70, importance: 80, kind: 'course', matrixHidden: true, updated: '2026-01-06' },
+    { slug: 'shift-a', description: 'Weekend shift', status: 'todo', urgency: 60, importance: 70, kind: 'block', matrixHidden: true, updated: '2026-01-07' },
+    // A one-off dated exam carries a real deadline, so it stays in the matrix.
+    { slug: 'exam-dated', description: 'Final exam', status: 'todo', urgency: 85, importance: 90, recurring: false, matrixHidden: false, updated: '2026-01-08' },
   ],
   materials: [],
 };
@@ -165,14 +171,17 @@ tree = render(sidebar.component, { sessionId: 'matrix' });
 settle();
 
 const dots = findAll(tree, (node) => node.props?.['data-lanes-matrix-dot'] !== undefined);
-assert.equal(dots.length, 4, `only outstanding work is plotted; finished (review) tasks are not, got ${dots.length}`);
+assert.equal(dots.length, 5, `only outstanding work is plotted; finished (review) and recurring tasks are not, got ${dots.length}`);
 const bySlug = new Map(dots.map((dot) => [dot.props['data-lanes-matrix-dot'], dot]));
 assert.ok(!bySlug.has('done-item'), 'a finished task must not keep a dot in the quadrant');
+assert.ok(!bySlug.has('course-01'), 'a recurring course must not clutter the matrix');
+assert.ok(!bySlug.has('shift-a'), 'a recurring shift block must not clutter the matrix');
+assert.ok(bySlug.has('exam-dated'), 'a one-off dated exam belongs in the matrix');
 
-// 50/50 split: plan(12.5,88)=Q2, fire(77.5,91.5)=Q1, ping(90,10)=Q3, idle(20,15)=Q4.
+// 50/50 split: plan(12.5,88)=Q2, fire(77.5,91.5)=Q1, ping(90,10)=Q3, idle(20,15)=Q4, exam(85,90)=Q1.
 assert.deepEqual(
   Object.fromEntries(dots.map((dot) => [dot.props['data-lanes-matrix-dot'], dot.props['data-lanes-quadrant']])),
-  { plan: 'q2', fire: 'q1', ping: 'q3', idle: 'q4' },
+  { plan: 'q2', fire: 'q1', ping: 'q3', idle: 'q4', 'exam-dated': 'q1' },
   'the 50/50 midlines put a task in the wrong quadrant',
 );
 

@@ -11,7 +11,7 @@
 [![for DeepSeek Harness](https://img.shields.io/badge/for-DeepSeek%20Harness-4B7BEC?style=flat-square)](https://github.com/deepseek-ai)
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
 
-为 DeepSeek Harness 提供持久化任务与上下文：常驻提示词、21 个工具、侧栏面板。
+为 DeepSeek Harness 提供持久化任务与上下文：常驻提示词、21 个工具、派生课表与侧栏面板。
 
 一个能活过对话本身的任务账本。任务以纯 Markdown 存在全局的一份 `_todo/` 目录里，所以它熬得过换会话、压缩和重启，用任何文本编辑器都能读、能 grep。
 

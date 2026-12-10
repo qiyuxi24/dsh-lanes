@@ -38,7 +38,7 @@ try {
   };
 
   mod.apply(ctx, { root: fixture });
-  assert.equal(registered.length, 16, 'apply must register every /lanes route');
+  assert.equal(registered.length, 19, 'apply must register every /lanes route');
   assert.deepEqual(
     registered.map((definition) => definition.path).sort(),
     [
@@ -51,6 +51,9 @@ try {
       '/lanes/init',
       '/lanes/profile',
       '/lanes/projection',
+      '/lanes/resource-open',
+      '/lanes/resource-preview',
+      '/lanes/resource-probe',
       '/lanes/search',
       '/lanes/section',
       '/lanes/task',
@@ -112,6 +115,74 @@ try {
     assert.ok(existsSync(join(emptyRoot, '_todo', 'todo.md')), 'init must create the queue');
   } finally {
     rmSync(emptyRoot, { recursive: true, force: true });
+  }
+
+  // The resource routes: preview must return JSON text for a text file and
+  // STREAM the image (never JSON), and all three must refuse an unregistered
+  // target instead of reading or opening it.
+  const { cmdAdd, cmdSetResources } = await import('../lib/task-repo.js');
+  const { layout } = await import('../lib/ledger-paths.js');
+  const { writeFileSync, mkdirSync } = await import('node:fs');
+  const streamModule = await import('node:stream');
+  const resRoot = mkdtempSync(join(tmpdir(), 'lanes-route-res-'));
+  try {
+    const L = layout(resRoot);
+    mkdirSync(join(resRoot, 'docs'), { recursive: true });
+    writeFileSync(join(resRoot, 'docs', 'note.md'), '# hi\n', 'utf8');
+    writeFileSync(join(resRoot, 'docs', 'pic.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    cmdAdd(L, { slug: 'res', title: 'Res' });
+    cmdSetResources(L, { slug: 'res', resources: [{ kind: 'file', target: 'docs/note.md' }, { kind: 'file', target: 'docs/pic.png' }] });
+
+    const previewRoute = registered.find((definition) => definition.path === '/lanes/resource-preview');
+    // The mounted handlers read the fixture root; drive the same handlers bound
+    // to this test ledger so the task under test is the one being probed.
+    const { createPreviewHandler, probeBody, openBody } = await import('../lib/routes/resources.js');
+    const previewRouteFor = createPreviewHandler({ rootFor: () => resRoot });
+    void previewRoute;
+
+    const drive = (handler, req) => new Promise((done) => {
+      const chunks = [];
+      const { Writable } = streamModule;
+      const res = new Writable({
+        write(chunk, _enc, cb) { chunks.push(Buffer.from(chunk)); cb(); },
+        final(cb) { cb(); },
+      });
+      res.headers = {};
+      res.writeHead = function writeHead(status, headers) { this.status = status; Object.assign(this.headers, headers ?? {}); };
+      res.on('finish', () => done({ status: res.status, headers: res.headers, body: Buffer.concat(chunks) }));
+      handler(req, res);
+    });
+
+    // Text preview comes back as JSON with the content.
+    const text = await drive(previewRouteFor, { url: `/lanes/resource-preview?slug=res&target=${encodeURIComponent('docs/note.md')}` });
+    assert.equal(text.status, 200);
+    assert.equal(JSON.parse(text.body.toString('utf8')).text, '# hi\n');
+
+    // Image preview streams the bytes with an image content type, not JSON.
+    const image = await drive(previewRouteFor, { url: `/lanes/resource-preview?slug=res&target=${encodeURIComponent('docs/pic.png')}` });
+    assert.equal(image.status, 200);
+    assert.match(image.headers['content-type'], /^image\/png/);
+    assert.throws(() => JSON.parse(image.body.toString('utf8')), 'the image body must not be JSON');
+
+    // A target that is not one of the task's resources is refused.
+    const bad = await drive(previewRouteFor, { url: `/lanes/resource-preview?slug=res&target=${encodeURIComponent('docs/other.md')}` });
+    assert.equal(bad.status, 404);
+    assert.equal(JSON.parse(bad.body.toString('utf8')).kind, 'not-a-resource');
+
+    // Probe reports existence and size for the registered paths; the body
+    // functions are what the POST handlers delegate to.
+    const probed = probeBody(resRoot, { slug: 'res' });
+    assert.equal(probed.items.length, 2);
+    assert.ok(probed.items.every((item) => item.exists === true));
+    assert.equal(probed.items.find((item) => item.target === 'docs/note.md').size, 5);
+
+    // Open refuses an unregistered target, and an unbound root, without
+    // starting any process.
+    assert.equal(openBody(resRoot, { slug: 'res', target: 'docs/other.md' }).kind, 'not-openable');
+    assert.equal(openBody(resRoot, { slug: 'res', target: 'docs/absent.md' }).kind, 'not-openable');
+    assert.equal(probeBody(undefined, { slug: 'res' }).kind, 'unbound');
+  } finally {
+    rmSync(resRoot, { recursive: true, force: true });
   }
 
   console.log('route: ok');

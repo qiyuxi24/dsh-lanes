@@ -10,7 +10,32 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
 ### Added
+
+- **Task resources are now explicitly pointers, not copies.** A resource path may be ledger-relative
+  or absolute (relative preferred), a folder path or an image/document filename; no content is copied
+  into the ledger. Duplicates fold by normalised target (links case-insensitively), and the file
+  rows are the single source of the `meta.files` read projection. The board now presents two concepts
+  — *Related conversations* (the source session and `session:` rows merged, deduped, one open action)
+  and *path references & links* (resource-manager-style icons inferred from the suffix / trailing
+  slash, "copy full path" resolving relative paths against the ledger root) — with localised kind
+  labels, inline validation and dedupe, and a removed dead `sections.files` field. `todo_material`
+  (dated materials) is unchanged. Full model in `docs/resources-design.md`; adds
+  `test/resources-paths.mjs`.
+- **Resource paths are now live pointers.** The board probes each path resource (`stat` only) and
+  shows missing / unreadable paths greyed out with a reason, previews text and images inline in the
+  sidebar, and opens a file or folder in the OS default app — but only when the target is a
+  registered, existing resource of that task. The editor's old "Related files" textarea is gone, so
+  resources are edited in one place. New host routes `/lanes/resource-probe`, `/lanes/resource-preview`
+  and `/lanes/resource-open`; new modules `lib/resource-probe.js`, `lib/resource-open.js`,
+  `lib/routes/resources.js`; test `test/resource-probe.mjs`.
+- **Recurring blocks stay out of the four-quadrant matrix.** A task whose `kind` is `course`,
+  `meeting` or `block`, or that carries any weekly `## Schedule` rule, is derived as `recurring` and
+  hidden from the matrix (and the focus list) even without `matrixHidden`; only one-off work and
+  dated exams, which carry a real deadline, are plotted. An explicit `matrixHidden: false` still
+  forces a task back in.
 
 - **Any task can carry optional time rules; the timetable is only one rendering of them.** A task's own
   file may now hold a `## Schedule` section with zero or more rules in the existing

@@ -57,6 +57,10 @@ const LAYER = {
   'ics.js': 2,
   'search.js': 2,
   'notify-win.js': 2,
+  // Resource pointers: pure path resolution + stat / preview classification.
+  'resource-probe.js': 2,
+  // OS hand-off for "open in default app": child_process only, no ledger.
+  'resource-open.js': 2,
   'alarm.js': 2,
   // L3 — ledger state, the command layer, and the read-only view over them.
   'ledger-state.js': 3,
@@ -76,6 +80,7 @@ const LAYER = {
   'routes/records.js': 4,
   'routes/profile.js': 4,
   'routes/panel.js': 4,
+  'routes/resources.js': 4,
   'tools/tasks-read.js': 4,
   'tools/tasks-write.js': 4,
   'tools/schedule.js': 4,

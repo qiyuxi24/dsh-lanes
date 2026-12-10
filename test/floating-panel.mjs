@@ -234,7 +234,7 @@ assert.equal(visit(overlayEntry.component(), (node) => node.type?.name === 'Pane
 // their own scroll regions, so they are excluded here rather than counted
 // against the window.
 const scrollKeys = [...source.matchAll(/([A-Za-z]+): \{[^}]*overflowY: 'auto'/g)].map((match) => match[1]);
-assert.deepEqual(scrollKeys.filter((key) => !['weekGrid', 'matrixWrap', 'sheet', 'settingsBody', 'editorBody', 'timelineWrap', 'editorProgress'].includes(key)), ['body'], 'exactly one region inside the window may scroll, otherwise the counts row and refresh bar scroll away with a long task list');
+assert.deepEqual(scrollKeys.filter((key) => !['weekGrid', 'matrixWrap', 'sheet', 'settingsBody', 'editorBody', 'timelineWrap', 'editorProgress', 'resourcePreviewText'].includes(key)), ['body'], 'exactly one region inside the window may scroll, otherwise the counts row and refresh bar scroll away with a long task list');
 assert.match(source, /overflowY: 'auto'[^}]*overscrollBehavior: 'contain'/, 'scrolling the task list must not chain into the page behind the window');
 assert.match(source, /body: \{[^}]*flex: '1 1 auto'[^}]*overflowY: 'auto'/, 'the task list must absorb the leftover window height');
 // The timeline mode's own horizontal scroller is a separate surface, like the

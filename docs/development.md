@@ -127,6 +127,8 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `export.mjs` | history list/read, the JSON export bundle, the timestamped backup file, and the recoverable soft-drop path |
 | `reminders.mjs` | off-conversation reminders: in-window/overdue candidate selection, once-a-day announce state, pruning, and the Windows toast script escaping |
 | `regressions.mjs` | the audit fixes: frontmatter JSON escaping, slug traversal, tool forwarding of effort/goals, schedule list with no window, newline descriptions, the blank closure gate, resources round-trip, depends_on auto-block, and the array/slug/doctor/idempotency fixes |
+| `resources-paths.mjs` | resources are pointers: relative + absolute file/folder paths, dedupe, no copied content |
+| `resource-probe.mjs` | resource probe / preview / open: path resolution, extension → preview kind, missing path reported, open approved only for a registered existing target |
 | `repeat.mjs` | repeating tasks: `addRepeat` date math with month-end clamp, the `repeat` rule through `todo_add` / `todo_edit`, and the next instance spawned on completion (never on a drop or a non-repeat task) |
 | `handoff.mjs` | the handoff contract: `review_request` writes the review section and clears the snapshot's missing-request flag, the projection carries it, panel writes leave `panel:` log entries the snapshot reports as owner actions, and another session's task is marked |
 | `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board, `all` silences the window, an expired ack alarms again, and a bad slug is refused |

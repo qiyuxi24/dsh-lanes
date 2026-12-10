@@ -11,7 +11,7 @@
 [![for DeepSeek Harness](https://img.shields.io/badge/for-DeepSeek%20Harness-4B7BEC?style=flat-square)](https://github.com/deepseek-ai)
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
 
-Persistent tasks and context for DeepSeek Harness: an always-on prompt, 21 tools, and a sidebar panel.
+Persistent tasks and context for DeepSeek Harness: an always-on prompt, 21 tools, a derived timetable, and a sidebar panel.
 
 A task ledger that outlives the conversation. Every task lives in one global `_todo/` directory as plain Markdown, so it survives a new session, a compaction and a restart, and it stays readable and greppable with nothing but a text editor.
 

@@ -308,13 +308,24 @@ window.__ModuleLoader__.load({
         boardStatus: '状态',
         boardTimeline: '时间线',
         boardResources: '资料与资源',
-        boardNoResources: '还没有资料。可以加网页链接、本地文件或 DSH 对话。',
-        boardAddLink: '加链接',
-        boardAddFile: '加文件',
-        boardAddSession: '加对话',
-        boardResourceTarget: '地址 / 路径 / 会话 id',
+        boardNoResources: '还没有资料。可以加网页链接、文件或文件夹路径（相对 / 绝对）或 DSH 会话。',
+        boardResourceTarget: '网址 / 文件或文件夹路径 / 会话 id',
         boardResourceTitle: '标题（可空）',
         boardSource: '来源对话',
+        boardKindLink: '链接',
+        boardKindFile: '路径',
+        boardKindSession: '会话',
+        boardRelatedSessions: '相关会话',
+        boardCopyPath: '复制完整路径',
+        boardOpen: '用默认应用打开',
+        boardPreview: '在侧边栏预览',
+        boardProbeMissing: '路径不存在',
+        boardProbeDenied: '没有读取权限',
+        boardProbeDir: '文件夹',
+        boardProbeSize: '大小',
+        boardOpenFailed: '无法打开，已复制路径',
+        boardInvalidResource: '链接需以 http(s) 开头；其余填文件或文件夹路径、会话 id',
+        boardDuplicateResource: '这条资料已经加过了',
         boardCopySlug: '复制 slug',
         boardCopied: '已复制',
         boardProgress: '进度',
@@ -323,7 +334,6 @@ window.__ModuleLoader__.load({
         boardOverdue: '逾期 {n} 天',
         boardNoTitle: '（无标题）',
         editorGoals: '目标 id（逗号分隔）',
-        editorFiles: '相关文件（每行一个）',
         editorGoal: '目标',
         editorSubtasks: '子项',
         editorAcceptance: '验收标准',
@@ -641,13 +651,24 @@ window.__ModuleLoader__.load({
         boardStatus: 'Status',
         boardTimeline: 'Timeline',
         boardResources: 'Resources',
-        boardNoResources: 'No resources yet. Add a web link, a local file or a DSH conversation.',
-        boardAddLink: 'Add link',
-        boardAddFile: 'Add file',
-        boardAddSession: 'Add conversation',
-        boardResourceTarget: 'URL / path / session id',
+        boardNoResources: 'No resources yet. Add a web link, a file/folder path (relative or absolute) or a DSH conversation.',
+        boardResourceTarget: 'URL / file or folder path / session id',
         boardResourceTitle: 'Title (optional)',
         boardSource: 'Source conversation',
+        boardKindLink: 'Link',
+        boardKindFile: 'Path',
+        boardKindSession: 'Session',
+        boardRelatedSessions: 'Related conversations',
+        boardCopyPath: 'Copy full path',
+        boardOpen: 'Open in default app',
+        boardPreview: 'Preview in sidebar',
+        boardProbeMissing: 'Path not found',
+        boardProbeDenied: 'No read permission',
+        boardProbeDir: 'Folder',
+        boardProbeSize: 'Size',
+        boardOpenFailed: 'Could not open; path copied instead',
+        boardInvalidResource: 'A link must start with http(s); otherwise enter a file/folder path or a session id',
+        boardDuplicateResource: 'This resource is already added',
         boardCopySlug: 'Copy slug',
         boardCopied: 'Copied',
         boardProgress: 'Progress',
@@ -656,7 +677,6 @@ window.__ModuleLoader__.load({
         boardOverdue: 'overdue {n} days',
         boardNoTitle: '(untitled)',
         editorGoals: 'Goal ids (comma separated)',
-        editorFiles: 'Related files (one per line)',
         editorGoal: 'Goal',
         editorSubtasks: 'Subtasks',
         editorAcceptance: 'Acceptance criteria',
@@ -1086,6 +1106,8 @@ window.__ModuleLoader__.load({
       editorNotice: { fontSize: '10.5px', color: 'var(--dsw-alias-state-success-primary)' },
       editorError: { fontSize: '10.5px', color: TONE.error },
       editorProgress: { margin: 0, padding: '8px 10px', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', fontSize: '10.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'pre-wrap', maxHeight: '120px', overflowY: 'auto' },
+      // Inline resource preview: its own bounded scroller, like editorProgress.
+      resourcePreviewText: { margin: 0, maxHeight: '320px', overflowY: 'auto', fontSize: '11px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' },
       // Task board: read-first summary; editing is one action among several.
       boardHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
       boardTitle: { flex: '1 1 auto', minWidth: 0, fontSize: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-.01em' },
@@ -3814,7 +3836,7 @@ window.__ModuleLoader__.load({
       const [form, setForm] = React.useState({
         slug: '', title: '', description: '', status: 'todo', line: '', deadline: '', dueTime: '', repeat: '', judge: '', kind: '', parent: '',
         priority: '', urgency: '', importance: '', effortHuman: '', effortAi: '', aiDoable: true, matrixHidden: false,
-        goals: '', files: '',
+        goals: '',
       });
       const [sections, setSections] = React.useState({ goal: '', subtasks: [], acceptance: '', blocker: '', review: '', progress: '', schedule: '' });
       const [milestones, setMilestones] = React.useState([]);
@@ -3854,7 +3876,6 @@ window.__ModuleLoader__.load({
               aiDoable: meta.aiDoable !== false,
               matrixHidden: meta.matrixHidden === true,
               goals: Array.isArray(meta.goals) ? meta.goals.join(', ') : '',
-              files: Array.isArray(meta.files) ? meta.files.join('\n') : '',
             });
             setSections({
               goal: data.sections?.goal ?? '',
@@ -3930,9 +3951,13 @@ window.__ModuleLoader__.load({
             effortHuman: num(form.effortHuman),
             effortAi: num(form.effortAi),
             aiDoable: form.aiDoable === true,
-            matrixHidden: form.matrixHidden === true,
+            // Send `matrixHidden` only when it is true. Writing an explicit
+            // `false` would override the derived `recurring` rule and pin a
+            // course back into the matrix on every editor save; `null` clears a
+            // stored value (an explicit unhide the owner can still make from
+            // the matrix toggle).
+            matrixHidden: form.matrixHidden === true ? true : null,
             goals: form.goals.split(',').map((s) => s.trim()).filter(Boolean),
-            files: form.files.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
           };
           const list = milestones
             .filter((m) => String(m.date ?? '').trim() || String(m.title ?? '').trim())
@@ -4116,17 +4141,6 @@ window.__ModuleLoader__.load({
             field('effortHuman', 'editorEffortHuman', { type: 'number', step: '0.5' }),
             field('effortAi', 'editorEffortAi', { type: 'number', step: '0.5' }),
             field('goals', 'editorGoals', { span: true }),
-            h(
-              'label',
-              { style: { ...styles.field, ...styles.editorSpan } },
-              h('span', { style: styles.fieldLabel }, translate('editorFiles')),
-              h('textarea', {
-                style: { ...styles.input, minHeight: '48px', resize: 'vertical', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' },
-                value: form.files ?? '',
-                onChange: (event) => setField('files', event.target.value),
-                'data-lanes-field': 'files',
-              }),
-            ),
           ),
           derivedText ? h('div', { style: styles.settingsHint, 'data-lanes-derived': '' }, derivedText) : null,
           area('goal', 'editorGoal', 2),
@@ -4416,7 +4430,99 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function TaskBoardView({ slug, onClose, onEdit, onSaved, onOpenSource, onAccept, pending }) {
+    /** Short human size for a probe result (B / KB / MB / GB). */
+    function formatBytes(size) {
+      const n = Number(size);
+      if (!Number.isFinite(n) || n < 0) return '—';
+      if (n < 1024) return `${n} B`;
+      const units = ['KB', 'MB', 'GB', 'TB'];
+      let value = n / 1024;
+      let at = 0;
+      while (value >= 1024 && at < units.length - 1) {
+        value /= 1024;
+        at += 1;
+      }
+      return `${value >= 10 ? Math.round(value) : Math.round(value * 10) / 10} ${units[at]}`;
+    }
+
+    /**
+     * Inline read-only preview of one path resource. The probe already told us
+     * whether it is text or image, so an image renders straight from the
+     * streaming route (never decoded as text) and text is fetched as JSON into
+     * a bounded <pre>. A file that changed on disk shows its new content — this
+     * is a live view of the pointer, never a stored copy.
+     */
+    function ResourcePreview({ slug, target, kind, absPath, onClose }) {
+      const url = `/lanes/resource-preview?slug=${encodeURIComponent(slug)}&target=${encodeURIComponent(target)}`;
+      const [state, setState] = React.useState(kind === 'image' ? { kind: 'image', url } : { kind: 'loading' });
+      React.useEffect(() => {
+        if (kind === 'image') {
+          setState({ kind: 'image', url });
+          return undefined;
+        }
+        let alive = true;
+        setState({ kind: 'loading' });
+        fetch(url, { headers: { accept: 'application/json' } })
+          .then(async (response) => {
+            const text = await response.text();
+            let body;
+            try {
+              body = JSON.parse(text);
+            } catch {
+              body = { ok: false, kind: 'unreadable' };
+            }
+            if (!alive) return;
+            if (body?.ok === true && body.kind === 'text') setState({ kind: 'text', text: body.text });
+            else if (body?.ok === true && body.kind === 'image') setState({ kind: 'image', url });
+            else setState({ kind: 'error', reason: body?.kind || 'unreadable' });
+          })
+          .catch((reason) => {
+            if (alive) setState({ kind: 'error', reason: String(reason?.message || reason) });
+          });
+        return () => {
+          alive = false;
+        };
+      }, [slug, target, kind, url]);
+      return h(
+        'div',
+        { style: { marginTop: '6px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '6px', padding: '6px', background: 'var(--dsw-alias-bg-layer-1)' }, 'data-lanes-resource-preview-panel': '' },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
+          h('span', { style: { flex: '1 1 auto', minWidth: 0, fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, title: absPath }, absPath),
+          h('button', { type: 'button', style: styles.sourceButton, onClick: onClose }, translate('close')),
+        ),
+        state.kind === 'loading'
+          ? h('div', { style: styles.settingsHint }, translate('loading'))
+          : state.kind === 'image'
+            ? h('img', { src: state.url, alt: target, onError: () => setState({ kind: 'error', reason: 'image' }), style: { maxWidth: '100%', maxHeight: '320px', display: 'block', borderRadius: '4px' } })
+            : state.kind === 'text'
+              ? h('pre', { style: styles.resourcePreviewText, 'data-lanes-resource-preview-text': '' }, state.text)
+              : h('div', { style: styles.settingsHint }, `${translate('boardPreview')}: ${state.reason}`),
+      );
+    }
+
+    /** A resource-manager-style glyph from the target's suffix / trailing slash. Paths only — no content is ever previewed. */
+    function resourceIcon(item) {      const kind = String(item?.kind ?? '');
+      if (kind === 'session') return '💬';
+      if (kind === 'link') return '🔗';
+      const raw = String(item?.target ?? '').trim();
+      if (/[\\/]$/.test(raw)) return '📁'; // folder path (trailing slash / backslash)
+      const target = raw.replace(/[\\/]+$/, '');
+      const ext = (target.match(/\.([a-z0-9]+)$/i)?.[1] ?? '').toLowerCase();
+      if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'heic'].includes(ext)) return '🖼️';
+      if (['pdf', 'md', 'txt', 'doc', 'docx', 'rtf', 'odt'].includes(ext)) return '📄';
+      if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return '🗜️';
+      return '📎';
+    }
+
+    /** Resolve a file/folder resource to an absolute path for display and copy. Absolute targets pass through unchanged. */
+    function resourceAbsPath(target, root) {
+      const value = String(target ?? '').trim();
+      if (/^([a-zA-Z]:[\\/]|[\\/])/.test(value)) return value; // already absolute
+      if (!root) return value;
+      return `${String(root).replace(/[\\/]+$/, '')}/${value.replace(/^[\\/]+/, '')}`;
+    }
+
+    function TaskBoardView({ slug, root, onClose, onEdit, onSaved, onOpenSource, onAccept, pending }) {
       const [loading, setLoading] = React.useState(true);
       const [error, setError] = React.useState(null);
       const [notice, setNotice] = React.useState(null);
@@ -4425,6 +4531,11 @@ window.__ModuleLoader__.load({
       const [draft, setDraft] = React.useState({ kind: 'link', target: '', title: '' });
       const [confirmDrop, setConfirmDrop] = React.useState(false);
       const [dropReason, setDropReason] = React.useState('');
+      // Probe results keyed by stored target: whether a path pointer still
+      // exists, and its type/size. Missing keys are "not probed yet".
+      const [probes, setProbes] = React.useState({});
+      // The resource currently previewed inline (its target), or null.
+      const [preview, setPreview] = React.useState(null);
 
       const load = React.useCallback(() => {
         if (typeof slug !== 'string' || !slug) return;
@@ -4474,9 +4585,80 @@ window.__ModuleLoader__.load({
       const sections = task?.sections ?? {};
       const milestones = Array.isArray(sections.milestones) ? sections.milestones : [];
       const resources = Array.isArray(sections.resources) ? sections.resources : [];
+      // One "related conversations" list: the task's source session (creation
+      // origin) plus every session resource, deduped by id. Both open the same
+      // way, so they are one concept in the UI even though storage differs.
+      const conversations = (() => {
+        const byId = new Map();
+        const put = (id, title, origin) => {
+          const key = String(id ?? '').trim();
+          if (!key) return;
+          if (byId.has(key)) {
+            // A session resource is removable even if the same id is also the
+            // task's sourceSession; keep that flag when merging.
+            if (origin === 'resource') byId.get(key).removable = true;
+            return;
+          }
+          byId.set(key, { id: key, title: String(title ?? '').trim(), origin, removable: origin === 'resource' });
+        };
+        if (typeof meta.sourceSession === 'string' && meta.sourceSession.trim()) {
+          put(meta.sourceSession, '', translate('boardSource'));
+        }
+        for (const r of resources) if (r?.kind === 'session') put(r.target, r.title, 'resource');
+        return [...byId.values()];
+      })();
       const dueDay = typeof meta.deadline === 'string' ? meta.deadline.slice(0, 10) : undefined;
       const dueTime = typeof meta.deadline === 'string' && meta.deadline.length > 10 ? meta.deadline.slice(11, 16) : undefined;
       const days = task?.derived?.daysLeft;
+
+      // Probe every path resource once per task load. A path that no longer
+      // exists is greyed out with a reason instead of looking like a live link;
+      // the probe is a stat() only — no content is read.
+      const fileTargets = resources.filter((r) => r?.kind === 'file').map((r) => r.target);
+      const probeSignature = fileTargets.join('\u0000');
+      React.useEffect(() => {
+        if (typeof slug !== 'string' || !slug || fileTargets.length === 0) {
+          setProbes({});
+          return;
+        }
+        let alive = true;
+        fetch('/lanes/resource-probe', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ slug }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (!alive || data?.ok !== true) return;
+            const next = {};
+            for (const item of data.items ?? []) next[item.target] = item;
+            setProbes(next);
+          })
+          .catch(() => {
+            // A probe failure must never break the board; it stays "unknown".
+          });
+        return () => {
+          alive = false;
+        };
+      }, [slug, probeSignature]);
+
+      // Open a registered path resource in the OS default app. The host checks
+      // the target is really one of this task's resources before spawning.
+      const openInApp = async (target) => {
+        try {
+          const response = await fetch('/lanes/resource-open', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ slug, target }),
+          });
+          const body = await response.json().catch(() => ({}));
+          if (body?.ok !== true) throw new Error(body?.message || translate('boardOpenFailed'));
+        } catch (reason) {
+          // Fall back to copying the path so the owner can open it by hand.
+          setNotice(String(reason?.message || reason));
+          copyPath(target);
+        }
+      };
 
       const toggleMilestone = (index) => {
         const next = milestones.map((m, at) => (at === index ? { ...m, done: m.done !== true } : m));
@@ -4484,11 +4666,33 @@ window.__ModuleLoader__.load({
       };
       const addResource = () => {
         const target = String(draft.target ?? '').trim();
+        const kind = draft.kind;
         if (!target) return;
-        save({ resources: [...resources, { kind: draft.kind, target, title: String(draft.title ?? '').trim() || undefined }] });
+        // Inline validation before saving, so a bad entry never round-trips
+        // through the server just to come back as an error.
+        if (kind === 'link' && !/^https?:\/\//i.test(target)) {
+          setNotice(translate('boardInvalidResource'));
+          return;
+        }
+        const dupKey = (r) => `${r.kind}\u0000${r.kind === 'link' ? String(r.target).toLowerCase() : String(r.target).replace(/\\/g, '/')}`;
+        if (resources.some((r) => dupKey(r) === dupKey({ kind, target }))) {
+          setNotice(translate('boardDuplicateResource'));
+          return;
+        }
+        setNotice(null);
+        save({ resources: [...resources, { kind, target, title: String(draft.title ?? '').trim() || undefined }] });
         setDraft((rows) => ({ ...rows, target: '', title: '' }));
       };
       const removeResource = (index) => save({ resources: resources.filter((_, at) => at !== index) });
+      const copyPath = async (target) => {
+        const full = resourceAbsPath(target, root);
+        try {
+          await navigator.clipboard.writeText(full);
+          setNotice(`${translate('boardCopied')}: ${full}`);
+        } catch {
+          setNotice(full);
+        }
+      };
       const copySlug = async () => {
         try {
           await navigator.clipboard.writeText(slug);
@@ -4631,9 +4835,6 @@ window.__ModuleLoader__.load({
                   pending === true || saving === true ? translate('accepting') : translate('accept'),
                 )
               : null,
-            typeof meta.sourceSession === 'string' && meta.sourceSession
-              ? h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnSm }, 'data-lanes-board-source': '', onClick: () => { if (typeof onOpenSource === 'function') onOpenSource(meta.sourceSession); } }, translate('boardSource'))
-              : null,
             h('button', { type: 'button', style: { ...styles.danger, ...styles.btnSm }, 'data-lanes-task-drop': '', disabled: saving === true, onClick: () => setConfirmDrop(true) }, translate('dropTask')),
           ),
           confirmDrop
@@ -4709,36 +4910,81 @@ window.__ModuleLoader__.load({
             'div',
             { style: styles.editorSection, 'data-lanes-board-resources': '' },
             h('div', { style: styles.editorSectionTitle }, h('span', null, translate('boardResources')), h('span', { style: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)' } }, String(resources.length))),
-            resources.length === 0
+            // Group 1 — related conversations (source session + session resources, merged).
+            conversations.length
+              ? h('div', { style: { marginBottom: '6px' } },
+                  h('div', { style: { fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)', marginBottom: '2px' } }, translate('boardRelatedSessions')),
+                  conversations.map((c) =>
+                    h('div', { key: `conv-${c.id}`, style: styles.boardResRow },
+                      h('span', { style: styles.boardResKind }, '💬'),
+                      h('span', { style: { ...styles.boardResTarget, color: 'inherit' }, title: c.id }, c.title || c.id),
+                      typeof onOpenSource === 'function'
+                        ? h('button', { type: 'button', style: styles.sourceButton, 'data-lanes-resource-open': c.id, onClick: () => onOpenSource(c.id) }, translate('source'))
+                        : null,
+                      c.removable
+                        ? h('button', {
+                            type: 'button',
+                            style: styles.danger,
+                            title: translate('editorRemove'),
+                            disabled: saving === true,
+                            'data-lanes-resource-remove-session': c.id,
+                            onClick: () => removeResource(resources.findIndex((r) => r?.kind === 'session' && r.target === c.id)),
+                          }, '×')
+                        : null,
+                    ),
+                  ),
+                )
+              : null,
+            // Group 2 — path references & links. Icons inferred from the target.
+            resources.filter((r) => r?.kind !== 'session').length === 0 && conversations.length === 0
               ? h('div', { style: styles.settingsHint }, translate('boardNoResources'))
-              : resources.map((item, index) =>
-                  h(
+              : resources.filter((r) => r?.kind !== 'session').map((item) => {
+                  const probe = item.kind === 'file' ? probes[item.target] : undefined;
+                  const missing = probe && probe.exists === false;
+                  const denied = probe?.reason === 'denied';
+                  const probeNote = !probe ? '' : missing ? translate(denied ? 'boardProbeDenied' : 'boardProbeMissing') : probe.kind === 'dir' ? translate('boardProbeDir') : `${translate('boardProbeSize')} ${formatBytes(probe.size)}`;
+                  const canPreview = Boolean(probe?.exists) && (probe.preview === 'text' || probe.preview === 'image');
+                  return h(
                     'div',
-                    { key: `br-${index}`, style: styles.boardResRow },
-                    h('span', { style: styles.boardResKind }, item.kind),
+                    { key: `br-${item.kind}-${item.target}`, style: { ...styles.boardResRow, opacity: missing ? 0.5 : 1 }, 'data-lanes-resource-row': '', 'data-lanes-resource-missing': missing ? '1' : undefined },
+                    h('span', { style: styles.boardResKind, title: translate(`boardKind${item.kind === 'link' ? 'Link' : 'File'}`) }, resourceIcon(item)),
                     item.kind === 'link'
                       ? h('a', { href: item.target, target: '_blank', rel: 'noreferrer', style: styles.boardResTarget, title: item.target }, item.title || item.target)
-                      : h('span', { style: { ...styles.boardResTarget, color: 'inherit' }, title: item.target }, item.title && item.title !== item.target ? `${item.title} · ${item.target}` : item.target),
-                    item.kind === 'session' && typeof onOpenSource === 'function'
-                      ? h('button', { type: 'button', style: styles.sourceButton, onClick: () => onOpenSource(item.target) }, translate('source'))
+                      : h('span', { style: { ...styles.boardResTarget, color: 'inherit', textDecoration: missing ? 'line-through' : 'none' }, title: resourceAbsPath(item.target, root) }, item.title && item.title !== item.target ? `${item.title} · ${item.target}` : item.target),
+                    probeNote ? h('span', { style: { fontSize: '9.5px', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 }, 'data-lanes-resource-probe': missing ? 'missing' : 'ok' }, probeNote) : null,
+                    item.kind !== 'link' && probe?.exists
+                      ? h('button', { type: 'button', style: styles.sourceButton, title: translate('boardOpen'), 'data-lanes-resource-open-app': item.target, onClick: () => openInApp(item.target) }, translate('boardOpen'))
                       : null,
-                    h('button', { type: 'button', style: styles.danger, title: translate('editorRemove'), disabled: saving === true, onClick: () => removeResource(index) }, '×'),
-                  ),
-                ),
+                    canPreview
+                      ? h('button', { type: 'button', style: styles.sourceButton, title: translate('boardPreview'), 'data-lanes-resource-preview': item.target, onClick: () => setPreview(preview === item.target ? null : item.target) }, preview === item.target ? translate('close') : translate('boardPreview'))
+                      : null,
+                    item.kind !== 'link'
+                      ? h('button', { type: 'button', style: styles.sourceButton, title: resourceAbsPath(item.target, root), 'data-lanes-resource-copy': item.target, onClick: () => copyPath(item.target) }, translate('boardCopyPath'))
+                      : null,
+                    h('button', { type: 'button', style: styles.danger, title: translate('editorRemove'), disabled: saving === true, 'data-lanes-resource-remove': item.target, onClick: () => removeResource(resources.indexOf(item)) }, '×'),
+                  );
+                }),
             h(
               'div',
               { style: { ...styles.editorRow, marginTop: '4px' } },
               h(
                 'select',
                 { style: { ...styles.input, width: '72px', fontSize: '11px', padding: '3px 4px', flexShrink: 0 }, value: draft.kind, 'data-lanes-resource-kind': '', onChange: (event) => setDraft((rows) => ({ ...rows, kind: event.target.value })) },
-                h('option', { value: 'link' }, translate('boardAddLink')),
-                h('option', { value: 'file' }, translate('boardAddFile')),
-                h('option', { value: 'session' }, translate('boardAddSession')),
+                h('option', { value: 'link' }, translate('boardKindLink')),
+                h('option', { value: 'file' }, translate('boardKindFile')),
+                h('option', { value: 'session' }, translate('boardKindSession')),
               ),
               h('input', { style: { ...styles.input, flex: '1 1 auto', minWidth: 0, fontSize: '11px' }, placeholder: translate('boardResourceTarget'), value: draft.target, 'data-lanes-resource-target': '', onChange: (event) => setDraft((rows) => ({ ...rows, target: event.target.value })) }),
               h('input', { style: { ...styles.input, width: '96px', fontSize: '11px', flexShrink: 0 }, placeholder: translate('boardResourceTitle'), value: draft.title, 'data-lanes-resource-title': '', onChange: (event) => setDraft((rows) => ({ ...rows, title: event.target.value })) }),
               h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnSm }, disabled: saving === true, 'data-lanes-resource-add': '', onClick: addResource }, '+'),
             ),
+            // Inline preview of the resource chosen with the "preview" button.
+            // Images render from the streaming route; text is fetched as JSON.
+            // Nothing here is copied into the ledger — it is a live view of the
+            // path, so a changed file shows its new content on the next open.
+            preview
+              ? h(ResourcePreview, { slug, target: preview, kind: probes[preview]?.preview, absPath: resourceAbsPath(preview, root), onClose: () => setPreview(null) })
+              : null,
           ),
           h(
             'div',
@@ -5268,6 +5514,7 @@ window.__ModuleLoader__.load({
           { style: styles.shell, 'data-lanes-panel': '' },
           h(TaskBoardView, {
             slug: boardSlug,
+            root: data?.root ?? '',
             onClose: () => setBoardSlug(null),
             onEdit: (slug) => setEditorSlug(slug),
             onSaved: () => { if (typeof refresh === 'function') refresh(); },

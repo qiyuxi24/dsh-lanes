@@ -46,7 +46,7 @@ const run = (name, args = {}) => tools.get(name).execute(args, exec);
 
 // --- tools -------------------------------------------------------------
 check(tools.size === 21, `expected 21 tools, got ${tools.size}`);
-check(routes.size === 16, `expected 16 panel routes, got ${routes.size}`);
+check(routes.size === 19, `expected 19 panel routes, got ${routes.size}`);
 check(typeof turnStopping === 'function', 'turn-stopping auto-log was not registered');
 check(section?.name === 'lanes' && section?.order === 180, 'prompt section name/order is wrong');
 

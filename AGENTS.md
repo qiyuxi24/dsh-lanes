@@ -110,6 +110,9 @@ lib/routes/tasks.js     panel routes: task read / save / create (one family per 
 lib/routes/records.js   panel routes: complete / restore / drop / archive / export / backup
 lib/routes/profile.js   panel route: read and save `profile.md`
 lib/routes/panel.js     panel routes: projection / init / templates / search / ics (the `/lanes/section` preview route lives in index.js)
+lib/routes/resources.js panel routes: resource probe / preview / open (a target must be a registered task resource)
+lib/resource-probe.js   resolve a resource target to a path and stat/preview-classify it (no content copy)
+lib/resource-open.js    hand an approved, existing resource path to the OS default app
 lib/context-contract.js envelope contract constants shared by the tool and the CLI
 lib/context-reader.js   read-only reader: dispatch() over overview/tasks/task/checkpoint/logs/log
 bin/lanes-context.mjs   `lanes-context` executable: flag parsing + text/JSON rendering
@@ -117,6 +120,7 @@ README.md / README_zh.md  front page: what it is, install, the three views, conf
 docs/tools.md           the 21 tools, the ledger format, the `lanes-context` command line
 docs/panel.md           the three views, the task board, the floating window, the host routes
 docs/context.md         the injected snapshot, retention, the dependency model and the state machine
+docs/resources-design.md task resources as pointers: two concepts (related conversations / path references), fields retired, validation
 docs/development.md     repository layout, the test table, release checks, upgrading from `dsh-rails`
 docs/architecture.md    the layer model, the one-way dependency rule, and the staged split roadmap
 scripts/preflight.mjs   release gate: version, changelog, metadata, no personal paths, clean tree
@@ -184,7 +188,7 @@ npm test
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
 | `projection.mjs` | panel projection: absent ledger, and an index/queue disagreement, are reported not guessed |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
-| `e2e.mjs` | the whole plugin mounted as the host mounts it: 21 tools plus 16 routes, then init → add → status → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
+| `e2e.mjs` | the whole plugin mounted as the host mounts it: 21 tools plus 19 routes, then init → add → status → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
 | `route.mjs` | the `/lanes/*` handlers over real `http` request/response objects |
 | `client-log.mjs` | the client crash log: a panel error is appended to `_todo/context/client-log.ndjson`, and an unbound root is refused |
 | `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots; a schedule copy of a same-day task is drawn once |
@@ -211,6 +215,8 @@ npm test
 | `review.mjs` | the periodic review aggregator: window bounds, completed/dropped/created counts, created de-dup from the log, overdue/dueSoon/stalled selection, per-day/per-lane/per-goal splits, and empty inputs staying total |
 | `reminders.mjs` | off-conversation reminders: in-window/overdue candidate selection, once-a-day announce state, pruning, and the Windows toast script escaping |
 | `regressions.mjs` | the audit fixes: frontmatter JSON escaping, slug traversal, tool forwarding of effort/goals, schedule list with no window, newline descriptions, the blank closure gate, resources round-trip, depends_on auto-block, array-comma, slug and doctor-summary fixes |
+| `resources-paths.mjs` | resources are pointers: relative + absolute file/folder paths, dedupe by normalised target, file rows as the only source of meta.files, no copied content |
+| `resource-probe.mjs` | resource probe/preview/open: path resolution (relative + absolute), extension → preview kind, missing path reported not thrown, text/image preview, and "open" approved only for a registered, existing target |
 | `repeat.mjs` | repeating tasks: `addRepeat` date math (daily/weekly/monthly with month-end clamp), the `repeat` rule round-tripping through `todo_add` / `todo_edit` / projection, the next instance spawned on completion, and no spawn on a non-repeat task or a drop |
 | `handoff.mjs` | the handoff contract: `review_request` on `todo_status` writes the review section and clears the snapshot's `[no review request]` flag, the projection carries it, a heading cannot be smuggled in, panel writes leave `panel:` log entries the snapshot reports as owner actions, and a task from another session is marked `[other session]` (or `[bound to a session]` when the host exposes no id) |
 | `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board and the rest keep alarming, `all` silences the whole window, an expired ack alarms again, the ack is logged, and a missing or traversing slug is refused |

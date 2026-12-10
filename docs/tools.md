@@ -56,8 +56,11 @@ milestones. Fields: `line`, `deadline`, `repeat`, `judge`, `kind`, `urgency`, `i
 `[]` or `null` clears it), `parent` (a parent task slug, or `null` to clear), `milestones` (the whole node list, each `{date, title, done}`)
 and the human `priority` override. Pass only the fields that change, and `null` to clear one.
 `files` edits the `file` entries of the task's single `## Resources` list (links and session refs are
-the other entry kinds in that same list). A `priority` you pass is not stored — the level stays
-deadline-derived until a human override replaces it.
+the other entry kinds in that same list). A file row is a **pointer, never a copy**: the target may be
+ledger-relative or absolute (relative preferred), a folder path or an image/document filename; no
+file content is stored in the ledger. See [resources-design.md](resources-design.md) for the full
+model. A `priority` you pass is not stored — the level stays deadline-derived until a human override
+replaces it.
 
 ### `todo_describe`
 

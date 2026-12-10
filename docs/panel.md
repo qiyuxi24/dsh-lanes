@@ -91,6 +91,13 @@ floats, split at 50 into four quadrants. Each dot is one task; clicking it opens
 an **Open** action (the task's board) and a hide action that sets `matrixHidden`, so a point can leave
 the plot without leaving the ledger. A **Show N hidden** control reveals them again.
 
+Recurring things stay out of the plot by default: a task whose `kind` is `course`, `meeting` or
+`block`, or that carries any weekly `## Schedule` rule, is derived as `recurring` and hidden from the
+matrix (and the focus list) even if it never had `matrixHidden` set. A course or a shift repeats by
+design, so it is not work you triage by urgency × importance; only one-off tasks and dated exams,
+which carry a real deadline, belong here. Setting `matrixHidden: false` explicitly still forces a task
+back in.
+
 Neither score is typed in:
 
 - **Urgency** is derived from the focus hours left against `effortHuman` and `effortAi`. With plenty
@@ -228,7 +235,7 @@ theme (light, dark or a custom one) instead of carrying its own palette.
 
 ## Host routes
 
-The panel talks to eleven host routes; only the projection, the archive read, the export, the section preview and the profile read are read-only:
+The panel talks to nineteen host routes; only the projection, the archive read, the export, the section preview, the resource probe/preview and the profile read are read-only:
 
 | Route | Purpose |
 |---|---|
@@ -247,6 +254,9 @@ The panel talks to eleven host routes; only the projection, the archive read, th
 | `/lanes/ics` (GET) | A subscribable iCalendar feed of deadlines and timetable occurrences (`text/calendar`, read-only) |
 | `/lanes/backup` (POST) | Write a timestamped backup under `context/backups/` |
 | `/lanes/section` (GET) | The exact prompt section the host injects for this ledger (read-only preview) |
+| `/lanes/resource-probe` (POST) | `stat` a task's path resources: exists / type / size (read-only) |
+| `/lanes/resource-preview?slug=&target=` (GET) | Render one path resource: text as JSON, an image streamed with its content type (read-only) |
+| `/lanes/resource-open` (POST) | Hand a **registered, existing** path resource to the OS default app |
 
 The panel appends `?sessionId=<id>` to the projection and complete calls so a host log can tell which
 session asked; the server ignores it, because there is one ledger per machine.
