@@ -58,10 +58,13 @@ that carries a time also draws a labelled point on that column's hour axis. The 
 whatever hours the week actually uses. Public holidays cancel that day's classes and are labelled in
 the column header.
 
-**Timeline.** Long tasks as horizontal tracks on a scrollable canvas with a month ruler across the
-top, one row per task that has a milestone or a deadline, a line from its first node to its deadline,
-milestones as nodes (filled means done, red means overdue), a marker on the deadline and a
-full-height "today" line.
+**Timeline.** A vertical multitrack timeline, in the spirit of a ship's engine-order telegraph: time
+runs top → bottom along a shared ruler with date ticks, and each task is a vertical column (sticky
+name / range header) whose bar spans its first → last node with one dot per node. The viewport scrolls
+vertically — drag the scrollbar to slide through time — and the toolbar has **zoom − / + / Fit (适应)**
+and a **By task / Merged (分任务 / 合并)** toggle: split shows parallel vertical tracks side by side,
+merged draws every task's nodes on one total column. Clicking a column header expands that task's node list with an
+"open task" action; clicking again collapses it.
 
 ### All
 

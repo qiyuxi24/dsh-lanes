@@ -239,7 +239,7 @@ assert.match(source, /overflowY: 'auto'[^}]*overscrollBehavior: 'contain'/, 'scr
 assert.match(source, /body: \{[^}]*flex: '1 1 auto'[^}]*overflowY: 'auto'/, 'the task list must absorb the leftover window height');
 // The timeline mode's own horizontal scroller is a separate surface, like the
 // week grid, so it is excluded here as well.
-const autoScrollKeys = [...source.matchAll(/([A-Za-z]+): \{[^}]*overflow: 'auto'/g)].map((match) => match[1]).filter((key) => key !== 'timelineScroller');
+const autoScrollKeys = [...source.matchAll(/([A-Za-z]+): \{[^}]*overflow: 'auto'/g)].map((match) => match[1]).filter((key) => !['timelineScroller', 'tvViewport', 'tvDetail'].includes(key));
 assert.deepEqual(autoScrollKeys, [], 'the window frame and its wrapper must not scroll; only the task list does');
 assert.equal(visit(overlay, (node) => node.type === 'section').props.style.overflow, 'hidden', 'the window frame itself must clip, not scroll');
 // One status row, not two: the filter chips carry the counts, and a long queue is

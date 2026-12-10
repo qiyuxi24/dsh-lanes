@@ -66,7 +66,10 @@ imports `lib/`. That is the cleanest seam in the codebase — protect it.
 | `http.js` | 75 | — | L1 ✅ |
 | `milestones.js` | 51 | format, dates | L2 ✅ |
 | `schedule-parse.js` | 128 | — | L1 ✅ |
-| `schedule.js` | 220 | schedule-parse, dates, frontmatter, holidays | L2 ✅ |
+| `task-schedule.js` | — | format, schedule-parse | L1 ✅ |
+| `timetable-csv.js` | — | schedule-parse | L1 ✅ |
+| `timetable-import.js` | — | schedule-parse, task-schedule, ledger-markdown, language, dates, task-io, task-repo | L3 ✅ |
+| `schedule.js` | 220 | schedule-parse, task-schedule, dates, frontmatter, holidays, task-io | L2 ✅ |
 | `materials.js` | 177 | task-io, log, dates | L2 ✅ |
 | `alarm.js` | 75 | defaults, dates, log, task-io, reminders, slug | L2 ✅ |
 | `ledger-state.js` | 161 | format, dates, frontmatter, ledger-paths, ledger-markdown, language, task-io, profile | L3 ✅ |

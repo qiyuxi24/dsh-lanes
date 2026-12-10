@@ -255,8 +255,16 @@ window.__ModuleLoader__.load({
         calTimeline: '时间线',
         coursesLabel: '课程与日程',
         coursesEmpty: '这一天没有课',
-        timelineHint: '每条轨道是一个长任务；圆点是里程碑，竖线是截止日，点开可编辑',
+        timelineHint: '一条时间轴从早到晚：卡片左右交错，标着起止日期和里程碑，点开可编辑',
+        timelineModeTracks: '分任务',
+        timelineModeMerged: '合并',
+        timelineOpenTask: '打开任务',
+        timelineNodes: '个节点',
+        timelineAll: '全部任务',
+        timelineFit: '适应',
         timelineEmpty: '还没有带里程碑或截止日的任务',
+        timelineDeadline: '截止',
+        timelineError: '时间线渲染失败',
         timelineToday: '今天',
         milestoneCount: '{done}/{total} 里程碑',
         editTask: '编辑',
@@ -286,6 +294,8 @@ window.__ModuleLoader__.load({
         editorDeadline: '截止日',
   editorRepeat: '重复',
         editorJudge: '裁判',
+        editorKind: '类型（可选）',
+        editorParent: '父任务 slug（可选）',
         editorPriority: '优先级（留空=按截止日算）',
         editorUrgency: '紧急度 0–100',
         editorImportance: '重要度 0–100',
@@ -320,6 +330,7 @@ window.__ModuleLoader__.load({
         editorBlocker: '阻塞',
         editorReview: '待验收（给 owner 看）',
         editorMilestones: '里程碑',
+        editorSchedule: '时间规则（每行一条：时间 | 地点 | 周次）',
         editorProgress: '进度（只读，由 todo_note 追加）',
         editorAddRow: '+ 加一行',
         editorRemove: '删除',
@@ -577,8 +588,16 @@ window.__ModuleLoader__.load({
         calTimeline: 'Timeline',
         coursesLabel: 'Schedule',
         coursesEmpty: 'No classes this day',
-        timelineHint: 'One track per long task; dots are milestones, the bar is the deadline. Click to edit.',
+        timelineHint: 'A single timeline from past to future: alternating cards with a start–end range and milestone nodes; click to edit.',
+        timelineModeTracks: 'By task',
+        timelineModeMerged: 'Merged',
+        timelineOpenTask: 'Open task',
+        timelineNodes: 'nodes',
+        timelineAll: 'All tasks',
+        timelineFit: 'Fit',
         timelineEmpty: 'No task has a milestone or a deadline yet',
+        timelineDeadline: 'Deadline',
+        timelineError: 'Timeline failed to render',
         timelineToday: 'today',
         milestoneCount: '{done}/{total} milestones',
         editTask: 'Edit',
@@ -608,6 +627,8 @@ window.__ModuleLoader__.load({
         editorDeadline: 'Deadline',
   editorRepeat: 'Repeat',
         editorJudge: 'Judge',
+        editorKind: 'Kind (optional)',
+        editorParent: 'Parent task slug (optional)',
         editorPriority: 'Priority (blank = from deadline)',
         editorUrgency: 'Urgency 0–100',
         editorImportance: 'Importance 0–100',
@@ -642,6 +663,7 @@ window.__ModuleLoader__.load({
         editorBlocker: 'Blocker',
         editorReview: 'Review request (shown to the owner)',
         editorMilestones: 'Milestones',
+        editorSchedule: 'Time rules (one per line: when | place | weeks)',
         editorProgress: 'Progress (read-only, appended by todo_note)',
         editorAddRow: '+ Add row',
         editorRemove: 'Remove',
@@ -801,8 +823,24 @@ window.__ModuleLoader__.load({
       return MESSAGES.en[key] ?? key;
     }
 
-    function useLocaleRevision() {
-      const [, setRevision] = React.useState(0);
+    // A blank panel leaves no console for the user to read, so every uncaught
+    // client error is also posted to /lanes/client-log and appended under
+    // `_todo/context/client-log.ndjson`.
+    function reportClientError(kind, error, info) {
+      try {
+        const message = `${kind}: ${error && (error.message || error) ? (error.message || error) : 'unknown error'}`;
+        const stack = error && error.stack ? String(error.stack) : info && info.componentStack ? String(info.componentStack) : '';
+        if (typeof fetch === 'function') {
+          fetch('/lanes/client-log', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ message, stack, url: typeof location !== 'undefined' ? String(location.href) : '' }),
+          }).catch(() => {});
+        }
+      } catch {}
+    }
+
+    function useLocaleRevision() {      const [, setRevision] = React.useState(0);
       React.useEffect(() => {
         if (typeof localeService?.subscribe !== 'function') return undefined;
         return localeService.subscribe(() => setRevision((value) => value + 1));
@@ -1082,6 +1120,106 @@ window.__ModuleLoader__.load({
       timelineRuler: { position: 'relative', display: 'flex', flex: '1 1 auto', borderBottom: '1px solid var(--dsw-alias-border-l1)', paddingBottom: '2px' },
       timelineScroller: { flex: '1 1 auto', minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' },
       timelineWideInner: { minWidth: '1100px', display: 'flex', flexDirection: 'column', gap: '10px', paddingBottom: '4px' },
+      // Timeline (history style): a centered vertical spine with alternating
+      // cards; each card carries a start → end range and its milestone nodes.
+      timelineHistoryInner: { position: 'relative', display: 'flex', flexDirection: 'column', padding: '2px 0 6px' },
+      timelineSpine: { position: 'absolute', top: 0, bottom: 0, left: '50%', width: '2px', marginLeft: '-1px', borderRadius: '1px', background: 'linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-state-business-primary) 50%, transparent), var(--dsw-alias-border-l2))' },
+      timelineItem: { position: 'relative', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 34px minmax(0,1fr)', alignItems: 'center', padding: '6px 0', cursor: 'pointer' },
+      timelineSpineCell: { display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
+      timelineDot: { width: '12px', height: '12px', borderRadius: '50%', border: '2px solid var(--dsw-alias-bg-layer-1)', boxShadow: '0 0 0 2px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent)', boxSizing: 'border-box' },
+      timelineSide: { display: 'flex', flexDirection: 'column', minWidth: 0 },
+      timelineSideLeft: { alignItems: 'flex-end' },
+      timelineSideRight: { alignItems: 'flex-start' },
+      timelineCard: { width: '100%', maxWidth: '470px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '5px', padding: '10px 12px', borderRadius: '12px', border: '1px solid var(--dsw-alias-border-l1)', borderLeft: '3px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-bg-layer-2)' },
+      timelineCardTop: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
+      timelineRange: { fontSize: '10.5px', letterSpacing: '0.02em', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums' },
+      timelineDueChip: { fontSize: '9.5px', padding: '1px 6px', borderRadius: '999px', background: 'color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent)', color: 'var(--dsw-alias-state-error-primary)', flexShrink: 0 },
+      timelineTitleText: { fontSize: '12.5px', fontWeight: 600, lineHeight: '1.35', color: 'var(--dsw-alias-label-primary)', wordBreak: 'break-word' },
+      timelineMilestoneRow: { display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: '2px' },
+      timelineMilestoneItem: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums' },
+      timelineMilestoneDot: { width: '7px', height: '7px', borderRadius: '50%', border: '1.5px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-bg-layer-1)', flexShrink: 0, boxSizing: 'border-box' },
+      timelineMilestoneDone: { background: 'var(--dsw-alias-state-done-primary)', borderColor: 'var(--dsw-alias-state-done-primary)' },
+      timelineTodayRow: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 34px minmax(0,1fr)', alignItems: 'center', padding: '2px 0' },
+      timelineTodayBadge: { gridColumn: '2', justifySelf: 'center', fontSize: '9.5px', padding: '1px 7px', borderRadius: '999px', background: 'var(--dsw-alias-state-business-primary)', color: '#ffffff', whiteSpace: 'nowrap' },
+      timelineKindChip: { fontSize: '9.5px', padding: '1px 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 },
+      timelineModeBar: { display: 'flex', gap: '4px', alignSelf: 'flex-start', padding: '2px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)' },
+      timelineModeBtn: { fontSize: '10.5px', padding: '2px 10px', borderRadius: '999px', border: 'none', background: 'transparent', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      timelineModeBtnActive: { background: 'var(--dsw-alias-state-business-primary)', color: '#ffffff' },
+      timelineTracks: { display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '2px' },
+      timelineTrackRow: { display: 'flex', flexDirection: 'column', gap: '2px', padding: '6px 8px', borderRadius: '10px', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent)', background: 'var(--dsw-alias-bg-layer-2)' },
+      timelineTrackHead: { display: 'flex', alignItems: 'center', gap: '7px', cursor: 'pointer', minWidth: 0 },
+      timelineTrackTitle: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '12px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)' },
+      timelineTrackRange: { fontSize: '10px', color: 'var(--dsw-alias-label-secondary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 },
+      timelineTrackCount: { fontSize: '9.5px', minWidth: '16px', textAlign: 'center', padding: '0 5px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 },
+      timelineTrackChevron: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 },
+      timelineMiniTrack: { position: 'relative', height: '10px', margin: '1px 6px 0' },
+      timelineMiniLine: { position: 'absolute', top: '4px', height: '2px', borderRadius: '1px', background: 'var(--dsw-alias-border-l2)' },
+      timelineMiniDot: { position: 'absolute', top: '1px', width: '7px', height: '7px', marginLeft: '-3.5px', borderRadius: '50%', boxSizing: 'border-box', border: '1.5px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-bg-layer-1)' },
+      timelineDetail: { display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px', paddingTop: '5px', borderTop: '1px dashed var(--dsw-alias-border-l1)' },
+      timelineDetailHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      timelineOpenTask: { fontSize: '10px', padding: '1px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'var(--dsw-alias-state-business-primary)', cursor: 'pointer' },
+      timelineDetailRow: { display: 'grid', gridTemplateColumns: '92px 54px minmax(0,1fr)', alignItems: 'center', gap: '6px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)' },
+      timelineDetailDate: { fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-tertiary)' },
+      timelineDetailKind: { fontSize: '9px', padding: '0 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', textAlign: 'center' },
+      timelineDetailLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      tlRoot: { display: 'flex', flexDirection: 'column', gap: '6px' },
+      tlToolbar: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' },
+      tlRange: { fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums' },
+      tlTools: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '4px' },
+      tlBtn: { fontSize: '10.5px', padding: '2px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      tlBtnActive: { background: 'var(--dsw-alias-state-business-primary)', color: '#ffffff', borderColor: 'transparent' },
+      tlScroll: { overflowX: 'auto', overflowY: 'hidden', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-2)' },
+      tlRuler: { display: 'flex', alignItems: 'stretch', height: '22px', borderBottom: '1px solid var(--dsw-alias-border-l1)', position: 'relative', background: 'var(--dsw-alias-bg-layer-1)' },
+      tlRulerGutter: { width: '150px', flex: '0 0 150px', borderRight: '1px solid var(--dsw-alias-border-l1)' },
+      tlTick: { position: 'absolute', top: 0, bottom: 0, width: '1px', background: 'var(--dsw-alias-border-l1)' },
+      tlTickLabel: { position: 'absolute', top: '3px', left: '3px', fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', whiteSpace: 'nowrap' },
+      tlBlock: { display: 'flex', flexDirection: 'column' },
+      tlRow: { display: 'flex', alignItems: 'stretch', borderBottom: '1px solid var(--dsw-alias-border-l1)' },
+      tlTrackLabel: { width: '150px', flex: '0 0 150px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '1px', padding: '2px 6px', cursor: 'pointer', borderRight: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', position: 'sticky', left: 0, zIndex: 2, minWidth: 0 },
+      tlTrackLabelTop: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 },
+      tlDot: { width: '7px', height: '7px', borderRadius: '50%', flexShrink: 0 },
+      tlTrackName: { fontSize: '11px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-label-primary)' },
+      tlTrackMeta: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', paddingLeft: '12px', fontVariantNumeric: 'tabular-nums' },
+      tlChevron: { fontSize: '8px', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 },
+      tlCanvas: { position: 'relative', flex: '0 0 auto', overflow: 'hidden' },
+      tlBar: { position: 'absolute', top: '16px', height: '6px', borderRadius: '3px', opacity: 0.9 },
+      tlNode: { position: 'absolute', top: '12px', width: '9px', height: '9px', marginLeft: '-4.5px', borderRadius: '50%', boxSizing: 'border-box', border: '1.5px solid', zIndex: 1 },
+      tlDetailRow: { display: 'flex', borderBottom: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)' },
+      tlDetailGutter: { width: '150px', flex: '0 0 150px', borderRight: '1px solid var(--dsw-alias-border-l1)' },
+      tlDetailHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '4px 8px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      tlOpenTask: { fontSize: '10px', padding: '1px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'var(--dsw-alias-state-business-primary)', cursor: 'pointer' },
+      tlDetailLine: { display: 'grid', gridTemplateColumns: '92px 56px minmax(0,1fr)', gap: '6px', padding: '1px 8px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)' },
+      tlDetailDate: { fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-tertiary)' },
+      tlDetailKind: { fontSize: '9px', padding: '0 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)', textAlign: 'center' },
+      tlDetailLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      tlEmpty: { padding: '10px 0 12px', fontSize: '11.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)' },
+      tvRoot: { display: 'flex', flexDirection: 'column', gap: '6px' },
+      tvToolbar: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' },
+      tvRange: { fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums' },
+      tvTools: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '4px' },
+      tvBtn: { fontSize: '10.5px', padding: '2px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      tvBtnActive: { background: 'var(--dsw-alias-state-business-primary)', color: '#ffffff', borderColor: 'transparent' },
+      tvViewport: { overflow: 'auto', maxHeight: '440px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-2)' },
+      tvBoard: { display: 'flex', padding: '8px', minWidth: 'max-content' },
+      tvColumn: { flex: '0 0 auto', display: 'flex', flexDirection: 'column', minWidth: 0 },
+      tvColumnHead: { position: 'sticky', top: 0, zIndex: 3, padding: '3px 6px', borderBottom: '2px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', cursor: 'pointer' },
+      tvColumnName: { fontSize: '11px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-label-primary)' },
+      tvColumnMeta: { fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums' },
+      tvLane: { position: 'relative', marginTop: '2px' },
+      tvLaneLine: { position: 'absolute', left: '50%', top: 0, bottom: 0, width: '1px', opacity: 0.5 },
+      tvSpan: { position: 'absolute', left: '50%', width: '6px', marginLeft: '-3px', borderRadius: '3px', opacity: 0.9 },
+      tvNode: { position: 'absolute', left: '50%', width: '8px', height: '8px', marginLeft: '-4px', borderRadius: '50%', boxSizing: 'border-box', border: '1.5px solid', zIndex: 2 },
+      tvRuler: { flex: '0 0 56px', position: 'relative', marginLeft: '4px', background: 'var(--dsw-alias-bg-layer-1)', borderRadius: '6px' },
+      tvTick: { position: 'absolute', left: 0, right: 0, height: '1px', background: 'var(--dsw-alias-border-l1)' },
+      tvTickLabel: { position: 'absolute', left: '5px', top: '-6px', fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', whiteSpace: 'nowrap' },
+      tvDetail: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px', padding: '6px 8px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-2)', maxHeight: '180px', overflow: 'auto' },
+      tvDetailHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
+      tvOpenTask: { fontSize: '10px', padding: '1px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'var(--dsw-alias-state-business-primary)', cursor: 'pointer' },
+      tvDetailLine: { display: 'grid', gridTemplateColumns: '92px 56px minmax(0,1fr)', gap: '6px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)' },
+      tvDetailDate: { fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-tertiary)' },
+      tvDetailKind: { fontSize: '9px', padding: '0 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', textAlign: 'center' },
+      tvDetailLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      tvEmpty: { padding: '10px 0 12px', fontSize: '11.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)' },
     };
 
     // ===== § floating ==========================================================
@@ -3674,11 +3812,11 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = React.useState(null);
       const [saving, setSaving] = React.useState(false);
       const [form, setForm] = React.useState({
-        slug: '', title: '', description: '', status: 'todo', line: '', deadline: '', dueTime: '', repeat: '', judge: '',
+        slug: '', title: '', description: '', status: 'todo', line: '', deadline: '', dueTime: '', repeat: '', judge: '', kind: '', parent: '',
         priority: '', urgency: '', importance: '', effortHuman: '', effortAi: '', aiDoable: true, matrixHidden: false,
         goals: '', files: '',
       });
-      const [sections, setSections] = React.useState({ goal: '', subtasks: [], acceptance: '', blocker: '', review: '', progress: '' });
+      const [sections, setSections] = React.useState({ goal: '', subtasks: [], acceptance: '', blocker: '', review: '', progress: '', schedule: '' });
       const [milestones, setMilestones] = React.useState([]);
       const [derived, setDerived] = React.useState(null);
       const [templates, setTemplates] = React.useState([]);
@@ -3706,6 +3844,8 @@ window.__ModuleLoader__.load({
               dueTime: dueClock ?? '',
               repeat: meta.repeat ?? '',
               judge: meta.judge ?? '',
+              kind: meta.kind ?? '',
+              parent: meta.parent ?? '',
               priority: meta.priority ?? '',
               urgency: meta.urgency ?? '',
               importance: meta.importance ?? '',
@@ -3723,6 +3863,7 @@ window.__ModuleLoader__.load({
               blocker: data.sections?.blocker ?? '',
               review: data.sections?.review ?? '',
               progress: data.sections?.progress ?? '',
+              schedule: Array.isArray(data.sections?.schedule) ? data.sections.schedule.map((rule) => rule.line ?? '').filter(Boolean).join('\n') : '',
             });
             setMilestones(Array.isArray(data.sections?.milestones) ? data.sections.milestones : []);
             setDerived(data.derived ?? null);
@@ -3781,6 +3922,8 @@ window.__ModuleLoader__.load({
             deadline: form.deadline.trim() ? `${form.deadline.trim()}${form.dueTime ? ` ${form.dueTime}` : ''}` : null,
             repeat: form.repeat || null,
             judge: form.judge.trim() || null,
+            kind: form.kind.trim() || null,
+            parent: form.parent.trim() || null,
             priority: form.priority || null,
             urgency: num(form.urgency),
             importance: num(form.importance),
@@ -3799,6 +3942,7 @@ window.__ModuleLoader__.load({
             meta,
             status: form.status,
             sections: { goal: sections.goal, acceptance: sections.acceptance, blocker: sections.blocker, review: sections.review, subtasks: sections.subtasks },
+            schedule: String(sections.schedule ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
             milestones: list,
           };
           const response = await fetch(create ? CREATE_ROUTE : TASK_ROUTE, {
@@ -3939,6 +4083,8 @@ window.__ModuleLoader__.load({
               ),
             ),
             field('judge', 'editorJudge'),
+            field('kind', 'editorKind'),
+            field('parent', 'editorParent'),
             select('repeat', 'editorRepeat', [['', '—'], ['daily', 'daily'], ['weekly', 'weekly'], ['monthly', 'monthly']]),
             field('priority', 'editorPriority', { placeholder: translate('editorNoPriority') }),
             h(
@@ -4014,6 +4160,7 @@ window.__ModuleLoader__.load({
           area('acceptance', 'editorAcceptance', 3),
           area('blocker', 'editorBlocker', 2),
           area('review', 'editorReview', 3),
+          area('schedule', 'editorSchedule', 3),
           h(
             'div',
             { style: styles.editorSection, 'data-lanes-milestones': '' },
@@ -4607,180 +4754,140 @@ window.__ModuleLoader__.load({
     // to its deadline. This is where "select a task and see its milestones as a
     // line across time" lives; the month grid only carries small markers.
 
-    function TimelineView({ tasks, onOpenTask, wide }) {
-      const rows = React.useMemo(
-        () =>
-          tasks
-            .map((task) => {
-              const milestones = (Array.isArray(task.milestones) ? task.milestones.slice() : [])
-                .filter((m) => /^\d{4}-\d{2}-\d{2}$/.test(String(m?.date ?? '')))
-                .sort((a, b) => a.date.localeCompare(b.date));
-              const dates = milestones.map((m) => m.date);
-              const due = taskDueDate(task);
-              if (/^\d{4}-\d{2}-\d{2}$/.test(String(due ?? ''))) dates.push(due);
-              if (!dates.length) return null;
-              dates.sort();
-              return { task, milestones, start: dates[0], end: dates[dates.length - 1] };
-            })
-            .filter(Boolean)
-            .sort((a, b) => a.start.localeCompare(b.start) || String(a.task.slug).localeCompare(String(b.task.slug))),
-        [tasks],
-      );
-
-      const keyAt = (key) => {
-        const [y, m, d] = String(key).split('-').map(Number);
-        const at = new Date(y, m - 1, d);
-        return Number.isNaN(at.getTime()) ? undefined : at.getTime();
-      };
-      const DAY = 86400000;
-      const bounds = React.useMemo(() => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        let min = today.getTime();
-        let max = today.getTime();
-        for (const row of rows) {
-          for (const key of [row.start, row.end]) {
-            const at = keyAt(key);
-            if (!Number.isFinite(at)) continue;
-            if (at < min) min = at;
-            if (at > max) max = at;
+    function TimelineView({ tasks, timetable, onOpenTask }) {
+      const [zoom, setZoom] = React.useState(8);
+      const [expanded, setExpanded] = React.useState(null);
+      const [merged, setMerged] = React.useState(false);
+      const safeTasks = Array.isArray(tasks) ? tasks : [];
+      try {
+        const bySlug = new Map(safeTasks.map((task) => [task.slug, task]));
+        const tracks = new Map();
+        const ensure = (slug) => {
+          if (!tracks.has(slug)) tracks.set(slug, { task: bySlug.get(slug) || { slug }, points: [] });
+          return tracks.get(slug);
+        };
+        for (const day of (timetable && Array.isArray(timetable.days) ? timetable.days : [])) {
+          for (const item of day.items || []) {
+            if (!item.slug) continue;
+            ensure(item.slug).points.push({ date: day.date, kind: item.kind || 'block', label: item.label || item.title || '', start: item.start, end: item.end });
           }
         }
-        min -= 5 * DAY;
-        max += 5 * DAY;
-        if (max - min < 28 * DAY) max = min + 28 * DAY;
-        return { from: min, to: max };
-      }, [rows]);
-
-      const pct = (key) => {
-        const at = keyAt(key);
-        if (!Number.isFinite(at)) return 0;
-        const value = ((at - bounds.from) / (bounds.to - bounds.from)) * 100;
-        return Math.max(0, Math.min(100, value));
-      };
-      const todayPct = (() => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        return Math.max(0, Math.min(100, ((today.getTime() - bounds.from) / (bounds.to - bounds.from)) * 100));
-      })();
-      const keyText = (ms) => {
-        const at = new Date(ms);
-        return `${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
-      };
-
-      // Calendar mode gets a real ruler across the top and a horizontally
-      // scrollable canvas, so a half-year of milestones stays legible instead
-      // of being squeezed into one panel width. The `useMemo` must run on every
-      // render — it sits above the empty-state return, never after it, or the
-      // hook count changes the moment the first dated task appears and React
-      // throws "Rendered more hooks than during the previous render".
-      const ticks = React.useMemo(() => {
-        const out = [];
-        const at = new Date(bounds.from);
-        at.setDate(1);
-        at.setHours(0, 0, 0, 0);
-        while (at.getTime() <= bounds.to) {
-          out.push({ key: `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-01`, label: `${at.getMonth() + 1}月` });
-          at.setMonth(at.getMonth() + 1);
+        for (const task of safeTasks) {
+          const track = ensure(task.slug);
+          for (const milestone of Array.isArray(task.milestones) ? task.milestones : []) {
+            track.points.push({ date: milestone.date, kind: 'milestone', label: milestone.title || milestone.date, done: !!milestone.done });
+          }
+          if (task.deadline) track.points.push({ date: task.deadline, kind: 'deadline', label: task.title || task.slug });
         }
-        return out;
-      }, [bounds]);
+        const list = [];
+        for (const track of tracks.values()) {
+          track.points = track.points.filter((point) => /^\d{4}-\d{2}-\d{2}$/.test(String(point.date)));
+          if (!track.points.length) continue;
+          track.points.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+          track.start = track.points[0].date;
+          track.end = track.points[track.points.length - 1].date;
+          list.push(track);
+        }
+        if (!list.length) return h('div', { style: styles.tvEmpty }, translate('timelineEmpty'));
+        const dayDiff = (a, b) => Math.round((Date.parse(`${b}T00:00:00`) - Date.parse(`${a}T00:00:00`)) / 86400000);
+        const minDate = list.reduce((earliest, track) => (String(track.start) < earliest ? String(track.start) : earliest), list[0].start);
+        const maxDate = list.reduce((latest, track) => (String(track.end) > latest ? String(track.end) : latest), list[0].end);
+        const totalDays = Math.max(1, dayDiff(minDate, maxDate));
+        const px = Math.max(2, Math.min(40, Number(zoom) || 8));
+        const height = Math.max(140, Math.round(totalDays * px) + 28);
+        const at = (date) => Math.max(0, Math.min(height, Math.round(dayDiff(minDate, date) * px)));
+        const md = (date) => String(date).slice(5);
+        const step = px >= 14 ? 1 : px >= 7 ? 7 : px >= 3 ? 14 : 30;
+        const ticks = [];
+        for (let offset = 0; offset <= totalDays; offset += step) {
+          const date = new Date(Date.parse(`${minDate}T00:00:00`) + offset * 86400000);
+          const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+          ticks.push({ key, top: at(key), label: step >= 30 ? key.slice(0, 7) : key.slice(5) });
+        }
+        const laneOf = (task) => LANE_TONE[String(task.line || '').toUpperCase()] || 'var(--dsw-alias-state-business-primary)';
+        const nameOf = (task) => task.title || task.description || task.slug || 'task';
 
-      if (!rows.length) {
-        return h('div', { style: styles.timelineWrap, 'data-lanes-timeline': '' }, h('div', { style: styles.timelineEmpty, 'data-lanes-timeline-empty': '' }, translate('timelineEmpty')));
-      }
+        const columnFor = (task, points, depth) => {
+          const lane = laneOf(task);
+          const key = task.slug;
+          const start = points[0].date;
+          const end = points[points.length - 1].date;
+          const open = expanded === key;
+          return h('div', { key, style: { ...styles.tvColumn, width: `${144 - Math.min(depth, 2) * 8}px` } },
+            h('div', {
+              style: { ...styles.tvColumnHead, borderColor: open ? lane : 'var(--dsw-alias-border-l1)' },
+              role: 'button',
+              tabIndex: 0,
+              'data-lanes-timeline-row': key,
+              'aria-expanded': open,
+              onClick: () => setExpanded(open ? null : key),
+              onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setExpanded(open ? null : key); } },
+            },
+              h('div', { style: styles.tvColumnName, title: nameOf(task) }, `${depth ? '↳ ' : ''}${nameOf(task)}`),
+              h('div', { style: styles.tvColumnMeta }, `${md(start)} → ${md(end)} · ${points.length}`),
+            ),
+            h('div', { style: { ...styles.tvLane, height: `${height}px` } },
+              h('div', { style: { ...styles.tvLaneLine, background: lane } }),
+              h('div', { style: { ...styles.tvSpan, top: `${at(start)}px`, height: `${Math.max(8, at(end) - at(start))}px`, background: lane } }),
+              points.map((point, index) => h('span', {
+                key: index,
+                title: `${point.date} ${point.label}`,
+                'data-lanes-timeline-node': `${key}:${index}`,
+                style: { ...styles.tvNode, top: `${at(point.date)}px`, borderColor: lane, background: point.done ? lane : 'var(--dsw-alias-bg-layer-1)' },
+              })),
+            ),
+          );
+        };
 
-      const canvas = h(
-        'div',
-        { style: styles.timelineCanvas },
-        h('div', { style: { ...styles.timelineToday, left: `${todayPct}%` }, 'data-lanes-timeline-today': '' }),
-        rows.map(({ task, milestones, start }) =>
-            h(
-              'div',
-              {
-                key: task.slug,
-                style: styles.timelineRow,
-                role: 'button',
-                tabIndex: 0,
-                'data-lanes-timeline-row': task.slug,
-                onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
-                onKeyDown: (event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    if (typeof onOpenTask === 'function') onOpenTask(task.slug);
-                  }
-                },
-              },
-              h(
-                'div',
-                { style: styles.timelineRowHead },
-                h('span', { style: { ...styles.dot, background: LANE_TONE[task.line] ?? TONE.todo } }),
-                h('span', { style: styles.timelineRowTitle, title: task.description }, task.description || task.slug),
-                h(
-                  'span',
-                  { style: styles.timelineCount },
-                  task.milestoneTotal
-                    ? translate('milestoneCount').replace('{done}', String(task.milestoneDone ?? 0)).replace('{total}', String(task.milestoneTotal))
-                    : '',
+        const mergedPoints = [];
+        for (const track of list) for (const point of track.points) mergedPoints.push({ ...point, slug: track.task.slug });
+        mergedPoints.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+        const detailTrack = merged ? { task: { slug: '__all__', title: translate('timelineAll') }, points: mergedPoints } : list.find((track) => track.task.slug === expanded);
+        const detailOpen = detailTrack && (merged || expanded === detailTrack.task.slug);
+
+        return h('div', { style: styles.tvRoot, 'data-lanes-timeline': '' },
+          h('div', { style: styles.tvToolbar },
+            h('span', { style: styles.tvRange }, `${minDate} → ${maxDate}`),
+            h('div', { style: styles.tvTools },
+              h('button', { type: 'button', style: merged ? { ...styles.tvBtn, ...styles.tvBtnActive } : styles.tvBtn, 'data-lanes-timeline-merge': '', onClick: () => { setMerged((value) => !value); setExpanded(null); } }, merged ? translate('timelineModeMerged') : translate('timelineModeTracks')),
+              h('button', { type: 'button', style: styles.tvBtn, 'data-lanes-timeline-zoom-out': '', onClick: () => setZoom((value) => Math.max(2, Number(value) - 2)) }, '−'),
+              h('button', { type: 'button', style: styles.tvBtn, 'data-lanes-timeline-zoom-in': '', onClick: () => setZoom((value) => Math.min(40, Number(value) + 2)) }, '+'),
+              h('button', { type: 'button', style: styles.tvBtn, 'data-lanes-timeline-zoom-fit': '', onClick: () => setZoom(Math.max(2, Math.min(40, 320 / Math.max(1, totalDays)))) }, translate('timelineFit')),
+            ),
+          ),
+          h('div', { style: styles.tvViewport },
+            h('div', { style: styles.tvBoard },
+              h('div', { style: { display: 'flex', gap: '8px', minWidth: 0 } },
+                merged
+                  ? columnFor({ slug: '__all__', title: translate('timelineAll'), line: '' }, mergedPoints, 0)
+                  : list.map((track) => columnFor(track.task, track.points, bySlug.get(track.task.slug)?.parent ? 1 : 0)),
+                h('div', { style: { ...styles.tvRuler, height: `${height}px` } },
+                  ticks.map((tick) => h('div', { key: tick.key, style: { ...styles.tvTick, top: `${tick.top}px` } },
+                    h('span', { style: styles.tvTickLabel }, tick.label),
+                  )),
                 ),
               ),
-              h(
-                'div',
-                { style: styles.timelineTrack },
-                h('div', { style: { ...styles.timelineLine, left: `${pct(start)}%`, width: `${Math.max(0, pct(taskDueDate(task) ?? start) - pct(start))}%` } }),
-                milestones.map((m, index) => {
-                  const days = daysFromToday(m.date);
-                  const late = m.done !== true && typeof days === 'number' && days < 0;
-                  return h('span', {
-                    key: `${m.date}-${index}`,
-                    style: { ...styles.timelineNode, left: `${pct(m.date)}%`, ...(m.done === true ? styles.timelineNodeDone : null), ...(late ? styles.timelineNodeOverdue : null) },
-                    title: `${m.date} ${m.title}`,
-                  });
-                }),
-                /^\d{4}-\d{2}-\d{2}$/.test(String(taskDueDate(task) ?? ''))
-                  ? h('span', { style: { ...styles.timelineDeadline, left: `${pct(taskDueDate(task))}%` }, title: `${translate('editorDeadline')} ${taskDeadlineText(task)}` })
-                  : null,
-              ),
             ),
           ),
-      );
-
-      const ruler = h(
-        'div',
-        { style: styles.timelineRuler, 'data-lanes-timeline-ruler': '' },
-        h(
-          'div',
-          { style: { position: 'relative', flex: '1 1 auto', height: '14px' } },
-          ticks.map((tick) =>
-            h(
-              'span',
-              { key: tick.key, style: { position: 'absolute', left: `${pct(tick.key)}%`, transform: 'translateX(-50%)', fontSize: '9px', color: 'var(--dsw-alias-label-tertiary)', whiteSpace: 'nowrap' } },
-              tick.label,
-            ),
-          ),
-        ),
-      );
-
-      if (wide === true) {
-        return h(
-          'div',
-          { style: styles.timelineWide, 'data-lanes-timeline': '' },
-          h('div', { style: styles.timelineHint }, translate('timelineHint')),
-          h('div', { style: styles.timelineRulerRow }, h('span', { style: { width: '150px', flexShrink: 0 } }), ruler),
-          h('div', { style: styles.timelineScroller }, h('div', { style: styles.timelineWideInner }, canvas)),
+          detailOpen
+            ? h('div', { style: styles.tvDetail, 'data-lanes-timeline-detail': detailTrack.task.slug },
+                h('div', { style: styles.tvDetailHead },
+                  h('span', null, `${detailTrack.points.length} ${translate('timelineNodes')}`),
+                  h('button', { type: 'button', style: styles.tvOpenTask, 'data-lanes-timeline-open': detailTrack.task.slug, onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(detailTrack.task.slug); } }, translate('timelineOpenTask')),
+                ),
+                detailTrack.points.map((point, index) => h('div', { key: index, style: styles.tvDetailLine },
+                  h('span', { style: styles.tvDetailDate }, point.date),
+                  h('span', { style: styles.tvDetailKind }, translate(point.kind === 'deadline' ? 'timelineDeadline' : point.kind) || point.kind),
+                  h('span', { style: styles.tvDetailLabel }, point.label),
+                )),
+              )
+            : null,
         );
+      } catch (error) {
+        return h('div', { style: styles.tvEmpty, 'data-lanes-timeline-error': '' }, `${translate('timelineError')}: ${error?.message ?? error}`);
       }
-
-      return h(
-        'div',
-        { style: styles.timelineWrap, 'data-lanes-timeline': '' },
-        h('div', { style: styles.timelineHint }, translate('timelineHint')),
-        h('div', { style: styles.timelineScale }, h('span', null, keyText(bounds.from)), h('span', null, translate('timelineToday')), h('span', null, keyText(bounds.to))),
-        h('div', { style: styles.timelineRulerRow }, h('span', { style: { width: '150px', flexShrink: 0 } }), ruler),
-        canvas,
-      );
     }
-
     // ---- Quick add -------------------------------------------------------
     // The highest-frequency entry is "jot one task down right now". A single
     // input parses a tiny DSL (lane / deadline / effort) and posts to the same
@@ -5427,7 +5534,9 @@ window.__ModuleLoader__.load({
               ? calMode === 'week'
                 ? h(WeekView, { anchor: selectedDay, timetable, tasks, onDayClick: pickDay, onShiftWeek: shiftWeek })
                 : calMode === 'timeline'
-                  ? h(TimelineView, { tasks, onOpenTask: openTask, wide: true })
+                  ? (typeof React.Component === 'function'
+                      ? h(PanelErrorBoundary, { fallback: h('div', { style: styles.timelineEmpty, 'data-lanes-timeline-error': '' }, `${translate('timelineError')}.`) }, h(TimelineView, { tasks, timetable, onOpenTask: openTask, wide: true }))
+                      : h(TimelineView, { tasks, timetable, onOpenTask: openTask, wide: true }))
                   : h(DateDetails, {
                       tasks: calendarTasks,
                       materials: calendarMaterials,
@@ -5488,6 +5597,32 @@ window.__ModuleLoader__.load({
         ),
       );
     }
+
+    // React only lets a class component be an error boundary. The headless test
+    // shim has no `React.Component`, so there it degrades to a pass-through.
+    const PanelErrorBoundary = (() => {
+      const Base = typeof React.Component === 'function' ? React.Component : null;
+      if (!Base) return function Passthrough({ children }) { return children ?? null; };
+      return class PanelErrorBoundary extends Base {
+        constructor(props) {
+          super(props);
+          this.state = { error: null };
+        }
+        static getDerivedStateFromError(error) {
+          return { error };
+        }
+        componentDidCatch(error, info) {
+          reportClientError('panel.render', error, info);
+        }
+        render() {
+          if (this.state.error) {
+            if (this.props.fallback !== undefined) return this.props.fallback;
+            return h('div', { style: { padding: '12px', fontSize: '12px', lineHeight: 1.5, whiteSpace: 'pre-wrap', color: 'var(--dsw-alias-state-error-primary)' }, 'data-lanes-error': '' }, `dsh-lanes error: ${this.state.error?.message ?? this.state.error}`);
+          }
+          return this.props.children ?? null;
+        }
+      };
+    })();
 
     function ComposerLauncher({ sessionId }) {
       useLocaleRevision();
@@ -5619,6 +5754,13 @@ window.__ModuleLoader__.load({
       name: 'lanes-panel',
       inject: ['slots'],
       apply(ctx) {
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window.__lanesErrorHooks) {
+          // HMR can apply this plugin more than once in a page; install the
+          // global listeners only once so a single browser error logs one line.
+          window.__lanesErrorHooks = true;
+          window.addEventListener('error', (event) => reportClientError('window.error', event?.error ?? event?.message));
+          window.addEventListener('unhandledrejection', (event) => reportClientError('window.unhandledrejection', event?.reason));
+        }
         ctx.inject(['locale'], (owner) => {
           const service = owner.get('locale');
           if (service === undefined) return;

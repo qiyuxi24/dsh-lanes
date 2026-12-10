@@ -122,6 +122,17 @@ const projection = {
     { slug: 'undated', description: 'No date no node', status: 'todo' },
   ],
   materials: [],
+  // A realistic timetable: a valid lecture point on an existing task plus a
+  // malformed date that must be skipped rather than crash the whole timeline.
+  timetable: {
+    termStart: undefined,
+    entries: [],
+    holidays: [],
+    days: [
+      { date: 'not-a-date', items: [{ date: 'not-a-date', kind: 'course', title: 'Bad block', slug: 'undated' }] },
+      { date: DAY_A, items: [{ date: DAY_A, kind: 'course', title: 'Lecture', slug: 'plain' }] },
+    ],
+  },
 };
 
 const detail = {
@@ -272,13 +283,18 @@ tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor
 find(tree, (node) => node.props?.['data-lanes-calendar-mode'] === 'timeline').props.onClick();
 tree = render(sidebar.component, { sessionId: 'session-editor' });
 const rows = findAll(tree, (node) => node.props?.['data-lanes-timeline-row'] !== undefined);
-assert.deepEqual(rows.map((row) => row.props['data-lanes-timeline-row']), ['lab', 'plain'], 'the timeline must draw one track per dated task and skip undated ones');
+assert.deepEqual(rows.map((row) => row.props['data-lanes-timeline-row']).sort(), ['lab', 'plain'], 'the timeline must draw one track per dated task and skip undated ones');
 const nodes = findAll(tree, (node) => node.props?.title?.includes('Lab 8 pre-work'));
 assert.equal(nodes.length, 1, 'a milestone must render as a node on the track');
 
-// Clicking a track opens that task's board, and the board's Edit action opens
-// the editor — a task is more than its edit form.
-rows[0].props.onClick();
+// Clicking a track expands it (one at a time), and its "open task" action opens
+// the board — the timeline is a list of independent task timelines.
+const labRow = rows.find((row) => row.props['data-lanes-timeline-row'] === 'lab');
+labRow.props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+const openTask = find(tree, (node) => node.props?.['data-lanes-timeline-open'] === 'lab');
+assert.ok(openTask, 'expanding a track must offer an open-task action');
+openTask.props.onClick({ stopPropagation() {} });
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
 let board = find(tree, (node) => node.props?.['data-lanes-board'] !== undefined);

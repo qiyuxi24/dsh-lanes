@@ -207,7 +207,7 @@ _todo/
 ├── tasks.md             generated index (rebuilt from tasks/)
 ├── tasks/<slug>.md      one task: goal, subtasks, acceptance, progress, blockers, resources
 ├── archived/            closure records, with the sign-off quote
-├── schedule.md          classes and meetings; not tasks, no status
+├── schedule.md          derived, read-only timetable cache (rules live on tasks)
 ├── profile.md           goals and weights, scoring, behaviour switches, colour overrides
 ├── materials/           dated file and link references, one file per day
 └── context/             now.md (current goal), log.md (append-only), backups/

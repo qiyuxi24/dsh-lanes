@@ -10,6 +10,45 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ## [Unreleased]
 
+### Added
+
+- **Any task can carry optional time rules; the timetable is only one rendering of them.** A task's own
+  file may now hold a `## Schedule` section with zero or more rules in the existing
+  `when | place | weeks` grammar (e.g. `Mon,Wed 08:30-10:10 | 教西A101 | 1-16`). `todo_add` and
+  `todo_edit` take a `schedule` list (and `todo_edit` clears it with `[]`/`null`); `kind`
+  (`course`/`meeting`/`exam`/`event`/`block`) is an optional display tag, not a required concept — a
+  course is just a task that happens to own time. `lib/task-schedule.js` parses/renders the section,
+  `schedule.js` derives the timetable from the tasks (`allEntries` / `entriesFromTasks` /
+  `rebuildSchedule`), and `_todo/schedule.md` becomes a **derived, read-only cache**; `todo_schedule`
+  lists the union of task rules and the legacy file. The task panel's editor gains a "time rules"
+  field. Adds `test/task-schedule.mjs`, `test/derived-schedule.mjs` and `test/schedule-rules.mjs`.
+- **`scripts/migrate-schedule.mjs`** migrates a legacy `schedule.md` into task rules — dry-run by
+  default, `--apply` writes: it attaches a one-off rule to the matching task (one event, one record)
+  and turns each remaining entry into a task (grouped by title), then rebuilds the cache. Run against
+  the live ledger: 3 exams attached to their existing tasks, 14 courses created, cache rebuilt.
+- **Timetable CSV import** (`lib/timetable-csv.js` + `lib/timetable-import.js` +
+  `scripts/import-timetable.mjs`): a CSV/TSV export with Chinese or English headers is parsed into
+  `when | place | weeks` rules, grouped by course title, attached to an existing task or created as a
+  `doing` course task, then the cache is rebuilt. Dry-run by default (`--apply` writes); `.xlsx` is
+  refused with a "export to CSV first" message because the plugin has no dependencies. Adds
+  `test/timetable-csv.mjs` and `test/timetable-import.mjs`.
+- **Timeline view redesigned as a vertical multitrack.** The old "one cramped track per task" layout is
+  gone: time runs top → bottom along a shared date ruler, and every task is a vertical column whose bar
+  spans its first → last node with a dot per node (in the spirit of a ship's engine-order telegraph).
+  Drag-scrolling the viewport slides through time; the toolbar has zoom − / + / Fit and a
+  By task / Merged toggle for parallel tracks versus one total column, and clicking a column expands its
+  node list with an "open task" action. `client.js` and `docs/panel.md` updated.
+- **Timeline robustness.** The timeline no longer assumes well-formed data: it tolerates a missing
+  `timetable`, a non-array task list, and timetable points with malformed dates (skipped instead of
+  producing `NaN` geometry), and wraps its render in a try/catch that shows a readable
+  "Timeline failed to render" line rather than taking the whole panel down.
+- **Blank-panel diagnostics and isolation.** Timeline styles were passed as arrays (invalid for
+  React's `style` prop) and are now plain object spreads. The timeline is wrapped in a real
+  React error boundary (when the host provides `React.Component`), so a future render error blanks only
+  the timeline area and the month/week buttons stay usable. Every uncaught client error is also POSTed
+  to the new `/lanes/client-log` route and appended to `_todo/context/client-log.ndjson`, so a blank
+  panel leaves a readable stack instead of nothing. Adds `test/client-log.mjs`.
+
 ## [0.7.4] - 2026-12-09
 
 ### Fixed

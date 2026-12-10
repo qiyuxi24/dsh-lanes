@@ -21,7 +21,7 @@ the single source of truth — `tasks.md` and `todo.md` are generated indexes re
 | `todo_restore` | Undo a closure or a removal: put an archived or removed entry back on the board |
 | `todo_material` | `add` / `list` / `remove` dated file and link references |
 | `todo_profile` | Read or update the owner's goals, creed, scoring and behaviour switches |
-| `todo_schedule` | `list` / `add` / `remove` timetable entries |
+| `todo_schedule` | `list` time blocks (a task's `## Schedule` rules ∪ the legacy cache); `add` / `remove` still write the legacy cache |
 | `todo_note` | Append to the log, and optionally to a task's progress section |
 | `todo_alarm` | `ack` silences the deadline alarm for one slug or `all` for N days; `list` shows what is alarming and what is silenced |
 | `todo_checkpoint` | Overwrite the current-goal file |
@@ -37,16 +37,23 @@ title), optional `urgency` and `importance` scores (0 to 100 floats) for the mat
 `effortHuman` and `effortAi` in focus hours plus `aiDoable` that drive the derived urgency, `goals`
 (ids from `profile.md`) that drive the derived importance, `depends_on` (a list of slugs), and
 `repeat` (`daily` / `weekly` / `monthly`) that makes the task recurring: when it is completed, the
-next instance is created automatically with the deadline advanced by that rule. A task whose deadline
-lands on a day that already holds a one-off schedule entry naming the same event is refused — an event
-lives in one record, so drop the schedule entry (or edit it) instead of registering it twice.
+next instance is created automatically with the deadline advanced by that rule. A task may also carry
+optional time rules through `schedule` — each a line `"when | place | weeks"` (e.g.
+`"Mon,Wed 08:30-10:10 | 教西A101 | 1-16"`), written to its `## Schedule` section; the timetable is one
+rendering of those rules, never a required concept. `kind` (`course` / `meeting` / `exam` / `event` /
+`block`) is only an optional display tag for a time-owning task. `parent` optionally names a parent
+task slug (a child task — an assignment or exam — that belongs to a course or project; membership, not
+a dependency). A task whose deadline lands on a day
+that already holds a one-off schedule entry naming the same event is refused — an event lives in one
+record, so drop the schedule entry (or edit it) instead of registering it twice.
 
 ### `todo_edit`
 
 The write path for a deadline that moved, a lane that got reclassified, a matrix score that changed,
 an effort estimate you now know better, a task that now serves a different goal, or a long task's
-milestones. Fields: `line`, `deadline`, `repeat`, `judge`, `urgency`, `importance`, `effortHuman`, `effortAi`,
-`aiDoable`, `goals`, `files`, `title`, `milestones` (the whole node list, each `{date, title, done}`)
+milestones. Fields: `line`, `deadline`, `repeat`, `judge`, `kind`, `urgency`, `importance`, `effortHuman`, `effortAi`,
+`aiDoable`, `goals`, `files`, `title`, `schedule` (the whole time-rule list, each `"when | place | weeks"`;
+`[]` or `null` clears it), `parent` (a parent task slug, or `null` to clear), `milestones` (the whole node list, each `{date, title, done}`)
 and the human `priority` override. Pass only the fields that change, and `null` to clear one.
 `files` edits the `file` entries of the task's single `## Resources` list (links and session refs are
 the other entry kinds in that same list). A `priority` you pass is not stored — the level stays
@@ -70,10 +77,13 @@ never deletes its target.
 
 ### `todo_schedule`
 
-Recurring and one-off entries of kind `course`, `meeting`, `exam`, `event` or `block`, stored in
-`_todo/schedule.md`. A schedule entry is not a task: it has no status and nothing to accept. A one-off
-entry that a task on the same day already names is refused — register an event once; the panel also
-draws such a duplicate once, on the task side.
+Time blocks of kind `course`, `meeting`, `exam`, `event` or `block`. The canonical home is now a
+task's optional `## Schedule` section (set with `todo_add` / `todo_edit` `schedule`); `list` returns
+the union of those task rules and the legacy `_todo/schedule.md`. `_todo/schedule.md` is a **derived,
+read-only cache** rebuilt from the tasks — edit the task, not the cache — and `rebuildSchedule` keeps
+legacy entries no task claims, so a pre-existing block is never silently lost. `add` / `remove` still
+write that legacy cache for compatibility; prefer the task. A block is not a task: it has no status
+and nothing to accept.
 
 ### `todo_profile`
 
@@ -133,7 +143,7 @@ _todo/
 ├── tasks.md             generated index: `- [status] **slug** — title → [details](tasks/slug.md)`
 ├── tasks/<slug>.md      details: goal / subtasks / acceptance / progress / blockers / review request / resources
 ├── archived/<slug>.md   completed, with a ## Delivery record holding the sign-off quote
-├── schedule.md          timetable entries; not tasks
+├── schedule.md          derived timetable cache (read-only; rules live on tasks)
 ├── profile.md           goals and weights, scoring, behaviour switches, colour overrides
 ├── AGENTS.md            directory notes generated by todo_init
 ├── materials/           material references grouped by day

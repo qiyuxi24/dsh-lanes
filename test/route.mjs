@@ -38,12 +38,13 @@ try {
   };
 
   mod.apply(ctx, { root: fixture });
-  assert.equal(registered.length, 15, 'apply must register every /lanes route');
+  assert.equal(registered.length, 16, 'apply must register every /lanes route');
   assert.deepEqual(
     registered.map((definition) => definition.path).sort(),
     [
       '/lanes/archive',
       '/lanes/backup',
+      '/lanes/client-log',
       '/lanes/complete',
       '/lanes/export',
       '/lanes/ics',

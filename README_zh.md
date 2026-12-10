@@ -207,7 +207,7 @@ _todo/
 ├── tasks.md             生成的索引（源自 tasks/）
 ├── tasks/<slug>.md      一个任务：目标、子项、验收、进度、阻塞、资源
 ├── archived/            结案记录，含签收原话
-├── schedule.md          课程与会议；不是任务，没有状态
+├── schedule.md          从任务派生的只读课表缓存（时间规则写在任务上）
 ├── profile.md           目标与权重、评分系数、行为开关、颜色覆盖
 ├── materials/           按日期归集的资料引用，一天一个文件
 └── context/             now.md（当前目标）、log.md（追加式流水）、backups/
