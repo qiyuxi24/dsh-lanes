@@ -10,7 +10,7 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ## [Unreleased]
 
-## [0.8.0] - 2026-12-11
+## [0.7.5] - 2026-12-11
 
 ### Added
 
