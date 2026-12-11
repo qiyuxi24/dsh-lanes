@@ -37,7 +37,7 @@ test('add validates and stores a repeat rule; unknown rules are rejected', () =>
 test('completing a repeating task spawns the next instance, advancing the deadline', () => fixture((L) => {
   cmdAdd(L, {
     slug: 'water-plants', title: 'Water the plants', status: 'review',
-    line: 'B', deadline: '2026-12-13', repeat: 'daily',
+    line: 'main', deadline: '2026-12-13', repeat: 'daily',
     effortHuman: 0.5, effortAi: 0.1,
   });
   cmdComplete(L, closure('water-plants'));

@@ -15,10 +15,15 @@ On a machine with no ledger the panel is not a dead end: the empty state offers 
 which scaffolds `_todo/` through `POST /lanes/init` (the same helper `todo_init` uses) and follows the
 page language for its templates. After that, the `+` in the toolbar creates the first task.
 
-For jotting a task without opening the editor, `Ctrl/Cmd+K` (or the ⚡ button) opens **Quick add**: one
-line such as `submit lab report #A @2026-12-20 !2h` sets the title plus, optionally, lane, deadline and
-effort, then posts to the same `/lanes/task-create` route. The slug is derived from the title; a
-collision is retried with a timestamp suffix.
+For jotting a task without opening the full form, `Ctrl/Cmd+K` (or the `+` button) opens the
+**new-task form**: a one-line box such as `submit lab report #A @2026-12-20 !2h` fills the title plus,
+optionally, lane, deadline and effort, then the same `/lanes/task-create` route saves it. The slug is
+derived from the title; a collision is retried with a timestamp suffix.
+
+Creating a task is deliberately short: the form asks for a **title** and three optional fields
+(**lane**, **deadline**, **effort**), and folds everything else — description, status, repeat, judge,
+kind, parent, priority, the hand-typed scores, goals — behind one **More options** toggle. Editing an
+existing task opens the full form unfolded, because a task is more than the fields needed to create it.
 
 The **All** and **Matrix** views share a search box and status chips (all + `todo` / `doing` / `review`
 / `blocked`), each chip carrying that status's count. The box matches a task's title, slug, description or
@@ -129,7 +134,9 @@ judge, priority override, urgency, importance, effort estimates, AI-doable, `mat
 and related files, plus the body sections Goal / Subtasks (as real checkboxes) / Acceptance / Blocker, a
 milestone row per node, and the read-only progress log. Saving goes through `todo_edit`,
 `todo_status` and the section writer, so the index and queue never drift. A task's `slug` is fixed
-once created. The `+` beside the gear creates a new task.
+once created. The `+` beside the gear creates a new task. A small line under the fields reports the
+task's derived SMART readiness (`SMART 4/5 · missing: …`), so an under-specified task is visible
+without being blocked.
 
 Tasks and materials with a source expose a **Source** button that calls DSH's public
 `sessions.open(id)`. The button is disabled on hosts without that service; no private DOM selector or
@@ -189,7 +196,7 @@ floating dialog; its back control returns to the view that was open. Five tabs:
 
 | Tab | Contents |
 |---|---|
-| **Goals** | The goal table on its own, not flattened beside the rest. Each goal carries its progress bar from the projection's `goalProgress` rollup (`done/total` and a percentage; `review` and archived count as done, a goal with no linked task reads 0%) |
+| **Goals** | The goal table on its own, not flattened beside the rest. Each goal carries `metric` and `target %` inputs, and its progress bar comes from the projection's `goalProgress` rollup (`done/total`, `actual% / target%`, and a `met` / `overdue` mark; `review` and archived count as done, a goal with no linked task reads 0%) |
 | **Scoring** | About, Creed and every coefficient, including the three urgency-curve ones, with a reset to the Host's built-in values |
 | **Appearance** | One row per colour role — status, lane, week-view schedule kind and matrix quadrant — each with the effective swatch, a dropdown of host theme tokens, a custom hex picker, and a reset back to the theme default |
 | **Behaviour** | Inject the prompt section at all; include the per-turn snapshot; include the deadline alarm; how many days ahead it reaches; the snapshot character cap; and a **Prompt preview** |

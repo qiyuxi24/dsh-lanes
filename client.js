@@ -39,10 +39,10 @@ window.__ModuleLoader__.load({
         blocked: 'var(--dsw-alias-state-error-primary)',
       },
       lane: {
-        A: 'var(--dsw-alias-state-error-primary)',
-        B: 'var(--dsw-alias-state-business-primary)',
-        C: 'var(--dsw-alias-state-done-primary)',
-        D: 'var(--dsw-alias-state-idle-primary)',
+        graded: 'var(--dsw-alias-state-error-primary)',
+        main: 'var(--dsw-alias-state-business-primary)',
+        creative: 'var(--dsw-alias-state-done-primary)',
+        explore: 'var(--dsw-alias-state-idle-primary)',
       },
       kind: {
         course: 'var(--dsw-alias-state-business-primary)',
@@ -61,13 +61,13 @@ window.__ModuleLoader__.load({
     // Human labels for the appearance list, grouped exactly like COLOR_ROLES.
     const COLOR_GROUPS = [
       ['status', 'colorGroupStatus', ['doing', 'todo', 'review', 'blocked']],
-      ['lane', 'colorGroupLane', ['A', 'B', 'C', 'D']],
+      ['lane', 'colorGroupLane', ['graded', 'main', 'creative', 'explore']],
       ['kind', 'colorGroupKind', ['course', 'meeting', 'exam', 'event', 'block']],
       ['quadrant', 'colorGroupQuadrant', ['q1', 'q2', 'q3', 'q4']],
     ];
     const COLOR_ROLE_LABEL = {
       status: { doing: 'doing', todo: 'todo', review: 'review', blocked: 'blocked' },
-      lane: { A: 'laneA', B: 'laneB', C: 'laneC', D: 'laneD' },
+      lane: { graded: 'laneGraded', main: 'laneMain', creative: 'laneCreative', explore: 'laneExplore' },
       kind: { course: 'kindCourse', meeting: 'kindMeeting', exam: 'kindExam', event: 'kindEvent', block: 'kindBlock' },
       quadrant: { q1: 'matrixQ1', q2: 'matrixQ2', q3: 'matrixQ3', q4: 'matrixQ4' },
     };
@@ -133,7 +133,9 @@ window.__ModuleLoader__.load({
 
     // Lane labels go through the locale table so an English host does not show
     // Chinese lane names (and a custom locale can rename the lanes).
-    const LANE_LABEL_KEY = { A: 'laneA', B: 'laneB', C: 'laneC', D: 'laneD' };
+    const LANE_LABEL_KEY = { graded: 'laneGraded', main: 'laneMain', creative: 'laneCreative', explore: 'laneExplore' };
+    // The one-line box still types single letters (#A); map them back to lane ids.
+    const LETTER_TO_LANE = { A: 'graded', B: 'main', C: 'creative', D: 'explore' };
 
     const LOCALE_NAMESPACE = 'lanes-panel';
     const MESSAGES = {
@@ -241,11 +243,11 @@ window.__ModuleLoader__.load({
         weekday: '一,二,三,四,五,六,日',
         dateLocale: 'zh-CN',
         monthNames: '1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月',
-        lane: '轨',
-        laneA: '硬裁判',
-        laneB: '主线',
-        laneC: '创作',
-        laneD: '无裁判',
+        lane: '分类',
+        laneGraded: '硬考核',
+        laneMain: '主线',
+        laneCreative: '创作',
+        laneExplore: '探索',
         tabBoard: '全部',
         tabRecent: '最近',
         tabMatrix: '四象限',
@@ -269,13 +271,12 @@ window.__ModuleLoader__.load({
         milestoneCount: '{done}/{total} 里程碑',
         editTask: '编辑',
         newTask: '新建任务',
-        quickAdd: '速记',
-        quickAddTitle: '速记一条任务',
-        quickAddPlaceholder: '一句话：标题 #A @2026-12-20 !2h',
-        quickAddHint: '标题必填；#A/#B/#C/#D 指定线，@日期 或 @日期 时间 指定截止，!2h 指定工时。回车保存，Esc 取消。',
-        quickAddSave: '建任务',
-        quickAddCancel: '取消',
-        quickAddFailed: '速记失败',
+        newTaskHint: '填个标题就能建，其余可展开或建完再补',
+        newTaskMore: '更多选项',
+        newTaskQuick: '一句话速记',
+        newTaskQuickPlaceholder: '标题 @2026-12-20 !2h —— 回车填入下方表单',
+        newTaskQuickFill: '已填入表单',
+        newTaskQuickApply: '填入',
         quickAddNeedTitle: '标题不能为空',
         editorEditTitle: '编辑任务',
         editorCreateTitle: '新建任务',
@@ -290,7 +291,7 @@ window.__ModuleLoader__.load({
         editorTitleField: '任务名（简短）',
         editorDescription: '详细描述（显示在标题下方）',
         editorStatus: '状态',
-        editorLine: '轨道',
+        editorLine: '分类',
         editorDeadline: '截止日',
   editorRepeat: '重复',
         editorJudge: '裁判',
@@ -334,6 +335,15 @@ window.__ModuleLoader__.load({
         boardOverdue: '逾期 {n} 天',
         boardNoTitle: '（无标题）',
         editorGoals: '目标 id（逗号分隔）',
+        smartReadiness: 'SMART',
+        smartReady: '五项齐备',
+        smartMissing: '缺：',
+        smartSep: '、',
+        smartSpecific: '具体',
+        smartMeasurable: '可衡量',
+        smartAchievable: '可实现',
+        smartRelevant: '相关',
+        smartTimeBound: '有时限',
         editorGoal: '目标',
         editorSubtasks: '子项',
         editorAcceptance: '验收标准',
@@ -350,6 +360,7 @@ window.__ModuleLoader__.load({
         editorLoadFailed: '读取任务失败',
         editorSaveFailed: '保存失败',
         editorCreateFailed: '创建失败',
+        editorTitleRequired: '标题不能为空',
         matrixEmpty: '还没有可画的任务',
         matrixHint: '每个圆点是一个待办，点开看详情',
         matrixHide: '四象限不显示',
@@ -376,6 +387,10 @@ window.__ModuleLoader__.load({
         profileGoalTitle: '目标',
         profileGoalWeight: '权重',
         profileGoalHorizon: '期限',
+        profileGoalMetric: '指标',
+        profileGoalTarget: '目标 %',
+        goalMet: '已达标',
+        goalOverdue: '已逾期',
         profileLoadFailed: '读取画像失败',
         profileSaveFailed: '保存失败',
         profileScoring: '评分参数（高级）',
@@ -409,7 +424,7 @@ window.__ModuleLoader__.load({
         colorCustom: '自定义…',
         colorReset: '恢复',
         colorGroupStatus: '状态',
-        colorGroupLane: '轨',
+        colorGroupLane: '分类',
         colorGroupKind: '周视图日程',
         colorGroupQuadrant: '四象限',
         kindCourse: '课程',
@@ -584,11 +599,11 @@ window.__ModuleLoader__.load({
         weekday: 'Mo,Tu,We,Th,Fr,Sa,Su',
         dateLocale: 'en-US',
         monthNames: 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec',
-        lane: 'Lane',
-        laneA: 'Judge',
-        laneB: 'Main',
-        laneC: 'Craft',
-        laneD: 'No judge',
+        lane: 'Category',
+        laneGraded: 'Graded',
+        laneMain: 'Main',
+        laneCreative: 'Creative',
+        laneExplore: 'Explore',
         tabBoard: 'All',
         tabRecent: 'Recent',
         tabMatrix: 'Matrix',
@@ -612,13 +627,12 @@ window.__ModuleLoader__.load({
         milestoneCount: '{done}/{total} milestones',
         editTask: 'Edit',
         newTask: 'New task',
-        quickAdd: 'Quick add',
-        quickAddTitle: 'Quick add a task',
-        quickAddPlaceholder: 'One line: title #A @2026-12-20 !2h',
-        quickAddHint: 'Title is required; #A/#B/#C/#D sets the lane, @date or @date time sets the deadline, !2h sets effort. Enter saves, Esc cancels.',
-        quickAddSave: 'Add task',
-        quickAddCancel: 'Cancel',
-        quickAddFailed: 'Quick add failed',
+        newTaskHint: 'A title is enough; expand for more or fill it in later',
+        newTaskMore: 'More options',
+        newTaskQuick: 'One-line',
+        newTaskQuickPlaceholder: 'Title @2026-12-20 !2h — Enter to fill the form',
+        newTaskQuickFill: 'Filled in',
+        newTaskQuickApply: 'Fill',
         quickAddNeedTitle: 'A title is required',
         editorEditTitle: 'Edit task',
         editorCreateTitle: 'New task',
@@ -633,7 +647,7 @@ window.__ModuleLoader__.load({
         editorTitleField: 'Task name (short)',
         editorDescription: 'Detailed description (shown below the title)',
         editorStatus: 'Status',
-        editorLine: 'Lane',
+        editorLine: 'Category',
         editorDeadline: 'Deadline',
   editorRepeat: 'Repeat',
         editorJudge: 'Judge',
@@ -677,6 +691,15 @@ window.__ModuleLoader__.load({
         boardOverdue: 'overdue {n} days',
         boardNoTitle: '(untitled)',
         editorGoals: 'Goal ids (comma separated)',
+        smartReadiness: 'SMART',
+        smartReady: 'all five met',
+        smartMissing: 'missing: ',
+        smartSep: ', ',
+        smartSpecific: 'specific',
+        smartMeasurable: 'measurable',
+        smartAchievable: 'achievable',
+        smartRelevant: 'relevant',
+        smartTimeBound: 'time-bound',
         editorGoal: 'Goal',
         editorSubtasks: 'Subtasks',
         editorAcceptance: 'Acceptance criteria',
@@ -693,6 +716,7 @@ window.__ModuleLoader__.load({
         editorLoadFailed: 'Could not load the task',
         editorSaveFailed: 'Save failed',
         editorCreateFailed: 'Create failed',
+        editorTitleRequired: 'A title is required',
         matrixEmpty: 'No tasks to plot yet',
         matrixHint: 'Each dot is one task — tap it for details',
         matrixHide: 'Hide from matrix',
@@ -719,6 +743,10 @@ window.__ModuleLoader__.load({
         profileGoalTitle: 'goal',
         profileGoalWeight: 'weight',
         profileGoalHorizon: 'horizon',
+        profileGoalMetric: 'metric',
+        profileGoalTarget: 'target %',
+        goalMet: 'met',
+        goalOverdue: 'overdue',
         profileLoadFailed: 'Could not load the profile',
         profileSaveFailed: 'Could not save',
         profileScoring: 'Scoring (advanced)',
@@ -752,7 +780,7 @@ window.__ModuleLoader__.load({
         colorCustom: 'Custom…',
         colorReset: 'Reset',
         colorGroupStatus: 'Status',
-        colorGroupLane: 'Lane',
+        colorGroupLane: 'Category',
         colorGroupKind: 'Week view',
         colorGroupQuadrant: 'Matrix',
         kindCourse: 'Course',
@@ -888,17 +916,17 @@ window.__ModuleLoader__.load({
       toolbarActions: { display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0, marginLeft: 'auto' },
       // Two sizes for every button family, so a compact control never has to
       // re-declare font size and padding at the call site.
-      btnSm: { fontSize: '11.5px', padding: '4px 12px' },
-      btnXs: { fontSize: '11px', padding: '3px 10px' },
+      btnSm: { fontSize: '11.5px', padding: '4px 12px', lineHeight: '1.3', whiteSpace: 'nowrap' },
+      btnXs: { fontSize: '11px', padding: '3px 10px', lineHeight: '1.3', whiteSpace: 'nowrap' },
       focusCard: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', borderRadius: '14px', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, var(--dsw-alias-border-l1))', background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 4%, var(--dsw-alias-bg-layer-2))', flexShrink: 0 },
       focusCapacity: { fontSize: '11px', lineHeight: '16px', fontVariantNumeric: 'tabular-nums' },
       focusRow: { display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 8px', borderRadius: '8px', background: 'transparent', cursor: 'pointer', minWidth: 0, transition: 'background-color .14s ease' },
       filterRow: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
       searchInput: { flex: '1 1 auto', minWidth: 0, padding: '6px 12px', font: 'inherit', fontSize: '12px', lineHeight: '16px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', transition: 'border-color .14s ease, background-color .14s ease' },
       filterChips: { display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 },
-      filterChip: { padding: '3px 10px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease, color .14s ease, border-color .14s ease' },
+      filterChip: { padding: '3px 10px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease, color .14s ease, border-color .14s ease', whiteSpace: 'nowrap' },
       filterChipActive: { background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 13%, transparent)', borderColor: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, transparent)', color: 'var(--dsw-alias-state-business-primary)', fontWeight: 600 },
-      createLedger: { marginTop: '10px', padding: '7px 16px', font: 'inherit', fontSize: '12px', fontWeight: 600, borderRadius: '999px', border: '1px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer', transition: 'opacity .14s ease, transform .14s ease' },
+      createLedger: { marginTop: '10px', padding: '7px 16px', font: 'inherit', fontSize: '12px', fontWeight: 600, borderRadius: '999px', border: '1px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer', transition: 'opacity .14s ease, transform .14s ease', whiteSpace: 'nowrap' },
       body: { display: 'flex', flexDirection: 'column', gap: '16px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarGutter: 'stable', paddingRight: 4 },
       sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', textTransform: 'uppercase', letterSpacing: '.06em', fontSize: '11px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', padding: '2px 2px' },
       sectionToggle: { width: '100%', background: 'transparent', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', textAlign: 'left' },
@@ -910,12 +938,12 @@ window.__ModuleLoader__.load({
       item: { display: 'flex', flexDirection: 'column', gap: '5px', padding: '10px 12px', borderRadius: '12px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 55%, transparent)', lineHeight: 1.42, transition: 'background-color .14s ease, border-color .14s ease, box-shadow .14s ease' },
       itemTitle: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4, fontWeight: 550, fontSize: '12.5px' },
       itemMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
-      accept: { background: 'color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, transparent)', borderRadius: '999px', padding: '2px 11px', font: 'inherit', fontSize: '11px', fontWeight: 600, cursor: 'pointer', transition: 'background-color .14s ease' },
+      accept: { background: 'color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, transparent)', borderRadius: '999px', padding: '2px 11px', font: 'inherit', fontSize: '11px', fontWeight: 600, cursor: 'pointer', transition: 'background-color .14s ease', lineHeight: '1.3', whiteSpace: 'nowrap' },
       slug: { color: 'var(--dsw-alias-label-tertiary)', fontSize: '10.5px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' },
       note: { color: 'var(--dsw-alias-label-secondary)', padding: '10px 0', flexShrink: 0, fontSize: '12px', lineHeight: 1.5 },
       footer: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', color: 'var(--dsw-alias-label-tertiary)', fontSize: '10.5px', flexShrink: 0, paddingTop: '2px' },
       path: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
-      action: { background: 'transparent', border: 0, padding: '2px 6px', borderRadius: '999px', color: 'var(--dsw-alias-label-secondary)', font: 'inherit', fontSize: '11px', cursor: 'pointer', textDecoration: 'none', transition: 'background-color .14s ease, color .14s ease' },
+      action: { background: 'transparent', border: 0, padding: '2px 6px', borderRadius: '999px', color: 'var(--dsw-alias-label-secondary)', font: 'inherit', fontSize: '11px', cursor: 'pointer', textDecoration: 'none', transition: 'background-color .14s ease, color .14s ease', lineHeight: '1.3', whiteSpace: 'nowrap' },
       calendar: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', flexShrink: 0, padding: 0, border: 0, borderRadius: 0, background: 'transparent' },
       monthTrigger: { display: 'inline-flex', alignItems: 'baseline', gap: '7px', minWidth: 0, padding: '2px 6px', margin: '0 -6px', border: 0, borderRadius: '8px', background: 'transparent', font: 'inherit', cursor: 'pointer', outlineOffset: '2px', transition: 'background-color .14s ease' },
       monthTriggerHover: { background: 'var(--dsw-alias-interactive-bg-hover)' },
@@ -927,9 +955,9 @@ window.__ModuleLoader__.load({
       calendarYear: { fontVariantNumeric: 'tabular-nums', fontWeight: 500, fontSize: '11.5px', color: 'var(--dsw-alias-label-secondary)', lineHeight: '22px' },
       calendarLunar: { fontSize: '11px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
       calendarNav: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '999px', border: 0, background: 'var(--dsw-alias-bg-layer-2)' },
-      navButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px', padding: 0, background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '15px', lineHeight: 1, color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', outlineOffset: '1px', transition: 'background-color .14s ease, color .14s ease' },
+      navButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px', padding: 0, background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '15px', lineHeight: 1, color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', outlineOffset: '1px', transition: 'background-color .14s ease, color .14s ease', whiteSpace: 'nowrap' },
       navHover: { background: 'var(--dsw-alias-interactive-bg-hover)', color: 'var(--dsw-alias-label-primary)' },
-      todayButton: { height: '24px', padding: '0 10px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 600, lineHeight: 1, color: 'var(--dsw-alias-label-primary)', cursor: 'pointer', outlineOffset: '1px', transition: 'background-color .14s ease' },
+      todayButton: { height: '24px', padding: '0 10px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 600, lineHeight: 1, color: 'var(--dsw-alias-label-primary)', cursor: 'pointer', outlineOffset: '1px', transition: 'background-color .14s ease', whiteSpace: 'nowrap' },
       grid: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', rowGap: '3px', columnGap: '2px' },
       weekday: { textAlign: 'center', fontSize: '11px', fontWeight: 600, letterSpacing: '.02em', color: 'var(--dsw-alias-label-secondary)', padding: '2px 0 4px', lineHeight: '14px' },
       weekdayRest: { color: 'var(--dsw-alias-label-quaternary)' },
@@ -959,7 +987,7 @@ window.__ModuleLoader__.load({
       tabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)' },
       tab: { flex: '1 1 auto', padding: '4px 12px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '12px', fontWeight: 500, lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background-color .14s ease, color .14s ease, box-shadow .14s ease' },
       tabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 3px rgba(0, 0, 0, 0.10)' },
-      rangeClear: { flexShrink: 0, padding: '2px 9px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10.5px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      rangeClear: { flexShrink: 0, padding: '2px 9px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10.5px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
       cellPicked: { background: 'var(--dsw-alias-state-business-tertiary)', color: 'var(--dsw-alias-label-primary)' },
       cellAnchor: { boxShadow: 'inset 0 0 0 1px var(--dsw-alias-state-business-primary)' },
       detailSection: { display: 'flex', flexDirection: 'column', gap: '5px' },
@@ -971,7 +999,7 @@ window.__ModuleLoader__.load({
       materialTitle: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '12px' },
       materialTarget: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-state-business-primary)', textDecoration: 'none', fontSize: '11px' },
       materialNote: { fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-tertiary)', whiteSpace: 'normal' },
-      sourceButton: { flexShrink: 0, padding: '1px 7px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease' },
+      sourceButton: { flexShrink: 0, padding: '1px 7px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease', whiteSpace: 'nowrap' },
       cellMaterialDot: { width: '4px', height: '4px', borderRadius: '1px', display: 'inline-block', background: 'var(--dsw-alias-state-business-primary)', transform: 'rotate(45deg)' },
       cellScheduleDot: { width: '4px', height: '4px', borderRadius: '50%', display: 'inline-block', background: 'transparent', border: '1px solid var(--dsw-alias-label-tertiary)', boxSizing: 'border-box' },
       recentRow: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 10px', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 45%, transparent)', transition: 'background-color .14s ease' },
@@ -1010,7 +1038,7 @@ window.__ModuleLoader__.load({
       settingsSectionTitle: { fontSize: '11px', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--dsw-alias-label-secondary)' },
       settingsHint: { fontSize: '10.5px', lineHeight: '15px', color: 'var(--dsw-alias-label-tertiary)' },
       settingsSubhead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
-      settingsActions: { display: 'flex', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 },
+      settingsActions: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 },
       settingsTabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', overflowX: 'auto' },
       settingsTab: { flex: '1 1 auto', padding: '4px 9px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background-color .14s ease, color .14s ease' },
       settingsTabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
@@ -1032,8 +1060,8 @@ window.__ModuleLoader__.load({
       scoreGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' },
       dataRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
       mono: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontSize: '10.5px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', color: 'var(--dsw-alias-label-secondary)' },
-      primary: { font: 'inherit', fontSize: '12px', fontWeight: 600, padding: '6px 14px', borderRadius: '999px', border: '1px solid transparent', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer', transition: 'opacity .14s ease, transform .14s ease' },
-      secondary: { font: 'inherit', fontSize: '12px', fontWeight: 500, padding: '6px 14px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'inherit', cursor: 'pointer', transition: 'background-color .14s ease' },
+      primary: { font: 'inherit', fontSize: '12px', fontWeight: 600, padding: '6px 14px', borderRadius: '999px', border: '1px solid transparent', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer', transition: 'opacity .14s ease, transform .14s ease', lineHeight: '1.3', whiteSpace: 'nowrap' },
+      secondary: { font: 'inherit', fontSize: '12px', fontWeight: 500, padding: '6px 14px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'inherit', cursor: 'pointer', transition: 'background-color .14s ease', lineHeight: '1.3', whiteSpace: 'nowrap' },
       matrixQuadPill: { fontSize: '10.5px', padding: '1px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)' },
       weekTop: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, padding: '0 2px 4px' },
       weekRange: { fontSize: '12.5px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
@@ -1083,10 +1111,10 @@ window.__ModuleLoader__.load({
       // the way Google Calendar and Outlook switch density inside one view.
       calModeRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, marginTop: '-2px' },
       calMode: { display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '2px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)' },
-      calModeBtn: { padding: '2px 10px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '18px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease, color .14s ease' },
+      calModeBtn: { padding: '2px 10px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '18px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease, color .14s ease', whiteSpace: 'nowrap' },
       calModeBtnActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
       courseTime: { flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)' },
-      detailBack: { padding: '3px 10px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease' },
+      detailBack: { padding: '3px 10px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease', whiteSpace: 'nowrap' },
       detailDay: { fontSize: '14px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums' },
       // Task editor: the same full-page pattern as settings — pinned head,
       // scrolling body, pinned save bar.
@@ -1101,7 +1129,7 @@ window.__ModuleLoader__.load({
       editorCheck: { width: '14px', height: '14px', flexShrink: 0, margin: 0, accentColor: 'var(--dsw-alias-state-business-primary)' },
       editorCheckText: { flex: '1 1 auto', minWidth: 0 },
       editorDate: { width: '116px', flexShrink: 0, boxSizing: 'border-box', font: 'inherit', fontSize: '11px', padding: '4px 6px', borderRadius: '7px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit' },
-      editorMini: { padding: '2px 9px', background: 'transparent', border: '1px dashed var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', alignSelf: 'flex-start' },
+      editorMini: { padding: '2px 9px', background: 'transparent', border: '1px dashed var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', alignSelf: 'flex-start', whiteSpace: 'nowrap' },
       editorBar: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexShrink: 0, paddingTop: '4px' },
       editorNotice: { fontSize: '10.5px', color: 'var(--dsw-alias-state-success-primary)' },
       editorError: { fontSize: '10.5px', color: TONE.error },
@@ -1114,7 +1142,7 @@ window.__ModuleLoader__.load({
       boardDetail: { margin: 0, fontSize: '11.5px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'pre-wrap' },
       boardStatus: { fontSize: '10.5px', fontWeight: 600, padding: '2px 9px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', flexShrink: 0 },
       boardMeta: { display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' },
-      boardActions: { display: 'flex', flexWrap: 'wrap', gap: '6px', flexShrink: 0 },
+      boardActions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', flexShrink: 0 },
       boardMiniTrack: { position: 'relative', height: '26px', margin: '2px 8px 4px' },
       boardResRow: { display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' },
       boardResTarget: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--dsw-alias-state-business-primary)', textDecoration: 'none', fontSize: '11.5px' },
@@ -1165,7 +1193,7 @@ window.__ModuleLoader__.load({
       timelineTodayBadge: { gridColumn: '2', justifySelf: 'center', fontSize: '9.5px', padding: '1px 7px', borderRadius: '999px', background: 'var(--dsw-alias-state-business-primary)', color: '#ffffff', whiteSpace: 'nowrap' },
       timelineKindChip: { fontSize: '9.5px', padding: '1px 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-tertiary)', flexShrink: 0 },
       timelineModeBar: { display: 'flex', gap: '4px', alignSelf: 'flex-start', padding: '2px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l1)' },
-      timelineModeBtn: { fontSize: '10.5px', padding: '2px 10px', borderRadius: '999px', border: 'none', background: 'transparent', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      timelineModeBtn: { fontSize: '10.5px', padding: '2px 10px', borderRadius: '999px', border: 'none', background: 'transparent', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
       timelineModeBtnActive: { background: 'var(--dsw-alias-state-business-primary)', color: '#ffffff' },
       timelineTracks: { display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '2px' },
       timelineTrackRow: { display: 'flex', flexDirection: 'column', gap: '2px', padding: '6px 8px', borderRadius: '10px', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent)', background: 'var(--dsw-alias-bg-layer-2)' },
@@ -1179,7 +1207,7 @@ window.__ModuleLoader__.load({
       timelineMiniDot: { position: 'absolute', top: '1px', width: '7px', height: '7px', marginLeft: '-3.5px', borderRadius: '50%', boxSizing: 'border-box', border: '1.5px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-bg-layer-1)' },
       timelineDetail: { display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px', paddingTop: '5px', borderTop: '1px dashed var(--dsw-alias-border-l1)' },
       timelineDetailHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '10px', color: 'var(--dsw-alias-label-tertiary)' },
-      timelineOpenTask: { fontSize: '10px', padding: '1px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'var(--dsw-alias-state-business-primary)', cursor: 'pointer' },
+      timelineOpenTask: { fontSize: '10px', padding: '1px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'var(--dsw-alias-state-business-primary)', cursor: 'pointer', whiteSpace: 'nowrap' },
       timelineDetailRow: { display: 'grid', gridTemplateColumns: '92px 54px minmax(0,1fr)', alignItems: 'center', gap: '6px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)' },
       timelineDetailDate: { fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-tertiary)' },
       timelineDetailKind: { fontSize: '9px', padding: '0 6px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)', textAlign: 'center' },
@@ -1188,7 +1216,7 @@ window.__ModuleLoader__.load({
       tlToolbar: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' },
       tlRange: { fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums' },
       tlTools: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '4px' },
-      tlBtn: { fontSize: '10.5px', padding: '2px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer' },
+      tlBtn: { fontSize: '10.5px', padding: '2px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
       tlBtnActive: { background: 'var(--dsw-alias-state-business-primary)', color: '#ffffff', borderColor: 'transparent' },
       tlScroll: { overflowX: 'auto', overflowY: 'hidden', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-2)' },
       tlRuler: { display: 'flex', alignItems: 'stretch', height: '22px', borderBottom: '1px solid var(--dsw-alias-border-l1)', position: 'relative', background: 'var(--dsw-alias-bg-layer-1)' },
@@ -1311,10 +1339,6 @@ window.__ModuleLoader__.load({
     // One icon language for the toolbar: stroked 24-grid SVGs at the gear's size
     // and weight. The emoji glyphs they replace (⚡, ◷) render differently on
     // every platform and at a different optical weight than the gear.
-    function BoltIcon({ size = 14 }) {
-      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
-        h('path', { d: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z' }));
-    }
     function PlusIcon({ size = 14 }) {
       return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
         h('path', { d: 'M12 5v14M5 12h14' }));
@@ -1837,7 +1861,7 @@ window.__ModuleLoader__.load({
                   borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
                 },
               },
-              task.line ? `${task.line}·${LANE_LABEL_KEY[task.line] ? translate(LANE_LABEL_KEY[task.line]) : ''}` : '—',
+              task.line ? (translate(LANE_LABEL_KEY[task.line] ?? '') || task.line) : '—',
             ),
             h('span', null, translate(task.status)),
           ),
@@ -2139,7 +2163,7 @@ window.__ModuleLoader__.load({
         const d = task.daysLeft;
         u = typeof d !== 'number' ? 25 : d < 0 ? 95 : d <= 2 ? 90 : d <= 7 ? 62 : 22;
       }
-      if (i === undefined) i = typeof task.importanceAuto === 'number' ? task.importanceAuto : task.line === 'A' ? 85 : task.line === 'B' ? 72 : task.line === 'C' ? 58 : task.line === 'D' ? 28 : 50;
+      if (i === undefined) i = typeof task.importanceAuto === 'number' ? task.importanceAuto : task.line === 'graded' ? 85 : task.line === 'main' ? 72 : task.line === 'creative' ? 58 : task.line === 'explore' ? 28 : 50;
       return { u: Math.max(0, Math.min(100, u)), i: Math.max(0, Math.min(100, i)) };
     }
 
@@ -2232,7 +2256,7 @@ window.__ModuleLoader__.load({
                           title: translate('lane'),
                           'data-lanes-row-lane': task.slug,
                         },
-                        task.line ?? '—',
+                        task.line ? (translate(LANE_LABEL_KEY[task.line] ?? '') || task.line) : '—',
                       ),
                       h('span', { style: styles.slug }, task.slug),
                       task.milestoneTotal
@@ -2375,7 +2399,7 @@ window.__ModuleLoader__.load({
       if (!text) throw new Error(translate('quickAddNeedTitle'));
       let line;
       const lineHit = text.match(/(?:^|\s)#([ABCD])\b/);
-      if (lineHit) { line = lineHit[1]; text = text.replace(lineHit[0], ' '); }
+      if (lineHit) { line = LETTER_TO_LANE[lineHit[1]]; text = text.replace(lineHit[0], ' '); }
       let deadline;
       const dateHit = text.match(/(?:^|\s)@(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)/);
       if (dateHit) { deadline = dateHit[1]; text = text.replace(dateHit[0], ' '); }
@@ -3321,7 +3345,7 @@ window.__ModuleLoader__.load({
 
       const updateGoal = (index, patch) =>
         setGoals((rows) => rows.map((row, at) => (at === index ? { ...row, ...patch } : row)));
-      const addGoal = () => setGoals((rows) => [...rows, { id: '', title: '', weight: 50, horizon: '' }]);
+      const addGoal = () => setGoals((rows) => [...rows, { id: '', title: '', weight: 50, horizon: '', metric: '', target: '' }]);
       const removeGoal = (index) => setGoals((rows) => rows.filter((_, at) => at !== index));
 
       async function save() {
@@ -3343,6 +3367,8 @@ window.__ModuleLoader__.load({
                 title: String(goal.title ?? '').trim(),
                 weight: Number(goal.weight),
                 horizon: String(goal.horizon ?? '').trim(),
+                metric: String(goal.metric ?? '').trim(),
+                target: goal.target === '' || goal.target === null || goal.target === undefined ? null : Number(goal.target),
               })),
             }),
           });
@@ -3443,12 +3469,16 @@ window.__ModuleLoader__.load({
                     'div',
                     { style: styles.goalBarHead },
                     h('span', { style: styles.fieldLabel }, translate('goalProgressLabel').replace('{done}', String(row.done)).replace('{total}', String(row.total))),
-                    h('span', { style: styles.fieldLabel }, `${Math.round(row.ratio * 100)}%`),
+                    h(
+                      'span',
+                      { style: styles.fieldLabel },
+                      `${typeof row.percent === 'number' ? row.percent : Math.round(row.ratio * 100)}%${row.target != null ? ` / ${row.target}%` : ''}${row.met ? ` · ${translate('goalMet')}` : row.overdue ? ` · ${translate('goalOverdue')}` : ''}`,
+                    ),
                   ),
                   h(
                     'div',
-                    { style: styles.goalBarTrack, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(row.ratio * 100) },
-                    h('div', { style: { ...styles.goalBarFill, width: `${Math.round(row.ratio * 100)}%` } }),
+                    { style: styles.goalBarTrack, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': typeof row.percent === 'number' ? row.percent : Math.round(row.ratio * 100) },
+                    h('div', { style: { ...styles.goalBarFill, width: `${typeof row.percent === 'number' ? row.percent : Math.round(row.ratio * 100)}%` } }),
                   ),
                 )
               : null,
@@ -3474,7 +3504,19 @@ window.__ModuleLoader__.load({
               'label',
               { style: styles.goalSpan },
               h('span', { style: styles.fieldLabel }, translate('profileGoalHorizon')),
-              h('input', { style: styles.input, value: goal.horizon ?? '', placeholder: '6 months', 'data-lanes-goal-horizon': String(index), onChange: (event) => updateGoal(index, { horizon: event.target.value }) }),
+              h('input', { style: styles.input, value: goal.horizon ?? '', placeholder: '2027-06-30 / 6 months', 'data-lanes-goal-horizon': String(index), onChange: (event) => updateGoal(index, { horizon: event.target.value }) }),
+            ),
+            h(
+              'label',
+              { style: styles.goalSpan },
+              h('span', { style: styles.fieldLabel }, translate('profileGoalMetric')),
+              h('input', { style: styles.input, value: goal.metric ?? '', placeholder: '% 课程通过', 'data-lanes-goal-metric': String(index), onChange: (event) => updateGoal(index, { metric: event.target.value }) }),
+            ),
+            h(
+              'label',
+              { style: styles.field },
+              h('span', { style: styles.fieldLabel }, translate('profileGoalTarget')),
+              h('input', { style: styles.input, type: 'number', min: 0, max: 100, value: goal.target ?? '', 'data-lanes-goal-target': String(index), onChange: (event) => updateGoal(index, { target: event.target.value }) }),
             ),
           );
         }),
@@ -3842,6 +3884,12 @@ window.__ModuleLoader__.load({
       const [milestones, setMilestones] = React.useState([]);
       const [derived, setDerived] = React.useState(null);
       const [templates, setTemplates] = React.useState([]);
+      // A new task starts as four fields; everything else is one click away.
+      // The one-line box at the top parses the same `#lane @date !effort` DSL the
+      // old quick-add used, and just fills these fields instead of saving blind.
+      const [moreOpen, setMoreOpen] = React.useState(false);
+      const [quickLine, setQuickLine] = React.useState('');
+      const [quickNote, setQuickNote] = React.useState(null);
 
       React.useEffect(() => {
         if (create) {
@@ -3930,7 +3978,35 @@ window.__ModuleLoader__.load({
       const addMilestone = () => setMilestones((rows) => [...rows, { date: '', title: '', done: false }]);
       const removeMilestone = (index) => setMilestones((rows) => rows.filter((_, at) => at !== index));
 
+      // Parse the one-line box and fill the fields below. It never saves on its
+      // own: the owner sees the parsed result in the form and confirms.
+      const applyQuick = () => {
+        const raw = String(quickLine ?? '').trim();
+        if (!raw) return;
+        try {
+          const parsed = parseQuickAdd(raw);
+          setForm((rows) => ({
+            ...rows,
+            title: parsed.title,
+            line: parsed.line ?? rows.line,
+            deadline: parsed.deadline ? parsed.deadline.slice(0, 10) : rows.deadline,
+            dueTime: parsed.deadline && parsed.deadline.length > 10 ? parsed.deadline.slice(11, 16) : rows.dueTime,
+            effortHuman: Number.isFinite(parsed.effortHuman) ? String(parsed.effortHuman) : rows.effortHuman,
+          }));
+          setQuickNote(translate('newTaskQuickFill'));
+          setQuickLine('');
+        } catch (reason) {
+          setQuickNote(String(reason?.message ?? reason));
+        }
+      };
+
       async function save() {
+        // A task without a title has no slug and nothing to show on the board;
+        // refuse it here rather than round-tripping to the ledger.
+        if (!String(form.title ?? '').trim()) {
+          setError(translate('editorTitleRequired'));
+          return;
+        }
         setSaving(true);
         setError(null);
         setNotice(null);
@@ -3963,7 +4039,8 @@ window.__ModuleLoader__.load({
             .filter((m) => String(m.date ?? '').trim() || String(m.title ?? '').trim())
             .map((m) => ({ date: String(m.date).trim(), title: String(m.title).trim(), done: m.done === true }));
           const payload = {
-            slug: create ? form.slug.trim() : slug,
+            // A new task's slug comes from its title; the owner never types one.
+            slug: create ? (form.slug.trim() || quickSlug(form.title.trim())) : slug,
             meta,
             status: form.status,
             sections: { goal: sections.goal, acceptance: sections.acceptance, blocker: sections.blocker, review: sections.review, subtasks: sections.subtasks },
@@ -4047,6 +4124,128 @@ window.__ModuleLoader__.load({
         ? [derived.priority, typeof derived.daysLeft === 'number' ? relativeDue(derived.daysLeft) : ''].filter(Boolean).join(' · ')
         : '';
 
+      // Advisory SMART readiness from the task's own facts (derived server-side,
+      // never a stored score). Shown only for an existing task; a new one has no
+      // readiness yet.
+      const readinessText =
+        derived && derived.readiness
+          ? (() => {
+              const r = derived.readiness;
+              const labels = (r.missing || []).map((key) =>
+                translate('smart' + key.charAt(0).toUpperCase() + key.slice(1)),
+              );
+              const tail = labels.length
+                ? `${translate('smartMissing')}${labels.join(translate('smartSep'))}`
+                : translate('smartReady');
+              return `${translate('smartReadiness')} ${r.score}/${r.total} · ${tail}`;
+            })()
+          : '';
+
+      // A new task is four fields plus one disclosure. Everything an owner
+      // rarely sets at creation (status, repeat, judge, hand-typed scores) lives
+      // under "More options", so the common case is title → save. Editing an
+      // existing task keeps the full form below unchanged.
+      const newTaskDeadline = h(
+        'label',
+        { style: styles.field },
+        h('span', { style: styles.fieldLabel }, translate('editorDeadline')),
+        h(
+          'span',
+          { style: { display: 'flex', gap: '4px', alignItems: 'center' } },
+          h('input', {
+            style: { ...styles.input, flex: '1 1 auto', minWidth: 0 },
+            type: 'date',
+            value: form.deadline ?? '',
+            onChange: (event) => setField('deadline', event.target.value),
+            'data-lanes-field': 'deadline',
+          }),
+          h('input', {
+            style: { ...styles.input, width: '92px', flexShrink: 0 },
+            type: 'time',
+            value: form.dueTime ?? '',
+            onChange: (event) => setField('dueTime', event.target.value),
+            'data-lanes-field': 'dueTime',
+          }),
+        ),
+      );
+      const newTaskBody = [
+        h(
+          'div',
+          { style: styles.editorSection, 'data-lanes-new-quick': '' },
+          h('div', { style: styles.editorSectionTitle }, h('span', null, translate('newTaskQuick'))),
+          h(
+            'div',
+            { style: { display: 'flex', gap: '6px' } },
+            h('input', {
+              style: { ...styles.input, flex: '1 1 auto', minWidth: 0 },
+              value: quickLine,
+              placeholder: translate('newTaskQuickPlaceholder'),
+              'data-lanes-quick-input': '',
+              onChange: (event) => setQuickLine(event.target.value),
+              onKeyDown: (event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  applyQuick();
+                }
+              },
+            }),
+            h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnSm }, disabled: !quickLine.trim(), 'data-lanes-quick-apply': '', onClick: applyQuick }, translate('newTaskQuickApply')),
+          ),
+          quickNote ? h('div', { style: styles.settingsHint, 'data-lanes-quick-note': '' }, quickNote) : null,
+        ),
+        h('div', { style: styles.settingsHint }, translate('newTaskHint')),
+        h(
+          'div',
+          { style: styles.editorGrid },
+          field('title', 'editorTitleField', { span: true }),
+          select('line', 'editorLine', [['', '—'], ['graded', translate('laneGraded')], ['main', translate('laneMain')], ['creative', translate('laneCreative')], ['explore', translate('laneExplore')]]),
+          newTaskDeadline,
+          field('effortHuman', 'editorEffortHuman', { type: 'number', step: '0.5' }),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            style: { ...styles.secondary, ...styles.btnSm, alignSelf: 'flex-start', marginTop: '2px' },
+            'data-lanes-new-more': '',
+            'aria-expanded': moreOpen ? 'true' : 'false',
+            onClick: () => setMoreOpen((open) => !open),
+          },
+          `${moreOpen ? '▾' : '▸'} ${translate('newTaskMore')}`,
+        ),
+        moreOpen
+          ? h(
+              'div',
+              { style: styles.editorGrid, 'data-lanes-new-more-fields': '' },
+              field('description', 'editorDescription', { span: true }),
+              select('status', 'editorStatus', ORDER.map((state) => [state, translate(state)])),
+              select('repeat', 'editorRepeat', [['', '—'], ['daily', 'daily'], ['weekly', 'weekly'], ['monthly', 'monthly']]),
+              field('judge', 'editorJudge'),
+              field('kind', 'editorKind'),
+              field('parent', 'editorParent'),
+              field('priority', 'editorPriority', { placeholder: translate('editorNoPriority') }),
+              field('effortAi', 'editorEffortAi', { type: 'number', step: '0.5' }),
+              field('urgency', 'editorUrgency', { type: 'number', step: '1' }),
+              field('importance', 'editorImportance', { type: 'number', step: '1' }),
+              field('goals', 'editorGoals', { span: true }),
+              templates.length
+                ? h(
+                    'label',
+                    { style: { ...styles.field, ...styles.editorSpan } },
+                    h('span', { style: styles.fieldLabel }, translate('editorTemplate')),
+                    h(
+                      'select',
+                      { style: styles.input, 'data-lanes-template-select': '', defaultValue: '', onChange: (event) => applyTemplate(event.target.value) },
+                      h('option', { value: '' }, '—'),
+                      templates.map((tpl) => h('option', { key: tpl.id, value: tpl.id }, tpl.name)),
+                    ),
+                  )
+                : null,
+              area('goal', 'editorGoal', 2),
+            )
+          : null,
+      ];
+
       return h(
         'div',
         { style: styles.shell, 'data-lanes-panel': '', 'data-lanes-editor': create ? 'new' : slug },
@@ -4056,6 +4255,8 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: styles.editorBody },
+          create ? newTaskBody : null,
+          create ? null : [
           h(
             'div',
             { style: styles.editorGrid },
@@ -4083,7 +4284,7 @@ window.__ModuleLoader__.load({
             field('title', 'editorTitleField', { span: true }),
             field('description', 'editorDescription', { span: true }),
             select('status', 'editorStatus', ORDER.map((state) => [state, translate(state)])),
-            select('line', 'editorLine', [['', '—'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']]),
+            select('line', 'editorLine', [['', '—'], ['graded', translate('laneGraded')], ['main', translate('laneMain')], ['creative', translate('laneCreative')], ['explore', translate('laneExplore')]]),
             h(
               'label',
               { style: styles.field },
@@ -4143,6 +4344,9 @@ window.__ModuleLoader__.load({
             field('goals', 'editorGoals', { span: true }),
           ),
           derivedText ? h('div', { style: styles.settingsHint, 'data-lanes-derived': '' }, derivedText) : null,
+          readinessText
+            ? h('div', { style: styles.settingsHint, 'data-lanes-readiness': '' }, readinessText)
+            : null,
           area('goal', 'editorGoal', 2),
           h(
             'div',
@@ -4216,6 +4420,7 @@ window.__ModuleLoader__.load({
             h('div', { style: styles.editorSectionTitle }, h('span', null, translate('editorProgress'))),
             h('pre', { style: styles.editorProgress, 'data-lanes-progress': '' }, sections.progress || '—'),
           ),
+          ],
         ),
         h(
           'div',
@@ -4813,7 +5018,7 @@ window.__ModuleLoader__.load({
             h(
               'select',
               {
-                style: { ...styles.input, width: 'auto', fontSize: '11px', padding: '3px 6px' },
+                style: { ...styles.input, width: 'auto', fontSize: '11.5px', padding: '4px 6px', lineHeight: '1.3' },
                 value: meta.status ?? 'todo',
                 disabled: saving === true,
                 'data-lanes-board-status': '',
@@ -4851,8 +5056,8 @@ window.__ModuleLoader__.load({
                   'data-lanes-drop-reason': '',
                   onChange: (event) => setDropReason(event.target.value),
                 }),
-                h('button', { type: 'button', style: styles.danger, 'data-lanes-drop-yes': '', disabled: saving === true, onClick: drop }, translate('dropConfirmBtn')),
-                h('button', { type: 'button', style: styles.secondary, 'data-lanes-drop-no': '', onClick: () => { setConfirmDrop(false); setDropReason(''); } }, translate('dropCancel')),
+                h('button', { type: 'button', style: { ...styles.danger, ...styles.btnSm, border: '1px solid var(--dsw-alias-state-error-primary)', borderRadius: '999px' }, 'data-lanes-drop-yes': '', disabled: saving === true, onClick: drop }, translate('dropConfirmBtn')),
+                h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnSm }, 'data-lanes-drop-no': '', onClick: () => { setConfirmDrop(false); setDropReason(''); } }, translate('dropCancel')),
               )
             : null,
           // The review request is what makes an accept an informed decision, so it
@@ -5134,97 +5339,6 @@ window.__ModuleLoader__.load({
         return h('div', { style: styles.tvEmpty, 'data-lanes-timeline-error': '' }, `${translate('timelineError')}: ${error?.message ?? error}`);
       }
     }
-    // ---- Quick add -------------------------------------------------------
-    // The highest-frequency entry is "jot one task down right now". A single
-    // input parses a tiny DSL (lane / deadline / effort) and posts to the same
-    // create route the editor uses, so the ledger stays the only writer.
-
-    function QuickAddDialog({ sessionId, onClose, onCreated }) {
-      const [text, setText] = React.useState('');
-      const [busy, setBusy] = React.useState(false);
-      const [error, setError] = React.useState(null);
-      const inputRef = React.useRef(null);
-      React.useEffect(() => { if (inputRef.current && inputRef.current.focus) inputRef.current.focus(); }, []);
-      React.useEffect(() => {
-        const onKey = (event) => { if (event.key === 'Escape') onClose(); };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-      }, [onClose]);
-
-      async function submit() {
-        setError(null);
-        let draft;
-        try { draft = parseQuickAdd(text); } catch (reason) { setError(String(reason?.message ?? reason)); return; }
-        setBusy(true);
-        try {
-          const meta = { title: draft.title };
-          if (draft.deadline) meta.deadline = draft.deadline;
-          if (draft.line) meta.line = draft.line;
-          if (Number.isFinite(draft.effortHuman)) meta.effortHuman = draft.effortHuman;
-          let response = await fetch(CREATE_ROUTE, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', accept: 'application/json' },
-            body: JSON.stringify({ slug: draft.slug, meta, status: 'todo', sessionId }),
-          });
-          let body = await response.json().catch(() => ({}));
-          if ((!response.ok || body.ok !== true) && /exist/i.test(String(body.message ?? ''))) {
-            const retrySlug = `${draft.slug}-${Date.now().toString(36)}`;
-            response = await fetch(CREATE_ROUTE, {
-              method: 'POST',
-              headers: { 'content-type': 'application/json', accept: 'application/json' },
-              body: JSON.stringify({ slug: retrySlug, meta, status: 'todo', sessionId }),
-            });
-            body = await response.json().catch(() => ({}));
-          }
-          if (!response.ok || body.ok !== true) throw new Error(body.message ?? `HTTP ${response.status}`);
-          if (typeof onCreated === 'function') onCreated(body.slug);
-          onClose();
-        } catch (reason) {
-          setError(`${translate('quickAddFailed')}: ${reason?.message ?? reason}`);
-        } finally {
-          setBusy(false);
-        }
-      }
-
-      return h(
-        'div',
-        {
-          style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.34)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '12vh', zIndex: 60 },
-          'data-lanes-quick-add': '',
-          onMouseDown: (event) => { if (event.target === event.currentTarget) onClose(); },
-        },
-        h(
-          'div',
-          {
-            style: { width: 'min(520px, 92vw)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '16px', padding: '18px', boxShadow: '0 18px 48px rgba(0,0,0,0.28)' },
-            role: 'dialog',
-            'aria-modal': 'true',
-            'aria-label': translate('quickAddTitle'),
-          },
-          h('div', { style: { fontSize: '14px', fontWeight: 650, marginBottom: '10px', letterSpacing: '-.01em' } }, translate('quickAddTitle')),
-          h('input', {
-            ref: inputRef,
-            type: 'text',
-            value: text,
-            placeholder: translate('quickAddPlaceholder'),
-            'aria-label': translate('quickAddTitle'),
-            'data-lanes-quick-input': '',
-            style: { ...styles.input, width: '100%', boxSizing: 'border-box' },
-            onChange: (event) => setText(event.target.value),
-            onKeyDown: (event) => { if (event.key === 'Enter') { event.preventDefault(); submit(); } },
-          }),
-          h('div', { style: { ...styles.settingsHint, marginTop: '6px' } }, translate('quickAddHint')),
-          error ? h('div', { style: { color: TONE.error, marginTop: '6px' }, 'data-lanes-quick-error': '' }, error) : null,
-          h(
-            'div',
-            { style: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '10px' } },
-            h('button', { type: 'button', style: styles.secondary, onClick: onClose }, translate('quickAddCancel')),
-            h('button', { type: 'button', style: styles.primary, disabled: busy, 'data-lanes-quick-save': '', onClick: submit }, busy ? translate('editorSaving') : translate('quickAddSave')),
-          ),
-        ),
-      );
-    }
-
     // ===== § shell =============================================================
     // the three components that mount the app: they own the views, no view owns them
     // =====================================================================
@@ -5248,7 +5362,6 @@ window.__ModuleLoader__.load({
       const [searchQuery, setSearchQuery] = React.useState('');
       const [statusFilter, setStatusFilter] = React.useState('all');
       const [creating, setCreating] = React.useState(false);
-      const [quickOpen, setQuickOpen] = React.useState(false);
       const sessionId = typeof props?.sessionId === 'string' ? props.sessionId : undefined;
       const { state, refresh } = useLedger(sessionId);
       const data = state.phase === 'ready' ? state.data : null;
@@ -5266,12 +5379,12 @@ window.__ModuleLoader__.load({
         return seconds < 5 ? translate('lastLoadedNow') : translate('lastLoaded').replace('{n}', String(seconds));
       })();
 
-      // One keystroke from anywhere in the panel to the quick-add box.
+      // One keystroke from anywhere in the panel to the new-task form.
       React.useEffect(() => {
         const onKey = (event) => {
           if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === 'k') {
             event.preventDefault();
-            setQuickOpen(true);
+            setEditorSlug('');
           }
         };
         window.addEventListener('keydown', onKey);
@@ -5542,13 +5655,6 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { style: styles.shell, 'data-lanes-panel': '' },
-        quickOpen
-          ? h(QuickAddDialog, {
-              sessionId,
-              onClose: () => setQuickOpen(false),
-              onCreated: () => { if (typeof refresh === 'function') refresh(); },
-            })
-          : null,
         data === null || data.kind !== 'ready'
           ? null
           : h(
@@ -5597,18 +5703,6 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { style: styles.toolbarActions },
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    style: styles.iconButton,
-                    'data-lanes-quick-open': '',
-                    title: translate('quickAdd'),
-                    'aria-label': translate('quickAdd'),
-                    onClick: () => setQuickOpen(true),
-                  },
-                  h(BoltIcon, { size: 14 }),
-                ),
                 h(
                   'button',
                   {

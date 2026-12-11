@@ -45,6 +45,8 @@ dsh-lanes moves the list somewhere durable and puts it back into the prompt on i
 - **Native tools.** 21 `todo_*` tools with schema validation and readable errors, instead of hand-assembled shell commands.
 - **Owner sign-off.** An agent can move work to `review`, but closing a task needs the owner's own words. Only the owner accepts.
 
+Beyond how it is delivered, the ledger is built around the five **SMART** criteria, and each one has a concrete home: **Specific** in the title, description and subtasks; **Measurable** in the acceptance criteria and milestones; **Achievable** in the `effortHuman` / `effortAi` estimates checked against the focus hours actually available; **Relevant** in the weighted goals of `profile.md`; and **Time-bound** in the deadline. Readiness is derived from those facts — never stored — and the task editor shows what a task still lacks (`SMART 3/5 · missing: measurable, time-bound`) without ever blocking a save. The same applies one level up: each goal in `profile.md` carries a `metric` and a `target` percent, so `goalProgress` reports actual-vs-target and flags a goal that is `met` or past its `horizon` as `overdue`. The `explore` lane is exempt from time-bound by design: it has no judge and no deadline.
+
 ## Install
 
 Requires DeepSeek Harness `0.1.0` to `0.2.x` and Node `>= 22`. No dependencies, no build step, no install script.
@@ -183,12 +185,12 @@ Three views share one tab strip, and a gear at its end opens the settings page.
 
 | View | What it shows |
 |---|---|
-| **Calendar** | A month grid, a weekly timetable or a timeline of long tasks, switched in place. Deadline dots are coloured by lane, hollow dots are classes, and each cell carries the lunar date. |
+| **Calendar** | A month grid, a weekly timetable or a timeline of long tasks, switched in place. Deadline dots are coloured by category, hollow dots are classes, and each cell carries the lunar date. |
 | **All** | The status board: doing, to do, awaiting review, blocked, each with a count and an Accept button on review rows. |
 | **Matrix** | Every active task plotted on urgency against importance and split into four quadrants. Both scores are derived, never typed in. |
 
 <p>
-<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="440" alt="The calendar tab: a month grid with lunar dates, lane-coloured deadline dots and a Month / Week / Timeline switch">
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="440" alt="The calendar tab: a month grid with lunar dates, category-coloured deadline dots and a Month / Week / Timeline switch">
 <img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/all-tab.png" width="330" alt="The All tab: four collapsible status groups with counts, milestone progress on rows, and an Accept button on the review row">
 <img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/matrix.png" width="330" alt="The Matrix tab: a four-quadrant scatter with a count per quadrant and one dot per active task">
 </p>

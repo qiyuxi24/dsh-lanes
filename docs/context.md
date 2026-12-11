@@ -16,7 +16,7 @@ On each system-prompt assembly the plugin resolves the global ledger root (`$LAN
   deadlines with the lane and days left, marked `(raise this in your reply)`.
 - **[Next milestone]**: the nearest pending milestone of each task inside a 14-day horizon, at most 3
   lines, so a weekly lab report does not flood the deadline board.
-- **[Lane D]**: how many no-judge tasks exist against the cap, and whether there is room.
+- **[Explore lane]**: how many no-judge tasks exist against the cap, and whether there is room.
 - **Awaiting review** (with `(Nd)` days waiting, plus `[no review request]` when the task carries no
   review section) and **Blocked** slugs. A task created in another DSH session is marked
   `[other session]`, or `[bound to a session]` when the host exposes no session id — the ownership rule

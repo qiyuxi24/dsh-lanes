@@ -46,7 +46,7 @@ try {
   cmdAdd(L, {
     slug: 'agent-loop',
     title: 'Agent loop 大作业',
-    line: 'B',
+    line: 'main',
     deadline: '2026-12-04',
     effortHuman: 60,
     effortAi: 6,
@@ -69,7 +69,7 @@ try {
   assert.ok(noAi.urgencyAuto > projected.urgencyAuto, 'revising effort or removing AI must move the score');
 
   // A task with no estimates keeps falling back to the old deadline heuristic.
-  cmdAdd(L, { slug: 'plain', title: '无估时任务', line: 'C', deadline: '2026-12-10' });
+  cmdAdd(L, { slug: 'plain', title: '无估时任务', line: 'creative', deadline: '2026-12-10' });
   const plain = readProjection(fixture, { now }).tasks.find((row) => row.slug === 'plain');
   assert.equal(plain.urgencyAuto, undefined);
 

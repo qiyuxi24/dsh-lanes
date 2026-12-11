@@ -8,7 +8,43 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
-## [Unreleased]
+## [0.7.6] - 2026-12-11
+
+### Changed
+
+- **The new-task form is four fields, not twenty-six.** Creating a task now asks only for a title
+  plus optional lane, deadline and effort; description, status, repeat, judge, kind, parent, priority,
+  the hand-typed urgency/importance scores, goals and templates fold behind a single **More options**
+  toggle. The one-line `Ctrl/Cmd+K` DSL (`title #A @2026-12-20 !2h`) now fills that form's fields
+  rather than opening a separate dialog, so a new task has exactly one entry point and one form. The
+  slug is derived from the title. Editing an existing task keeps the full, unfolded form.
+- **The four lanes are now words, not A/B/C/D.** Every surface — the task board pill, the editor
+  dropdown, the prompt, the snapshot, the ICS feed and the review report — shows `graded` / `main` /
+  `creative` / `explore` (panel: 硬考核 / 主线 / 创作 / 探索) instead of the single letters, and
+  `todo_add` / `todo_edit` take those words for `line`. A task file still stores the compact letter
+  internally, so an older ledger written with `line: A` reads back correctly and nothing needs
+  migrating; a `## Colors` override written as `lane.A` folds onto `lane.graded` on read and save. The
+  user-facing label "轨道" became "分类" to match.
+- **SMART readiness is derived, not checked off.** Every task is scored against the five SMART
+  criteria — Specific (description / subtasks), Measurable (acceptance / milestones), Achievable
+  (effort estimate), Relevant (a linked goal, or the lane when there is no goal table), Time-bound
+  (deadline, with the `explore` lane exempt by design) — from its own facts only, with nothing
+  stored. The task editor shows `SMART 4/5 · missing: …` so an under-specified task is visible
+  without ever blocking a save.
+- **Goals are SMART too.** Each goal in `profile.md` gains `metric` and `target` columns, so
+  `goalProgress` reports actual-vs-target over the tasks linked to that goal and flags a goal as
+  `met`, or `overdue` once a `YYYY-MM-DD` horizon has passed. The panel's Goals tab edits both; an
+  older four-column goal table still reads back (no metric, no target). Nothing is stored as a
+  current value — progress stays the derived rollup.
+
+### Fixed
+
+- **Button styles were inconsistent, so buttons sharing a row sat at different heights and could wrap.**
+  Every text button now carries one `line-height` (`1.3`) and `white-space: nowrap`, so a narrow sidebar
+  column no longer breaks a label onto a second line and mixed-size buttons line up. The status/action
+  rows (`boardActions`, `settingsActions`) centre their items instead of inheriting the default
+  `stretch`, and the inline "confirm drop" action no longer reuses the icon-only `×` style — which had
+  left it 14 px shorter than the Cancel button beside it.
 
 ## [0.7.5] - 2026-12-11
 

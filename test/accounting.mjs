@@ -16,7 +16,7 @@ const stats = { hasTodoWrite: true, lastTodoName: 'todo_note', lastTodoTime: Dat
 
 try {
   ensureLayout(L, { scaffold: true, lang: 'en' });
-  cmdAdd(L, { slug: 'queued', title: 'Queued', line: 'B', language: 'en' });
+  cmdAdd(L, { slug: 'queued', title: 'Queued', line: 'main', language: 'en' });
 
   // Nothing in progress: no warning, whatever the write count is.
   const idle = snapshot(L, { stats, alarm: false });

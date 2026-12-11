@@ -100,6 +100,13 @@ mapped to a theme token or hex colour). Omit every field to read; passing `goals
 The same file is editable from the panel's gear and from the **dsh-lanes** section in DSH's own
 Settings dialog.
 
+Each goal row carries `id`, `title`, `weight`, `horizon`, `metric` and `target`. The last two are the
+SMART "measurable" half: `metric` is a label for what is counted, and `target` is the percent of that
+goal's linked tasks that must be done (`review` or archived) for the goal to count as **met**; leave it
+out to mean "all tasks". A `horizon` written as `YYYY-MM-DD` is a real deadline, so an unmet goal past
+its horizon reads as **overdue**. There is no stored "current value" — progress is always the derived
+rollup over linked tasks.
+
 ### `todo_note`
 
 Appends to `context/log.md`. With `slug`, it inserts at the end of that task's progress section and

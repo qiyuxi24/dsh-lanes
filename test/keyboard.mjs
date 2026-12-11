@@ -101,11 +101,11 @@ const payload = {
   root: '/repo',
   counts: { todo: 5 },
   tasks: [
-    { slug: 'alpha', description: 'Alpha task', status: 'todo', line: 'A', deadline: DAY_A, daysLeft: 2, updated: DAY_A },
-    { slug: 'beta', description: 'Beta task', status: 'todo', line: 'B', deadline: DAY_A, daysLeft: 2, updated: DAY_A },
-    { slug: 'gamma', description: 'Gamma task', status: 'todo', line: 'C', deadline: DAY_A, daysLeft: 2, updated: DAY_A },
-    { slug: 'delta', description: 'Delta task', status: 'todo', line: 'D', deadline: DAY_A, daysLeft: 2, updated: DAY_A },
-    { slug: 'epsilon', description: 'Epsilon task', status: 'doing', line: 'B', deadline: DAY_B, daysLeft: 9, updated: DAY_B },
+    { slug: 'alpha', description: 'Alpha task', status: 'todo', line: 'graded', deadline: DAY_A, daysLeft: 2, updated: DAY_A },
+    { slug: 'beta', description: 'Beta task', status: 'todo', line: 'main', deadline: DAY_A, daysLeft: 2, updated: DAY_A },
+    { slug: 'gamma', description: 'Gamma task', status: 'todo', line: 'creative', deadline: DAY_A, daysLeft: 2, updated: DAY_A },
+    { slug: 'delta', description: 'Delta task', status: 'todo', line: 'explore', deadline: DAY_A, daysLeft: 2, updated: DAY_A },
+    { slug: 'epsilon', description: 'Epsilon task', status: 'doing', line: 'main', deadline: DAY_B, daysLeft: 9, updated: DAY_B },
   ],
   materials: [],
 };

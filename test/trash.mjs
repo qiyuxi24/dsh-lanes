@@ -21,8 +21,8 @@ const L = layout(fixture);
 
 try {
   ensureLayout(L, { scaffold: true, lang: 'en' });
-  cmdAdd(L, { slug: 'typo-task', title: 'Typo task', line: 'B', deadline: '2026-12-20', language: 'en' });
-  cmdAdd(L, { slug: 'closed-task', title: 'Closed task', line: 'B', language: 'en' });
+  cmdAdd(L, { slug: 'typo-task', title: 'Typo task', line: 'main', deadline: '2026-12-20', language: 'en' });
+  cmdAdd(L, { slug: 'closed-task', title: 'Closed task', line: 'main', language: 'en' });
   cmdAccept(L, { slug: 'closed-task', evidence: 'done', signoff: 'owner said so', files: [] });
 
   const removed = cmdRemove(L, { slug: 'typo-task', reason: 'created by mistake' });
@@ -65,9 +65,9 @@ try {
   assert.equal(sectionText(readTask(L, 'closed-task').body, 'delivery').trim(), '');
 
   // Guards: a live slug blocks a restore, and an unknown slug is refused.
-  cmdAdd(L, { slug: 'live-one', title: 'Live one', line: 'B', language: 'en' });
+  cmdAdd(L, { slug: 'live-one', title: 'Live one', line: 'main', language: 'en' });
   cmdRemove(L, { slug: 'live-one', reason: 'probe' });
-  cmdAdd(L, { slug: 'live-one', title: 'Live one again', line: 'B', language: 'en' });
+  cmdAdd(L, { slug: 'live-one', title: 'Live one again', line: 'main', language: 'en' });
   assert.throws(() => cmdRestore(L, { slug: 'live-one' }), /already uses this slug/);
   assert.throws(() => cmdRestore(L, { slug: 'never-existed' }), /No archived or removed task/);
   assert.throws(() => cmdRemove(L, { slug: 'never-existed', reason: 'probe' }), /Task not found/);

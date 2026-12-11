@@ -45,6 +45,8 @@ dsh-lanes 把清单搬到能留下来的地方，并且自己把它塞回提示�
 - **原生工具。** 21 个 `todo_*` 工具，schema 校验、错误可读，不用自己拼命令。
 - **负责人签收。** agent 可以把活推到 `review`，但结案要负责人本人的原话。只有负责人能接受。
 
+除了怎么落地，这份账本还围绕 **SMART** 五条来组织，每一条都有明确的落点：**具体（Specific）** 落在标题、描述和子任务；**可衡量（Measurable）** 落在验收标准和里程碑；**可实现（Achievable）** 落在 `effortHuman` / `effortAi` 工作量估计，并与实际可用的专注小时对照；**相关（Relevant）** 落在 `profile.md` 的目标权重；**有时限（Time-bound）** 落在截止日。准备度从这些事实派生、从不存储，任务编辑器会显示还缺哪几项（`SMART 3/5 · 缺：可衡量、有时限`），但绝不阻止保存。同一条原则也上移一层：`profile.md` 里每个目标都带 `metric` 与目标百分比 `target`，`goalProgress` 据此报"实际 vs 目标"，把达标标成 `met`、把过了 `horizon` 还没达标的标成 `overdue`。`explore` 轨道按设计豁免「有时限」：它没有判官，也没有截止日。
+
 ## 安装
 
 需要 DeepSeek Harness `0.1.0` 到 `0.2.x` 与 Node `>= 22`。没有别的：无依赖、无构建步骤、无安装脚本。
@@ -183,12 +185,12 @@ sequenceDiagram
 
 | 视图 | 看什么 |
 |---|---|
-| **日历** | 月网格、周课表或长任务时间线，在原地切换。截止日是实心点、按轨道配色，空心圈是课程，格子里还带农历日。 |
+| **日历** | 月网格、周课表或长任务时间线，在原地切换。截止日是实心点、按分类配色，空心圈是课程，格子里还带农历日。 |
 | **全部** | 状态板：进行中、待办、待复核、阻塞，各带计数，待复核的行带「通过」按钮。 |
 | **四象限** | 每个活跃任务按紧急度对重要度落点，分四象限。两个分数都是派生的，从不手填。 |
 
 <p>
-<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="440" alt="日历页签：月网格，格子里带农历日，实心点按轨道配色标出截止日，顶部是 月 / 周 / 时间线 切换">
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/sidebar-panel.png" width="440" alt="日历页签：月网格，格子里带农历日，实心点按分类配色标出截止日，顶部是 月 / 周 / 时间线 切换">
 <img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/all-tab.png" width="330" alt="全部页签：四个可折叠的状态分组，带计数、里程碑进度与待复核行的「通过」按钮">
 <img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/matrix.png" width="330" alt="四象限页签：四象限散点，每个象限带计数，一个圆点一个任务">
 </p>

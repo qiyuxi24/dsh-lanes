@@ -19,7 +19,7 @@ try {
   const L = layout(root);
   ensureLayout(L, { scaffold: true });
 
-  cmdAdd(L, { slug: 'one', title: 'First', line: 'A' });
+  cmdAdd(L, { slug: 'one', title: 'First', line: 'graded' });
   cmdStatus(L, { slug: 'one', state: 'review' });
   cmdAccept(L, { slug: 'one', evidence: 'tests green', signoff: 'ship it', files: [] });
 
@@ -52,7 +52,7 @@ try {
   const parsed = JSON.parse(readFileSync(backup.path, 'utf8'));
   assert.ok(parsed.files['_todo/tasks.md'], 'the backup must be a full bundle');
 
-  cmdAdd(L, { slug: 'two', title: 'Second', line: 'B' });
+  cmdAdd(L, { slug: 'two', title: 'Second', line: 'main' });
   const dropped = dropBody(root, { slug: 'two' });
   assert.equal(dropped.ok, true);
   assert.equal(dropped.kind, 'dropped');

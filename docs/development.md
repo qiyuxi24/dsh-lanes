@@ -49,6 +49,7 @@ lib/defaults.js         every shipped default: behaviour, scoring, colour roles,
 lib/urgency.js          derived urgency
 lib/profile.js          `profile.md`: about / goals / creed / scoring / colors
 lib/importance.js       derived importance
+lib/readiness.js        SMART readiness of a task, derived from its own fields (never stored)
 lib/projection.js       read-only task and material projection for the panel
 lib/routes/tasks.js     panel routes: task read / save / create; every handler takes one `rootFor` getter
 lib/routes/records.js   panel routes: complete / restore / drop / archive / export / backup

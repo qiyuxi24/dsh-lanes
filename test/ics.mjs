@@ -23,7 +23,7 @@ try {
     slug: 'beta',
     title: 'Design review, with the whole team and every stakeholder invited, please be on time',
     deadline: '2026-12-21 14:30',
-    line: 'B',
+    line: 'main',
   });
   cmdAdd(L, { slug: 'no-deadline', title: 'Someday' });
   addEntry(L, { kind: 'exam', title: 'Midterm, part 2', when: '2026-12-13 09:00-11:00', place: 'Hall B' });

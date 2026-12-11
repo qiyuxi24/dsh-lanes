@@ -95,10 +95,11 @@ lib/task-schedule.js    a task's optional `## Schedule` section: parse/render ti
 lib/timetable-csv.js    CSV/TSV timetable → `{title, kind, line}` rows (zero-dep, no I/O)
 lib/timetable-import.js plan/apply parsed timetable rows as task time rules (group by title, attach or create)
 lib/holidays.js         Chinese public-holiday table (rest days cancel classes; 调休补班 kept)
-lib/defaults.js         the one copy of every shipped default: behaviour, scoring, priority ladder, lane cap, projection window, text budgets
+lib/defaults.js         the one copy of every shipped default: behaviour, scoring, priority ladder, lane ids and cap, projection window, text budgets
 lib/urgency.js          derived urgency: focus hours left vs effortHuman/effortAi, smooth sigmoid, aiDoable
 lib/profile.js           `profile.md`: about / goals / creed / scoring / colors — read, write, validate
 lib/importance.js       derived importance: goal weight × 0.85 + dependency leverage, time-invariant policy
+lib/readiness.js        pure SMART readiness: which of S/M/A/R/T a task still lacks, from its own fields only (no storage, no gate)
 lib/projection.js       read-only task/material projection for the panel
 lib/focus.js            pure "do this next" ranking: derived urgency × importance ÷ remaining effort
 lib/goal-progress.js    pure per-goal completion rollup over the projection's tasks
@@ -195,6 +196,7 @@ npm test
 | `week.mjs` | the timetable week grid: seven day columns, the adaptive hour axis, minute-accurate block geometry, the all-day strip, and week-number parity filtering (`odd:`/`even:` drops out) |
 | `matrix.mjs` | the Eisenhower matrix: float urgency/importance placement, the configurable quadrant split (50/50 default), four distinct quadrant colours, and the read-only dot detail |
 | `urgency.mjs` | derived urgency: the focus-hour curve (far/near/walled/overdue), the `aiDoable: false` penalty, missing inputs, and the effort estimates round-tripping through `todo_add` / `todo_edit` / projection |
+| `readiness.mjs` | SMART readiness: all five met, a bare task missing all, a lane standing in for relevance without a goal table, the explore-lane time-bound exemption, and a legacy single-letter lane reading as its word |
 | `profile.mjs` | `profile.md`: about/goals/creed round-trip, validation, goal tags rejected when unknown, the `/lanes/profile` read+save handler; derived importance is time-invariant, takes the highest linked goal, adds dependency leverage, and falls back to the lane without a table |
 | `tabs.mjs` | the three views and range selection, through a React shim that re-renders on `setState` |
 | `task.mjs` | task detail read/write: frontmatter, body sections, milestones and resources through the store and the bridge |

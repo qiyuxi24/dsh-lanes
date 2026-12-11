@@ -110,7 +110,7 @@ const projection = {
       slug: 'lab',
       description: 'Physics lab report',
       status: 'todo',
-      line: 'A',
+      line: 'graded',
       deadline: DAY_B,
       daysLeft: 9,
       milestoneTotal: 2,
@@ -118,7 +118,7 @@ const projection = {
       milestones,
       nextMilestone: milestones[1],
     },
-    { slug: 'plain', description: 'Plain chore', status: 'doing', line: 'B', deadline: DAY_A, daysLeft: 2 },
+    { slug: 'plain', description: 'Plain chore', status: 'doing', line: 'main', deadline: DAY_A, daysLeft: 2 },
     { slug: 'undated', description: 'No date no node', status: 'todo' },
   ],
   materials: [],
@@ -145,7 +145,7 @@ const detail = {
     title: 'Physics lab report',
     description: 'Physics lab report',
     status: 'todo',
-    line: 'A',
+    line: 'graded',
     deadline: DAY_B,
     judge: 'Teacher',
     goals: ['g-degree'],
@@ -326,9 +326,9 @@ assert.equal(posts[0].body.milestones[0].done, true, 'the toggled milestone must
 assert.equal(posts[0].body.meta.judge, 'Teacher');
 assert.deepEqual(posts[0].body.meta.goals, ['g-degree']);
 
-// Back, then a new task goes to the create route with the typed slug.
-// A real unmount drops the editor state; the shim keeps every component's
-// slot store alive, so reset it to simulate closing the editor.
+// Back, then a new task goes to the create route. The new-task form is four
+// fields: it asks for a title (never a slug) and folds the rest behind one
+// toggle, so the slug is derived from the title on save.
 hookStore = new WeakMap();
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
 assert.equal(findAll(tree, (node) => node.props?.['data-lanes-tab'] !== undefined).length, 3, 'the back control must restore the view tabs');
@@ -337,20 +337,25 @@ find(tree, (node) => node.props?.['data-lanes-task-new'] !== undefined).props.on
 tree = render(sidebar.component, { sessionId: 'session-editor' });
 editor = find(tree, (node) => node.props?.['data-lanes-editor'] !== undefined);
 assert.equal(editor.props['data-lanes-editor'], 'new');
-find(tree, (node) => node.props?.['data-lanes-field'] === 'slug').props.onChange({ target: { value: 'mock-exam' } });
-find(tree, (node) => node.props?.['data-lanes-field'] === 'title').props.onChange({ target: { value: 'Mock exam one' } });
-find(tree, (node) => node.props?.['data-lanes-milestone-add'] !== undefined).props.onClick();
+// A brand-new task never asks for a slug and starts with the advanced fields collapsed.
+assert.equal(find(tree, (node) => node.props?.['data-lanes-field'] === 'slug'), null, 'new tasks must not ask for a slug');
+assert.equal(find(tree, (node) => node.props?.['data-lanes-new-more-fields']), null, 'advanced fields must start collapsed');
+// The collapsed form shows exactly the four core fields, nothing else.
+const coreNames = new Set(findAll(tree, (node) => node.props?.['data-lanes-field'] !== undefined).map((node) => node.props['data-lanes-field']));
+for (const must of ['title', 'line', 'deadline', 'effortHuman']) assert.ok(coreNames.has(must), `a new task must show the ${must} field`);
+for (const hidden of ['status', 'description', 'judge', 'repeat', 'priority', 'goals']) assert.ok(!coreNames.has(hidden), `a new task must not show the ${hidden} field before expanding`);
+// Opening the disclosure reveals the advanced fields (status, repeat, judge...).
+find(tree, (node) => node.props?.['data-lanes-new-more'] !== undefined).props.onClick();
 tree = render(sidebar.component, { sessionId: 'session-editor' });
-find(tree, (node) => node.props?.['data-lanes-milestone-date'] === 0).props.onChange({ target: { value: DAY_A } });
-find(tree, (node) => node.props?.['data-lanes-milestone-title'] === 0).props.onChange({ target: { value: 'Paper 1' } });
+assert.ok(find(tree, (node) => node.props?.['data-lanes-new-more-fields'] !== undefined), 'the toggle must expand the advanced fields');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-field'] === 'status') !== null, 'expanded fields must include status');
+find(tree, (node) => node.props?.['data-lanes-field'] === 'title').props.onChange({ target: { value: 'Mock exam one' } });
 tree = render(sidebar.component, { sessionId: 'session-editor' });
 find(tree, (node) => node.props?.['data-lanes-editor-save'] !== undefined).props.onClick();
 await new Promise((resolveTick) => setTimeout(resolveTick, 0));
 assert.equal(posts.length, 2, 'creating a task must send a second request');
 assert.equal(posts[1].url, '/lanes/task-create');
-assert.equal(posts[1].body.slug, 'mock-exam');
+assert.equal(posts[1].body.slug, 'mock-exam-one', 'the slug must be derived from the title');
 assert.equal(posts[1].body.meta.title, 'Mock exam one');
-assert.equal(posts[1].body.milestones.length, 1);
-assert.equal(posts[1].body.milestones[0].title, 'Paper 1');
 
 console.log('editor: ok');

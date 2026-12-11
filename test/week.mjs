@@ -104,7 +104,7 @@ const payload = {
   root: '/repo',
   counts: { todo: 1 },
   tasks: [
-    { slug: 'lab-report', description: 'Lab report', status: 'todo', line: 'A', deadline: THU, daysLeft: 1, updated: THU },
+    { slug: 'lab-report', description: 'Lab report', status: 'todo', line: 'graded', deadline: THU, daysLeft: 1, updated: THU },
   ],
   materials: [],
   timetable: {

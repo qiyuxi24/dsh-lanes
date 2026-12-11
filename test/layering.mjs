@@ -44,6 +44,7 @@ const LAYER = {
   'profile.js': 2,
   'urgency.js': 2,
   'importance.js': 2,
+  'readiness.js': 2,
   'focus.js': 2,
   'goal-progress.js': 2,
   'capacity.js': 2,

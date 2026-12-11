@@ -8,17 +8,17 @@ import { buildReview, shiftDay, dayKey } from '../lib/review.js';
 const now = '2026-12-07'; // days=7 => window 2026-12-01 .. 2026-12-07
 
 const tasks = [
-  { meta: { slug: 't1', title: 'Overdue one', status: 'doing', line: 'A', goals: ['g1'], deadline: '2026-12-05', updated: '2026-12-01' } },
-  { meta: { slug: 't2', title: 'Due soon', status: 'todo', line: 'B', goals: ['g2'], deadline: '2026-12-09', updated: '2026-11-20' } },
-  { meta: { slug: 't3', title: 'Blocked', status: 'blocked', line: 'A', deadline: '', updated: '2026-12-02' } },
-  { meta: { slug: 't4', title: 'Stalled', status: 'doing', line: 'A', updated: '2026-11-25' } },
-  { meta: { slug: 't5', title: 'In review', status: 'review', line: 'B', updated: '2026-12-01' } },
+  { meta: { slug: 't1', title: 'Overdue one', status: 'doing', line: 'graded', goals: ['g1'], deadline: '2026-12-05', updated: '2026-12-01' } },
+  { meta: { slug: 't2', title: 'Due soon', status: 'todo', line: 'main', goals: ['g2'], deadline: '2026-12-09', updated: '2026-11-20' } },
+  { meta: { slug: 't3', title: 'Blocked', status: 'blocked', line: 'graded', deadline: '', updated: '2026-12-02' } },
+  { meta: { slug: 't4', title: 'Stalled', status: 'doing', line: 'graded', updated: '2026-11-25' } },
+  { meta: { slug: 't5', title: 'In review', status: 'review', line: 'main', updated: '2026-12-01' } },
 ];
 
 const archived = [
-  { slug: 'a1', title: 'Done in window', outcome: 'completed', line: 'A', goals: ['g1'], completedOn: '2026-12-03', archived: '2026-12-03' },
-  { slug: 'a2', title: 'Done earlier', outcome: 'completed', line: 'B', goals: [], completedOn: '2026-11-20', archived: '2026-11-20' },
-  { slug: 'a3', title: 'Dropped in window', outcome: 'dropped', line: 'C', completedOn: '2026-12-04', archived: '2026-12-04' },
+  { slug: 'a1', title: 'Done in window', outcome: 'completed', line: 'graded', goals: ['g1'], completedOn: '2026-12-03', archived: '2026-12-03' },
+  { slug: 'a2', title: 'Done earlier', outcome: 'completed', line: 'main', goals: [], completedOn: '2026-11-20', archived: '2026-11-20' },
+  { slug: 'a3', title: 'Dropped in window', outcome: 'dropped', line: 'creative', completedOn: '2026-12-04', archived: '2026-12-04' },
 ];
 
 const log = [
@@ -60,9 +60,9 @@ assert.deepEqual(r.byDay[2], { date: '2026-12-03', completed: 1, dropped: 0, cre
 assert.deepEqual(r.byDay[3], { date: '2026-12-04', completed: 0, dropped: 1, created: 0 });
 assert.deepEqual(r.byDay[1], { date: '2026-12-02', completed: 0, dropped: 0, created: 1 });
 
-assert.deepEqual(r.byLane.A, { completed: 1, active: 3 }, 'A: a1 completed, t1/t3/t4 open');
-assert.deepEqual(r.byLane.B, { completed: 0, active: 2 });
-assert.deepEqual(r.byLane.C, { completed: 0, active: 0 });
+assert.deepEqual(r.byLane.graded, { completed: 1, active: 3 }, 'A: a1 completed, t1/t3/t4 open');
+assert.deepEqual(r.byLane.main, { completed: 0, active: 2 });
+assert.deepEqual(r.byLane.creative, { completed: 0, active: 0 });
 
 const g1 = r.byGoal.find((g) => g.id === 'g1');
 assert.deepEqual([g1.completed, g1.active, g1.weight], [1, 1, 50]);

@@ -15,7 +15,7 @@ const L = layout(fixture);
 
 try {
   ensureLayout(L, { scaffold: true, lang: 'zh' });
-  cmdAdd(L, { slug: 'lab-report', title: '物理实验报告', description: '每周预习 + 报告', line: 'A', deadline: '2026-12-22', goals: [], language: 'zh' });
+  cmdAdd(L, { slug: 'lab-report', title: '物理实验报告', description: '每周预习 + 报告', line: 'graded', deadline: '2026-12-22', goals: [], language: 'zh' });
 
   // Milestones round-trip through the task file, sorted by date.
   cmdSetMilestones(L, {
@@ -99,14 +99,14 @@ try {
   assert.equal(saved.task.meta.judge, '老师');
   assert.equal(saved.task.sections.milestones.filter((m) => m.done).length, 1);
 
-  const created = createTaskBody(fixture, { slug: 'mock-exam', title: '一模', line: 'A', deadline: '2026-12-20' });
+  const created = createTaskBody(fixture, { slug: 'mock-exam', title: '一模', line: 'graded', deadline: '2026-12-20' });
   assert.equal(created.ok, true, created.message);
   assert.equal(created.task.meta.slug, 'mock-exam');
   // The editor posts the same `meta` envelope the save route takes.
   const nested = createTaskBody(fixture, {
     slug: 'nested-meta',
     status: 'doing',
-    meta: { title: '嵌套标题', line: 'C', deadline: '2026-12-25', files: ['x.md'], goals: [] },
+    meta: { title: '嵌套标题', line: 'creative', deadline: '2026-12-25', files: ['x.md'], goals: [] },
     sections: { goal: 'g' },
     milestones: [],
   });

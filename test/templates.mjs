@@ -19,7 +19,7 @@ const zh = listTemplates('zh');
 assert.equal(zh.find((t) => t.id === 'lab-report').name, '实验报告', 'templates are localised');
 
 assert.equal(getTemplate('nope'), null);
-assert.equal(getTemplate('weekly-report', 'en').line, 'B');
+assert.equal(getTemplate('weekly-report', 'en').line, 'main');
 
 const root = mkdtempSync(join(tmpdir(), 'lanes-templates-'));
 try {

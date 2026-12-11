@@ -19,7 +19,7 @@ try {
   const closure = (slug) => ({ slug, evidence: 'tests green', signoff: 'ship it', confirmedBy: 'human' });
 
   // A completed task comes back to review, without the delivery record.
-  cmdAdd(L, { slug: 'done-one', title: 'Done one', line: 'A' });
+  cmdAdd(L, { slug: 'done-one', title: 'Done one', line: 'graded' });
   cmdAccept(L, closure('done-one'));
   assert.equal(readTask(L, 'done-one'), null, 'accept archives the task');
   assert.ok(readArchived(L, 'done-one'), 'the archived record exists');

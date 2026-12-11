@@ -20,7 +20,7 @@ const L = layout(fixture);
 
 try {
   ensureLayout(L, { scaffold: true, lang: 'en' });
-  cmdAdd(L, { slug: 'ship-docs', title: 'Ship the docs', line: 'B', deadline: '2026-12-20', language: 'en' });
+  cmdAdd(L, { slug: 'ship-docs', title: 'Ship the docs', line: 'main', deadline: '2026-12-20', language: 'en' });
 
   // Review without a request is flagged in the snapshot instead of passing silently.
   cmdStatus(L, { slug: 'ship-docs', state: 'review' });
@@ -60,12 +60,12 @@ try {
   assert.ok(readLog(L).some((entry) => /^panel: accepted ship-docs/.test(entry.text)));
 
   // A task that is not in review still refuses the panel accept.
-  cmdAdd(L, { slug: 'later', title: 'Later', line: 'B', language: 'en' });
+  cmdAdd(L, { slug: 'later', title: 'Later', line: 'main', language: 'en' });
   assert.equal(completeBody(fixture, { slug: 'later' }).ok, false);
 
   // Ownership: the prompt rule makes another session's entry read-only, and that
   // rule was unenforceable while nothing showed whose entry it is.
-  cmdAdd(L, { slug: 'theirs', title: 'Theirs', line: 'B', sourceSession: 'session-other', language: 'en' });
+  cmdAdd(L, { slug: 'theirs', title: 'Theirs', line: 'main', sourceSession: 'session-other', language: 'en' });
   cmdStatus(L, { slug: 'theirs', state: 'doing' });
   assert.match(snapshot(L, { alarm: false, sessionId: 'session-mine' }), /theirs[^\n]*\[other session\]/);
   assert.doesNotMatch(snapshot(L, { alarm: false, sessionId: 'session-other' }), /\[other session\]/);

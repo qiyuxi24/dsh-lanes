@@ -163,7 +163,7 @@ async function capture() {
       slug: 'golden-task',
       title: 'Golden task',
       description: 'Fixture for the bridge lock',
-      line: 'A',
+      line: 'graded',
       deadline: '2026-12-20',
       effortHuman: 4,
       effortAi: 1,

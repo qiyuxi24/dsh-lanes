@@ -91,10 +91,10 @@ const payload = {
   root: '/repo',
   counts: { todo: 4 },
   tasks: [
-    { slug: 'plan', description: 'Plan term', status: 'todo', urgency: 12.5, importance: 88, line: 'A', updated: '2026-01-01' },
+    { slug: 'plan', description: 'Plan term', status: 'todo', urgency: 12.5, importance: 88, line: 'graded', updated: '2026-01-01' },
     { slug: 'fire', description: 'Ship hotfix', status: 'doing', urgency: 77.5, importance: 91.5, updated: '2026-01-02' },
     { slug: 'ping', description: 'Answer ping', status: 'todo', urgency: 90, importance: 10, updated: '2026-01-03' },
-    { slug: 'idle', description: 'Idle chore', status: 'todo', urgency: 20, importance: 15, line: 'D', updated: '2026-01-04' },
+    { slug: 'idle', description: 'Idle chore', status: 'todo', urgency: 20, importance: 15, line: 'explore', updated: '2026-01-04' },
     { slug: 'done-item', description: 'Already done, awaiting signoff', status: 'review', urgency: 10, importance: 95, updated: '2026-01-05' },
     // A recurring course and a shift: the projection marks them recurring, so
     // they stay out of the matrix even though they carry scores.

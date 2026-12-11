@@ -133,9 +133,9 @@ const payload = {
   root: '/repo',
   counts: { todo: 3 },
   tasks: [
-    { slug: 'alpha', description: 'Alpha task', status: 'todo', line: 'A', deadline: DAY_A, daysLeft: 2, updated: DAY_A, sourceSession: 'session-alpha' },
-    { slug: 'beta', description: 'Beta task', status: 'doing', line: 'B', deadline: DAY_B, daysLeft: 9, updated: DAY_B },
-    { slug: 'gamma', description: 'Gamma chore', status: 'todo', line: 'D', updated: '2026-01-05' },
+    { slug: 'alpha', description: 'Alpha task', status: 'todo', line: 'graded', deadline: DAY_A, daysLeft: 2, updated: DAY_A, sourceSession: 'session-alpha' },
+    { slug: 'beta', description: 'Beta task', status: 'doing', line: 'main', deadline: DAY_B, daysLeft: 9, updated: DAY_B },
+    { slug: 'gamma', description: 'Gamma chore', status: 'todo', line: 'explore', updated: '2026-01-05' },
   ],
   timetable: {
     termStart: '2026-09-01',

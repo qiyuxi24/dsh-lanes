@@ -60,7 +60,7 @@ check(existsSync(join(fixture, '_todo', 'tasks.md')), 'todo_init did not create 
 const added = await run('todo_add', {
   slug: 'review-e2e',
   title: 'Review the split end to end',
-  line: 'B',
+  line: 'main',
   deadline: '2099-01-01',
   effortHuman: 2,
 });

@@ -97,7 +97,7 @@ const payload = {
       slug: 'csp-signup',
       description: 'CSP signup',
       status: 'todo',
-      line: 'A',
+      line: 'graded',
       deadline: IN_TWO_DAYS,
       daysLeft: 2,
     },
@@ -105,7 +105,7 @@ const payload = {
       slug: 'no-deadline',
       description: 'Undated chore',
       status: 'todo',
-      line: 'D',
+      line: 'explore',
     },
     // Same event as the scheduled class below, registered once as a task too.
     // The month grid must show the deadline marker only — the schedule copy is
@@ -115,7 +115,7 @@ const payload = {
       title: 'Higher Mathematics（08:00）',
       description: 'Higher Mathematics（08:00）',
       status: 'todo',
-      line: 'A',
+      line: 'graded',
       deadline: TODAY_KEY,
       dueDate: TODAY_KEY,
       daysLeft: 0,

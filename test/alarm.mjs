@@ -19,8 +19,8 @@ const soon = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
 
 try {
   ensureLayout(L, { scaffold: true, lang: 'en' });
-  cmdAdd(L, { slug: 'late-report', title: 'Late report', line: 'B', deadline: overdue, language: 'en' });
-  cmdAdd(L, { slug: 'soon-report', title: 'Soon report', line: 'B', deadline: soon, language: 'en' });
+  cmdAdd(L, { slug: 'late-report', title: 'Late report', line: 'main', deadline: overdue, language: 'en' });
+  cmdAdd(L, { slug: 'soon-report', title: 'Soon report', line: 'main', deadline: soon, language: 'en' });
   cmdStatus(L, { slug: 'late-report', state: 'doing' });
 
   const before = snapshot(L, { alarm: true, alarmDays: 7 });

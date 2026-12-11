@@ -66,14 +66,19 @@ for (const key of ['editorRepeat']) {
   assert.ok(count >= 2, `i18n key ${key} is missing from a dictionary (found ${count})`);
 }
 
-// --- quick add (one-line capture from anywhere in the panel) --------------
-assert.match(source, /'data-lanes-quick-open': ''/, 'the toolbar needs a quick-add entry');
-assert.match(source, /'data-lanes-quick-input': ''/, 'quick add needs its single input');
-assert.match(source, /'data-lanes-quick-save': ''/, 'quick add needs a submit control');
-assert.match(source, /function parseQuickAdd/, 'the tiny lane/deadline/effort DSL must be parsed');
-assert.match(source, /fetch\(CREATE_ROUTE/, 'quick add must reuse the create route, not write directly');
-assert.match(source, /event\.ctrlKey \|\| event\.metaKey/, 'quick add must open on Ctrl/Cmd+K');
-for (const key of ['quickAdd', 'quickAddTitle', 'quickAddPlaceholder', 'quickAddHint', 'quickAddSave', 'quickAddCancel', 'quickAddFailed', 'quickAddNeedTitle']) {
+// --- new task form (four fields, one disclosure) --------------------------
+assert.match(source, /'data-lanes-task-new': ''/, 'the toolbar needs a new-task entry');
+assert.match(source, /'data-lanes-quick-input': ''/, 'the new-task form needs its one-line box');
+assert.match(source, /'data-lanes-new-more': ''/, 'advanced fields must fold behind one toggle');
+assert.match(source, /'data-lanes-new-more-fields': ''/, 'the expanded advanced group needs a hook');
+assert.match(source, /function parseQuickAdd/, 'the tiny lane/deadline/effort DSL must still be parsed');
+assert.match(source, /CREATE_ROUTE/, 'creating a task must reuse the create route, not write directly');
+assert.match(source, /event\.ctrlKey \|\| event\.metaKey/, 'Ctrl/Cmd+K must open the new-task form');
+// The one-line box fills the form instead of saving blind; the slug is derived
+// from the title, so a new task never shows a slug field.
+assert.match(source, /const applyQuick = \(\) =>/, 'the one-line box must have an apply step');
+assert.match(source, /quickSlug\(form\.title\.trim\(\)\)/, 'the slug must be derived from the title');
+for (const key of ['newTask', 'newTaskHint', 'newTaskMore', 'newTaskQuick', 'newTaskQuickPlaceholder', 'newTaskQuickFill']) {
   const count = (source.match(new RegExp(`\\b${key}:`, 'g')) || []).length;
   assert.ok(count >= 2, `i18n key ${key} is missing from a dictionary (found ${count})`);
 }

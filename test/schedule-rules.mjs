@@ -11,7 +11,7 @@ withLedger('schedule-rules', (L) => {
   cmdAdd(L, {
     slug: 'higher-math',
     title: '高等数学',
-    line: 'A',
+    line: 'graded',
     schedule: ['Mon,Wed 08:30-10:10 | 教西A101 | 1-16', 'Fri 14:00-15:40 | 教西B203 | even:2-16'],
   });
 
