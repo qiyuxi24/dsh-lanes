@@ -95,7 +95,7 @@ lib/task-schedule.js    a task's optional `## Schedule` section: parse/render ti
 lib/timetable-csv.js    CSV/TSV timetable → `{title, kind, line}` rows (zero-dep, no I/O)
 lib/timetable-import.js plan/apply parsed timetable rows as task time rules (group by title, attach or create)
 lib/holidays.js         Chinese public-holiday table (rest days cancel classes; 调休补班 kept)
-lib/defaults.js         the one copy of every shipped default: behaviour, scoring, priority ladder, lane ids and cap, projection window, text budgets
+lib/defaults.js         the one copy of every shipped default and shared vocabulary: behaviour, scoring, priority ladder, lane ids and cap, schedule kinds, projection window, text budgets
 lib/urgency.js          derived urgency: focus hours left vs effortHuman/effortAi, smooth sigmoid, aiDoable
 lib/profile.js           `profile.md`: about / goals / creed / scoring / colors — read, write, validate
 lib/importance.js       derived importance: goal weight × 0.85 + dependency leverage, time-invariant policy
@@ -120,6 +120,7 @@ bin/lanes-context.mjs   `lanes-context` executable: flag parsing + text/JSON ren
 README.md / README_zh.md  front page: what it is, install, the three views, configuration (English / Chinese)
 docs/tools.md           the 21 tools, the ledger format, the `lanes-context` command line
 docs/panel.md           the three views, the task board, the floating window, the host routes
+docs/landscape.md       the nearby agent task ledgers, compared by persistence, closure, scoring and time, and the design choices they justify
 docs/context.md         the injected snapshot, retention, the dependency model and the state machine
 docs/resources-design.md task resources as pointers: two concepts (related conversations / path references), fields retired, validation
 docs/development.md     repository layout, the test table, release checks, upgrading from `dsh-rails`
@@ -173,6 +174,8 @@ npm test
 | `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place; no module is a re-export barrel, in either the `export {...} from` form or the `export {...}` form that passes on a name it only imported |
 | `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
 | `client-sections.mjs` | `client.js`'s logical layering: the thirteen `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section (the panel cannot be split into files, so this is what keeps it layered) |
+| `client-vocabulary.mjs` | the panel's hand-mirrored vocabularies agree with the host: its task-state order matches `STATES`, its lane letter map matches `laneId`, and its status / lane / kind colour groups match `COLOR_ROLES` |
+| `meta-fields.mjs` | the writable metadata vocabulary: `WRITABLE_META` is derived from `META_ORDER` (never hand-listed), excludes the keys that have their own command, and every key on it round-trips through `cmdEdit` |
 | `tool-names.mjs` | the tool registry: the registered order matches `TOOL_ORDER`, every name in `WRITE_TOOLS` / `STATUS_TOOLS` is real, the subset relationships hold, and the count plus every name agrees with `docs/tools.md` |
 | `dead-code.mjs` | nothing is left unreachable: every import is used by the code that follows it, and every named export is reachable from outside its own module — no barrel re-exports, no orphaned helpers (it self-tests by planting one violation of each kind and requiring the scan to catch both) |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion, `review` does not unblock |
@@ -200,7 +203,7 @@ npm test
 | `profile.mjs` | `profile.md`: about/goals/creed round-trip, validation, goal tags rejected when unknown, the `/lanes/profile` read+save handler; derived importance is time-invariant, takes the highest linked goal, adds dependency leverage, and falls back to the lane without a table |
 | `tabs.mjs` | the three views and range selection, through a React shim that re-renders on `setState` |
 | `task.mjs` | task detail read/write: frontmatter, body sections, milestones and resources through the store and the bridge |
-| `editor.mjs` | the task board, the timeline mode, and the editor's load/save/create round-trip |
+| `editor.mjs` | the task board, the timeline mode (including parent/child nesting and ruler zoom), and the editor's load/save/create round-trip |
 | `keyboard.mjs` | the grid's WAI-ARIA keyboard model, month picker, `+N` overflow and relative day label |
 | `floating-panel.mjs` | the floating window: restore, drag/resize bounds, status groups |
 | `home.mjs` | ledger root resolution, including the pre-rename directory and environment variable; and which directory is the ledger when both `_todo/` and `todo/` exist — one holding a `tasks.md` wins over an empty one |

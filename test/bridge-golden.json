@@ -62,15 +62,72 @@
     },
     "profileOk": true,
     "profileDefaults": {
-      "goalFactor": 0.85,
-      "leverageMax": 15,
-      "unlinked": 20,
-      "urgentAt": 50,
-      "importantAt": 50,
-      "focusHoursPerDay": 8,
-      "urgencyA": 2.2,
-      "urgencyB": 1.6,
-      "urgencyC": 0.6
+      "scoring": {
+        "goalFactor": 0.85,
+        "leverageMax": 15,
+        "unlinked": 20,
+        "urgentAt": 50,
+        "importantAt": 50,
+        "focusHoursPerDay": 8,
+        "urgencyA": 2.2,
+        "urgencyB": 1.6,
+        "urgencyC": 0.6
+      },
+      "behavior": {
+        "injectPrompt": true,
+        "includeSnapshot": true,
+        "deadlineAlarm": true,
+        "alarmDays": 7,
+        "maxSnapshotChars": 4000
+      },
+      "scoringRanges": {
+        "goalFactor": [
+          0,
+          1
+        ],
+        "leverageMax": [
+          0,
+          100
+        ],
+        "unlinked": [
+          0,
+          100
+        ],
+        "urgentAt": [
+          0,
+          100
+        ],
+        "importantAt": [
+          0,
+          100
+        ],
+        "focusHoursPerDay": [
+          1,
+          24
+        ],
+        "urgencyA": [
+          0,
+          10
+        ],
+        "urgencyB": [
+          0,
+          10
+        ],
+        "urgencyC": [
+          -10,
+          10
+        ]
+      },
+      "behaviorRanges": {
+        "alarmDays": [
+          0,
+          30
+        ],
+        "maxSnapshotChars": [
+          200,
+          20000
+        ]
+      }
     },
     "templates": [
       "weekly-report",

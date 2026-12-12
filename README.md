@@ -185,7 +185,7 @@ Three views share one tab strip, and a gear at its end opens the settings page.
 
 | View | What it shows |
 |---|---|
-| **Calendar** | A month grid, a weekly timetable or a timeline of long tasks, switched in place. Deadline dots are coloured by category, hollow dots are classes, and each cell carries the lunar date. |
+| **Calendar** | A month grid, a weekly timetable or a windowed, zoomable lane timeline of long tasks with nested parent/child rows, switched in place. Deadline dots are coloured by category, hollow dots are classes, and each cell carries the lunar date. |
 | **All** | The status board: doing, to do, awaiting review, blocked, each with a count and an Accept button on review rows. |
 | **Matrix** | Every active task plotted on urgency against importance and split into four quadrants. Both scores are derived, never typed in. |
 
@@ -270,6 +270,7 @@ This row in `cordis.patch.yml` can be adjusted:
 |---|---|
 | [Tools](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | All 21 `todo_*` tools, the ledger format, and the `lanes-context` command line |
 | [Panel](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) | The three views, the task board, the floating window, and the host routes |
+| [Landscape](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/landscape.md) | The nearby agent task ledgers, compared by persistence, closure, scoring and time, and the design choices they justify |
 | [Context](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/context.md) | What the injected snapshot contains, how retention works, and the dependency model |
 | [Architecture](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/architecture.md) | The layer model, the one-way dependency rule, and the module map |
 | [Development](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/development.md) | Repository layout, tests, release checks, and upgrading from `dsh-rails` |

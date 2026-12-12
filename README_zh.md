@@ -185,7 +185,7 @@ sequenceDiagram
 
 | 视图 | 看什么 |
 |---|---|
-| **日历** | 月网格、周课表或长任务时间线，在原地切换。截止日是实心点、按分类配色，空心圈是课程，格子里还带农历日。 |
+| **日历** | 月网格、周课表或长任务时间线（横向泳道，支持父子任务嵌套与拖选缩放，按 2 周 / 30 天 / 3 月 / 全部 分窗），在原地切换。截止日是实心点、按分类配色，空心圈是课程，格子里还带农历日。 |
 | **全部** | 状态板：进行中、待办、待复核、阻塞，各带计数，待复核的行带「通过」按钮。 |
 | **四象限** | 每个活跃任务按紧急度对重要度落点，分四象限。两个分数都是派生的，从不手填。 |
 
@@ -262,6 +262,7 @@ stateDiagram-v2
 |---|---|
 | [工具](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | 21 个 `todo_*` 工具、账本格式、以及 `lanes-context` 命令行 |
 | [面板](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) | 三个视图、任务看板、浮动窗口、宿主路由 |
+| [同类项目](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/landscape.md) | 同类 agent 任务台账在持久化、签核、评分与时间模型上的对比，以及由此确定的设计取舍 |
 | [上下文](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/context.md) | 注入的快照里有什么、留存怎么工作、依赖模型 |
 | [架构](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/architecture.md) | 层次模型、单向依赖规则、模块表 |
 | [开发](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/development.md) | 仓库结构、测试、发布检查、从 `dsh-rails` 升级 |

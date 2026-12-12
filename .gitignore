@@ -17,3 +17,6 @@ docs/week-preview.*
 debug/
 # oil-ui review artifacts (screenshots, scratch renderers)
 .oil-ui/
+
+# local scratch / ledger backups
+.scratch/

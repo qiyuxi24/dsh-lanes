@@ -8,6 +8,65 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
+## [0.7.7] - 2026-12-12
+
+### Changed
+
+- **The timeline is a windowed lane board, not a vertical multitrack.** Time now runs left → right
+  along a shared ruler, and each task is one row with a pinned name rail (lane dot, title, date
+  range, milestone progress). A bar spans the first → last node, milestones are diamonds on the
+  bar, the deadline is a red flag, classes are small circles, and today is a tinted column with a
+  line and a cap. The toolbar switches the window (**2 weeks / 30 days / 3 months / all**), steps
+  to the previous or next window, returns to today, and toggles **By task / Merged**: merged now
+  folds each task's nodes into one date-ordered feed as **one row per task per day** with a Today
+  divider, instead of collapsing the lanes into a single anonymous track. A plan that fits about six
+  weeks opens on **All**; a longer plan opens on **30 days**, so the first screen stays readable.
+  Clicking a row still expands its node list with an "open task" action.
+- **One event, one row.** A task often records the same day in more than one place — its `deadline`,
+  a `## 时间` block and a `## 里程碑` entry can all land on it — which used to read as two or three
+  duplicated rows in merged mode and as a pile of overlapping marks on the bar. Merged now groups by
+  (date, task) and shows the kinds as tags, the bar draws one mark per day, and a label already
+  contained in a longer one is not printed twice.
+- **The board is readable at panel size.** Ruler, rail and legend text moved off 8–10 px to 11–12 px,
+  muted greys were replaced by label tokens that clear contrast on both themes, task rows grew, and
+  the toolbar buttons got a real hit area; today is a pill in the ruler rather than a raw number.
+- **One vocabulary, one home.** The pieces that had drifted into hand-copies are now single-sourced:
+  the `kind` list (`KINDS`), lane/priority/language lists in the tool schemas, the `YYYY-MM-DD`
+  predicate (`dates.DAY_RE`), the alarm window (`BEHAVIOR_RANGES`), and the writable task fields
+  (`WRITABLE_META`, derived from `META_ORDER` so a new field cannot be silently dropped on save).
+  The Settings page now takes its defaults *and* the validator's ranges from `/lanes/profile` instead
+  of keeping its own copies, and `todo_remove`'s description finally says what it does — moves the
+  entry to `trash/`, recoverable with `todo_restore`. Two guards were added: `client-vocabulary.mjs`
+  and `meta-fields.mjs`.
+- **No sideways hunt in the fixed windows.** The 2-week, 30-day and 3-month windows are fitted to
+  the panel width; only **All** scrolls horizontally, and only when a plan is longer than the
+  pixels can honestly show. Partial bars carry a chevron at the clipped edge, and a footer legend
+  names the diamond, flag, circle and today line.
+- **Membership is visible, not implied.** A task with a `parent` is indented under its parent's
+  rail with a `↳` branch and a child-count badge; a parent that has no dated node of its own gets
+  a group row with a neutral group rule, so a course and its online test read as one block.
+- **The ruler zooms like an editor rail.** Drag across the ruler to brush a date block and zoom
+  into it; `+` / `−` and **Fit** scale the view, `Ctrl`/`Cmd` + wheel zooms around today, and the
+  tick labels re-granulate from months to weeks to days. Merged mode also names the parent on a
+  child's row.
+- **Parent is chosen, not typed.** The editor's parent field is now a select over the
+  live tasks, courses first, so a course/event link cannot be a typo'd slug.
+- **Lane colours actually reach the bars.** The old view uppercased the lane key before the colour
+  lookup, so every track silently fell back to the business tone; the lane rail and bar now use
+  the task's own lane colour. Everything else still comes from host theme tokens.
+
+### Added
+
+- `docs/landscape.md` surveys the nearby agent task ledgers (Claude Code task tools, Codex
+  `update_plan`, Cursor to-dos/Plan mode, `openclaw-tasks`, Taskmaster, Backlog.md, todo-mcp,
+  Ticks, Beads, HZL, Linear/GitHub Issues) and records the design choices this release took from
+  that comparison.
+
+### Fixed
+
+- Retired the unused vertical-timeline style block and the earlier `tl*` block; the panel source
+  no longer carries three generations of timeline styling.
+
 ## [0.7.6] - 2026-12-11
 
 ### Changed

@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+// The panel cannot import `lib/` (it ships as one browser file), so it mirrors a
+// few vocabularies by hand: task states, the lane letter map, and the lane/kind
+// colour role lists. `client-parity.mjs` already locks the week-number mirror;
+// this locks the vocabulary mirrors, which had no guard and had started to drift
+// (`client.js` grew its own colour-role label table next to `lib/defaults.js`).
+// A lane, state or kind added on one side without the other now fails here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { COLOR_ROLES, KINDS, LANES, laneId } from '../lib/defaults.js';
+import { STATES } from '../lib/ledger-paths.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const source = readFileSync(resolve(here, '../client.js'), 'utf8');
+
+/** `['a', 'b']` as it appears in the client source → `['a', 'b']`. */
+const arrayLiteral = (pattern, label) => {
+  const match = source.match(pattern);
+  assert.ok(match, `client.js must still declare ${label}`);
+  return JSON.parse(match[1].replace(/'/g, '"'));
+};
+
+test('the panel state order matches STATES', () => {
+  assert.deepEqual(arrayLiteral(/const ORDER = (\[[^\]]*\]);/, 'ORDER'), STATES);
+});
+
+test('the panel lane letter map matches the host lane mapping', () => {
+  const match = source.match(/const LETTER_TO_LANE = \{([^}]*)\}/);
+  assert.ok(match, 'client.js must still declare LETTER_TO_LANE');
+  const pairs = [...match[1].matchAll(/([A-Z])\s*:\s*'([a-z]+)'/g)];
+  assert.ok(pairs.length >= 4, 'the letter map must cover every lane');
+  for (const [, letter, lane] of pairs) {
+    assert.equal(lane, laneId(letter), `${letter} must map to the host lane for ${letter}`);
+  }
+  for (const lane of LANES) assert.ok(pairs.some(([, , value]) => value === lane), `the panel must know the ${lane} lane`);
+});
+
+test('the panel colour-role groups match COLOR_ROLES', () => {
+  assert.deepEqual(
+    arrayLiteral(/\['status', 'colorGroupStatus', (\[[^\]]*\])\]/, 'the status colour group'),
+    COLOR_ROLES.status,
+  );
+  assert.deepEqual(arrayLiteral(/\['lane', 'colorGroupLane', (\[[^\]]*\])\]/, 'the lane colour group'), LANES);
+  assert.deepEqual(arrayLiteral(/\['kind', 'colorGroupKind', (\[[^\]]*\])\]/, 'the kind colour group'), KINDS);
+});

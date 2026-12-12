@@ -118,7 +118,8 @@ const projection = {
       milestones,
       nextMilestone: milestones[1],
     },
-    { slug: 'plain', description: 'Plain chore', status: 'doing', line: 'main', deadline: DAY_A, daysLeft: 2 },
+    { slug: 'plain', description: 'Plain chore', status: 'doing', line: 'main', deadline: DAY_A, daysLeft: 2, parent: 'course' },
+    { slug: 'course', description: 'Course parent', status: 'doing', line: 'main' },
     { slug: 'undated', description: 'No date no node', status: 'todo' },
   ],
   materials: [],
@@ -283,13 +284,87 @@ tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor
 find(tree, (node) => node.props?.['data-lanes-calendar-mode'] === 'timeline').props.onClick();
 tree = render(sidebar.component, { sessionId: 'session-editor' });
 const rows = findAll(tree, (node) => node.props?.['data-lanes-timeline-row'] !== undefined);
-assert.deepEqual(rows.map((row) => row.props['data-lanes-timeline-row']).sort(), ['lab', 'plain'], 'the timeline must draw one track per dated task and skip undated ones');
+assert.deepEqual(rows.map((row) => row.props['data-lanes-timeline-row']).sort(), ['course', 'lab', 'plain'], 'the timeline must draw one track per dated task and a group row for a parent with no dated node');
+assert.deepEqual(rows.map((row) => row.props['data-lanes-timeline-row']), ['course', 'plain', 'lab'], 'a child track must sit directly under its parent');
+assert.equal(rows[0].props['data-lanes-timeline-parent'], '1', 'a parent row states how many children it owns');
+assert.equal(rows[1].props['data-lanes-timeline-child'], 'course', 'a child row names its parent');
+assert.ok(findAll(tree, (node) => node.props?.['data-lanes-timeline-group'] !== undefined).some((node) => node.props['data-lanes-timeline-group'] === 'course'), 'a parent with no dated node still gets a group rule');
 const nodes = findAll(tree, (node) => node.props?.title?.includes('Lab 8 pre-work'));
 assert.equal(nodes.length, 1, 'a milestone must render as a node on the track');
 
+// The lane board carries a real time window, a today marker, a legend and one
+// lane-coloured bar per task. The old vertical multitrack uppercased the lane
+// key before the colour lookup, so every track silently fell back to one tone;
+// these assertions pin the per-lane tones now.
+const windowChips = findAll(tree, (node) => node.props?.['data-lanes-timeline-window'] !== undefined);
+assert.deepEqual(windowChips.map((node) => node.props['data-lanes-timeline-window']), ['2w', '30d', '3m', 'all'], 'the timeline needs 2w / 30d / 3m / all windows');
+assert.equal(windowChips.find((node) => node.props['data-lanes-timeline-window'] === 'all').props['aria-pressed'], 'true', 'a short plan must open on the whole range');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-timeline-today'] !== undefined), 'the timeline must mark today');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-timeline-legend'] !== undefined), 'the timeline must explain its marks');
+const bars = findAll(tree, (node) => node.props?.['data-lanes-timeline-bar'] !== undefined);
+assert.deepEqual(bars.map((node) => node.props['data-lanes-timeline-bar']).sort(), ['lab', 'plain'], 'one bar per visible track');
+const labBar = bars.find((node) => node.props['data-lanes-timeline-bar'] === 'lab');
+const plainBar = bars.find((node) => node.props['data-lanes-timeline-bar'] === 'plain');
+assert.match(labBar.props.style.background, /state-error-primary/, 'the graded lane must keep its own tone');
+assert.match(plainBar.props.style.background, /state-business-primary/, 'the main lane must keep the business tone');
+const flags = findAll(tree, (node) => node.props?.['data-lanes-timeline-deadline'] !== undefined);
+assert.deepEqual(flags.map((node) => node.props['data-lanes-timeline-deadline']).sort(), ['lab', 'plain'], 'a deadline is a flag, not just another node');
+
+// The window switch narrows the canvas and All restores the plan range.
+const rangeText = () => flatten(find(tree, (node) => node.props?.['data-lanes-timeline-range'] !== undefined)).join('');
+const rangeAll = rangeText();
+find(tree, (node) => node.props?.['data-lanes-timeline-window'] === '2w').props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+assert.notEqual(rangeText(), rangeAll, 'switching to 2w must change the window, not only the pressed state');
+find(tree, (node) => node.props?.['data-lanes-timeline-window'] === 'all').props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+assert.equal(rangeText(), rangeAll, 'returning to All must restore the full plan range');
+
+// Zoom narrows around the visible centre; Fit restores the window.
+find(tree, (node) => node.props?.['data-lanes-timeline-zoom'] === 'in').props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+assert.notEqual(rangeText(), rangeAll, 'Zoom in must narrow the visible range');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-timeline-zoom'] === 'fit' && node.props.disabled === false), 'Fit becomes available while zoomed');
+find(tree, (node) => node.props?.['data-lanes-timeline-zoom'] === 'fit').props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+assert.equal(rangeText(), rangeAll, 'Fit must restore the window');
+
+// Dragging the ruler selects a sub-range and zooms to it.
+let brush = find(tree, (node) => node.props?.['data-lanes-timeline-brush'] !== undefined);
+const fakeTarget = { getBoundingClientRect: () => ({ left: 0, width: 320 }), setPointerCapture() {} };
+brush.props.onPointerDown({ clientX: 10, button: 0, pointerId: 1, currentTarget: fakeTarget });
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+brush = find(tree, (node) => node.props?.['data-lanes-timeline-brush'] !== undefined);
+brush.props.onPointerMove({ clientX: 90, pointerId: 1, currentTarget: fakeTarget });
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+brush = find(tree, (node) => node.props?.['data-lanes-timeline-brush'] !== undefined);
+brush.props.onPointerUp({ clientX: 90, pointerId: 1, currentTarget: fakeTarget });
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+assert.notEqual(rangeText(), rangeAll, 'dragging a block on the ruler must zoom to that block');
+find(tree, (node) => node.props?.['data-lanes-timeline-zoom'] === 'fit').props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+
+// Merged folds every track into one chronological column rather than collapsing
+// the lanes into a single track of anonymous dots.
+find(tree, (node) => node.props?.['data-lanes-timeline-mode'] === 'merged').props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+assert.ok(find(tree, (node) => node.props?.['data-lanes-timeline-merged'] !== undefined), 'merged mode is its own surface');
+// Merged groups by (date, task), not by raw node. The fixture gives `lab` a
+// milestone and its deadline on the same day, and `plain` a timetable block and
+// its deadline on the same day, so those must each read as one row: one event
+// recorded in several places must not look like several duplicated rows.
+const mergedRows = findAll(tree, (node) => node.props?.['data-lanes-timeline-point'] !== undefined);
+assert.equal(mergedRows.length, 3, 'merged mode folds each task to one row per day');
+assert.equal(new Set(mergedRows.map((node) => node.props['data-lanes-timeline-point'])).size, 3, 'a task must not repeat on the same day');
+assert.equal(mergedRows.reduce((sum, node) => sum + Number(node.props['data-lanes-timeline-count']), 0), 5, 'every dated node must still be carried');
+const labMerged = mergedRows.find((node) => node.props['data-lanes-timeline-point'] === `lab:${DAY_B}`);
+assert.equal(labMerged.props['data-lanes-timeline-count'], '2', 'a milestone and a deadline on one day share one row');
+find(tree, (node) => node.props?.['data-lanes-timeline-mode'] === 'tracks').props.onClick();
+tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
+
 // Clicking a track expands it (one at a time), and its "open task" action opens
 // the board — the timeline is a list of independent task timelines.
-const labRow = rows.find((row) => row.props['data-lanes-timeline-row'] === 'lab');
+const labRow = findAll(tree, (node) => node.props?.['data-lanes-timeline-row'] !== undefined).find((row) => row.props['data-lanes-timeline-row'] === 'lab');
 labRow.props.onClick();
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
 const openTask = find(tree, (node) => node.props?.['data-lanes-timeline-open'] === 'lab');
@@ -312,6 +387,9 @@ assert.equal(milestoneDates.length, 2, 'the editor must show one row per milesto
 const subtaskTexts = findAll(tree, (node) => node.props?.['data-lanes-subtask-text'] !== undefined);
 assert.equal(subtaskTexts.length, 2, 'the editor must show the subtask checkboxes');
 assert.equal(flatten(find(tree, (node) => node.props?.['data-lanes-progress'] !== undefined)).join(''), '2026-12-01 wrote lab 7', 'progress must be shown read-only');
+const editParentSelect = find(tree, (node) => node.props?.['data-lanes-field'] === 'parent');
+assert.equal(editParentSelect?.type, 'select', 'the existing-task editor must also offer the parent select');
+assert.ok(find(editParentSelect, (node) => node.props?.value === 'course'), 'the existing-task parent select must offer course tasks');
 
 // Toggling a milestone and saving posts the whole list to the task route.
 find(tree, (node) => node.props?.['data-lanes-milestone-done'] === 0).props.onChange({ target: { checked: true } });
@@ -349,6 +427,11 @@ find(tree, (node) => node.props?.['data-lanes-new-more'] !== undefined).props.on
 tree = render(sidebar.component, { sessionId: 'session-editor' });
 assert.ok(find(tree, (node) => node.props?.['data-lanes-new-more-fields'] !== undefined), 'the toggle must expand the advanced fields');
 assert.ok(find(tree, (node) => node.props?.['data-lanes-field'] === 'status') !== null, 'expanded fields must include status');
+// The parent is a ledger reference, so the editor offers the live tasks as a
+// select (courses first) instead of asking the owner to type a slug by hand.
+const parentSelect = find(tree, (node) => node.props?.['data-lanes-field'] === 'parent');
+assert.equal(parentSelect?.type, 'select', 'the parent field must be a task select');
+assert.ok(find(parentSelect, (node) => node.props?.value === 'course'), 'the parent select must offer course tasks as options');
 find(tree, (node) => node.props?.['data-lanes-field'] === 'title').props.onChange({ target: { value: 'Mock exam one' } });
 tree = render(sidebar.component, { sessionId: 'session-editor' });
 find(tree, (node) => node.props?.['data-lanes-editor-save'] !== undefined).props.onClick();

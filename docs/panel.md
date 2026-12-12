@@ -22,7 +22,9 @@ derived from the title; a collision is retried with a timestamp suffix.
 
 Creating a task is deliberately short: the form asks for a **title** and three optional fields
 (**lane**, **deadline**, **effort**), and folds everything else — description, status, repeat, judge,
-kind, parent, priority, the hand-typed scores, goals — behind one **More options** toggle. Editing an
+kind, parent, priority, the hand-typed scores, goals — behind one **More options** toggle. `parent`
+is a select over the live tasks, courses first, so a course/event link never needs a hand-typed slug.
+Editing an
 existing task opens the full form unfolded, because a task is more than the fields needed to create it.
 
 The **All** and **Matrix** views share a search box and status chips (all + `todo` / `doing` / `review`
@@ -63,13 +65,25 @@ that carries a time also draws a labelled point on that column's hour axis. The 
 whatever hours the week actually uses. Public holidays cancel that day's classes and are labelled in
 the column header.
 
-**Timeline.** A vertical multitrack timeline, in the spirit of a ship's engine-order telegraph: time
-runs top → bottom along a shared ruler with date ticks, and each task is a vertical column (sticky
-name / range header) whose bar spans its first → last node with one dot per node. The viewport scrolls
-vertically — drag the scrollbar to slide through time — and the toolbar has **zoom − / + / Fit (适应)**
-and a **By task / Merged (分任务 / 合并)** toggle: split shows parallel vertical tracks side by side,
-merged draws every task's nodes on one total column. Clicking a column header expands that task's node list with an
-"open task" action; clicking again collapses it.
+**Timeline.** A lane board: time runs left → right along a shared ruler, and each task is one row
+with a pinned name rail. A bar spans its first → last node, milestone diamonds sit on the bar, the
+deadline is a red flag, and today is a tinted column with a line and a cap in the ruler. The
+toolbar switches the window (**2 weeks / 30 days / 3 months / all**), steps to the previous or
+next window, returns to today, and toggles **By task / Merged (分任务 / 合并)**: split keeps
+parallel lanes (one mark per day, so a milestone and a class on the same day do not pile up);
+merged folds each task's nodes into one date-ordered column as **one row per task per day**, with
+the kinds (milestone / deadline / class) as tags, because the same event is often recorded in more
+than one place on a task — its `deadline`, a `## 时间` block and a `## 里程碑` entry can share a day,
+and one row per node would show it as duplicated lines. A plan that fits about six weeks opens on **All**; a longer plan opens on **30
+days**, so the first screen stays readable. A course can own its readings and tests: a child track is
+indented under its parent's rail with a `↳` branch and a child-count badge, and a parent that has
+no dated node of its own still appears as a group row. Drag across the ruler to brush a block and
+zoom to it; `+` / `−` and **Fit** adjust the scale, and `Ctrl`/`Cmd` + wheel zooms around today.
+Clicking a row expands its node list with an "open task" action. The fixed windows are fitted to
+the panel width, so they never scroll horizontally; **All** scrolls only when a plan is longer
+than the pixels can honestly show. Partial bars carry a chevron at the clipped edge, and the
+footer legend names the diamond (milestone), the flag (deadline), the small circle (class / entry)
+and the line (today).
 
 ### All
 

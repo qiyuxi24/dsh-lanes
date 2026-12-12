@@ -128,9 +128,13 @@ try {
   assert.equal(read.goals.length, 3);
   assert.deepEqual(read.colors, { 'lane.main': '#00ff00' }, 'the profile route publishes colour overrides');
   // The panel offers a reset from these, so the Host must publish the built-in
-  // table rather than letting the browser keep its own copy.
-  assert.equal(read.defaults.urgencyA, 2.2, 'the profile route must publish the default coefficients');
-  assert.equal(read.defaults.focusHoursPerDay, 8);
+  // table rather than letting the browser keep its own copy — and the validator's
+  // ranges travel with it, so an input's min/max cannot drift from the parser.
+  assert.equal(read.defaults.scoring.urgencyA, 2.2, 'the profile route must publish the default coefficients');
+  assert.equal(read.defaults.scoring.focusHoursPerDay, 8);
+  assert.equal(read.defaults.behavior.alarmDays, 7, 'the behaviour defaults are published too');
+  assert.deepEqual(read.defaults.behaviorRanges.alarmDays, [0, 30]);
+  assert.deepEqual(read.defaults.scoringRanges.urgentAt, [0, 100]);
   assert.equal(typeof read.root, 'string', 'the profile route must report the ledger root the settings page shows');
   const saved = saveProfileBody(fixture, { about: '新的简介', goals: table, creed: ['新信条'] });
   assert.equal(saved.ok, true);

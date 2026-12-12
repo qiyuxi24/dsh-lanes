@@ -121,9 +121,10 @@ there, and only the owner accepts.
 
 ### `todo_remove`
 
-Deletes one entry outright, active or already archived, from disk; the generated queue and index are
-rebuilt from what remains. Nothing
-is kept, so prefer `todo_complete` or `todo_archive` when the work needs a record.
+Moves one entry to `trash/`, active or already archived, writing your `reason` into a Removal section;
+the generated queue and index are rebuilt from what remains, and the file is never destroyed. Bring it
+back with `todo_restore`. Prefer `todo_complete` or `todo_archive` when the work needs a delivery
+record.
 
 ### `todo_snapshot`
 
