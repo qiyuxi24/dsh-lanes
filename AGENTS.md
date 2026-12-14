@@ -237,6 +237,7 @@ npm test
 | `tabs.mjs` | the three views and range selection, through a React shim that re-renders on `setState` |
 | `task.mjs` | task detail read/write: frontmatter, body sections, milestones and resources through the store and the bridge |
 | `editor.mjs` | the task board, the timeline mode (including parent/child nesting and ruler zoom), and the editor's load/save/create round-trip |
+| `panel-primitives.mjs` | the panel's four shared primitives — `Segmented`, `Chip`, `ViewHeader`, `TaskActions` — rendered through the real panel: one rail surface per choice group, a chip carrying its count, one header frame per full-page view, and every task state's legal next moves derived from one table (`accept` included, routed to the closure path rather than the state mover) |
 | `keyboard.mjs` | the grid's WAI-ARIA keyboard model, month picker, `+N` overflow and relative day label |
 | `floating-panel.mjs` | the floating window: restore, drag/resize bounds, status groups |
 | `home.mjs` | ledger root resolution, including the pre-rename directory and environment variable; and which directory is the ledger when both `_todo/` and `todo/` exist — one holding a `tasks.md` wins over an empty one |
