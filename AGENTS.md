@@ -39,6 +39,17 @@ npm run preflight                         # release gate; prepublishOnly runs te
 node bin/lanes-context.mjs --action overview   # read-only CLI smoke: prints a `ready` envelope, exits 0
 ```
 
+`scripts/host-doctor.mjs` is not a test: it describes the DSH installed on this machine, so it is not
+part of `npm test`. It checks `engines.dsh` against the real host version using the same
+prerelease-inclusive comparison the host uses, every service `lib/index.js` injects, every theme token
+`client.js` uses (against the tokens the host actually *defines*, not the ones it merely references),
+and a session-navigation path. Run it first whenever the panel or the tools vanish after an upgrade:
+
+```powershell
+node scripts/host-doctor.mjs            # exit 0 when this plugin fits the installed host
+node scripts/host-doctor.mjs --json     # machine-readable
+```
+
 Point any test or CLI run at a scratch ledger instead of the real one:
 
 ```powershell
@@ -144,6 +155,7 @@ docs/resources-design.md task resources as pointers: two concepts (related conve
 docs/development.md     repository layout, the test table, release checks, upgrading from `dsh-rails`
 docs/architecture.md    the layer model, the one-way dependency rule, and the staged split roadmap
 scripts/preflight.mjs   release gate: version, changelog, metadata, no personal paths, clean tree
+scripts/host-doctor.mjs does the installed DSH still fit: host range, injected services, theme tokens, session navigation (reads app.asar; not part of `npm test`)
 scripts/migrate-schedule.mjs   migrate legacy schedule.md into task time rules (dry-run default, --apply writes)
 scripts/import-timetable.mjs   import a CSV/TSV timetable as task time rules (dry-run default, --apply writes)
 screenshots.json        the plugin-detail screenshot manifest (paths under assets/)
@@ -248,6 +260,7 @@ npm test
 | `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board and the rest keep alarming, `all` silences the whole window, an expired ack alarms again, the ack is logged, and a missing or traversing slug is refused |
 | `trash.mjs` | `todo_remove` moves to `trash/` with the reason instead of deleting, the ledger stays doctor-clean, `todo_restore` brings a removed entry (active or archived) back without the removal note, a live slug blocks a restore, and the panel's archive body carries the trash list |
 | `accounting.mjs` | the write-class warning only fires when a task is `doing`: an idle ledger stays quiet at any write count, an in-progress one names the task, and below the threshold nothing is said |
+| `host-doctor.mjs` | the `engines.dsh` comparison against the prerelease rules that broke 0.3: the declared range must admit every supported minor (and its release candidate) and refuse the next generation, `^`/`~` follow npm, and an unparseable range throws instead of passing. The host itself is not needed |
 
 A test file exits non-zero on failure and prints nothing on success; `test/all.mjs` runs all of them and
 fails the run if any does. Files prefixed `_` are shared helpers, not tests (`_fixture.mjs` owns the

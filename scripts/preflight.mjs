@@ -43,6 +43,32 @@ report(Boolean(pkg.dsh?.bundle?.patch), 'dsh.bundle.patch declared', pkg.dsh?.bu
 report(existsSync(join(root, pkg.dsh?.bundle?.patch ?? '')), 'bundle patch file exists');
 report(read('README.md').includes(`plugin_manager install_bundle --target "${pkg.name}"`), 'README documents install from npm', pkg.name);
 
+// 4b. The host range must be wide enough to admit the releases that exist, and
+//     narrow enough to refuse the next generation. A stale upper bound is not a
+//     cosmetic problem: DSH refuses such a bundle entirely, which looks exactly
+//     like a broken plugin. Widening it is a release decision, so it is checked
+//     here rather than only in `scripts/host-doctor.mjs` (which describes one
+//     machine and is not part of the suite).
+const dshRange = pkg.engines?.dsh ?? '';
+report(Boolean(dshRange), 'engines.dsh declared', dshRange || 'missing');
+if (dshRange) {
+  const { satisfies } = await import('./host-doctor.mjs');
+  const mustAccept = ['0.1.0', '0.2.0', '0.3.0'];
+  const mustRefuse = ['0.0.1', '0.4.0', '1.0.0'];
+  for (const version of mustAccept) {
+    report(satisfies(version, dshRange), `engines.dsh admits DSH ${version}`, dshRange);
+  }
+  for (const version of mustRefuse) {
+    report(!satisfies(version, dshRange), `engines.dsh refuses DSH ${version}`, `${dshRange} would admit it — a host generation this plugin was never tested on`);
+  }
+  // Prerelease hosts are the case that actually broke: the range must admit the
+  // release candidate of every supported minor, or a prerelease install mounts
+  // nothing.
+  for (const version of ['0.3.0-rc.1', '0.2.0-rc.1']) {
+    report(satisfies(version, dshRange), `engines.dsh admits the prerelease ${version}`, dshRange);
+  }
+}
+
 // 5. Nothing machine-specific or personal leaks into a published file.
 const banned = [/[A-Za-z]:\\Users\\/, /\/Users\/[^/]+\//, /\/home\/[^/]+\//, /\b\d{10,}\b/];
 const personal = [];

@@ -242,6 +242,35 @@ instead of a nominal one:
 3. `curl http://127.0.0.1:<port>/lanes/projection` — a `404` means the plugin is not mounted at all,
    which is what an unsatisfied `engines.dsh` looks like from the browser.
 
+### The host doctor
+
+Those three checks answer "does the plugin still work"; none of them answers "does *this* DSH still
+offer what the plugin asks for". That is what `scripts/host-doctor.mjs` is for. It reads the installed
+`app.asar`, takes the host version from its `package.json`, and reports:
+
+```powershell
+node scripts/host-doctor.mjs            # human-readable, exit 0 when it fits
+node scripts/host-doctor.mjs --json     # machine-readable
+node scripts/host-doctor.mjs --app "<install>/resources/app.asar"   # or $DSH_APP_PATH
+```
+
+- **`engines.dsh` against the real host version**, using the same prerelease-inclusive comparison DSH
+  performs. This is the check that would have caught the `0.3.0-rc.1` break before the panel went
+  blank.
+- **every service `lib/index.js` injects** (`tools`, `systemPrompt`, `webServer`, `sessions`,
+  `workingDirectory`) — a service the host stopped providing is a mount-time failure, not a runtime one.
+- **every theme token `client.js` uses**, against the tokens the host actually *defines*. An undefined
+  custom property does not throw; it resolves to nothing, which is how three dimmed colours went
+  quietly wrong. The host's own stylesheet references eleven tokens it never defines — so a token that
+  appears in the host's source is not evidence that the host defines it.
+- **a session-navigation path** (`uiWorkspace.openSession` on 0.3+, `sessions.open` on older hosts).
+
+It needs no dependency and no network, and it is not part of `npm test` because it describes one
+machine rather than the repository. The part that is machine-independent — the version comparison —
+is tested: `test/host-doctor.mjs` pins the prerelease ordering, the declared range on both sides of
+every supported minor, and the failure path. `scripts/preflight.mjs` applies the same comparison to
+`engines.dsh` itself, so a stale upper bound cannot ship.
+
 ## Upgrading from `dsh-rails`
 
 Releases up to `0.5.1` shipped as `dsh-rails` and kept the ledger in `$DSH_HOME/rails`. Nothing is

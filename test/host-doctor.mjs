@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+// The `engines.dsh` gate: DSH refuses to mount a plugin whose range the running
+// host does not satisfy, and the refusal is total — no tools, no prompt section,
+// no routes, and a `404` in the panel. `0.3.0-rc.1` was rejected by this
+// plugin's own `<0.3.0-0` upper bound, so the bound was wrong, not the code.
+//
+// The range is one line, so the thing worth testing is the comparison itself:
+// the prerelease ordering that broke it, the boundaries on either side, and the
+// ranges a bundle would plausibly declare. `scripts/host-doctor.mjs` applies the
+// same comparison to the host installed on this machine; this file keeps the
+// logic honest without needing a host at all.
+import assert from 'node:assert/strict';
+
+// Import the helpers from the doctor so there is exactly one implementation.
+const { satisfies, parseVersion, compareVersions } = await import('../scripts/host-doctor.mjs?test');
+
+// --- prerelease ordering, the thing that broke -----------------------------
+
+assert.equal(compareVersions(parseVersion('0.3.0-rc.1'), parseVersion('0.3.0')), -1, 'a prerelease sorts before its release');
+assert.equal(compareVersions(parseVersion('0.3.0'), parseVersion('0.3.0-rc.1')), 1);
+assert.equal(compareVersions(parseVersion('0.3.0-rc.1'), parseVersion('0.3.0-rc.2')), -1, 'rc.1 < rc.2');
+assert.equal(compareVersions(parseVersion('0.3.0-rc.10'), parseVersion('0.3.0-rc.9')), 1, 'numeric identifiers compare as numbers, not strings');
+assert.equal(compareVersions(parseVersion('0.3.0-alpha'), parseVersion('0.3.0-beta')), -1, 'alphanumeric identifiers compare lexically');
+assert.equal(compareVersions(parseVersion('0.3.0-alpha'), parseVersion('0.3.0-alpha.1')), -1, 'a shorter prerelease sorts first');
+assert.equal(compareVersions(parseVersion('0.3.0-1'), parseVersion('0.3.0-alpha')), -1, 'numeric identifiers sort before alphanumeric');
+assert.equal(compareVersions(parseVersion('1.2.3'), parseVersion('1.2.3')), 0);
+
+// --- the range this plugin declares, against every host it must accept -----
+
+const RANGE = '>=0.1.0-0 <0.4.0-0';
+for (const version of ['0.1.0', '0.1.5-rc.3', '0.2.0-rc.1', '0.2.5', '0.3.0-rc.1', '0.3.0', '0.3.5', '0.3.99-rc.7']) {
+  assert.equal(satisfies(version, RANGE), true, `${RANGE} must accept ${version}`);
+}
+for (const version of ['0.0.9', '0.4.0-rc.0', '0.4.0', '0.5.0', '1.0.0']) {
+  assert.equal(satisfies(version, RANGE), false, `${RANGE} must refuse ${version}`);
+}
+
+// --- the bound that was actually wrong ------------------------------------
+
+assert.equal(
+  satisfies('0.3.0-rc.1', '>=0.1.0-0 <0.3.0-0'),
+  false,
+  'the old upper bound rejected 0.3.0-rc.1 — this is the regression the range test exists for',
+);
+assert.equal(satisfies('0.2.9', '>=0.1.0-0 <0.3.0-0'), true, 'the old bound did accept 0.2.x, which is why only 0.3 broke');
+
+// --- a bare version means equality, and `^`/`~` mean what npm says --------
+
+assert.equal(satisfies('0.3.0', '0.3.0'), true, 'a bare version is an exact match');
+assert.equal(satisfies('0.3.1', '0.3.0'), false);
+assert.equal(satisfies('0.3.7', '^0.3.0'), true, '^0.x allows patch bumps');
+assert.equal(satisfies('0.4.0', '^0.3.0'), false, '^0.x does not cross the minor');
+assert.equal(satisfies('0.3.7', '~0.3.5'), true, '~0.3.5 allows patches within 0.3');
+assert.equal(satisfies('0.4.0', '~0.3.5'), false);
+assert.equal(satisfies('0.3.0', '*'), true, 'a wildcard accepts anything');
+
+// --- an unparseable range must throw, not silently pass -------------------
+
+assert.throws(() => satisfies('0.3.0', '>=not-a-version'), /unsupported range token|not a version/);
+assert.equal(parseVersion('not-a-version'), undefined, 'a non-version parses to undefined, and satisfies() refuses it');
+assert.equal(parseVersion('1.2').minor, 2, 'a partial version reads as npm reads it: 1.2 is 1.2.0');
+assert.equal(parseVersion('1').patch, 0, '1 is 1.0.0');
+
+// --- the doctor must not be able to run in a way that ignores a failure ---
+
+// `report()` collects failures and the exit code is derived from them; a script
+// that printed FAIL but exited 0 would be worse than no script. The check lives
+// here as a source assertion because spawning the real doctor would need a host.
+const { readFileSync } = await import('node:fs');
+const { dirname, resolve } = await import('node:path');
+const { fileURLToPath } = await import('node:url');
+const source = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../scripts/host-doctor.mjs'), 'utf8');
+assert.match(
+  source,
+  /process\.exit\(problems\.length === 0 \? 0 : 1\);/,
+  'host-doctor must exit non-zero when a check fails',
+);
+assert.match(source, /if \(!ok\) problems\.push\(label\);/, 'report() must record every failure');
+
+console.log('host-doctor: ok — prerelease ordering, the declared range on both sides, and the failure path');
