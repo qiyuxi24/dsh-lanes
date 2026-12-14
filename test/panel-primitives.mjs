@@ -388,7 +388,31 @@ for (const button of findAll(tree, (node) => typeof node.props?.['data-lanes-mov
   assert.ok(stopped, `the ${button.props['data-lanes-move']} move must stop propagation so the row does not also open the task`);
 }
 
-// --- 4. ViewHeader is the only full-page header -------------------------
+// --- 4. One task card, wherever a task is drawn --------------------------
+// The panel used to draw a task three different ways: the board's bordered row,
+// the agenda's borderless row with a lane stripe and no actions, and the focus
+// strip's title-only line — three radii (12 / 10 / 8) and three border weights,
+// so the same task looked like three different objects depending on the tab.
+// `TaskCard` is now the only place a task is drawn. The guard has two halves:
+// every row on screen is that card, and no component keeps a task-shaped
+// surface of its own to drift back to.
+const cards = findAll(tree, (node) => node.props?.['data-lanes-card'] !== undefined);
+assert.equal(cards.length, 3, `every task row must be one card, got ${cards.length} cards for 3 tasks`);
+for (const card of cards) {
+  assert.equal(card.props.role, 'button', 'a card must stay keyboard-activatable');
+  assert.equal(card.props.tabIndex, 0, 'a card must stay in the tab order');
+  assert.ok(card.props.style?.borderRadius, 'a card must carry the shared surface, not a stripped row');
+}
+for (const retired of ['recentRow', 'recentHead', 'recentMeta', 'focusRow', 'matrixDetailHead', 'matrixDetailRow']) {
+  assert.equal(new RegExp(`^\\s+${retired}:`, 'm').test(source), false, `styles.${retired} is retired; a task is drawn by TaskCard`);
+}
+assert.equal(
+  (source.match(/style: \{ \.\.\.styles\.item, \.\.\.styles\.itemCompact \}/g) ?? []).length,
+  2,
+  'only the material and course reference rows may compose the card by hand; a task goes through TaskCard',
+);
+
+// --- 5. ViewHeader is the only full-page header -------------------------
 // A review row's accept must route to the closure path, never to the generic
 // state mover: MOVES.accept carries `state: null`, so a mover would re-save the
 // current state and silently do nothing.
@@ -417,4 +441,4 @@ assert.deepEqual(
   'the board must offer exactly the to-do moves for a to-do task',
 );
 
-console.log('panel-primitives: ok (segmented, chip, view header and the task move set)');
+console.log('panel-primitives: ok (segmented, chip, view header, the task move set and one card)');

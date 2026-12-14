@@ -127,6 +127,24 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   could never leave its loading branch — a shim that is too permissive hides real bugs and invents
   false ones at the same time.
 
+### Changed — one control row and one card
+
+- **All three views open on the same control row.** The calendar opened with a Month/Week/Timeline
+  switch and no search box, while **All** and **Matrix** opened with search plus status chips, so
+  switching views moved the controls under the pointer. There is now one row — search, status chips,
+  and the calendar's own switch trailing at the end — and it is the same row on all three. The calendar
+  now filters by it too: a control row that changes nothing on the view it sits on is a filter that
+  lies.
+- **A task is drawn one way, wherever it appears.** It used to be three different objects: the board's
+  bordered row (radius 12, padding 10–12, 55% border, actions), the day agenda's borderless row
+  (radius 10, padding 8–10, 45% border, a lane stripe, **no actions**), and the focus strip's bare line
+  (radius 8, padding 5–8, no border, no lane, no actions). Same data, three shapes. `TaskCard` is now
+  the only code that draws a task, and the agenda and focus strip gained the moves they were missing;
+  the matrix's dot detail is that same card with the quadrant pill and the score note passed in.
+  `styles.recentRow` / `recentHead` / `recentMeta`, `styles.focusRow` and the three unused
+  `matrixDetail*` keys are gone, and `test/panel-primitives.mjs` fails if a fourth variant is composed
+  by hand.
+
 ### Documentation
 
 - The install requirement in both READMEs now reads `0.1.0` to `0.3.x`, and the Host-integration row

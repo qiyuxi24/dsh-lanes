@@ -59,8 +59,9 @@ entries, so a teaching week never looks like a deadline week. Each cell also car
 solar term or festival. Click a day for that day, Shift-click to extend a range, double-click to open
 the full day page. Clicking the month title zooms out to the year grid (twelve months, year arrows);
 picking a month zooms back in. The agenda under the grid lists that day's tasks, materials and
-classes with time, title and room. Drag a task's deadline dot onto another day to reschedule it — the
-drop re-saves the deadline (keeping any time-of-day) through `/lanes/task`, no editor needed.
+classes with time, title and room — each task as the shared card, so its moves are available without
+leaving the calendar. Drag a task's deadline dot onto another day to reschedule it — the drop re-saves
+the deadline (keeping any time-of-day) through `/lanes/task`, no editor needed.
 
 **Week.** A timetable grid, Monday to Sunday as columns, hours down the side. Each class is a block
 sized by its real start and end minutes: a 08:10 to 09:50 class is 100 minutes tall and starts 10
@@ -100,9 +101,11 @@ rows, and `done/total` on rows with milestones. Clicking a row opens the task's 
 Ordering is fixed: `doing` first, then `todo`, `review`, `blocked`. A section with no matching task is
 hidden.
 
-Every row carries its lane pill and its relative due text (red when overdue), so the queue answers
-"which lane, how soon" without opening a task. Accepting a `review` row stops there: the click does not
-also open the task.
+Every row is the **one task card** (see [The card](#the-card)): a lane dot and the description, a lane
+pill, the slug and the relative due text (red when overdue), and the legal next moves for that state.
+So the queue answers "which lane, how soon, what can I do" without opening a task. The status word is
+left out here and only here, because the sections are already grouped by it. Accepting a `review` row
+stops there: the click does not also open the task.
 
 Above the sections sits **Next up**, read straight from the projection's `focus` field (importance ×
 urgency ÷ effort left, top three) together with the `capacity` line for the coming week — the hours due
@@ -113,9 +116,10 @@ list.
 ### Matrix
 
 The Eisenhower view: a scatter of every active task on urgency (x) and importance (y), both 0 to 100
-floats, split at 50 into four quadrants. Each dot is one task; clicking it opens a detail card with
-an **Open** action (the task's board) and a hide action that sets `matrixHidden`, so a point can leave
-the plot without leaving the ledger. A **Show N hidden** control reveals them again.
+floats, split at 50 into four quadrants. Each dot is one task; clicking it opens the task card, in its
+quadrant's colour, with the score and the reason importance was derived, an **Open** action (the task's
+board) and a hide action that sets `matrixHidden`, so a point can leave the plot without leaving the
+ledger. A **Show N hidden** control reveals them again.
 
 Recurring things stay out of the plot by default: a task whose `kind` is `course`, `meeting` or
 `block`, or that carries any weekly `## Schedule` rule, is derived as `recurring` and hidden from the
@@ -276,6 +280,31 @@ key is read once, then rewritten under the new one.
 Every surface, border and state colour comes from host theme tokens, so the panel follows the active
 theme (light, dark or a custom one) instead of carrying its own palette.
 
+## The card
+
+A task is drawn one way, wherever it appears. The panel used to show the same task as three different
+objects depending on the tab you were in: the board's bordered row (radius 12, padding 10–12, a 55%
+border, action buttons), the day agenda's borderless row (radius 10, padding 8–10, a 45% border, a
+lane stripe, **no actions at all**), and the focus strip's bare line (radius 8, padding 5–8, no border,
+no background, no lane, no actions). Same data, three shapes — so the queue looked like one product and
+the agenda like another.
+
+`TaskCard` is the only code that draws a task. It reads, top to bottom:
+
+1. a lane-coloured dot, the description, an optional `done/total` for milestones, an optional aside
+   (the matrix puts its quadrant pill here), and the `Source` action;
+2. an optional note line — the matrix puts its score and effort rationale here, and never anything
+   else does;
+3. a `review` task's review request, when it has one;
+4. lane pill, status word, slug on the left; relative due (red when overdue), extra actions, and the
+   `TaskActions` move set on the right.
+
+Two things stay configurable, and both are content rather than shape: `showStatus` (off on the **All**
+board, whose sections already group by status) and `compact` (on where the card sits inside another
+card — the focus strip, and the reference rows for materials and classes, which reuse the same surface).
+The whole card is one click target and one keyboard target: Enter or Space opens the task, and every
+action inside it stops propagation so acting never also opens it.
+
 ## One idea, one primitive
 
 The panel once drew the same four ideas several times over: five separate "small mutually-exclusive
@@ -290,7 +319,8 @@ call site uses it:
 | Primitive | What it is | Where it is used |
 |---|---|---|
 | `Segmented` | A rail of mutually-exclusive choices, `aria-pressed`, one shared surface | The three view tabs, the calendar Month/Week/Timeline switch, the settings tabs, the timeline window and mode switches |
-| `Chip` | A loose filter pill with an optional count, clearing back to `all` | The status filter on **All** and **Matrix** |
+| `Chip` | A loose filter pill with an optional count, clearing back to `all` | The status filter on every view with a task list |
+| `TaskCard` | The one way a task is drawn: lane dot, description, lane pill, status, slug, relative due, the legal next moves | The **All** board, a day's agenda, the focus strip, and the matrix's detail card |
 | `ViewHeader` | Back control, title, optional subtitle, actions pushed right | The task board, the editor, History, Settings and the day page |
 | `TaskActions` | The legal next moves for a task's current state | List rows, the day agenda, the task board |
 

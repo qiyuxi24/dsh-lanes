@@ -1045,7 +1045,6 @@ const VISIBLE_REFRESH_MS = 5000;
       actionBtnDisabled: { opacity: 0.45, cursor: 'default' },
       focusCard: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', borderRadius: '14px', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, var(--dsw-alias-border-l1))', background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 4%, var(--dsw-alias-bg-layer-2))', flexShrink: 0 },
       focusCapacity: { fontSize: '11px', lineHeight: '16px', fontVariantNumeric: 'tabular-nums' },
-      focusRow: { display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 8px', borderRadius: '8px', background: 'transparent', cursor: 'pointer', minWidth: 0, transition: 'background-color .14s ease' },
       // One control row, every view. Search and status chips come first, in the
       // same order on all three views, so moving between them does not move the
       // controls under the pointer; a view's own exclusive switch (the
@@ -1064,9 +1063,22 @@ const VISIBLE_REFRESH_MS = 5000;
       dot: { width: '7px', height: '7px', borderRadius: '50%', display: 'inline-block' },
       countPill: { padding: '1px 8px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 600, lineHeight: '16px', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-secondary)' },
       list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '7px' },
+      // The one card. Every list that shows a task, a material or a course draws
+      // this surface: same radius, padding, border weight and background token.
+      // Before this there were three (item / recentRow / focusRow) whose radius
+      // ran 12 / 10 / 8 and whose border ran 55% / 45% / none, so the same task
+      // changed shape depending on which tab it was seen in.
       item: { display: 'flex', flexDirection: 'column', gap: '5px', padding: '10px 12px', borderRadius: '12px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 55%, transparent)', lineHeight: 1.42, transition: 'background-color .14s ease, border-color .14s ease, box-shadow .14s ease' },
+      // Nested inside another card (the focus strip), the card keeps its shape
+      // and only tightens up, so a task never reads as a different object.
+      itemCompact: { padding: '7px 9px', gap: '4px', borderRadius: '10px' },
       itemTitle: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4, fontWeight: 550, fontSize: '12.5px' },
-      itemMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
+      itemHead: { display: 'flex', alignItems: 'flex-start', gap: '7px', minWidth: 0 },
+      itemMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minWidth: 0 },
+      itemMetaLeft: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0, overflow: 'hidden' },
+      itemMetaRight: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 },
+      itemStatus: { flexShrink: 0, fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
+      itemNote: { fontSize: '10.5px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
       accept: { background: 'color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, transparent)', borderRadius: '999px', padding: '2px 11px', font: 'inherit', fontSize: '11px', fontWeight: 600, cursor: 'pointer', transition: 'background-color .14s ease', lineHeight: '1.3', whiteSpace: 'nowrap' },
       slug: { color: 'var(--dsw-alias-label-tertiary)', fontSize: '10.5px', fontFamily: 'var(--dsw-font-markdown-code-font-family, ui-monospace, monospace)' },
       note: { color: 'var(--dsw-alias-label-secondary)', padding: '10px 0', flexShrink: 0, fontSize: '12px', lineHeight: 1.5 },
@@ -1128,9 +1140,6 @@ const VISIBLE_REFRESH_MS = 5000;
       sourceButton: { flexShrink: 0, padding: '1px 7px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease', whiteSpace: 'nowrap' },
       cellMaterialDot: { width: '4px', height: '4px', borderRadius: '1px', display: 'inline-block', background: 'var(--dsw-alias-state-business-primary)', transform: 'rotate(45deg)' },
       cellScheduleDot: { width: '4px', height: '4px', borderRadius: '50%', display: 'inline-block', background: 'transparent', border: '1px solid var(--dsw-alias-label-tertiary)', boxSizing: 'border-box' },
-      recentRow: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 10px', borderRadius: '10px', background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 45%, transparent)', transition: 'background-color .14s ease' },
-      recentHead: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
-      recentMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-tertiary)' },
       matrixWrap: { display: 'flex', flexDirection: 'column', gap: '10px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
       matrixCounts: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px 10px', fontSize: '11.5px', flexShrink: 0 },
       matrixCount: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: 0, border: 0, background: 'transparent', color: 'var(--dsw-alias-label-secondary)' },
@@ -1144,10 +1153,9 @@ const VISIBLE_REFRESH_MS = 5000;
       matrixAxisX: { position: 'absolute', right: '8px', bottom: '4px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', pointerEvents: 'none', zIndex: 2 },
       matrixAxisY: { position: 'absolute', left: '6px', top: '4px', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)', pointerEvents: 'none', zIndex: 2 },
       matrixHint: { fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', flexShrink: 0 },
-      matrixDetail: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '10px 12px', borderRadius: '12px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', flexShrink: 0 },
-      matrixDetailHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
-      matrixDetailTitle: { fontSize: '12.5px', fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-      matrixDetailRow: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
+      // The matrix's picked-dot card is the same card as everywhere else; only
+      // its height is pinned so plotting more dots never shrinks it.
+      matrixDetail: { flexShrink: 0 },
       field: { display: 'flex', flexDirection: 'column', gap: '4px' },
       fieldLabel: { fontSize: '11px', fontWeight: 500, color: 'var(--dsw-alias-label-tertiary)' },
       input: { width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: '12px', padding: '6px 9px', borderRadius: '9px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit', transition: 'border-color .14s ease' },
@@ -1662,7 +1670,7 @@ const VISIBLE_REFRESH_MS = 5000;
       + '[data-lanes-zoom="month"] [data-lanes-grid-body]{animation:lanesZoomIn .18s cubic-bezier(.2,.8,.3,1) both}'
       // Material-inspired interactive states: subtle tonal hover, scale on
       // matrix dots, crisp focus rings, and quiet thin scrollbars.
-      + '[data-lanes-panel] [data-lanes-task-row]:hover,[data-lanes-panel] [data-lanes-focus-row]:hover,[data-lanes-panel] [data-lanes-timeline-row]:hover{background:var(--dsw-alias-interactive-bg-hover)!important}'
+      + '[data-lanes-panel] [data-lanes-card]:hover,[data-lanes-panel] [data-lanes-timeline-row]:hover{background:var(--dsw-alias-interactive-bg-hover)!important}'
       + '[data-lanes-panel] [data-lanes-timeline-row]:hover [data-lanes-timeline-rail]{background:var(--dsw-alias-interactive-bg-hover)!important}'
       + '[data-lanes-panel] [data-lanes-timeline-point]:hover{background:var(--dsw-alias-interactive-bg-hover)!important}'
       + '[data-lanes-panel] [data-lanes-toolbar] button:hover{background:var(--dsw-alias-interactive-bg-hover)!important;color:var(--dsw-alias-label-primary)!important}'
@@ -2254,14 +2262,50 @@ const VISIBLE_REFRESH_MS = 5000;
       );
     }
 
-    function TaskAgendaRow({ task, onOpenSource, onOpenTask }) {
+    // ---- the one task card -------------------------------------------------
+    // A task used to be drawn as three different objects: the board's row (dot +
+    // title, lane pill + slug + due + action buttons, radius 12), the day
+    // agenda's row (title + milestones + Source, lane pill + status text + due,
+    // no action buttons at all, radius 10, plus a lane-coloured left rule), and
+    // the focus strip's row (title + due + effort hours, radius 8, no surface).
+    // Same task, same panel, three shapes — so nothing looked like it belonged
+    // next to anything else.
+    //
+    // This is the one card. The fields are fixed and appear in the same order
+    // everywhere; a caller can only choose *density* (`compact`) and whether the
+    // status word is redundant in context (`showStatus`, false inside a section
+    // that is already grouped by that status). Actions come from `TaskActions`,
+    // so every card offers the moves its state allows — including the cards in a
+    // day's agenda, which used to offer none.
+    function TaskCard({
+      task,
+      onOpenTask,
+      onOpenSource,
+      onMove,
+      onAccept,
+      pending,
+      busy,
+      rowAttr,
+      rowName,
+      showStatus = true,
+      compact = false,
+      as = 'div',
+      aside,
+      note,
+      moreActions,
+      rootStyle,
+    }) {
+      const tone = LANE_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)';
+      const row = rowAttr && rowName !== undefined ? { [rowAttr]: rowName } : {};
       return h(
-        'div',
+        as,
         {
-          style: { ...styles.recentRow, borderLeft: `2px solid ${LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}`, cursor: 'pointer' },
-          'data-lanes-range-row': task.slug,
+          'data-lanes-card': '',
+          ...row,
+          style: { ...styles.item, ...(compact ? styles.itemCompact : null), cursor: 'pointer', ...rootStyle },
           role: 'button',
           tabIndex: 0,
+          title: `${task.description} · ${task.slug}`,
           onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
           onKeyDown: (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -2272,41 +2316,71 @@ const VISIBLE_REFRESH_MS = 5000;
         },
         h(
           'span',
-          { style: styles.recentHead },
-          h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', fontWeight: 500 }, title: task.description }, task.description),
+          { style: styles.itemHead },
+          h('span', { style: { ...styles.dot, background: tone, marginTop: '5px', flexShrink: 0 } }),
+          h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', minWidth: 0 } }, task.description),
           task.milestoneTotal
-            ? h('span', { style: { ...styles.slug, flexShrink: 0 }, title: translate('editorMilestones') }, `${task.milestoneDone ?? 0}/${task.milestoneTotal}`)
+            ? h(
+                'span',
+                { style: { ...styles.slug, flexShrink: 0 }, title: translate('editorMilestones'), 'data-lanes-milestone-count': task.slug },
+                `${task.milestoneDone ?? 0}/${task.milestoneTotal}`,
+              )
             : null,
+          aside ?? null,
           h(SourceButton, { sourceSession: task.sourceSession, onOpenSource }),
         ),
+        note ?? null,
+        task.status === 'review'
+          ? h(
+              'span',
+              { style: styles.itemNote, 'data-lanes-row-review': task.slug },
+              task.reviewRequest ?? translate('boardReviewMissing'),
+            )
+          : null,
         h(
           'span',
-          { style: styles.recentMeta },
+          { style: styles.itemMeta },
           h(
             'span',
-            { style: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 } },
+            { style: styles.itemMetaLeft },
             h(
               'span',
               {
-                style: {
-                  ...styles.lanePill,
-                  color: LANE_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)',
-                  borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
-                },
+                style: { ...styles.lanePill, color: tone, borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)' },
+                title: translate('lane'),
+                'data-lanes-row-lane': task.slug,
               },
               task.line ? (translate(LANE_LABEL_KEY[task.line] ?? '') || task.line) : '—',
             ),
-            h('span', null, translate(task.status)),
+            showStatus ? h('span', { style: styles.itemStatus }, translate(task.status ?? 'todo')) : null,
+            h('span', { style: styles.slug }, task.slug),
           ),
           h(
             'span',
-            {
-              style: {
-                ...styles.dueText,
-                color: (task.daysLeft ?? 0) < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)',
-              },
-            },
-            relativeDue(task.daysLeft),
+            { style: styles.itemMetaRight },
+            typeof task.daysLeft === 'number'
+              ? h(
+                  'span',
+                  {
+                    style: {
+                      ...styles.dueText,
+                      color: task.daysLeft < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)',
+                    },
+                    'data-lanes-row-due': task.slug,
+                  },
+                  relativeDue(task.daysLeft),
+                )
+              : null,
+            moreActions ?? null,
+            h(TaskActions, {
+              slug: task.slug,
+              status: task.status ?? 'todo',
+              onMove,
+              onAccept,
+              pending,
+              busy,
+              compact: true,
+            }),
           ),
         ),
       );
@@ -2316,26 +2390,31 @@ const VISIBLE_REFRESH_MS = 5000;
       const external = /^https?:\/\//i.test(material.target);
       return h(
         'div',
-        { style: styles.recentRow, 'data-lanes-material-row': `${material.date}/${material.id}` },
+        { 'data-lanes-card': '', style: { ...styles.item, ...styles.itemCompact }, 'data-lanes-material-row': `${material.date}/${material.id}` },
         h(
           'span',
-          { style: styles.recentHead },
+          { style: styles.itemHead },
+          h('span', { style: { ...styles.dot, background: KIND_TONE.note ?? 'var(--dsw-alias-label-tertiary)', marginTop: '5px', flexShrink: 0 } }),
           h('span', { style: styles.materialTitle, title: material.title }, material.title),
           h(SourceButton, { sourceSession: material.sourceSession, onOpenSource }),
         ),
         h(
           'span',
-          { style: styles.recentMeta },
-          external
-            ? h('a', { href: material.target, target: '_blank', rel: 'noreferrer', style: styles.materialTarget, title: material.target }, material.target)
-            : h('span', { style: { ...styles.materialTarget, color: 'inherit', fontFamily: 'var(--dsw-font-markdown-code-font-family, ui-monospace, monospace)' }, title: material.target }, material.target),
+          { style: styles.itemMeta },
+          h(
+            'span',
+            { style: styles.itemMetaLeft },
+            external
+              ? h('a', { href: material.target, target: '_blank', rel: 'noreferrer', style: styles.materialTarget, title: material.target }, material.target)
+              : h('span', { style: { ...styles.materialTarget, color: 'inherit', fontFamily: 'var(--dsw-font-markdown-code-font-family, ui-monospace, monospace)' }, title: material.target }, material.target),
+          ),
           material.slug ? h('span', { style: styles.slug }, material.slug) : null,
         ),
         material.note ? h('span', { style: styles.materialNote }, material.note) : null,
       );
     }
 
-    function DateDetails({ tasks, materials, courses = [], singleDay, onOpenSource, onOpenTask }) {
+    function DateDetails({ tasks, materials, courses = [], singleDay, onOpenSource, onOpenTask, onMove, onAccept, pending }) {
       return h(
         'div',
         { style: styles.body, 'data-lanes-date-details': '' },
@@ -2351,7 +2430,21 @@ const VISIBLE_REFRESH_MS = 5000;
                 h('span', null, singleDay ? translate('dayEmpty') : translate('rangeEmpty')),
                 singleDay ? h('span', { style: styles.emptyHint }, translate('dayEmptyHint')) : null,
               )
-            : tasks.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))).map((task) => h(TaskAgendaRow, { key: task.slug, task, onOpenSource, onOpenTask })),
+            // Same card as the board's, with the status word kept: this list is
+            // not grouped by status, so here it carries information. The moves
+            // come with it, which the agenda never used to offer.
+            : tasks.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)))
+                .map((task) => h(TaskCard, {
+                  key: task.slug,
+                  task,
+                  onOpenTask,
+                  onOpenSource,
+                  onMove,
+                  onAccept,
+                  pending: Boolean(pending?.[task.slug]),
+                  rowAttr: 'data-lanes-range-row',
+                  rowName: task.slug,
+                })),
         ),
         h(
           'section',
@@ -2365,14 +2458,15 @@ const VISIBLE_REFRESH_MS = 5000;
                 .map((item, index) =>
                   h(
                     'div',
-                    { key: `${item.date}/${item.title}/${index}`, style: { ...styles.recentRow, borderLeft: `2px solid ${toneFor(item)}` }, 'data-lanes-course-row': `${item.date}/${item.title}` },
+                    { key: `${item.date}/${item.title}/${index}`, 'data-lanes-card': '', style: { ...styles.item, ...styles.itemCompact }, 'data-lanes-course-row': `${item.date}/${item.title}` },
                     h(
                       'span',
-                      { style: styles.recentHead },
+                      { style: styles.itemHead },
+                      h('span', { style: { ...styles.dot, background: toneFor(item), marginTop: '5px', flexShrink: 0 } }),
                       h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', fontWeight: 500 }, title: item.title }, item.title),
                       h('span', { style: styles.courseTime }, `${singleDay ? '' : `${item.date.slice(5)} `}${item.start ?? ''}${item.end ? `-${item.end}` : ''}`),
                     ),
-                    item.place ? h('span', { style: styles.recentMeta }, h('span', null, `@${item.place}`)) : null,
+                    item.place ? h('span', { style: styles.itemMeta }, h('span', { style: styles.itemMetaLeft }, h('span', null, `@${item.place}`))) : null,
                   ),
                 ),
         ),
@@ -2642,101 +2736,24 @@ const VISIBLE_REFRESH_MS = 5000;
               'ul',
               { id: `lanes-list-${status}`, style: styles.list },
               tasks.map((task) =>
-                h(
-                  'li',
-                  {
-                    key: task.slug,
-                    style: { ...styles.item, cursor: 'pointer' },
-                    title: `${task.description} · ${task.slug}`,
-                    role: 'button',
-                    tabIndex: 0,
-                    'data-lanes-task-row': task.slug,
-                    onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
-                    onKeyDown: (event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        if (typeof onOpenTask === 'function') onOpenTask(task.slug);
-                      }
-                    },
-                  },
-                  h(
-                    'span',
-                    { style: { display: 'flex', alignItems: 'flex-start', gap: '7px' } },
-                    h('span', { style: { ...styles.dot, background: tone, marginTop: '5px', flexShrink: 0 } }),
-                    h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', minWidth: 0 } }, task.description),
-                  ),
-                  status === 'review'
-                    ? h(
-                        'span',
-                        { style: { fontSize: '10.5px', lineHeight: '15px', color: 'var(--dsw-alias-label-secondary)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }, 'data-lanes-row-review': task.slug },
-                        task.reviewRequest ?? translate('boardReviewMissing'),
-                      )
-                    : null,
-                  h(
-                    'span',
-                    { style: styles.itemMeta },
-                    h(
-                      'span',
-                      { style: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 } },
-                      // The board is the queue people scan before anything else, so a
-                      // row has to answer "which lane, how soon" without opening the
-                      // task: the lane pill and the relative due text come first.
-                      h(
-                        'span',
-                        {
-                          style: {
-                            ...styles.lanePill,
-                            color: LANE_TONE[task.line] ?? 'var(--dsw-alias-label-tertiary)',
-                            borderColor: LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)',
-                          },
-                          title: translate('lane'),
-                          'data-lanes-row-lane': task.slug,
-                        },
-                        task.line ? (translate(LANE_LABEL_KEY[task.line] ?? '') || task.line) : '—',
-                      ),
-                      h('span', { style: styles.slug }, task.slug),
-                      task.milestoneTotal
-                        ? h(
-                            'span',
-                            { style: { ...styles.slug, color: 'var(--dsw-alias-label-tertiary)' }, title: translate('editorMilestones'), 'data-lanes-milestone-count': task.slug },
-                            `${task.milestoneDone ?? 0}/${task.milestoneTotal}`,
-                          )
-                        : null,
-                    ),
-                    h(
-                      'span',
-                      { style: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 } },
-                      typeof task.daysLeft === 'number'
-                        ? h(
-                            'span',
-                            {
-                              style: {
-                                ...styles.dueText,
-                                color: task.daysLeft < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)',
-                              },
-                              'data-lanes-row-due': task.slug,
-                            },
-                            relativeDue(task.daysLeft),
-                          )
-                        : null,
-                      // Every state has a move now, not only `review`: a row you
-                      // can start, pause or hand to review from the list is the
-                      // point of the board. The entry point is the same one the
-                      // task page uses, so the two can never disagree about what
-                      // is legal from here.
-                      h(TaskActions, {
-                        slug: task.slug,
-                        status: status,
-                        onMove,
-                        onAccept,
-                        // `pending` is a slug → flag map owned by the panel, not
-                        // a single boolean: two rows can be saving at once.
-                        pending: Boolean(pending?.[task.slug]),
-                        compact: true,
-                      }),
-                    ),
-                  ),
-                ),
+                // The section already groups by status, so the status word would
+                // say nothing the heading did not. Everything else is the shared
+                // card, so this row and the same task in a day's agenda are the
+                // same object, not two lookalikes.
+                h(TaskCard, {
+                  key: task.slug,
+                  as: 'li',
+                  task,
+                  onOpenTask,
+                  onMove,
+                  onAccept,
+                  // `pending` is a slug → flag map owned by the panel, not a
+                  // single boolean: two rows can be saving at once.
+                  pending: Boolean(pending?.[task.slug]),
+                  rowAttr: 'data-lanes-task-row',
+                  rowName: task.slug,
+                  showStatus: false,
+                }),
               ),
             ),
       );
@@ -2747,7 +2764,7 @@ const VISIBLE_REFRESH_MS = 5000;
     // ranking was only reachable by opening tasks one by one. This puts both at
     // the top of the board, read-only, and clickable through to the task.
 
-    function FocusStrip({ focus, capacity, onOpenTask }) {
+    function FocusStrip({ focus, capacity, onOpenTask, onMove, onAccept, pending }) {
       const [open, setOpen] = React.useState(true);
       const rows = Array.isArray(focus) ? focus : [];
       const cap = capacity && typeof capacity === 'object' ? capacity : null;
@@ -2782,30 +2799,21 @@ const VISIBLE_REFRESH_MS = 5000;
               cap.overload ? `${translate('capacityOver').replace('{h}', String(Math.round(cap.overBy * 10) / 10))} · ${loadText}` : loadText,
             )
           : null,
+        // The same card again, compact because it sits inside the focus card.
+        // It used to be a stripped row that showed neither the lane nor a single
+        // action, so "do this next" could not be acted on where it was said.
         open ? rows.map((task) =>
-          h(
-            'div',
-            {
-              key: task.slug,
-              style: { ...styles.focusRow, borderLeft: `2px solid ${LANE_TONE[task.line] ?? 'var(--dsw-alias-border-l2)'}` },
-              role: 'button',
-              tabIndex: 0,
-              title: task.description,
-              'data-lanes-focus-row': task.slug,
-              onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(task.slug); },
-              onKeyDown: (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  if (typeof onOpenTask === 'function') onOpenTask(task.slug);
-                }
-              },
-            },
-            h('span', { style: { ...styles.itemTitle, flex: '1 1 auto', minWidth: 0 } }, task.description),
-            typeof task.daysLeft === 'number'
-              ? h('span', { style: { ...styles.dueText, color: task.daysLeft < 0 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-label-tertiary)' } }, relativeDue(task.daysLeft))
-              : null,
-            h('span', { style: styles.slug }, `${Math.round((task.focusEffort ?? 0) * 10) / 10}h`),
-          ),
+          h(TaskCard, {
+            key: task.slug,
+            task,
+            compact: true,
+            onOpenTask,
+            onMove,
+            onAccept,
+            pending: Boolean(pending?.[task.slug]),
+            rowAttr: 'data-lanes-focus-row',
+            rowName: task.slug,
+          }),
         ) : null,
       );
     }
@@ -3554,7 +3562,7 @@ const VISIBLE_REFRESH_MS = 5000;
     // QUADRANT (its per-quadrant colour/label/hint) is built by refreshDerived()
     // from the palette above, so the matrix follows the same colour table.
 
-    function MatrixView({ tasks, onAccept, pending, scoring, onOpenTask, onSaved }) {
+    function MatrixView({ tasks, onAccept, onMove, pending, scoring, onOpenTask, onSaved }) {
       const split = splitOf(scoring);
       const [selected, setSelected] = React.useState(null);
       const [showHidden, setShowHidden] = React.useState(false);
@@ -3659,73 +3667,59 @@ const VISIBLE_REFRESH_MS = 5000;
         picked === null
           ? null
           : h(
-              'div',
-              { style: styles.matrixDetail, 'data-lanes-matrix-detail': picked.task.slug },
-              h(
-                'div',
-                { style: styles.matrixDetailHead },
-                h('span', { style: styles.matrixDetailTitle, title: picked.task.description }, picked.task.description),
-                h(
+              TaskCard,
+              {
+                task: picked.task,
+                onOpenTask,
+                onMove,
+                onAccept,
+                pending: pending === true,
+                rowAttr: 'data-lanes-matrix-detail',
+                rowName: picked.task.slug,
+                rootStyle: styles.matrixDetail,
+                aside: h(
                   'span',
-                  { style: { ...styles.matrixQuadPill, color: QUADRANT[picked.q].color, borderColor: QUADRANT[picked.q].color } },
+                  { style: { ...styles.matrixQuadPill, color: QUADRANT[picked.q].color, borderColor: QUADRANT[picked.q].color, flexShrink: 0 } },
                   `${translate(QUADRANT[picked.q].label)} · ${translate(QUADRANT[picked.q].hint)}`,
                 ),
-              ),
-              h(
-                'div',
-                { style: styles.matrixDetailRow },
-                h('span', { style: styles.slug }, picked.task.slug),
-                h('span', null, translate(picked.task.status)),
-                h('span', null, translate('matrixScore').replace('{u}', String(Math.round(picked.u))).replace('{i}', String(Math.round(picked.i)))),
-                picked.task.deadline === undefined
-                  ? null
-                  : h('span', { style: { color: (picked.task.daysLeft ?? 0) < 0 ? 'var(--dsw-alias-state-error-primary)' : 'inherit' } }, relativeDue(picked.task.daysLeft)),
-                typeof picked.task.effortHuman === 'number'
-                  ? h(
-                      'span',
-                      { style: { color: picked.task.overdue ? 'var(--dsw-alias-state-error-primary)' : 'inherit' } },
-                      picked.task.overdue
+                note: h(
+                  'span',
+                  { style: styles.itemNote },
+                  h('span', null, translate('matrixScore').replace('{u}', String(Math.round(picked.u))).replace('{i}', String(Math.round(picked.i)))),
+                  typeof picked.task.effortHuman === 'number'
+                    ? ` · ${picked.task.overdue
                         ? translate('matrixOverdue')
                         : translate('matrixEffort')
                             .replace('{h}', String(picked.task.effortHuman))
-                            .replace('{a}', picked.task.aiDoable === false ? '—' : String(picked.task.effortAi ?? '?')),
-                    )
-                  : null,
-                typeof picked.task.importanceWhy === 'string'
-                  ? h('span', { style: { opacity: 0.8 } }, `${translate('matrixWhy')}: ${picked.task.importanceWhy}`)
-                  : null,
-              ),
-              h(
-                'div',
-                { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    style: { ...styles.secondary, ...styles.btnXs },
-                    'data-lanes-matrix-edit': picked.task.slug,
-                    onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(picked.task.slug); },
-                  },
-                  translate('openTask'),
+                            .replace('{a}', picked.task.aiDoable === false ? '—' : String(picked.task.effortAi ?? '?'))}`
+                    : null,
+                  typeof picked.task.importanceWhy === 'string' ? ` · ${translate('matrixWhy')}: ${picked.task.importanceWhy}` : null,
                 ),
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    style: { ...styles.secondary, ...styles.btnXs },
-                    'data-lanes-matrix-hide': picked.task.slug,
-                    onClick: () => toggleHidden(picked.task),
-                  },
-                  translate(picked.task.matrixHidden === true ? 'matrixUnhide' : 'matrixHide'),
+                moreActions: h(
+                  'span',
+                  { style: { display: 'inline-flex', gap: '4px', flexShrink: 0 } },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: { ...styles.secondary, ...styles.btnXs },
+                      'data-lanes-matrix-edit': picked.task.slug,
+                      onClick: (event) => { event.stopPropagation(); if (typeof onOpenTask === 'function') onOpenTask(picked.task.slug); },
+                    },
+                    translate('openTask'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: { ...styles.secondary, ...styles.btnXs },
+                      'data-lanes-matrix-hide': picked.task.slug,
+                      onClick: (event) => { event.stopPropagation(); toggleHidden(picked.task); },
+                    },
+                    translate(picked.task.matrixHidden === true ? 'matrixUnhide' : 'matrixHide'),
+                  ),
                 ),
-                picked.task.status === 'review' && typeof onAccept === 'function'
-                  ? h(
-                      'button',
-                      { type: 'button', style: { ...styles.accept, color: TONE.accept, opacity: pending === true ? 0.6 : 1 }, disabled: pending === true, onClick: () => onAccept(picked.task.slug) },
-                      pending === true ? translate('accepting') : translate('accept'),
-                    )
-                  : null,
-              ),
+              },
             ),
       );
     }
@@ -6828,7 +6822,7 @@ const VISIBLE_REFRESH_MS = 5000;
           : null,
         data === null || data.kind !== 'ready' || view !== 'board' || filtering
           ? null
-          : h(FocusStrip, { focus: data.focus, capacity: data.capacity, onOpenTask: openTask }),
+          : h(FocusStrip, { focus: data.focus, capacity: data.capacity, onOpenTask: openTask, onMove: move, onAccept: accept, pending }),
         data === null || data.kind !== 'ready' || view !== 'calendar' || calMode !== 'month'
           ? null
           : h(Calendar, { tasks: filteredTasks, materials, timetable, onDayClick: pickDay, onDayOpen: openDay, range, selectedDay, onReschedule: reschedule }),
@@ -6887,7 +6881,7 @@ const VISIBLE_REFRESH_MS = 5000;
           : view === 'archive'
             ? h(ArchiveView, { onClose: () => setView('calendar'), onRestored: () => { if (typeof refresh === 'function') refresh(); } })
           : view === 'matrix'
-            ? h(MatrixView, { tasks: filteredTasks, onAccept: accept, pending, scoring: data?.scoring, onOpenTask: openTask, onSaved: () => { if (typeof refresh === 'function') refresh(); } })
+            ? h(MatrixView, { tasks: filteredTasks, onAccept: accept, onMove: move, pending, scoring: data?.scoring, onOpenTask: openTask, onSaved: () => { if (typeof refresh === 'function') refresh(); } })
             : view === 'calendar'
               ? calMode === 'week'
                 ? h(WeekView, { anchor: selectedDay, timetable, tasks: filteredTasks, onDayClick: pickDay, onShiftWeek: shiftWeek })
@@ -6902,6 +6896,9 @@ const VISIBLE_REFRESH_MS = 5000;
                       singleDay: range === null,
                       onOpenSource: openSource,
                       onOpenTask: openTask,
+                      onMove: move,
+                      onAccept: accept,
+                      pending,
                     })
                   : view === 'day'
                     ? h(
@@ -6922,6 +6919,9 @@ const VISIBLE_REFRESH_MS = 5000;
                           singleDay: true,
                           onOpenSource: openSource,
                           onOpenTask: openTask,
+                          onMove: move,
+                          onAccept: accept,
+                          pending,
                         }),
                       )
                     : h(
