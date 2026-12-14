@@ -25,7 +25,11 @@ assert.match(source, /title: translate\('settingsTitle'\)[\s\S]{0,120}?'aria-lab
 // Settings replaces the panel surface instead of floating over it: a full page
 // with its own back control, not a modal sheet.
 assert.match(source, /if \(settingsOpen === true\) \{[\s\S]{0,300}?h\(SettingsView/, 'opening settings must swap the whole panel body');
-assert.match(source, /'data-lanes-settings-back': ''/, 'the settings page needs a back control');
+// Every full-page surface now heads itself through `ViewHeader`, which takes the
+// back hook as a prop so the markup keeps `data-lanes-settings-back`. The
+// rendered-tree check further down proves the attribute actually lands.
+assert.match(source, /backAttr: 'data-lanes-settings-back'/, 'the settings page needs a back control');
+assert.match(source, /function ViewHeader\(\{ title, subtitle, onBack, backLabel, backAttr, actions, dataAttr \}\)/, 'the panel needs the one shared view header');
 assert.doesNotMatch(source, /style: styles\.overlay/, 'settings must not render as a floating modal any more');
 assert.match(source, /style: styles\.settingsPage, 'data-lanes-settings': ''/, 'the settings page is missing its own surface');
 

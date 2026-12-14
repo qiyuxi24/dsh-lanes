@@ -18,7 +18,7 @@ assert.match(source, /data\?\.kind === 'absent'/, 'the create button must only a
 
 // --- search + status filter ----------------------------------------------
 assert.match(source, /'data-lanes-search': ''/, 'the list views need a search box');
-assert.match(source, /'data-lanes-filter': status/, 'the list views need status filter chips');
+assert.match(source, /dataAttr: 'data-lanes-filter'/, 'the list views need status filter chips');
 assert.match(source, /view !== 'board' && view !== 'matrix'/, 'the filter row belongs to the board and matrix views');
 assert.match(source, /MatrixView, \{ tasks: filteredTasks/, 'the matrix must read the filtered list');
 assert.match(source, /tasks: filteredTasks\.filter\(/, 'the board sections must read the filtered list');

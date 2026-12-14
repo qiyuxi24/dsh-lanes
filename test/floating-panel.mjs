@@ -258,8 +258,13 @@ assert.equal(visit(overlay, (node) => node.type === 'section').props.style.overf
 // with the list and duplicate the same four numbers.
 assert.doesNotMatch(source, /data-lanes-chip-row/, 'the duplicate status badge row must be gone');
 assert.doesNotMatch(source, /jumpToSection/, 'the jump handler goes with the badge row it served');
-assert.match(source, /'data-lanes-filter': status,[\s\S]{0,600}?counts\[status\] \?\? 0/, 'the filter chips must carry the per-status counts');
-assert.match(source, /filterChip: \{[^}]*border: '1px solid var\(--dsw-alias-border-l1\)'/, 'the status chips must use the host subtle border token');
+// The chips are one shared `Chip` component now (five hand-drawn pill families
+// used to exist), so the count contract is asserted where it is produced rather
+// than at the call site markup.
+assert.match(source, /function Chip\(\{ id, label, count, active, onPick, dataAttr \}\)/, 'the panel needs the one shared chip component');
+assert.match(source, /count === undefined \? null : h\('span', \{ style: styles\.chipCount \}, String\(count\)\)/, 'the chips must render their count');
+assert.match(source, /count: status === 'all' \? tasks\.length : \(counts\[status\] \?\? 0\),[\s\S]{0,200}?dataAttr: 'data-lanes-filter'/, 'the filter chips must carry the per-status counts');
+assert.match(source, /chip: \{[^}]*border: '1px solid var\(--dsw-alias-border-l1\)'/, 'the status chips must use the host subtle border token');
 assert.match(source, /focus-visible\{outline:2px solid var\(--dsw-alias-state-business-primary\)/, 'every control needs the same visible keyboard focus ring');
 assert.match(source, /'data-lanes-section-header': status,[\s\S]{0,500}?aria-expanded/, 'each section header needs an expanded state for screen readers');
 assert.match(source, /'data-lanes-section-header': status,[\s\S]{0,600}?onClick: \(\) => onToggle\(status\)/, 'section headers are not collapsible');

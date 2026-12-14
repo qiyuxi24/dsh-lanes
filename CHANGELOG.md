@@ -98,6 +98,35 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   import the retired facade" assertion was dead. It is now `[.]`, and a planted `import ... from
   '../foundation/store.js'` is caught. The same escape is fixed for the revived-file check.
 
+### Changed — the panel's four shared primitives
+
+- **One idea, one implementation.** The panel drew the same choice rail five times — the view tabs,
+  the calendar Month/Week/Timeline switch, the settings tabs, and the timeline's window / mode / zoom
+  groups — with five different radii, paddings, weights and borders, plus four full-page headers whose
+  title sizes had drifted to 14 / 15 / 15 / 18px. Nothing compared them, so they diverged. `Segmented`,
+  `Chip`, `ViewHeader` and `TaskActions` now live once each in `client.js`'s `§views-primitives` and
+  every call site uses them; the twenty style keys that only served the old copies are gone. Each call
+  site keeps its original `data-lanes-*` attribute through a `dataAttr` parameter, so the tests and the
+  host hooks did not move.
+- **Every surface offers the same legal next moves, derived from one table.** A task's row, its entry
+  in a day's agenda and its own board now render the same `TaskActions`: `todo` → Start/Finish,
+  `doing` → Pause/Finish, `review` → Accept/Reopen, `blocked` → Resume/Finish. Accept routes to the
+  closure path rather than the generic mover, because `MOVES.accept` carries no target state and a
+  mover would re-save the current one and silently do nothing. **Finish lands on `review`, not on
+  archived** — the closure gate (`evidence` + `signoff`) is still the only way to close a task, and
+  that is the owner's step.
+- **The timeline zoom buttons are not a `Segmented`.** Out / fit / in are three actions, not a choice
+  with a selected member, so they stay three buttons — on the same rail and with the same button
+  style, which is what makes that toolbar read as one row instead of three widgets from three eras.
+- **`test/panel-primitives.mjs` is new**, and it renders the primitives through the real panel rather
+  than grepping the source: one rail surface per choice group, a chip carrying its count, exactly one
+  header frame per full-page view, and every state's next moves checked by running the state machine.
+  Its React shim learned the part of the contract the panel actually relies on: `useMemo` /
+  `useCallback` keep their identity while their deps are unchanged, and an effect is queued only when
+  its deps change. Without that, the board's `useEffect([load])` re-fired on every render and the board
+  could never leave its loading branch — a shim that is too permissive hides real bugs and invents
+  false ones at the same time.
+
 ### Documentation
 
 - The install requirement in both READMEs now reads `0.1.0` to `0.3.x`, and the Host-integration row

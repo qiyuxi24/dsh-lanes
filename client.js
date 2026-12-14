@@ -199,6 +199,18 @@ window.__ModuleLoader__.load({
         accept: '通过',
         accepting: '处理中…',
         acceptFailed: '接受失败',
+        // The four moves a task can make, named from the owner's side rather than
+        // from the state machine's: "start / pause / finish" reads as something
+        // you do to a task, where "todo / doing / review" is bookkeeping.
+        taskStart: '开始',
+        taskPause: '停止',
+        taskResume: '继续',
+        taskDone: '完成',
+        taskReopen: '退回',
+        taskActions: '任务操作',
+        actionFailed: '操作失败',
+        actionBusy: '处理中…',
+        statusSet: '状态已更新',
         focusTitle: '接下来做这个',
         focusHint: '按 重要度 × 紧急度 ÷ 剩余工时 排序',
         capacityOver: '本周超载 {h} 小时',
@@ -575,6 +587,15 @@ window.__ModuleLoader__.load({
         accept: 'Accept',
         accepting: 'Accepting…',
         acceptFailed: 'Could not accept',
+        taskStart: 'Start',
+        taskPause: 'Pause',
+        taskResume: 'Resume',
+        taskDone: 'Finish',
+        taskReopen: 'Reopen',
+        taskActions: 'Task actions',
+        actionFailed: 'Action failed',
+        actionBusy: 'Working…',
+        statusSet: 'Status updated',
         focusTitle: 'Next up',
         focusHint: 'Ranked by importance × urgency ÷ effort left',
         capacityOver: 'Over-booked by {h}h this week',
@@ -978,14 +999,52 @@ window.__ModuleLoader__.load({
       // re-declare font size and padding at the call site.
       btnSm: { fontSize: '11.5px', padding: '4px 12px', lineHeight: '1.3', whiteSpace: 'nowrap' },
       btnXs: { fontSize: '11px', padding: '3px 10px', lineHeight: '1.3', whiteSpace: 'nowrap' },
+      // ---- the one segmented control -------------------------------------
+      // There used to be five of these, each with its own radius, padding and
+      // weight: the view tabs, the calendar month/week switch, the settings
+      // tabs, the timeline window/mode/zoom groups, and the status filter
+      // chips. Same idea drawn five times reads as five different controls, so
+      // every one of them is now this pair of objects through `Segmented`.
+      // `seg` is the rail (a nested surface), `segBtn` the flat idle cell, and
+      // `segBtnActive` the raised one — the only difference between states is
+      // the layer swap, which is what makes them read as one family.
+      seg: { display: 'inline-flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', minWidth: 0 },
+      segScroll: { overflowX: 'auto', scrollbarWidth: 'none' },
+      segBtn: { flex: '0 1 auto', minWidth: 0, padding: '4px 12px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11.5px', fontWeight: 500, lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', outlineOffset: '1px', transition: 'background-color .14s ease, color .14s ease, box-shadow .14s ease' },
+      segBtnActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
+      segBtnIcon: { padding: '3px 9px' },
+      // ---- the one chip --------------------------------------------------
+      // A chip is not a segment: it never sits on a rail, it carries a count,
+      // and it is dismissed rather than switched. It shares the pill radius and
+      // the type scale so the two still look related.
+      chip: { display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '3px 10px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease, color .14s ease, border-color .14s ease', whiteSpace: 'nowrap' },
+      chipActive: { background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 13%, transparent)', borderColor: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, transparent)', color: 'var(--dsw-alias-state-business-primary)', fontWeight: 600 },
+      chipCount: { fontVariantNumeric: 'tabular-nums', opacity: 0.75 },
+      // ---- the one view header -------------------------------------------
+      // Every full-page surface in the panel (task board, task editor, History,
+      // settings, the day page) heads itself with this: one back control, one
+      // title, one action cluster. They were four separate headers before and
+      // the title sizes had already drifted apart (14 / 15 / 16 / 18px).
+      viewHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, minWidth: 0 },
+      viewHeadBack: { flexShrink: 0, padding: '3px 10px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease', whiteSpace: 'nowrap' },
+      viewHeadTitle: { flex: '1 1 auto', minWidth: 0, fontSize: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-.01em' },
+      viewHeadSub: { flexShrink: 0, fontSize: '10.5px', fontWeight: 600, padding: '2px 9px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)' },
+      viewHeadActions: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, marginLeft: 'auto' },
+      // ---- the one task action bar ---------------------------------------
+      // The next legal moves for a task, as buttons. Hovering the row or the
+      // board tail is enough to act on a task without opening its editor.
+      actionRow: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px', minWidth: 0 },
+      actionBtn: { flexShrink: 0, padding: '2px 10px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10.5px', fontWeight: 600, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap', outlineOffset: '1px', transition: 'background-color .14s ease, color .14s ease, border-color .14s ease' },
+      actionBtnPrimary: { borderColor: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, transparent)', background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent)', color: 'var(--dsw-alias-state-business-primary)' },
+      actionBtnAccept: { borderColor: 'color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, transparent)', background: 'color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent)', color: TONE.accept },
+      actionBtnMuted: { color: 'var(--dsw-alias-label-tertiary)' },
+      actionBtnDisabled: { opacity: 0.45, cursor: 'default' },
       focusCard: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', borderRadius: '14px', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, var(--dsw-alias-border-l1))', background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 4%, var(--dsw-alias-bg-layer-2))', flexShrink: 0 },
       focusCapacity: { fontSize: '11px', lineHeight: '16px', fontVariantNumeric: 'tabular-nums' },
       focusRow: { display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 8px', borderRadius: '8px', background: 'transparent', cursor: 'pointer', minWidth: 0, transition: 'background-color .14s ease' },
       filterRow: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
       searchInput: { flex: '1 1 auto', minWidth: 0, padding: '6px 12px', font: 'inherit', fontSize: '12px', lineHeight: '16px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', transition: 'border-color .14s ease, background-color .14s ease' },
       filterChips: { display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 },
-      filterChip: { padding: '3px 10px', borderRadius: '999px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease, color .14s ease, border-color .14s ease', whiteSpace: 'nowrap' },
-      filterChipActive: { background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 13%, transparent)', borderColor: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, transparent)', color: 'var(--dsw-alias-state-business-primary)', fontWeight: 600 },
       createLedger: { marginTop: '10px', padding: '7px 16px', font: 'inherit', fontSize: '12px', fontWeight: 600, borderRadius: '999px', border: '1px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer', transition: 'opacity .14s ease, transform .14s ease', whiteSpace: 'nowrap' },
       body: { display: 'flex', flexDirection: 'column', gap: '16px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarGutter: 'stable', paddingRight: 4 },
       sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', textTransform: 'uppercase', letterSpacing: '.06em', fontSize: '11px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', padding: '2px 2px' },
@@ -1044,9 +1103,6 @@ window.__ModuleLoader__.load({
       agendaCount: { fontSize: '10.5px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', background: 'var(--dsw-alias-bg-layer-2)', border: 0, borderRadius: '999px', padding: '1px 8px', lineHeight: '16px' },
       lanePill: { flexShrink: 0, fontSize: '10.5px', fontWeight: 600, padding: '0 6px', borderRadius: '999px', border: '1px solid', lineHeight: '16px' },
       dueText: { flexShrink: 0, fontSize: '11px', fontVariantNumeric: 'tabular-nums', fontWeight: 500 },
-      tabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)' },
-      tab: { flex: '1 1 auto', padding: '4px 12px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '12px', fontWeight: 500, lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background-color .14s ease, color .14s ease, box-shadow .14s ease' },
-      tabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 3px rgba(0, 0, 0, 0.10)' },
       rangeClear: { flexShrink: 0, padding: '2px 9px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '10.5px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap' },
       cellPicked: { background: 'var(--dsw-alias-state-business-tertiary)', color: 'var(--dsw-alias-label-primary)' },
       cellAnchor: { boxShadow: 'inset 0 0 0 1px var(--dsw-alias-state-business-primary)' },
@@ -1091,17 +1147,12 @@ window.__ModuleLoader__.load({
       iconButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '28px', height: '28px', padding: 0, marginLeft: 0, background: 'transparent', border: 0, borderRadius: '999px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', outlineOffset: '1px', transition: 'background-color .14s ease, color .14s ease' },
       iconButtonActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
       settingsPage: { display: 'flex', flexDirection: 'column', gap: '12px', flex: '1 1 auto', minHeight: 0, minWidth: 0 },
-      settingsHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
-      settingsTitle: { fontSize: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', letterSpacing: '-.01em' },
       settingsBody: { display: 'flex', flexDirection: 'column', gap: '12px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
       settingsSection: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px', borderRadius: '12px', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent)', background: 'var(--dsw-alias-bg-layer-2)' },
       settingsSectionTitle: { fontSize: '11px', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--dsw-alias-label-secondary)' },
       settingsHint: { fontSize: '10.5px', lineHeight: '15px', color: 'var(--dsw-alias-label-tertiary)' },
       settingsSubhead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
       settingsActions: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 },
-      settingsTabs: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, padding: '3px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)', overflowX: 'auto' },
-      settingsTab: { flex: '1 1 auto', padding: '4px 9px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background-color .14s ease, color .14s ease' },
-      settingsTabActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
       colorGroup: { display: 'flex', flexDirection: 'column', gap: '5px', paddingTop: '4px' },
       colorRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
       colorSwatch: { flexShrink: 0, width: '16px', height: '16px', borderRadius: '5px', border: '1px solid var(--dsw-alias-border-l2)' },
@@ -1166,20 +1217,13 @@ window.__ModuleLoader__.load({
       yearCellNow: { borderColor: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-state-business-primary)' },
       yearBusyDot: { position: 'absolute', left: '50%', bottom: '2px', width: '3px', height: '3px', marginLeft: '-1.5px', borderRadius: '50%', background: 'currentColor', opacity: 0.55, pointerEvents: 'none' },
       yearMonth: { fontSize: '12px', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
-      detailBar: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
       // Month / week are one calendar surface: a two-button segmented control,
       // the way Google Calendar and Outlook switch density inside one view.
       calModeRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, marginTop: '-2px' },
-      calMode: { display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '2px', borderRadius: '999px', background: 'var(--dsw-alias-bg-layer-2)' },
-      calModeBtn: { padding: '2px 10px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 500, lineHeight: '18px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease, color .14s ease', whiteSpace: 'nowrap' },
-      calModeBtnActive: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
       courseTime: { flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)' },
       detailBack: { padding: '3px 10px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease', whiteSpace: 'nowrap' },
-      detailDay: { fontSize: '14px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums' },
       // Task editor: the same full-page pattern as settings — pinned head,
       // scrolling body, pinned save bar.
-      editorHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
-      editorTitle: { fontSize: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-.01em' },
       editorBody: { display: 'flex', flexDirection: 'column', gap: '10px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 },
       editorGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' },
       editorSpan: { gridColumn: '1 / -1' },
@@ -1197,10 +1241,7 @@ window.__ModuleLoader__.load({
       // Inline resource preview: its own bounded scroller, like editorProgress.
       resourcePreviewText: { margin: 0, maxHeight: '320px', overflowY: 'auto', fontSize: '11px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' },
       // Task board: read-first summary; editing is one action among several.
-      boardHead: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
-      boardTitle: { flex: '1 1 auto', minWidth: 0, fontSize: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-.01em' },
       boardDetail: { margin: 0, fontSize: '11.5px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'pre-wrap' },
-      boardStatus: { fontSize: '10.5px', fontWeight: 600, padding: '2px 9px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-secondary)', flexShrink: 0 },
       boardMeta: { display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' },
       boardActions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', flexShrink: 0 },
       boardMiniTrack: { position: 'relative', height: '26px', margin: '2px 8px 4px' },
@@ -1219,9 +1260,6 @@ window.__ModuleLoader__.load({
       tvTodayBtn: { height: '26px', padding: '0 10px', border: 0, borderRadius: '7px', background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, transparent)', color: 'var(--dsw-alias-label-primary)', font: 'inherit', fontSize: '11.5px', fontWeight: 650, lineHeight: 1, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background-color .14s ease, color .14s ease' },
       tvRange: { fontSize: '12px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', padding: '0 3px', letterSpacing: '-.01em' },
       tvTools: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' },
-      tvSeg: { display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '3px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', flexShrink: 0 },
-      tvSegBtn: { minHeight: '26px', boxSizing: 'border-box', padding: '3px 9px', border: 0, borderRadius: '7px', background: 'transparent', color: 'var(--dsw-alias-label-secondary)', font: 'inherit', fontSize: '11px', fontWeight: 550, lineHeight: '18px', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background-color .14s ease, color .14s ease' },
-      tvSegBtnActive: { background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, var(--dsw-alias-bg-layer-1))', color: 'var(--dsw-alias-label-primary)', fontWeight: 650 },
       tvViewport: { overflow: 'auto', maxHeight: '520px', flex: '1 1 auto', minHeight: '180px', border: '1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 85%, transparent)', borderRadius: '14px', background: 'var(--dsw-alias-bg-layer-1)', overscrollBehavior: 'contain' },
       tvBoard: { position: 'relative', display: 'flex', flexDirection: 'column', minWidth: 'max-content' },
       tvGrid: { position: 'absolute', top: 0, bottom: 0, pointerEvents: 'none', zIndex: 0 },
@@ -2031,6 +2069,184 @@ window.__ModuleLoader__.load({
       );
     }
 
+    // ---- the one segmented control ----------------------------------------
+    // `Segmented` is the only implementation of "a small set of mutually
+    // exclusive choices" in the panel. Before it, five call sites each drew
+    // their own rail: the view tabs, the calendar month/week switch, the
+    // settings tabs, the timeline's window/mode/zoom groups and the status
+    // filter chips. They differed in radius (999 vs 10), padding (2/3/4px),
+    // weight (500/550/650) and border (some had one, some did not), which is
+    // why the panel read as a pile of windows rather than one surface.
+    //
+    // `dataAttr` is the prop name the tests and the docs already use
+    // (`data-lanes-tab`, `data-lanes-calendar-mode`, ...), so the markup hook
+    // stays exactly what it was while the drawing moves here.
+
+    function Segmented({ items, value, onPick, dataAttr, label, pressed, scroll = false, size = 'md' }) {
+      const rows = Array.isArray(items) ? items : [];
+      if (rows.length === 0) return null;
+      return h(
+        'div',
+        {
+          style: { ...styles.seg, ...(scroll ? styles.segScroll : null) },
+          role: 'group',
+          'aria-label': label,
+        },
+        rows.map((item) => {
+          const active = typeof pressed === 'function' ? pressed(item.id) === true : item.id === value;
+          return h(
+            'button',
+            {
+              key: item.id,
+              type: 'button',
+              [dataAttr]: item.id,
+              // `aria-pressed` rather than `role="tab"`: these are independent
+              // toggles in a group, not a tablist with a tabpanel.
+              'aria-pressed': active ? 'true' : 'false',
+              title: item.title,
+              disabled: item.disabled === true,
+              style: {
+                ...styles.segBtn,
+                ...(size === 'sm' ? styles.segBtnIcon : null),
+                ...(active ? styles.segBtnActive : null),
+                ...(item.disabled === true ? styles.actionBtnDisabled : null),
+              },
+              onClick: item.disabled === true ? undefined : () => onPick(item.id),
+            },
+            item.label,
+          );
+        }),
+      );
+    }
+
+    // ---- the one chip ------------------------------------------------------
+    // A filter chip carries a count and clears back to "all"; it is close enough
+    // to a segment to share the pill and the type scale, and different enough
+    // (it sits loose, not on a rail) that it stays its own component.
+
+    function Chip({ id, label, count, active, onPick, dataAttr }) {
+      return h(
+        'button',
+        {
+          type: 'button',
+          [dataAttr]: id,
+          'aria-pressed': active === true ? 'true' : 'false',
+          style: { ...styles.chip, ...(active === true ? styles.chipActive : null) },
+          onClick: () => onPick(id),
+        },
+        label,
+        count === undefined ? null : h('span', { style: styles.chipCount }, String(count)),
+      );
+    }
+
+    // ---- the one view header ----------------------------------------------
+    // Every full-page surface heads itself the same way: back, title, optional
+    // state badge, actions pushed right. `onBack` is optional because the
+    // settings page is also embedded in DSH's own dialog, where there is
+    // nothing to go back to.
+
+    function ViewHeader({ title, subtitle, onBack, backLabel, backAttr, actions, dataAttr }) {
+      return h(
+        'div',
+        { style: styles.viewHead, ...(dataAttr ? { [dataAttr]: '' } : null) },
+        typeof onBack === 'function'
+          ? h(
+              'button',
+              {
+                type: 'button',
+                style: styles.viewHeadBack,
+                'data-lanes-view-back': '',
+                ...(backAttr ? { [backAttr]: '' } : null),
+                onClick: onBack,
+              },
+              `‹ ${backLabel ?? translate('editorBack')}`,
+            )
+          : null,
+        h('span', { style: styles.viewHeadTitle, title: typeof title === 'string' ? title : undefined }, title),
+        subtitle === undefined || subtitle === null || subtitle === ''
+          ? null
+          : h('span', { style: styles.viewHeadSub }, subtitle),
+        actions ? h('div', { style: styles.viewHeadActions }, actions) : null,
+      );
+    }
+
+    // ---- the one task action bar ------------------------------------------
+    // The legal next moves for a task, as buttons, derived from its state. The
+    // state machine is `doing / todo / review / blocked` and a closure always
+    // needs evidence + signoff, so "finish" means *hand it to review* — the
+    // owner still accepts. Nothing here archives a task: that stays a deliberate
+    // act on the board, with its own sign-off.
+    //
+    // `pending` disables the row while a request is in flight, and every button
+    // stops click propagation because the row it usually sits in opens the task.
+
+    function nextMoves(status) {
+      if (status === 'doing') return ['pause', 'finish'];
+      if (status === 'review') return ['accept', 'reopen'];
+      if (status === 'blocked') return ['resume', 'finish'];
+      return ['start', 'finish'];
+    }
+
+    // Every move as { id, label, state (the state it writes, or null for accept),
+    // verdict } so the render and the handler read from one table instead of
+    // two parallel switches that could disagree.
+    const MOVES = {
+      start: { label: 'taskStart', state: 'doing', verdict: 'primary' },
+      pause: { label: 'taskPause', state: 'todo', verdict: 'muted' },
+      resume: { label: 'taskResume', state: 'doing', verdict: 'primary' },
+      finish: { label: 'taskDone', state: 'review', verdict: 'primary' },
+      reopen: { label: 'taskReopen', state: 'doing', verdict: 'muted' },
+      accept: { label: 'accept', state: null, verdict: 'accept' },
+    };
+
+    function TaskActions({ slug, status, onMove, onAccept, pending, busy, compact }) {
+      const moves = nextMoves(status);
+      const isBusy = busy === true || pending === true;
+      return h(
+        'span',
+        {
+          style: { ...styles.actionRow, justifyContent: compact ? 'flex-end' : 'flex-start' },
+          role: 'group',
+          'aria-label': translate('taskActions'),
+          'data-lanes-actions': slug,
+        },
+        moves.map((id) => {
+          const move = MOVES[id];
+          if (!move) return null;
+          if (id === 'accept' && typeof onAccept !== 'function') return null;
+          const verdictStyle =
+            move.verdict === 'accept'
+              ? styles.actionBtnAccept
+              : move.verdict === 'primary'
+                ? styles.actionBtnPrimary
+                : styles.actionBtnMuted;
+          return h(
+            'button',
+            {
+              key: id,
+              type: 'button',
+              disabled: isBusy,
+              'data-lanes-move': `${slug}:${id}`,
+              title: translate(move.label),
+              style: { ...styles.actionBtn, ...verdictStyle, ...(isBusy ? styles.actionBtnDisabled : null) },
+              // The row underneath opens the task; a move must not also navigate.
+              onClick: (event) => {
+                event.stopPropagation();
+                // Accept closes the task rather than changing its state, so it
+                // routes to its own handler even when a generic mover is given:
+                // MOVES.accept carries `state: null` and a mover that wrote the
+                // state through would re-save the same one.
+                if (id === 'accept' && typeof onAccept === 'function') onAccept(slug);
+                else if (typeof onMove === 'function') onMove(slug, id);
+              },
+              onKeyDown: (event) => event.stopPropagation(),
+            },
+            translate(move.label),
+          );
+        }),
+      );
+    }
+
     function TaskAgendaRow({ task, onOpenSource, onOpenTask }) {
       return h(
         'div',
@@ -2392,7 +2608,7 @@ window.__ModuleLoader__.load({
       return { dx: (h % 7) - 3, dy: ((h >> 3) % 7) - 3 };
     }
 
-    function Section({ status, tasks, onAccept, pending, collapsed, onToggle, onOpenTask }) {
+    function Section({ status, tasks, onAccept, onMove, pending, collapsed, onToggle, onOpenTask }) {
       if (tasks.length === 0) return null;
       const tone = TONE[status] ?? TONE.todo;
       return h(
@@ -2496,26 +2712,21 @@ window.__ModuleLoader__.load({
                             relativeDue(task.daysLeft),
                           )
                         : null,
-                      status === 'review' && typeof onAccept === 'function'
-                        ? h(
-                            'button',
-                            {
-                              type: 'button',
-                              style: { ...styles.accept, color: TONE.accept, opacity: pending === true ? 0.6 : 1 },
-                              disabled: pending === true,
-                              'data-lanes-row-accept': task.slug,
-                              // The row itself opens the task. Accepting must not also
-                              // navigate: stop the click and the Enter/Space keydown
-                              // before they reach the row handler.
-                              onClick: (event) => {
-                                event.stopPropagation();
-                                onAccept(task.slug);
-                              },
-                              onKeyDown: (event) => event.stopPropagation(),
-                            },
-                            pending === true ? translate('accepting') : translate('accept'),
-                          )
-                        : null,
+                      // Every state has a move now, not only `review`: a row you
+                      // can start, pause or hand to review from the list is the
+                      // point of the board. The entry point is the same one the
+                      // task page uses, so the two can never disagree about what
+                      // is legal from here.
+                      h(TaskActions, {
+                        slug: task.slug,
+                        status: status,
+                        onMove,
+                        onAccept,
+                        // `pending` is a slug → flag map owned by the panel, not
+                        // a single boolean: two rows can be saving at once.
+                        pending: Boolean(pending?.[task.slug]),
+                        compact: true,
+                      }),
                     ),
                   ),
                 ),
@@ -3648,20 +3859,21 @@ window.__ModuleLoader__.load({
       const setBehaviorFlag = (key, on) => setBehavior((rows) => ({ ...rows, [key]: on === true }));
       const shownRoot = ledgerRoot || (typeof root === 'string' ? root : '');
 
-      const tabButton = (id, label) =>
-        h(
-          'button',
-          {
-            key: id,
-            type: 'button',
-            role: 'tab',
-            'aria-selected': tab === id ? 'true' : 'false',
-            'data-lanes-settings-tab': id,
-            style: { ...styles.settingsTab, ...(tab === id ? styles.settingsTabActive : null) },
-            onClick: () => setTab(id),
-          },
-          translate(label),
-        );
+      const settingsTabs = h(Segmented, {
+        items: [
+          { id: 'goals', label: translate('settingsTabGoals') },
+          { id: 'scoring', label: translate('settingsTabScoring') },
+          { id: 'appearance', label: translate('settingsTabAppearance') },
+          { id: 'behavior', label: translate('settingsTabBehavior') },
+          { id: 'data', label: translate('settingsTabData') },
+        ],
+        value: tab,
+        onPick: setTab,
+        dataAttr: 'data-lanes-settings-tab',
+        label: translate('settingsTitle'),
+        // Five labels in a narrow sidebar: the rail scrolls rather than wrapping.
+        scroll: true,
+      });
 
       const goalsPanel = h(
         'div',
@@ -4036,14 +4248,15 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { style: styles.settingsPage, 'data-lanes-settings': '' },
-        h(
-          'div',
-          { style: styles.settingsHead },
-          embedded === true
-            ? null
-            : h('button', { type: 'button', style: styles.detailBack, 'data-lanes-settings-back': '', onClick: onClose }, `‹ ${translate('settingsBack')}`),
-          h('span', { style: styles.settingsTitle }, translate('settingsTitle')),
-        ),
+        h(ViewHeader, {
+          title: translate('settingsTitle'),
+          // Embedded in DSH's own Settings dialog there is nothing to go back to,
+          // so the back control is omitted rather than disabled.
+          onBack: embedded === true ? undefined : onClose,
+          backLabel: translate('settingsBack'),
+          backAttr: 'data-lanes-settings-back',
+          dataAttr: 'data-lanes-settings-head',
+        }),
         error !== null
           ? h('div', { style: { ...styles.note, color: TONE.error }, 'data-lanes-settings-error': '' }, `${translate('profileSaveFailed')}: ${error}`)
           : null,
@@ -4052,12 +4265,8 @@ window.__ModuleLoader__.load({
           : null,
         h(
           'div',
-          { style: styles.settingsTabs, role: 'tablist', 'data-lanes-settings-tabs': '' },
-          tabButton('goals', 'settingsTabGoals'),
-          tabButton('scoring', 'settingsTabScoring'),
-          tabButton('appearance', 'settingsTabAppearance'),
-          tabButton('behavior', 'settingsTabBehavior'),
-          tabButton('data', 'settingsTabData'),
+          { style: { flexShrink: 0 }, 'data-lanes-settings-tabs': '' },
+          settingsTabs,
         ),
         h(
           'div',
@@ -4347,12 +4556,12 @@ window.__ModuleLoader__.load({
         return [['', '—'], ...rows.map(([value, text]) => [value, text])];
       })();
 
-      const head = h(
-        'div',
-        { style: styles.editorHead },
-        h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-lanes-editor-back': '' }, `‹ ${translate('editorBack')}`),
-        h('span', { style: styles.editorTitle }, translate(create ? 'editorCreateTitle' : 'editorEditTitle')),
-      );
+      const head = h(ViewHeader, {
+        title: translate(create ? 'editorCreateTitle' : 'editorEditTitle'),
+        onBack: onClose,
+        backAttr: 'data-lanes-editor-back',
+        dataAttr: 'data-lanes-editor-head',
+      });
 
       if (loading) return h('div', { style: styles.shell, 'data-lanes-panel': '' }, head, h('div', { style: styles.note }, translate('loading')));
 
@@ -4747,22 +4956,23 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { style: styles.shell, 'data-lanes-panel': '', 'data-lanes-archive': '' },
-        h(
-          'div',
-          { style: styles.detailBar },
-          h('button', { type: 'button', style: styles.detailBack, 'data-lanes-archive-back': '', onClick: onClose }, `‹ ${translate('historyBack')}`),
-          h('span', { style: styles.settingsTitle }, translate('historyTitle')),
-          h('span', { style: styles.agendaCount }, String(rows.length)),
-          h('input', {
+        h(ViewHeader, {
+          title: translate('historyTitle'),
+          subtitle: String(rows.length),
+          onBack: onClose,
+          backLabel: translate('historyBack'),
+          backAttr: 'data-lanes-archive-back',
+          dataAttr: 'data-lanes-archive-head',
+          actions: h('input', {
             type: 'search',
             value: query,
             placeholder: translate('historySearch'),
             'aria-label': translate('historySearch'),
             'data-lanes-archive-search': '',
-            style: { ...styles.searchInput, marginLeft: 'auto', maxWidth: '180px' },
+            style: { ...styles.searchInput, width: '160px', minWidth: 0 },
             onChange: (event) => setQuery(event.target.value),
           }),
-        ),
+        }),
         state.phase === 'loading'
           ? h('div', { style: styles.note }, translate('loading'))
           : state.phase === 'error'
@@ -5215,7 +5425,11 @@ window.__ModuleLoader__.load({
         return h(
           'div',
           { style: styles.shell, 'data-lanes-panel': '', 'data-lanes-board': slug },
-          h('div', { style: styles.boardHead }, h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-lanes-board-back': '' }, `‹ ${translate('editorBack')}`)),
+          h(ViewHeader, {
+            title: translate('boardTitle'),
+            onBack: onClose,
+            backAttr: 'data-lanes-board-back',
+          }),
           h('div', { style: styles.editorError }, error || translate('editorLoadFailed')),
         );
       }
@@ -5223,14 +5437,23 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { style: styles.shell, 'data-lanes-panel': '', 'data-lanes-board': slug },
-        h(
-          'div',
-          { style: styles.boardHead },
-          h('button', { type: 'button', style: styles.detailBack, onClick: onClose, 'data-lanes-board-back': '' }, `‹ ${translate('editorBack')}`),
-          h('span', { style: styles.boardTitle, title: meta.title || meta.description }, meta.title || meta.description || slug),
-          h('span', { style: styles.boardStatus }, translate(meta.status ?? 'todo')),
-          h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnXs }, 'data-lanes-board-edit': '', onClick: () => { if (typeof onEdit === 'function') onEdit(slug); } }, translate('boardEdit')),
-        ),
+        h(ViewHeader, {
+          title: meta.title || meta.description || slug,
+          subtitle: translate(meta.status ?? 'todo'),
+          onBack: onClose,
+          backAttr: 'data-lanes-board-back',
+          dataAttr: 'data-lanes-board-head',
+          actions: h(
+            'button',
+            {
+              type: 'button',
+              style: { ...styles.secondary, ...styles.btnXs },
+              'data-lanes-board-edit': '',
+              onClick: () => { if (typeof onEdit === 'function') onEdit(slug); },
+            },
+            translate('boardEdit'),
+          ),
+        }),
         meta.description && meta.description.trim() !== String(meta.title ?? '').trim() ? h('p', { style: styles.boardDetail, 'data-lanes-board-detail': '' }, meta.description) : null,
         notice ? h('div', { style: styles.editorNotice, 'data-lanes-board-notice': '' }, notice) : null,
         error ? h('div', { style: styles.editorError, 'data-lanes-board-error': '' }, error) : null,
@@ -5251,6 +5474,18 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { style: styles.boardActions },
+            // The same action set the list rows use — start / pause / finish /
+            // accept — so the board and the queue can never offer different
+            // moves for the same state. The picker stays for the moves this bar
+            // does not name (blocked has no next step but "unblock" here).
+            h(TaskActions, {
+              slug,
+              status: meta.status ?? 'todo',
+              onMove: (_, id) => save({ status: MOVES[id]?.state ?? meta.status }),
+              onAccept: typeof onAccept === 'function' ? accept : undefined,
+              pending: pending === true,
+              busy: saving === true || pending === true,
+            }),
             h(
               'select',
               {
@@ -5263,19 +5498,6 @@ window.__ModuleLoader__.load({
               ORDER.map((state) => h('option', { key: state, value: state }, translate(state))),
             ),
             h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnSm }, 'data-lanes-board-copy': '', onClick: copySlug }, translate('boardCopySlug')),
-            meta.status === 'review' && typeof onAccept === 'function'
-              ? h(
-                  'button',
-                  {
-                    type: 'button',
-                    style: { ...styles.accept, ...styles.btnSm, color: TONE.accept, opacity: pending === true || saving === true ? 0.6 : 1 },
-                    'data-lanes-board-accept': '',
-                    disabled: pending === true || saving === true,
-                    onClick: accept,
-                  },
-                  pending === true || saving === true ? translate('accepting') : translate('accept'),
-                )
-              : null,
             h('button', { type: 'button', style: { ...styles.danger, ...styles.btnSm }, 'data-lanes-task-drop': '', disabled: saving === true, onClick: () => setConfirmDrop(true) }, translate('dropTask')),
           ),
           confirmDrop
@@ -5738,25 +5960,36 @@ window.__ModuleLoader__.load({
         setZoomView({ start, end });
         setExpanded(null);
       };
-      const windowButton = (id) => {
-        const active = size === id && !zoomedWin;
-        return h('button', {
-          key: id,
-          type: 'button',
-          'data-lanes-timeline-window': id,
-          'aria-pressed': active ? 'true' : 'false',
-          style: { ...styles.tvSegBtn, ...(active ? styles.tvSegBtnActive : null) },
-          onClick: () => { setSize(id); setZoomView(null); setBrush(null); setExpanded(null); },
-        }, translate(id === '2w' ? 'timelineWindow2w' : id === '3m' ? 'timelineWindow3m' : id === 'all' ? 'timelineWindowAll' : 'timelineWindow30d'));
+      const windowItems = [
+        { id: '2w', label: translate('timelineWindow2w') },
+        { id: '30d', label: translate('timelineWindow30d') },
+        { id: '3m', label: translate('timelineWindow3m') },
+        { id: 'all', label: translate('timelineWindowAll') },
+      ];
+      const modeItems = [
+        { id: 'tracks', label: translate('timelineModeTracks') },
+        { id: 'merged', label: translate('timelineModeMerged') },
+      ];
+      const pickWindow = (id) => {
+        setSize(id);
+        setZoomView(null);
+        setBrush(null);
+        setExpanded(null);
       };
-      const modeButton = (id, label, onClick, extra = null) => h('button', {
+      const pickMode = (id) => setMerged(id === 'merged');
+      // Zoom is three actions (out / fit / in), not a choice with a selected
+      // member, so it is not a `Segmented`. It still paints on the same rail and
+      // uses the same button style, which is what makes the toolbar read as one
+      // row instead of three widgets from three eras.
+      const zoomButton = (id, label, title, disabled, onClick) => h('button', {
         key: id,
         type: 'button',
-        'data-lanes-timeline-mode': id,
-        'aria-pressed': (id === 'merged' ? merged : !merged) ? 'true' : 'false',
-        style: { ...styles.tvSegBtn, ...((id === 'merged' ? merged : !merged) ? styles.tvSegBtnActive : null) },
+        title,
+        'aria-label': title,
+        'data-lanes-timeline-zoom': id,
+        disabled,
+        style: { ...styles.segBtn, ...styles.segBtnIcon, ...(disabled ? styles.tvZoomDisabled : null) },
         onClick,
-        ...extra,
       }, label);
       const toolbar = h('div', { style: styles.tvToolbar, 'data-lanes-timeline-toolbar': '' },
         h('div', { style: styles.tvNav },
@@ -5787,38 +6020,26 @@ window.__ModuleLoader__.load({
         ),
         h('span', { style: styles.tvRange, 'data-lanes-timeline-range': '' }, `${dayText(win.start)} – ${dayText(win.end)}`),
         h('div', { style: styles.tvTools },
-          h('div', { style: styles.tvSeg, role: 'group', 'aria-label': translate('calTimeline') }, ['2w', '30d', '3m', 'all'].map(windowButton)),
-          h('div', { style: styles.tvSeg },
-            modeButton('tracks', translate('timelineModeTracks'), () => setMerged(false)),
-            modeButton('merged', translate('timelineModeMerged'), () => setMerged(true), { 'data-lanes-timeline-merge': '' }),
-          ),
-          h('div', { style: styles.tvSeg, role: 'group', 'aria-label': translate('timelineZoomIn') },
-            h('button', {
-              type: 'button',
-              title: translate('timelineZoomOut'),
-              'aria-label': translate('timelineZoomOut'),
-              'data-lanes-timeline-zoom': 'out',
-              style: { ...styles.tvSegBtn, ...(!zoomedWin ? styles.tvZoomDisabled : null) },
-              disabled: !zoomedWin,
-              onClick: () => zoomBy(0.7),
-            }, '−'),
-            h('button', {
-              type: 'button',
-              title: translate('timelineFit'),
-              'aria-label': translate('timelineFit'),
-              'data-lanes-timeline-zoom': 'fit',
-              style: { ...styles.tvSegBtn, ...(!zoomedWin ? styles.tvZoomDisabled : null) },
-              disabled: !zoomedWin,
-              onClick: () => { setZoomView(null); setBrush(null); },
-            }, translate('timelineFit')),
-            h('button', {
-              type: 'button',
-              title: translate('timelineZoomIn'),
-              'aria-label': translate('timelineZoomIn'),
-              'data-lanes-timeline-zoom': 'in',
-              style: styles.tvSegBtn,
-              onClick: () => zoomBy(1.5),
-            }, '+'),
+          h(Segmented, {
+            items: windowItems,
+            value: zoomedWin ? null : size,
+            onPick: pickWindow,
+            dataAttr: 'data-lanes-timeline-window',
+            label: translate('calTimeline'),
+            size: 'sm',
+          }),
+          h(Segmented, {
+            items: modeItems,
+            value: merged ? 'merged' : 'tracks',
+            onPick: pickMode,
+            dataAttr: 'data-lanes-timeline-mode',
+            label: translate('timelineModeTracks'),
+            size: 'sm',
+          }),
+          h('div', { style: styles.seg, role: 'group', 'aria-label': translate('timelineZoomIn') },
+            zoomButton('out', '−', translate('timelineZoomOut'), !zoomedWin, () => zoomBy(0.7)),
+            zoomButton('fit', translate('timelineFit'), translate('timelineFit'), !zoomedWin, () => { setZoomView(null); setBrush(null); }),
+            zoomButton('in', '+', translate('timelineZoomIn'), false, () => zoomBy(1.5)),
           ),
         ),
       );
@@ -6345,6 +6566,41 @@ window.__ModuleLoader__.load({
         [sessionId, refresh],
       );
 
+      // Every task move goes through this one callback, whether it came from a
+      // list row, the board's action bar or the task page. `accept` stays its
+      // own path because it closes the task rather than changing its state.
+      const move = React.useCallback(
+        async (slug, id) => {
+          const target = MOVES[id];
+          if (!target) return;
+          if (target.state === null) {
+            await accept(slug);
+            return;
+          }
+          setActionError(null);
+          setPending((current) => ({ ...current, [slug]: true }));
+          try {
+            const response = await fetch(TASK_ROUTE, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', accept: 'application/json' },
+              body: JSON.stringify({ slug, status: target.state }),
+            });
+            const body = await response.json().catch(() => ({}));
+            if (!response.ok || body.ok !== true) throw new Error(body.message ?? `HTTP ${response.status}`);
+            refresh();
+          } catch (error) {
+            setActionError(`${translate('actionFailed')}: ${error?.message ?? error}`);
+          } finally {
+            setPending((current) => {
+              const next = { ...current };
+              delete next[slug];
+              return next;
+            });
+          }
+        },
+        [accept, refresh],
+      );
+
       // Drag a deadline dot onto another day to reschedule it. This reuses the
       // same save route the editor uses, preserving the task's due time.
       const reschedule = React.useCallback(
@@ -6444,40 +6700,18 @@ window.__ModuleLoader__.load({
               // so `role="tab"` promised a structure the panel does not have.
               h(
                 'div',
-                { style: styles.tabs, role: 'group', 'aria-label': translate('viewsLabel'), 'data-lanes-tabs': '' },
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    'aria-pressed': view === 'calendar' ? 'true' : 'false',
-                    'data-lanes-tab': 'calendar',
-                    style: { ...styles.tab, ...(view === 'calendar' ? styles.tabActive : null) },
-                    onClick: () => setView('calendar'),
-                  },
-                  translate('calendar'),
-                ),
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    'aria-pressed': view === 'board' ? 'true' : 'false',
-                    'data-lanes-tab': 'board',
-                    style: { ...styles.tab, ...(view === 'board' ? styles.tabActive : null) },
-                    onClick: () => setView('board'),
-                  },
-                  translate('tabBoard'),
-                ),
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    'aria-pressed': view === 'matrix' ? 'true' : 'false',
-                    'data-lanes-tab': 'matrix',
-                    style: { ...styles.tab, ...(view === 'matrix' ? styles.tabActive : null) },
-                    onClick: () => setView('matrix'),
-                  },
-                  translate('tabMatrix'),
-                ),
+                { 'data-lanes-tabs': '' },
+                h(Segmented, {
+                  items: [
+                    { id: 'calendar', label: translate('calendar') },
+                    { id: 'board', label: translate('tabBoard') },
+                    { id: 'matrix', label: translate('tabMatrix') },
+                  ],
+                  value: view,
+                  onPick: (id) => setView(id),
+                  dataAttr: 'data-lanes-tab',
+                  label: translate('viewsLabel'),
+                }),
               ),
               h(
                 'div',
@@ -6541,20 +6775,15 @@ window.__ModuleLoader__.load({
                 // long queue is navigated by filtering to a status instead of by a
                 // second row of badges that scrolled with the list.
                 ['all', ...ORDER].map((status) =>
-                  h(
-                    'button',
-                    {
-                      key: status,
-                      type: 'button',
-                      'data-lanes-filter': status,
-                      'aria-pressed': statusFilter === status ? 'true' : 'false',
-                      style: { ...styles.filterChip, ...(statusFilter === status ? styles.filterChipActive : null) },
-                      onClick: () => setStatusFilter(status),
-                    },
-                    status === 'all'
-                      ? `${translate('filterAll')} ${tasks.length}`
-                      : `${translate(status)} ${counts[status] ?? 0}`,
-                  ),
+                  h(Chip, {
+                    key: status,
+                    id: status,
+                    label: status === 'all' ? translate('filterAll') : translate(status),
+                    count: status === 'all' ? tasks.length : (counts[status] ?? 0),
+                    active: statusFilter === status,
+                    onPick: setStatusFilter,
+                    dataAttr: 'data-lanes-filter',
+                  }),
                 ),
               ),
             ),
@@ -6572,24 +6801,17 @@ window.__ModuleLoader__.load({
           : h(
               'div',
               { style: styles.calModeRow, 'data-lanes-calendar-modes': '' },
-              h(
-                'div',
-                { style: styles.calMode, role: 'group', 'aria-label': translate('calendar') },
-                ['month', 'week', 'timeline'].map((mode) =>
-                  h(
-                    'button',
-                    {
-                      key: mode,
-                      type: 'button',
-                      'data-lanes-calendar-mode': mode,
-                      'aria-pressed': calMode === mode ? 'true' : 'false',
-                      style: { ...styles.calModeBtn, ...(calMode === mode ? styles.calModeBtnActive : null) },
-                      onClick: () => setCalMode(mode),
-                    },
-                    translate(mode === 'month' ? 'calMonth' : mode === 'week' ? 'calWeek' : 'calTimeline'),
-                  ),
-                ),
-              ),
+              h(Segmented, {
+                items: [
+                  { id: 'month', label: translate('calMonth') },
+                  { id: 'week', label: translate('calWeek') },
+                  { id: 'timeline', label: translate('calTimeline') },
+                ],
+                value: calMode,
+                onPick: (id) => setCalMode(id),
+                dataAttr: 'data-lanes-calendar-mode',
+                label: translate('calendar'),
+              }),
             ),
         data === null || data.kind !== 'ready' || view !== 'calendar' || calMode !== 'month'
           ? null
@@ -6669,13 +6891,14 @@ window.__ModuleLoader__.load({
                     ? h(
                         'div',
                         { style: { display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 auto', minHeight: 0 }, 'data-lanes-day-page': '' },
-                        h(
-                          'div',
-                          { style: styles.detailBar },
-                          h('button', { type: 'button', style: styles.detailBack, onClick: closeDay, 'data-lanes-day-back': '' }, `‹ ${translate('dayBack')}`),
-                          h('span', { style: styles.detailDay }, detailDay ?? selectedDay),
-                          h('span', { style: styles.agendaRel }, relativeDayLabel(detailDay ?? selectedDay)),
-                        ),
+                        h(ViewHeader, {
+                          title: detailDay ?? selectedDay,
+                          subtitle: relativeDayLabel(detailDay ?? selectedDay),
+                          onBack: closeDay,
+                          backLabel: translate('dayBack'),
+                          backAttr: 'data-lanes-day-back',
+                          dataAttr: 'data-lanes-day-head',
+                        }),
                         h(DateDetails, {
                           tasks: tasks.filter((task) => taskDueDate(task) === (detailDay ?? selectedDay)),
                           materials: materials.filter((material) => material.date === (detailDay ?? selectedDay)),
@@ -6694,6 +6917,7 @@ window.__ModuleLoader__.load({
                             status,
                             tasks: filteredTasks.filter((task) => task.status === status),
                             onAccept: accept,
+                            onMove: move,
                             pending,
                             collapsed: collapsed[status] === true,
                             onToggle: toggleSection,

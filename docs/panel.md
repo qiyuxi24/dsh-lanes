@@ -138,7 +138,21 @@ The board shows state, lane, deadline (with the time when set), days left, prior
 one-line timeline from its first node to its deadline; its milestone checklist, tickable without
 leaving the board; its resources (a web link, a local-file reference or a DSH conversation, added and
 removed in place); and the read-only progress log. Its header carries the actions that make sense for
-a task: change status, copy the slug, open the source conversation, and **Edit**.
+a task: **Edit**, copy the slug, open the source conversation, and drop it.
+
+Its action bar is the same `TaskActions` the list rows use, so the board and the queue can never offer
+different moves for the same state. The moves are derived from the status, not hand-listed per surface:
+
+| Status | Offered |
+|---|---|
+| `todo` | Start, Finish |
+| `doing` | Pause, Finish |
+| `review` | Accept, Reopen |
+| `blocked` | Resume, Finish |
+
+Finish moves the task to `review` rather than closing it. Nothing in the panel archives a task without
+an `evidence` + `signoff` closure, so the shortest path from a finished task to a closed one still
+passes through review and **Accept**, which is the owner's step.
 
 A resource is a route, not a copy: a link is stored as a URL, a file as a ledger-relative path with
 no traversal, a conversation as a session id. The board never duplicates what it points at.
@@ -254,6 +268,32 @@ key is read once, then rewritten under the new one.
 
 Every surface, border and state colour comes from host theme tokens, so the panel follows the active
 theme (light, dark or a custom one) instead of carrying its own palette.
+
+## One idea, one primitive
+
+The panel once drew the same four ideas several times over: five separate "small mutually-exclusive
+choice" rails (view tabs, calendar mode, the settings tabs, the timeline window/mode/zoom groups) with
+five sets of radius, padding, weight and border, and four full-page headers whose title sizes had
+drifted to 14 / 15 / 15 / 18px. Nothing compared them, so they diverged, and the panel read as a pile
+of windows rather than one surface.
+
+Each idea now has exactly one implementation, in `client.js`'s `§views-primitives` section, and every
+call site uses it:
+
+| Primitive | What it is | Where it is used |
+|---|---|---|
+| `Segmented` | A rail of mutually-exclusive choices, `aria-pressed`, one shared surface | The three view tabs, the calendar Month/Week/Timeline switch, the settings tabs, the timeline window and mode switches |
+| `Chip` | A loose filter pill with an optional count, clearing back to `all` | The status filter on **All** and **Matrix** |
+| `ViewHeader` | Back control, title, optional subtitle, actions pushed right | The task board, the editor, History, Settings and the day page |
+| `TaskActions` | The legal next moves for a task's current state | List rows, the day agenda, the task board |
+
+The three timeline zoom buttons are deliberately *not* a `Segmented`: out / fit / in are three actions,
+not a choice with a selected member. They still paint on the same rail and use the same button style,
+which is what makes that toolbar read as one row.
+
+`test/panel-primitives.mjs` renders these through the real panel rather than grepping the source, so
+"every state offers a legal next move" is checked by running the state machine, not by trusting the
+table above.
 
 ## Host routes
 
