@@ -10,6 +10,22 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ## [0.7.8] - 2026-12-14
 
+### Added
+
+- **`scripts/host-doctor.mjs` — does the installed DSH still offer what this plugin asks for?**
+  The `0.3.0-rc.1` break was invisible until the panel went blank, because nothing in the repository
+  reported a mismatch the host would only act on at mount time. The doctor reads the installed
+  `app.asar` and reports four things: `engines.dsh` against the real host version using the same
+  prerelease-inclusive comparison the host performs; every service `lib/index.js` injects; every theme
+  token `client.js` uses against the tokens the host actually *defines* (not the ones it merely
+  references — an undefined custom property resolves to nothing instead of throwing); and a
+  session-navigation path. `--json` for tooling, `--app "<path>/app.asar"` (or `$DSH_APP_PATH`) for a
+  checkout of another install. No dependency, no network.
+- `test/host-doctor.mjs` pins the machine-independent half (prerelease ordering, the declared range on
+  both sides of every supported minor, an unparseable range throwing instead of passing), and
+  `scripts/preflight.mjs` applies the same comparison to `engines.dsh`, so a stale upper bound now
+  fails the release gate instead of shipping a bundle the host silently refuses.
+
 ### Fixed
 
 - **The plugin loads on DeepSeek Harness `0.3.x` again.** `engines.dsh` was
