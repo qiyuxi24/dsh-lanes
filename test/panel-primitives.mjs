@@ -323,6 +323,52 @@ assert.match(text(chips[0]), /All\s*3$/, 'the "all" chip must carry the total');
 assert.match(text(chips[1]), /In progress\s*1$/, 'each status chip must carry its own count');
 assert.doesNotMatch(JSON.stringify(chips[1].props.style), /--dsw-alias-bg-layer-2/, 'a chip must not paint the segmented rail surface');
 
+// The same control row, in the same order, on all three views. This is the
+// assertion that would have caught the actual complaint: the calendar used to
+// open on a Month/Week/Timeline row with no search at all, while the board and
+// matrix opened on search + chips, so the controls moved and changed shape
+// whenever the view changed.
+// The shape of the row, not every member of it: "search, then the chips, then
+// the view's own switch" is what has to hold. Which chip is pressed and which
+// mode is selected are checked separately above.
+const controlOrder = (current) => {
+  const row = find(current, (node) => node.props?.['data-lanes-filter-row'] !== undefined);
+  assert.ok(row, 'every view with a task list needs the shared control row');
+  const flat = findAll(row, (node) =>
+    node.props?.['data-lanes-search'] !== undefined
+    || node.props?.['data-lanes-filter'] !== undefined
+    || node.props?.['data-lanes-calendar-mode'] !== undefined)
+    .map((node) => (node.props['data-lanes-search'] !== undefined
+      ? 'search'
+      : node.props['data-lanes-filter'] !== undefined
+        ? `chip:${node.props['data-lanes-filter']}`
+        : 'mode'));
+  // Collapse the run of chips and the run of modes to one entry each.
+  return flat.filter((id, index) => {
+    const family = id.startsWith('chip:') ? 'chip' : id;
+    const previous = index === 0 ? null : flat[index - 1];
+    const previousFamily = previous === null ? null : (previous.startsWith('chip:') ? 'chip' : previous);
+    return family !== previousFamily;
+  }).map((id) => (id.startsWith('chip:') ? 'chip' : id));
+};
+
+find(tree, (node) => node.props?.['data-lanes-tab'] === 'calendar').props.onClick();
+tree = await settle(sidebar.component);
+assert.deepEqual(controlOrder(tree), ['search', 'chip', 'mode'], 'the calendar must lead with search and chips, with its own switch trailing');
+
+find(tree, (node) => node.props?.['data-lanes-tab'] === 'board').props.onClick();
+tree = await settle(sidebar.component);
+assert.deepEqual(controlOrder(tree), ['search', 'chip'], 'the board has no exclusive switch, so its row is only search and chips');
+
+find(tree, (node) => node.props?.['data-lanes-tab'] === 'matrix').props.onClick();
+tree = await settle(sidebar.component);
+assert.deepEqual(controlOrder(tree), ['search', 'chip'], 'the matrix must match the board exactly');
+
+// Back to the board: the rows and their moves are what the rest of the file
+// checks, and the matrix draws dots rather than rows.
+find(tree, (node) => node.props?.['data-lanes-tab'] === 'board').props.onClick();
+tree = await settle(sidebar.component);
+
 // --- 3. Every task row offers the legal next moves -----------------------
 const rows = findAll(tree, (node) => node.props?.['data-lanes-task-row'] !== undefined);
 assert.equal(rows.length, 3, `expected one row per task, got ${rows.length}`);

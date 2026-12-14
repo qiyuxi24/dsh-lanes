@@ -14,8 +14,12 @@ window.__ModuleLoader__.load({
     const TASK_ROUTE = '/lanes/task';
     const CREATE_ROUTE = '/lanes/task-create';
     const COMPLETE_ROUTE = '/lanes/complete';
-    const ORDER = ['doing', 'todo', 'review', 'blocked'];
-    const VISIBLE_REFRESH_MS = 5000;
+const ORDER = ['doing', 'todo', 'review', 'blocked'];
+// The three views that share the search box and the status chips. `day` and
+// `archive` are single-purpose surfaces: a filter on a day page would hide the
+// very thing the page exists to show, and History is read-only.
+const FILTERED_VIEWS = ['calendar', 'board', 'matrix'];
+const VISIBLE_REFRESH_MS = 5000;
 
     // ===== § palette ===========================================================
     // the colour table; every role is a theme token unless profile.md overrides it
@@ -1042,9 +1046,15 @@ window.__ModuleLoader__.load({
       focusCard: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', borderRadius: '14px', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 18%, var(--dsw-alias-border-l1))', background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 4%, var(--dsw-alias-bg-layer-2))', flexShrink: 0 },
       focusCapacity: { fontSize: '11px', lineHeight: '16px', fontVariantNumeric: 'tabular-nums' },
       focusRow: { display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 8px', borderRadius: '8px', background: 'transparent', cursor: 'pointer', minWidth: 0, transition: 'background-color .14s ease' },
-      filterRow: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
-      searchInput: { flex: '1 1 auto', minWidth: 0, padding: '6px 12px', font: 'inherit', fontSize: '12px', lineHeight: '16px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', transition: 'border-color .14s ease, background-color .14s ease' },
-      filterChips: { display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 },
+      // One control row, every view. Search and status chips come first, in the
+      // same order on all three views, so moving between them does not move the
+      // controls under the pointer; a view's own exclusive switch (the
+      // calendar's Month/Week/Timeline) trails at the end, where it displaces
+      // nothing.
+      filterRow: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, flexWrap: 'wrap', rowGap: '6px' },
+      filterTrail: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, marginLeft: 'auto' },
+      searchInput: { flex: '1 1 120px', minWidth: 0, padding: '6px 12px', font: 'inherit', fontSize: '12px', lineHeight: '16px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', transition: 'border-color .14s ease, background-color .14s ease' },
+      filterChips: { display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0, maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'none' },
       createLedger: { marginTop: '10px', padding: '7px 16px', font: 'inherit', fontSize: '12px', fontWeight: 600, borderRadius: '999px', border: '1px solid var(--dsw-alias-state-business-primary)', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer', transition: 'opacity .14s ease, transform .14s ease', whiteSpace: 'nowrap' },
       body: { display: 'flex', flexDirection: 'column', gap: '16px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarGutter: 'stable', paddingRight: 4 },
       sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', textTransform: 'uppercase', letterSpacing: '.06em', fontSize: '11px', fontWeight: 600, color: 'var(--dsw-alias-label-secondary)', padding: '2px 2px' },
@@ -1217,9 +1227,6 @@ window.__ModuleLoader__.load({
       yearCellNow: { borderColor: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-state-business-primary)' },
       yearBusyDot: { position: 'absolute', left: '50%', bottom: '2px', width: '3px', height: '3px', marginLeft: '-1.5px', borderRadius: '50%', background: 'currentColor', opacity: 0.55, pointerEvents: 'none' },
       yearMonth: { fontSize: '12px', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
-      // Month / week are one calendar surface: a two-button segmented control,
-      // the way Google Calendar and Outlook switch density inside one view.
-      calModeRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, marginTop: '-2px' },
       courseTime: { flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontSize: '10.5px', color: 'var(--dsw-alias-label-secondary)' },
       detailBack: { padding: '3px 10px', background: 'transparent', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '999px', font: 'inherit', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', cursor: 'pointer', transition: 'background-color .14s ease', whiteSpace: 'nowrap' },
       // Task editor: the same full-page pattern as settings — pinned head,
@@ -6390,9 +6397,11 @@ window.__ModuleLoader__.load({
         return () => window.removeEventListener('keydown', onKey);
       }, []);
 
-      // Search + status filter for the list-like views (board and matrix). They
-      // are client-side only — the projection is already in memory — so typing
-      // never touches the ledger.
+      // Search + status filter, shared by all three views. Client-side only —
+      // the projection is already in memory — so typing never touches the
+      // ledger. The calendar reads the same filtered list the board does: one
+      // control row that changes nothing on the calendar would be a control
+      // that lies.
       const filteredTasks = React.useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         return tasks.filter((task) => {
@@ -6473,12 +6482,12 @@ window.__ModuleLoader__.load({
       const calendarTasks = React.useMemo(() => {
         const from = range?.from ?? selectedDay;
         const to = range?.to ?? selectedDay;
-        return tasks.filter((task) => {
+        return filteredTasks.filter((task) => {
           const key = taskDueDate(task);
           if (typeof key !== 'string' || key.length !== 10) return false;
           return key >= from && key <= to;
         });
-      }, [tasks, range, selectedDay]);
+      }, [filteredTasks, range, selectedDay]);
 
       const calendarMaterials = React.useMemo(() => {
         const from = range?.from ?? selectedDay;
@@ -6754,7 +6763,13 @@ window.__ModuleLoader__.load({
                 ),
               ),
             ),
-        data === null || data.kind !== 'ready' || (view !== 'board' && view !== 'matrix')
+        // One control row for all three views, in one order: search, status
+        // chips, then the view's own exclusive switch pushed to the right. The
+        // calendar used to keep its Month/Week/Timeline switch on a row of its
+        // own and no search at all, so every view opened on a differently shaped
+        // set of controls. The order is fixed here; only the trailing switch is
+        // conditional.
+        data === null || data.kind !== 'ready' || !FILTERED_VIEWS.includes(view)
           ? null
           : h(
               'div',
@@ -6786,8 +6801,26 @@ window.__ModuleLoader__.load({
                   }),
                 ),
               ),
+              view !== 'calendar'
+                ? null
+                : h(
+                    'div',
+                    { style: styles.filterTrail, 'data-lanes-calendar-modes': '' },
+                    h(Segmented, {
+                      items: [
+                        { id: 'month', label: translate('calMonth') },
+                        { id: 'week', label: translate('calWeek') },
+                        { id: 'timeline', label: translate('calTimeline') },
+                      ],
+                      value: calMode,
+                      onPick: (id) => setCalMode(id),
+                      dataAttr: 'data-lanes-calendar-mode',
+                      label: translate('calendar'),
+                      size: 'sm',
+                    }),
+                  ),
             ),
-        data !== null && data.kind === 'ready' && filtering && filteredTasks.length === 0 && (view === 'board' || view === 'matrix')
+        data !== null && data.kind === 'ready' && filtering && filteredTasks.length === 0 && FILTERED_VIEWS.includes(view)
           ? h('div', { style: styles.note, 'data-lanes-no-match': '' }, translate('noMatch'))
           : null,
         state.phase === 'error' && data !== null
@@ -6796,26 +6829,9 @@ window.__ModuleLoader__.load({
         data === null || data.kind !== 'ready' || view !== 'board' || filtering
           ? null
           : h(FocusStrip, { focus: data.focus, capacity: data.capacity, onOpenTask: openTask }),
-        data === null || data.kind !== 'ready' || view !== 'calendar'
-          ? null
-          : h(
-              'div',
-              { style: styles.calModeRow, 'data-lanes-calendar-modes': '' },
-              h(Segmented, {
-                items: [
-                  { id: 'month', label: translate('calMonth') },
-                  { id: 'week', label: translate('calWeek') },
-                  { id: 'timeline', label: translate('calTimeline') },
-                ],
-                value: calMode,
-                onPick: (id) => setCalMode(id),
-                dataAttr: 'data-lanes-calendar-mode',
-                label: translate('calendar'),
-              }),
-            ),
         data === null || data.kind !== 'ready' || view !== 'calendar' || calMode !== 'month'
           ? null
-          : h(Calendar, { tasks, materials, timetable, onDayClick: pickDay, onDayOpen: openDay, range, selectedDay, onReschedule: reschedule }),
+          : h(Calendar, { tasks: filteredTasks, materials, timetable, onDayClick: pickDay, onDayOpen: openDay, range, selectedDay, onReschedule: reschedule }),
         data === null || data.kind !== 'ready' || view !== 'calendar' || calMode !== 'month'
           ? null
           : h(
@@ -6874,11 +6890,11 @@ window.__ModuleLoader__.load({
             ? h(MatrixView, { tasks: filteredTasks, onAccept: accept, pending, scoring: data?.scoring, onOpenTask: openTask, onSaved: () => { if (typeof refresh === 'function') refresh(); } })
             : view === 'calendar'
               ? calMode === 'week'
-                ? h(WeekView, { anchor: selectedDay, timetable, tasks, onDayClick: pickDay, onShiftWeek: shiftWeek })
+                ? h(WeekView, { anchor: selectedDay, timetable, tasks: filteredTasks, onDayClick: pickDay, onShiftWeek: shiftWeek })
                 : calMode === 'timeline'
                   ? (typeof React.Component === 'function'
-                      ? h(PanelErrorBoundary, { fallback: h('div', { style: styles.tvEmpty, 'data-lanes-timeline-error': '' }, `${translate('timelineError')}.`) }, h(TimelineView, { tasks, timetable, onOpenTask: openTask, wide: true }))
-                      : h(TimelineView, { tasks, timetable, onOpenTask: openTask, wide: true }))
+                      ? h(PanelErrorBoundary, { fallback: h('div', { style: styles.tvEmpty, 'data-lanes-timeline-error': '' }, `${translate('timelineError')}.`) }, h(TimelineView, { tasks: filteredTasks, timetable, onOpenTask: openTask, wide: true }))
+                      : h(TimelineView, { tasks: filteredTasks, timetable, onOpenTask: openTask, wide: true }))
                   : h(DateDetails, {
                       tasks: calendarTasks,
                       materials: calendarMaterials,

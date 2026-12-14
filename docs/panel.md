@@ -27,11 +27,18 @@ is a select over the live tasks, courses first, so a course/event link never nee
 Editing an
 existing task opens the full form unfolded, because a task is more than the fields needed to create it.
 
-The **All** and **Matrix** views share a search box and status chips (all + `todo` / `doing` / `review`
-/ `blocked`), each chip carrying that status's count. The box matches a task's title, slug, description or
-goals; filtering is client-side over the projection already in memory, so it never writes to the ledger.
-An empty result shows its own message rather than a blank board. One status row is all there is: a long
-queue is navigated by filtering to a status, not by a second row of badges.
+All three views share **one** control row, in one order: a search box, status chips (all + `todo` /
+`doing` / `review` / `blocked`), each carrying that status's count, and — on the calendar only — the
+**Month / Week / Timeline** switch trailing at the end. The row is laid out identically on the three
+views, so switching view never moves the controls under the pointer or changes the set you reach for;
+the calendar used to open on a switch row with no search at all while the board opened on search and
+chips, which is what made the three views feel like three different panels.
+
+The box matches a task's title, slug, description or goals; filtering is client-side over the projection
+already in memory, so it never writes to the ledger. The filter is real on every view it appears on — the
+month grid, the week grid and the timeline all read the filtered list, so a filter that hid nothing would
+be a filter that lied. An empty result shows its own message rather than a blank view. One status row is
+all there is: a long queue is navigated by filtering to a status, not by a second row of badges.
 
 ## The three views
 

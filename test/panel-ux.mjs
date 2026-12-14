@@ -17,11 +17,20 @@ assert.match(source, /fetch\('\/lanes\/init'/, 'the create button must POST to /
 assert.match(source, /data\?\.kind === 'absent'/, 'the create button must only appear for an absent ledger');
 
 // --- search + status filter ----------------------------------------------
-assert.match(source, /'data-lanes-search': ''/, 'the list views need a search box');
-assert.match(source, /dataAttr: 'data-lanes-filter'/, 'the list views need status filter chips');
-assert.match(source, /view !== 'board' && view !== 'matrix'/, 'the filter row belongs to the board and matrix views');
+// One control row for the three views that hold a task list, in one order:
+// search, status chips, then the calendar's own Month/Week/Timeline switch. It
+// used to be a board/matrix row with no calendar, plus a calendar row with a
+// switch and no search, so every view opened on differently shaped controls.
+assert.match(source, /'data-lanes-search': ''/, 'the views with a task list need a search box');
+assert.match(source, /dataAttr: 'data-lanes-filter'/, 'the views with a task list need status filter chips');
+assert.match(source, /const FILTERED_VIEWS = \['calendar', 'board', 'matrix'\];/, 'the calendar shares the control row too');
+assert.match(source, /!FILTERED_VIEWS\.includes\(view\)/, 'the control row must belong to those three views, not to every view');
+assert.match(source, /Array\.isArray\(task\.goals\) \? task\.goals\.join/, 'the search box must match a task’s goals as well as its title');
 assert.match(source, /MatrixView, \{ tasks: filteredTasks/, 'the matrix must read the filtered list');
 assert.match(source, /tasks: filteredTasks\.filter\(/, 'the board sections must read the filtered list');
+assert.match(source, /h\(Calendar, \{ tasks: filteredTasks/, 'the month grid must read the filtered list');
+assert.match(source, /h\(WeekView, \{ anchor: selectedDay, timetable, tasks: filteredTasks/, 'the week grid must read the filtered list');
+assert.match(source, /h\(TimelineView, \{ tasks: filteredTasks/, 'the timeline must read the filtered list');
 assert.match(source, /translate\('noMatch'\)/, 'an empty result needs its own message');
 
 // --- both written languages carry every new label ------------------------
