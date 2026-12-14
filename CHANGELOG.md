@@ -8,6 +8,62 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
+## [0.7.8] - 2026-12-14
+
+### Fixed
+
+- **The plugin loads on DeepSeek Harness `0.3.x` again.** `engines.dsh` was
+  `>=0.1.0-0 <0.3.0-0`, and the host checks that range with `includePrerelease`, so `0.3.0-rc.1`
+  failed it and every part of the plugin disappeared: no `todo_*` tools, no prompt section, no
+  `/lanes/*` routes, and a `404` in the panel. The upper bound is now `<0.4.0-0`, which keeps
+  `0.1.x`, `0.2.x` and `0.3.x` working and still refuses `0.4.0-rc.0`.
+- **Three theme tokens that `0.3` renamed.** The review tone moves from
+  `--dsw-alias-state-warning-primary` to `--dsw-alias-state-warn-primary`, monospaced text from
+  `--dsw-alias-font-mono` to `--dsw-font-markdown-code-font-family`, and the dimmed calendar labels
+  from `--dsw-alias-label-quaternary` — never defined by the theme in any release — to
+  `--dsw-alias-label-caption`. Without this the review colour, the slug/path/hint monospace and the
+  weekend and adjacent-month dimming all fell back to inherited values.
+- **The Source button reaches the conversation again.** `0.3` removed `sessions.open(id)`; the
+  public way to bring a conversation forward is `uiWorkspace.openSession(id)`. The panel now probes
+  `uiWorkspace` first and keeps `sessions.open` as the fallback for older hosts, and the tab declares
+  `keepMounted: true` so switching tabs no longer drops the panel's state.
+- **`test/ics.mjs` read the real clock.** `icsBody(root)` built the feed from `new Date()`, so the
+  fixture's `2026-12-13` timetable slot fell out of the near window the following day and the event
+  count drifted from 3 to 2 — a calendar boundary, not a code change. `icsBody` now takes an injectable
+  `{ now }` and the test passes its own clock, so the assertion no longer depends on when it runs.
+
+### Changed
+
+- **The sidebar glyph is now where the host actually reads it.** Checked against every published
+  `dsh-client-ui-sidebar-right` from `0.1.5-rc.3` through `0.3.0-rc.1`: none of them reads an `icon`
+  off the tab *definition*, and the tab strip is text-only (`titlesFor` renders `fallback: tab.title`).
+  The one place a glyph is read is the sidebar guide entry — `entry.icon ?? CubeGlyph` — as a
+  **component the host renders itself**. So `BookIcon` now accepts the host's `size` and is registered
+  on the guide entry; the tab still carries `icon: () => h(BookIcon)` because an unknown field is
+  inert and nothing is gained by removing it.
+- **`docs/development.md` gains "Keeping up with DSH releases"**, a table of the host surfaces this
+  plugin touches, what moved between `0.2` and `0.3`, and the three checks that separate a nominal
+  range bump from a real one.
+- **`client.js` is described as one file by choice, not by host limit.** Five places claimed the panel
+  "cannot be split into files". That is false: `__ModuleLoader__` accepts package-local chunks
+  (`register({ chunk, deps })`, required as `require('./client.x.js')`) and both `0.2` and `0.3`
+  carry the machinery (`CLIENT_CHUNK_FILE`, `chunkUrl`, `chunkFilesOf`). No plugin on this machine has
+  exercised it yet, which is the actual reason the split has not happened. `AGENTS.md`, the layout
+  note, the `client.js` red line, `test/client-sections.mjs`, `docs/architecture.md` and
+  `docs/development.md` now say that, today's file is one file by choice, and a split must be verified
+  end to end on a real host before a second file depends on it.
+- **`test/layering.mjs` had `milestones.js` in the wrong block.** It is declared L2 but was written
+  under the L1 comment, so the file read as if a domain module sat among the primitives. Moved to the
+  L2 group; its layer number is unchanged because it only imports `format.js` (L0) and `dates.js` (L1).
+
+### Documentation
+
+- The install requirement in both READMEs now reads `0.1.0` to `0.3.x`, and the Host-integration row
+  names `uiWorkspace.openSession` with `sessions.open` as the older-host fallback.
+- `AGENTS.md` states the tool total and keeps its test table complete: `test/tool-names.mjs` now fails
+  when the count in `AGENTS.md` disagrees with the registered tools, and `docs/development.md` gained
+  the eighteen test files it had been missing.
+
 ## [0.7.7] - 2026-12-12
 
 ### Changed

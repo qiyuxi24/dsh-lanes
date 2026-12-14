@@ -173,8 +173,19 @@ for (const listener of wakeListeners) listener();
 assert.ok(fetchCalls > beforeWake, 'returning focus did not re-read the ledger for the session now in front');
 const tabType = tabTypes.find((definition) => definition.id === 'dsh-lanes:ledger');
 assert.ok(tabType, 'existing sidebar tab type was removed');
-assert.equal(typeof tabType.icon, 'function', 'sidebar tab type registered no icon, so the tab and its launcher entry fall back to a generic glyph');
-assert.ok(tabType.icon(), 'sidebar tab icon function produced nothing');
+// Two icon slots, because the hosts disagree: up to 0.2 reads `definition.icon`
+// as a thunk, 0.3 reads `icon` off each guide entry as a component it renders
+// itself. Both must stay callable, and the component must honour the host size.
+assert.equal(typeof tabType.icon, 'function', 'the 0.2 tab icon thunk was removed, so that strip falls back to a generic glyph');
+assert.ok(tabType.icon(), 'the 0.2 tab icon thunk produced nothing');
+assert.equal(tabType.keepMounted, true, 'the tab must stay mounted, or switching away drops the panel state');
+const guideEntry = (tabType.guide ?? [])[0];
+assert.ok(guideEntry, 'sidebar guide entry was removed');
+assert.equal(typeof guideEntry.icon, 'function', 'guide entry registered no icon, so the entry falls back to a generic glyph');
+const glyph = guideEntry.icon({ size: 26 });
+assert.ok(glyph, 'guide entry icon produced nothing');
+assert.equal(glyph.type, 'svg', 'the guide icon must render an svg element');
+assert.equal(glyph.props.width, 26, 'the guide icon ignored the host-supplied size');
 assert.ok(registeredDictionaries.has('lanes-panel:en'), 'English host-locale dictionary was not registered');
 assert.ok(registeredDictionaries.has('lanes-panel:zh'), 'Chinese host-locale dictionary was not registered');
 assert.ok(composerEntry, 'composer dock launcher was not registered');
@@ -214,7 +225,7 @@ assert.match(section.props.style.boxShadow, /0 12px 40px[\s\S]*0 2px 8px/, 'the 
 assert.match(section.props.style.color, /--dsw-alias-label-primary/, 'floating title and close control must contrast with the surface');
 assert.match(source, /doing: 'var\(--dsw-alias-state-business-primary\)'/, 'the in-progress tone follows the theme business token');
 assert.match(source, /todo: 'var\(--dsw-alias-state-idle-primary\)'/, 'the to-do tone follows the theme idle token');
-assert.match(source, /review: 'var\(--dsw-alias-state-warning-primary\)'/, 'the review tone follows the theme warning token');
+assert.match(source, /review: 'var\(--dsw-alias-state-warn-primary\)'/, 'the review tone follows the theme warning token');
 assert.match(source, /blocked: 'var\(--dsw-alias-state-error-primary\)'/, 'the blocked tone follows the theme error token');
 assert.match(source, /accept: 'var\(--dsw-alias-state-success-primary\)'/, 'the accept action must use the success state token');
 assert.match(source, /item: \{[^}]*background: 'var\(--dsw-alias-bg-layer-2\)'/, 'task rows must sit on the host nested surface token');

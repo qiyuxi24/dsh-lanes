@@ -68,6 +68,16 @@ for (const name of registered) {
 }
 assert.match(doc, new RegExp(`\\b${registered.length}\\b`), `docs/tools.md never states the total (${registered.length})`);
 
+// 4b. The repository guide states the total too, in prose and in its layout
+//     table. It is not generated, so it drifted to 19 while 21 were registered
+//     and nothing failed — this is the assertion that would have caught it.
+const guide = readFileSync(resolve(repo, 'AGENTS.md'), 'utf8');
+const guideTotals = new Set([...guide.matchAll(/\b(\d+)\s+(?:`todo_\*`\s+)?tools?\b/g)].map((m) => Number(m[1])));
+for (const stated of guideTotals) {
+  assert.equal(stated, registered.length, `AGENTS.md states ${stated} tools, ${registered.length} are registered`);
+}
+assert.ok(guideTotals.size > 0, 'AGENTS.md no longer states the tool total, so this guard went quiet');
+
 // 5. The prompt section names every tool it tells the model to use — the
 //    section is prose, but a tool it names must exist.
 const section = readFileSync(resolve(repo, 'lib/index.js'), 'utf8');

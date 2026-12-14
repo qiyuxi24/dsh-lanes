@@ -152,9 +152,10 @@ once created. The `+` beside the gear creates a new task. A small line under the
 task's derived SMART readiness (`SMART 4/5 · missing: …`), so an under-specified task is visible
 without being blocked.
 
-Tasks and materials with a source expose a **Source** button that calls DSH's public
-`sessions.open(id)`. The button is disabled on hosts without that service; no private DOM selector or
-guessed URL is involved.
+Tasks and materials with a source expose a **Source** button that opens the originating conversation
+through a public DSH service: `uiWorkspace.openSession(id)` on 0.3 and later, and the older
+`sessions.open(id)` where that is what the host provides. The button is disabled when neither service
+is present; no private DOM selector or guessed URL is involved.
 
 ## Milestones and deadlines
 

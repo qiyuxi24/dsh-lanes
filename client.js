@@ -36,7 +36,7 @@ window.__ModuleLoader__.load({
       status: {
         doing: 'var(--dsw-alias-state-business-primary)',
         todo: 'var(--dsw-alias-state-idle-primary)',
-        review: 'var(--dsw-alias-state-warning-primary)',
+        review: 'var(--dsw-alias-state-warn-primary)',
         blocked: 'var(--dsw-alias-state-error-primary)',
       },
       lane: {
@@ -55,7 +55,7 @@ window.__ModuleLoader__.load({
       quadrant: {
         q1: 'var(--dsw-alias-state-error-primary)',
         q2: 'var(--dsw-alias-state-business-primary)',
-        q3: 'var(--dsw-alias-state-warning-primary, var(--dsw-alias-state-done-primary))',
+        q3: 'var(--dsw-alias-state-warn-primary, var(--dsw-alias-state-done-primary))',
         q4: 'var(--dsw-alias-label-tertiary)',
       },
     };
@@ -78,7 +78,7 @@ window.__ModuleLoader__.load({
       'var(--dsw-alias-state-business-primary)',
       'var(--dsw-alias-state-error-primary)',
       'var(--dsw-alias-state-done-primary)',
-      'var(--dsw-alias-state-warning-primary)',
+      'var(--dsw-alias-state-warn-primary)',
       'var(--dsw-alias-state-idle-primary)',
       'var(--dsw-alias-state-success-primary)',
       'var(--dsw-alias-label-tertiary)',
@@ -898,7 +898,28 @@ window.__ModuleLoader__.load({
     };
     let localeService = null;
     let localeTranslate = null;
+    let navigationService = null;
     let sessionService = null;
+
+    // 0.3 replaced the `sessions.open(id)` client service with
+    // `uiWorkspace.openSession(id)`. Both are still accepted so one bundle can
+    // serve every runtime its `engines.dsh` range claims.
+    function canOpenSession() {
+      if (typeof navigationService?.openSession === 'function') return true;
+      return typeof sessionService?.open === 'function';
+    }
+
+    async function openSessionById(sessionId) {
+      if (typeof navigationService?.openSession === 'function') {
+        await navigationService.openSession(sessionId);
+        return;
+      }
+      if (typeof sessionService?.open === 'function') {
+        await sessionService.open(sessionId);
+        return;
+      }
+      throw new Error('no session navigation service');
+    }
 
     function translate(key) {
       if (typeof localeTranslate === 'function') {
@@ -978,10 +999,10 @@ window.__ModuleLoader__.load({
       itemTitle: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4, fontWeight: 550, fontSize: '12.5px' },
       itemMeta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
       accept: { background: 'color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, transparent)', borderRadius: '999px', padding: '2px 11px', font: 'inherit', fontSize: '11px', fontWeight: 600, cursor: 'pointer', transition: 'background-color .14s ease', lineHeight: '1.3', whiteSpace: 'nowrap' },
-      slug: { color: 'var(--dsw-alias-label-tertiary)', fontSize: '10.5px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' },
+      slug: { color: 'var(--dsw-alias-label-tertiary)', fontSize: '10.5px', fontFamily: 'var(--dsw-font-markdown-code-font-family, ui-monospace, monospace)' },
       note: { color: 'var(--dsw-alias-label-secondary)', padding: '10px 0', flexShrink: 0, fontSize: '12px', lineHeight: 1.5 },
       footer: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', color: 'var(--dsw-alias-label-tertiary)', fontSize: '10.5px', flexShrink: 0, paddingTop: '2px' },
-      path: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
+      path: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontFamily: 'var(--dsw-font-markdown-code-font-family, ui-monospace, monospace)', fontSize: '10.5px', color: 'var(--dsw-alias-label-tertiary)' },
       action: { background: 'transparent', border: 0, padding: '2px 6px', borderRadius: '999px', color: 'var(--dsw-alias-label-secondary)', font: 'inherit', fontSize: '11px', cursor: 'pointer', textDecoration: 'none', transition: 'background-color .14s ease, color .14s ease', lineHeight: '1.3', whiteSpace: 'nowrap' },
       calendar: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', flexShrink: 0, padding: 0, border: 0, borderRadius: 0, background: 'transparent' },
       monthTrigger: { display: 'inline-flex', alignItems: 'baseline', gap: '7px', minWidth: 0, padding: '2px 6px', margin: '0 -6px', border: 0, borderRadius: '8px', background: 'transparent', font: 'inherit', cursor: 'pointer', outlineOffset: '2px', transition: 'background-color .14s ease' },
@@ -999,12 +1020,12 @@ window.__ModuleLoader__.load({
       todayButton: { height: '24px', padding: '0 10px', background: 'transparent', border: 0, borderRadius: '999px', font: 'inherit', fontSize: '11px', fontWeight: 600, lineHeight: 1, color: 'var(--dsw-alias-label-primary)', cursor: 'pointer', outlineOffset: '1px', transition: 'background-color .14s ease', whiteSpace: 'nowrap' },
       grid: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', rowGap: '3px', columnGap: '2px' },
       weekday: { textAlign: 'center', fontSize: '11px', fontWeight: 600, letterSpacing: '.02em', color: 'var(--dsw-alias-label-secondary)', padding: '2px 0 4px', lineHeight: '14px' },
-      weekdayRest: { color: 'var(--dsw-alias-label-quaternary)' },
+      weekdayRest: { color: 'var(--dsw-alias-label-caption)' },
       cell: { position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '1px', padding: '3px 0 13px', minHeight: '44px', minWidth: 0, width: '100%', border: 0, borderRadius: '11px', background: 'transparent', font: 'inherit', fontSize: '13px', fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-primary)', textAlign: 'center', cursor: 'default', outlineOffset: '-1px', transition: 'background-color .14s ease' },
       cellInteractive: { cursor: 'pointer' },
       cellHover: { background: 'var(--dsw-alias-interactive-bg-hover)' },
       cellBlank: { minHeight: '44px' },
-      cellOutside: { color: 'var(--dsw-alias-label-quaternary)' },
+      cellOutside: { color: 'var(--dsw-alias-label-caption)' },
       cellDay: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '26px', height: '26px', borderRadius: '999px', lineHeight: 1, padding: '0 2px', fontSize: '13px', transition: 'background-color .14s ease, color .14s ease' },
       cellToday: { color: 'var(--dsw-alias-state-business-primary)', boxShadow: 'inset 0 0 0 1.5px var(--dsw-alias-state-business-primary)', fontWeight: 700 },
       cellDaySelected: { background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color)', boxShadow: '0 2px 6px color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, transparent)', fontWeight: 700 },
@@ -1016,7 +1037,7 @@ window.__ModuleLoader__.load({
       cellDots: { position: 'absolute', bottom: '3px', left: 0, right: 0, height: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', pointerEvents: 'none' },
       cellDot: { width: '4px', height: '4px', borderRadius: '50%', display: 'inline-block' },
       calendarHint: { display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '5px', flexShrink: 0, marginTop: '2px', paddingTop: '8px', borderTop: '1px solid var(--dsw-alias-border-l1)', fontSize: '10.5px', lineHeight: '16px', color: 'var(--dsw-alias-label-tertiary)' },
-      hintKey: { padding: '0 5px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '5px', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-secondary)', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', fontSize: '10px', lineHeight: '15px' },
+      hintKey: { padding: '0 5px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '5px', background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-secondary)', fontFamily: 'var(--dsw-font-markdown-code-font-family, ui-monospace, monospace)', fontSize: '10px', lineHeight: '15px' },
       agendaHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0, paddingTop: '10px', marginTop: '2px', borderTop: '1px solid var(--dsw-alias-border-l1)' },
       agendaTitle: { display: 'flex', alignItems: 'center', gap: '7px', minWidth: 0 },
       agendaDate: { display: 'inline-flex', alignItems: 'baseline', gap: '6px', fontSize: '13px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
@@ -1098,7 +1119,7 @@ window.__ModuleLoader__.load({
       goalSpan: { gridColumn: '1 / -1' },
       scoreGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' },
       dataRow: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 },
-      mono: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontSize: '10.5px', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)', color: 'var(--dsw-alias-label-secondary)' },
+      mono: { flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left', fontSize: '10.5px', fontFamily: 'var(--dsw-font-markdown-code-font-family, ui-monospace, monospace)', color: 'var(--dsw-alias-label-secondary)' },
       primary: { font: 'inherit', fontSize: '12px', fontWeight: 600, padding: '6px 14px', borderRadius: '999px', border: '1px solid transparent', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-on-color, #fff)', cursor: 'pointer', transition: 'opacity .14s ease, transform .14s ease', lineHeight: '1.3', whiteSpace: 'nowrap' },
       secondary: { font: 'inherit', fontSize: '12px', fontWeight: 500, padding: '6px 14px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)', background: 'transparent', color: 'inherit', cursor: 'pointer', transition: 'background-color .14s ease', lineHeight: '1.3', whiteSpace: 'nowrap' },
       matrixQuadPill: { fontSize: '10.5px', padding: '1px 8px', borderRadius: '999px', border: '1px solid var(--dsw-alias-border-l1)' },
@@ -1335,8 +1356,8 @@ window.__ModuleLoader__.load({
       } catch {}
     }
 
-    function BookIcon() {
-      return h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+    function BookIcon({ size = 16 } = {}) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
         h('path', { d: 'M12 6c-2.4-1.5-5.3-1.8-9-1v13c3.7-.8 6.6-.5 9 1 2.4-1.5 5.3-1.8 9-1V5c-3.7-.8-6.6-.5-9 1Z' }),
         h('path', { d: 'M12 6v13' }));
     }
@@ -1994,7 +2015,7 @@ window.__ModuleLoader__.load({
 
     function SourceButton({ sourceSession, onOpenSource }) {
       if (typeof sourceSession !== 'string' || sourceSession.length === 0) return null;
-      const available = typeof sessionService?.open === 'function' && typeof onOpenSource === 'function';
+      const available = canOpenSession() && typeof onOpenSource === 'function';
       return h(
         'button',
         {
@@ -2084,7 +2105,7 @@ window.__ModuleLoader__.load({
           { style: styles.recentMeta },
           external
             ? h('a', { href: material.target, target: '_blank', rel: 'noreferrer', style: styles.materialTarget, title: material.target }, material.target)
-            : h('span', { style: { ...styles.materialTarget, color: 'inherit', fontFamily: 'var(--dsw-alias-font-mono, ui-monospace, monospace)' }, title: material.target }, material.target),
+            : h('span', { style: { ...styles.materialTarget, color: 'inherit', fontFamily: 'var(--dsw-font-markdown-code-font-family, ui-monospace, monospace)' }, title: material.target }, material.target),
           material.slug ? h('span', { style: styles.slug }, material.slug) : null,
         ),
         material.note ? h('span', { style: styles.materialNote }, material.note) : null,
@@ -5280,11 +5301,11 @@ window.__ModuleLoader__.load({
           meta.status === 'review' || sections.review
             ? h(
                 'div',
-                { style: { ...styles.editorSection, borderColor: meta.status === 'review' ? 'var(--dsw-alias-state-warning-primary)' : undefined }, 'data-lanes-board-review': '' },
+                { style: { ...styles.editorSection, borderColor: meta.status === 'review' ? 'var(--dsw-alias-state-warn-primary)' : undefined }, 'data-lanes-board-review': '' },
                 h('div', { style: styles.editorSectionTitle }, h('span', null, translate('boardReview'))),
                 sections.review
                   ? h('div', { style: { fontSize: '11.5px', lineHeight: 1.5, whiteSpace: 'pre-wrap' }, 'data-lanes-board-review-text': '' }, sections.review)
-                  : h('div', { style: { ...styles.settingsHint, color: 'var(--dsw-alias-state-warning-primary)' } }, translate('boardReviewMissing')),
+                  : h('div', { style: { ...styles.settingsHint, color: 'var(--dsw-alias-state-warn-primary)' } }, translate('boardReviewMissing')),
               )
             : null,
           h(
@@ -6278,12 +6299,12 @@ window.__ModuleLoader__.load({
 
       const openSource = React.useCallback(async (sourceSession) => {
         setActionError(null);
-        if (typeof sessionService?.open !== 'function') {
+        if (!canOpenSession()) {
           setActionError(translate('sourceUnavailable'));
           return;
         }
         try {
-          await sessionService.open(sourceSession);
+          await openSessionById(sourceSession);
         } catch {
           setActionError(translate('sourceFailed'));
         }
@@ -6896,6 +6917,21 @@ window.__ModuleLoader__.load({
           );
         });
 
+        // Session navigation moved from `sessions.open(id)` to
+        // `uiWorkspace.openSession(id)` in 0.3. Both are subscribed, and the
+        // availability check prefers uiWorkspace so one bundle serves either
+        // runtime.
+        ctx.inject(['uiWorkspace'], (owner) => {
+          const service = owner.get('uiWorkspace');
+          if (service === undefined) return;
+          owner.effect(() => {
+            navigationService = service;
+            return () => {
+              if (navigationService === service) navigationService = null;
+            };
+          }, 'lanes.ui-workspace');
+        });
+
         ctx.inject(['sessions'], (owner) => {
           const service = owner.get('sessions');
           if (service === undefined) return;
@@ -6916,8 +6952,22 @@ window.__ModuleLoader__.load({
                 id: TYPE_ID,
                 kind: KIND,
                 title: () => translate('title'),
+                // Two icon slots, because the hosts disagree. Up to 0.2 the tab
+                // strip read `definition.icon` as a thunk; 0.3 draws tab labels
+                // only and ignores that field, reading `icon` off each guide
+                // entry instead — as a component it renders itself. Declaring
+                // both keeps the book in the sidebar on either runtime; an
+                // unknown field is inert, so neither host minds the other's.
                 icon: () => h(BookIcon),
-                guide: [{ order: 100, title: () => translate('title'), description: () => translate('description') }],
+                keepMounted: true,
+                guide: [
+                  {
+                    order: 100,
+                    icon: BookIcon,
+                    title: () => translate('title'),
+                    description: () => translate('description'),
+                  },
+                ],
               }),
             'lanes.tab-type',
           );

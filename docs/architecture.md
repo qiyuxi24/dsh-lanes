@@ -187,10 +187,13 @@ Done in the fourth pass:
 
 ## Roadmap (next passes, each keeps the suite green)
 
-1. **~~`client.js` logical layering.~~ Done, and enforced.** The panel must stay a single ESM file
-   (the host loads it through `__ModuleLoader__`; multi-file relative `import` is not verified to work
-   and the repo forbids a bundler), so the decoupling is inside the one file and the test suite is what
-   makes it real rather than decorative. The factory body carries thirteen `§` sections in dependency
+1. **~~`client.js` logical layering.~~ Done, and enforced.** The panel is a single ESM file, but that is
+   a layout choice rather than a host limit: `__ModuleLoader__.load({ id, chunk, deps, factory })`
+   accepts package-local chunks, the host serves `client.<name>.js` beside the entry, and both `0.2`
+   and `0.3` carry that machinery (`CLIENT_CHUNK_FILE`, `chunkUrl`, `chunkFilesOf`). No plugin
+   installed on this machine has exercised it, so splitting is a change to be verified before it is
+   relied on — not something the host forbids. Until then the decoupling stays inside the one file and
+   the test suite is what makes it real rather than decorative. The factory body carries thirteen `§` sections in dependency
    order — `constants · palette · i18n · http · styles · floating · state · ledger · calendar-math ·
    views-primitives · views · shell · register` — and `test/client-sections.mjs` asserts three things: each banner exists exactly
    once in that order with its one-line description, every top-level declaration sits under some

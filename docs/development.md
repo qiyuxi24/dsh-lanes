@@ -99,25 +99,39 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `layering.mjs` | the one-way dependency rule from `docs/architecture.md`: a declared layer per module (recursing into `lib/tools/`), no upward edge, no import cycle, and `client.js` staying HTTP-only |
 | `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place; no module is a re-export barrel, in either the `export {...} from` form or the `export {...}` form that passes on a name it only imported |
 | `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
-| `client-sections.mjs` | `client.js`'s logical layering: the thirteen `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section (the panel cannot be split into files, so this is what keeps it layered) |
+| `client-sections.mjs` | `client.js`'s logical layering: the thirteen `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section — the panel is one file by choice, not by host limit, so until a chunk split is proven on a real host this is what keeps it layered |
 | `client-vocabulary.mjs` | the panel's hand-mirrored vocabularies agree with the host: its task-state order matches `STATES`, its lane letter map matches `laneId`, and its status / lane / kind colour groups match `COLOR_ROLES` |
+| `theme-tokens.mjs` | every `var(--dsw-*)` in `client.js` is in the allowlist of tokens the target host defines, a retired token cannot come back, the allowlist cannot keep a token the source stopped using, and no style hardcodes a colour |
+| `host-compat.mjs` | one `client.js` across two host generations: the Source button opens through `uiWorkspace.openSession` on 0.3, falls back to `sessions.open` on 0.2, and is disabled with an explanatory title when neither exists |
 | `meta-fields.mjs` | the writable metadata vocabulary: `WRITABLE_META` is derived from `META_ORDER` (never hand-listed), excludes the keys that have their own command, and every key on it round-trips through `cmdEdit` |
-| `tool-names.mjs` | the tool registry: the registered order matches `TOOL_ORDER`, every name in `WRITE_TOOLS` / `STATUS_TOOLS` is a real tool, and the count plus every name agrees with `docs/tools.md` |
+| `tool-names.mjs` | the tool registry: the registered order matches `TOOL_ORDER`, every name in `WRITE_TOOLS` / `STATUS_TOOLS` is a real tool, the count plus every name agrees with `docs/tools.md`, and the total stated in `AGENTS.md` agrees with what is registered |
 | `dead-code.mjs` | nothing left unreachable: every import is used by the code after it, and every named export is reachable from outside its own module — no barrel re-exports, no orphaned helpers; the scan self-tests by planting one violation of each kind |
 | `dependencies.mjs` | `depends_on`: promoted only by a real completion; `review` does not unblock |
 | `edit.mjs` | `todo_edit`: deadline, lane, judge, files, priority override, and the derived priority ladder |
 | `materials.mjs` | dated materials: ledger-relative targets, no traversal, removal leaves the target |
+| `task-parent.mjs` | `parent` is membership, not a dependency: the link round-trips and clears through `cmdEdit`, an unknown parent and a self-parent are refused, and a timetable occurrence carries its origin task slug |
 | `schedule.mjs` | weekly and one-off entries round-trip; summary keys absent for a one-off |
+| `task-schedule.mjs` | the `## Schedule` body model: weekly, even-week and dated rules parse, `renderRules` → `rulesOf` round-trips, the Chinese heading is the same section, a task with no section has no rules, and a malformed line is ignored rather than invented |
+| `schedule-rules.mjs` | a task's `## Schedule` rules through `cmdAdd` / `cmdEdit`: written and read back, an edit replaces the whole list, an empty array or null clears the section, and a malformed line is refused rather than dropped |
+| `derived-schedule.mjs` | task time rules are the timetable's source: `entriesFromTasks` derives one entry per rule (a task with no `kind` renders as a block), `schedule.md` is only a cache, a legacy line mirroring a task rule does not double the event, and `rebuildSchedule` keeps `termStart` while preserving a legacy block whose task carries no rules |
+| `timetable-csv.mjs` | timetable import parsing: a Chinese TSV header and a comma CSV whose quoted field contains a comma, header aliases and a one-off dated row, a row with no day reported as an error carrying its row number, and strict day / time / date normalisation |
+| `timetable-import.mjs` | timetable import planning and applying: rows attach to an existing task of the same title or create a `course-NN` task, a repeated row is skipped, a re-run is a no-op, and an unpadded time dedupes against the canonical rule |
 | `holidays.mjs` | the public-holiday table: rest days cancel recurring classes, make-up workdays keep them |
+| `readiness.mjs` | SMART readiness derived from the task and never stored: the five criteria and their `missing` list, goal-table relevance vs the lane fallback, the explore lane's time-bound exemption, a blank scaffold not counting as specific or measurable, and a non-object input still returning a total |
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
 | `projection.mjs` | panel projection: an absent ledger is reported, task files are the source of truth, and a stale index never breaks the view |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
+| `bridge-golden.mjs` | the panel routes' golden behaviour: every `*Body` and `create*Handler()` driven against real `http` request/response objects and compared to `test/bridge-golden.json` — status codes, body keys, a wrong method answering differently from the right one, and an unbound root reporting rather than throwing; regenerated only with `--update` |
+| `client-log.mjs` | the client crash log: a posted message / stack / url is appended to `context/client-log.ndjson`, and an unbound root answers `unbound` instead of writing |
 | `e2e.mjs` | the whole plugin mounted as the host mounts it: 21 tools plus 16 routes, then init → add → status → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
 | `route.mjs` | the `/lanes/*` handlers over real `http` request and response objects |
 | `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots |
 | `week.mjs` | the timetable week grid: seven columns, the adaptive hour axis, minute-accurate block geometry, the all-day strip, and week-number parity filtering |
 | `matrix.mjs` | the Eisenhower matrix: float placement, the configurable quadrant split, four distinct colours, and the read-only dot detail |
 | `urgency.mjs` | the focus-hour curve, the `aiDoable: false` penalty, missing inputs, and the effort estimates round-tripping through `todo_add` and `todo_edit` |
+| `focus.mjs` | the focus ranking: value-per-effort order, closed/hidden exclusion, manual-score fallback, deadline tie-break and empty inputs |
+| `goal-progress.mjs` | per-goal completion rollup: review/archived count as done, unlinked goals read 0% not NaN, weight carried through |
+| `capacity.mjs` | the weekly capacity check: available vs due effort, overload/overBy, per-day split, undated and closed tasks excluded |
 | `profile.mjs` | `profile.md` round-trip and validation; derived importance is time-invariant and falls back to the lane without a table |
 | `tabs.mjs` | the three views and range selection, through a React shim that re-renders on `setState` |
 | `task.mjs` | task detail read/write: frontmatter, body sections, milestones and resources |
@@ -128,6 +142,10 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `dates.mjs` | the pure date layer: deadline parse/reject, the priority ladder, wall-clock local stamps, and a DST-proof `weekNumber` |
 | `panel-ux.mjs` | the first-run create-ledger button (absent state → `/lanes/init`) and the board/matrix search + status filter wiring |
 | `export.mjs` | history list/read, the JSON export bundle, the timestamped backup file, and the recoverable soft-drop path |
+| `ics.mjs` | the iCalendar feed: all-day vs timed deadline VEVENTs, timetable occurrence expansion, TEXT escaping and 75-octet line folding |
+| `restore.mjs` | single-level undo: a completed archive restores to review, a drop to todo, the delivery record stripped, explicit state honoured, and conflicting live slugs rejected |
+| `search.mjs` | full-text search: title/slug outranks body, case-insensitive, scope narrows active vs archived, snippets carry the match, empty query and limits |
+| `templates.mjs` | task templates: localised catalogue, unknown id ignored, create applies goal/subtasks/acceptance, explicit sections override the template |
 | `reminders.mjs` | off-conversation reminders: in-window/overdue candidate selection, once-a-day announce state, pruning, and the Windows toast script escaping |
 | `regressions.mjs` | the audit fixes: frontmatter JSON escaping, slug traversal, tool forwarding of effort/goals, schedule list with no window, newline descriptions, the blank closure gate, resources round-trip, depends_on auto-block, and the array/slug/doctor/idempotency fixes |
 | `resources-paths.mjs` | resources are pointers: relative + absolute file/folder paths, dedupe, no copied content |
@@ -168,6 +186,38 @@ and edits here change nothing until the bundle is reinstalled.
 
 The live ledger is the global one at `$DSH_HOME/lanes`. Do not develop against it; one bad write
 follows you into every session.
+
+## Keeping up with DSH releases
+
+The bundle declares its host range in `package.json` under `engines.dsh`. DSH reads it with
+`semver.satisfies(runtime, range, { includePrerelease: true })` and **refuses to load the plugin at
+all** when it does not match: no tools, no prompt section, no `/lanes/*` routes, and the panel row
+reports `incompatible-version`. A prerelease host such as `0.3.0-rc.1` therefore needs an upper bound
+that does not sit on `0.3.0-0` — `<0.3.0-0` rejects its own release candidate, `<0.4.0-0` accepts
+`0.1.x`, `0.2.x` and `0.3.x` while still rejecting `0.4.0-rc.0`.
+
+Widening the range is only honest if the code still works there. These are the host surfaces this
+plugin touches, and what moved between `0.2` and `0.3`:
+
+| Surface | Shape | 0.3 change |
+|---|---|---|
+| `engines.dsh` | a semver range checked with prereleases included | raising the upper bound is the only way in |
+| Session deep link | `uiWorkspace.openSession(id)` | `sessions.open(id)` no longer exists; both are probed at runtime, `uiWorkspace` wins |
+| Theme tokens | `--dsw-alias-*` | `state-warning-primary` → `state-warn-primary`, `alias-font-mono` → `font-markdown-code-font-family`, `label-quaternary` (never defined) → `label-caption` |
+| Sidebar tab | `sidebarRightTabs.register({ id, kind, title, guide })` | the tab strip is text-only in every published version (`titlesFor` → `fallback: tab.title`), and no version reads an `icon` off the tab definition; the guide entry is the one place a glyph is read, as `entry.icon ?? CubeGlyph` — a **component the host renders**. `keepMounted: true` arrived in `0.1.7` and is what preserves panel state across tab switches |
+| Slots | `ctx.slots.register` / `ctx.slots.inject` | `sidebar.right.pane.tab` (keyed by `kind`) and `settings.section` unchanged |
+
+Because the bundle is mounted as a link or a working-tree junction in development, a fix does not wait
+for a release: change `package.json`, restart DSH, and confirm the row in `plugin_manager` no longer
+carries `error.incompatible`. Before raising the range, run the three checks that catch a real break
+instead of a nominal one:
+
+1. `npm test` — `test/theme-tokens.mjs` fails on a renamed or never-defined token and on a hardcoded
+   colour, and `test/host-compat.mjs` fails when either session-navigation path stops working. Both
+   are host-free, so they run on a clean clone without DSH installed.
+2. `node bin/lanes-context.mjs --action overview --json` — the host-side half still loads.
+3. `curl http://127.0.0.1:<port>/lanes/projection` — a `404` means the plugin is not mounted at all,
+   which is what an unsatisfied `engines.dsh` looks like from the browser.
 
 ## Upgrading from `dsh-rails`
 

@@ -236,7 +236,7 @@ tree = render(sidebar.component, { sessionId: 'session-test' });
 
 const outside = days.filter((day) => day.props['data-lanes-outside'] === '');
 assert.ok(outside.length > 0, 'adjacent-month days are not rendered, so the first week starts with a hole');
-assert.match(JSON.stringify(outside[0]), /--dsw-alias-label-quaternary/, 'adjacent-month days must be dimmed');
+assert.match(JSON.stringify(outside[0]), /--dsw-alias-label-caption/, 'adjacent-month days must be dimmed');
 
 assert.match(JSON.stringify(tree), /CSP signup/, 'the selected-day agenda lost the dated task');
 
@@ -309,7 +309,7 @@ collectWeekdays(tree);
 assert.equal(weekdays.length, 7, `the weekday header must hold 7 labels, got ${weekdays.length}`);
 assert.equal(flatten(weekdays[0], []).join(''), 'Mo', 'the first weekday must be Monday');
 assert.equal(flatten(weekdays[6], []).join(''), 'Su', 'the last weekday must be Sunday');
-assert.match(JSON.stringify(weekdays[5]), /--dsw-alias-label-quaternary/, 'weekend labels must be dimmed');
+assert.match(JSON.stringify(weekdays[5]), /--dsw-alias-label-caption/, 'weekend labels must be dimmed');
 
 // Month title must be the loudest thing in the header, with the year beside it.
 const monthStyle = source.match(/calendarMonth: \{[^\n]*\n/);

@@ -49,7 +49,7 @@ dsh-lanes 把清单搬到能留下来的地方，并且自己把它塞回提示�
 
 ## 安装
 
-需要 DeepSeek Harness `0.1.0` 到 `0.2.x` 与 Node `>= 22`。没有别的：无依赖、无构建步骤、无安装脚本。
+需要 DeepSeek Harness `0.1.0` 到 `0.3.x` 与 Node `>= 22`。没有别的：无依赖、无构建步骤、无安装脚本。
 
 ```powershell
 plugin_manager install_bundle --target "dsh-lanes"
@@ -176,7 +176,7 @@ sequenceDiagram
 | **派生评分** | 紧急度与重要度由截止日、工时、可 AI 化程度和目标权重算出，从不手填，也不会漂移。 |
 | **负责人签收** | `review` 是唯一的结案前状态，结案必须同时带 `evidence` 与负责人的 `signoff`。 |
 | **三个面板视图** | 日历（月 / 周 / 时间线）、状态板、艾森豪威尔四象限，全在同一份账本上。 |
-| **宿主集成** | 面板路由、`sessions.open` 深链、可订阅的 iCalendar 日历源。 |
+| **宿主集成** | 面板路由、`uiWorkspace.openSession` 会话深链（老宿主回落到 `sessions.open`）、可订阅的 iCalendar 日历源。 |
 | **两种语言** | 脚手架有中英两种写法，按账本选择，两种都能读回。 |
 
 ## 面板

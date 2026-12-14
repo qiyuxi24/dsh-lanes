@@ -22,8 +22,10 @@ plugin writes.
   `scripts` that fetch anything; `node_modules/` is not needed to run tests, the CLI or the plugin.
   Do not add a runtime dependency without a reason the README can state.
 - **No build step for `client.js`.** It is plain ESM shipped by the package and loaded by the host
-  as-is; keep it loadable without a bundler. A host-side change (`lib/`, `cordis.patch.yml`) needs a
-  DSH restart; a `client.js` change needs a page refresh.
+  as-is; keep it loadable without a bundler. Package-local chunks (`client.<name>.js` beside the entry,
+  declared as `register({ chunk, deps })`) also need no build step, so splitting is permitted once one
+  such split has been verified on a real host; see the `client.js` red line. A host-side change (`lib/`,
+  `cordis.patch.yml`) needs a DSH restart; a `client.js` change needs a page refresh.
 - **Tests are host-free.** They import `lib/*.js` directly and drive `client.js` against a minimal
   React shim, so they run without DSH. They must never touch the real global ledger: `smoke.mjs` points
   `$LANES_ROOT` at a throwaway fixture before applying the plugin, and `test/all.mjs` sets
@@ -173,8 +175,10 @@ npm test
 | `layering.mjs` | the one-way dependency rule: every module under `lib/` and `lib/tools/` has a declared layer, no edge points upward, no import cycle, and `client.js` never imports `lib/` |
 | `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place; no module is a re-export barrel, in either the `export {...} from` form or the `export {...}` form that passes on a name it only imported |
 | `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
-| `client-sections.mjs` | `client.js`'s logical layering: the thirteen `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section (the panel cannot be split into files, so this is what keeps it layered) |
+| `client-sections.mjs` | `client.js`'s logical layering: the thirteen `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section — the panel is one file by choice, not by host limit, so until a chunk split is proven on a real host this is what keeps it layered |
 | `client-vocabulary.mjs` | the panel's hand-mirrored vocabularies agree with the host: its task-state order matches `STATES`, its lane letter map matches `laneId`, and its status / lane / kind colour groups match `COLOR_ROLES` |
+| `theme-tokens.mjs` | every `var(--dsw-*)` in `client.js` is in the allowlist of tokens the target host defines, a retired token cannot come back, the allowlist cannot keep a token the source stopped using, and no style hardcodes a colour |
+| `host-compat.mjs` | one `client.js` across two host generations: the Source button opens through `uiWorkspace.openSession` on 0.3, falls back to `sessions.open` on 0.2, and is disabled with an explanatory title when neither exists |
 | `meta-fields.mjs` | the writable metadata vocabulary: `WRITABLE_META` is derived from `META_ORDER` (never hand-listed), excludes the keys that have their own command, and every key on it round-trips through `cmdEdit` |
 | `tool-names.mjs` | the tool registry: the registered order matches `TOOL_ORDER`, every name in `WRITE_TOOLS` / `STATUS_TOOLS` is real, the subset relationships hold, and the count plus every name agrees with `docs/tools.md` |
 | `dead-code.mjs` | nothing is left unreachable: every import is used by the code that follows it, and every named export is reachable from outside its own module — no barrel re-exports, no orphaned helpers (it self-tests by planting one violation of each kind and requiring the scan to catch both) |
@@ -192,6 +196,7 @@ npm test
 | `accept.mjs` | accepting from the panel is the only path that archives without a quoted signoff |
 | `projection.mjs` | panel projection: absent ledger, and an index/queue disagreement, are reported not guessed |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
+| `bridge-golden.mjs` | the panel routes' golden behaviour: every `*Body` and `create*Handler()` driven against real `http` request/response objects and compared to `test/bridge-golden.json` — status codes, body keys, a wrong method answering differently from the right one, and an unbound root reporting rather than throwing; regenerated only with `--update` |
 | `e2e.mjs` | the whole plugin mounted as the host mounts it: 21 tools plus 19 routes, then init → add → status → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
 | `route.mjs` | the `/lanes/*` handlers over real `http` request/response objects |
 | `client-log.mjs` | the client crash log: a panel error is appended to `_todo/context/client-log.ndjson`, and an unbound root is refused |
@@ -250,13 +255,17 @@ arguments).
   A block is not a task: it has no status and nothing to accept.
 - `sourceSession` is optional additive task metadata and an optional material field. Preserve it when
   rendering task frontmatter; old tasks and ledgers without `materials/` remain valid. DSH navigation
-  uses only the public `sessions.open(id)` client service and degrades to a disabled action.
+  uses only public client services — `uiWorkspace.openSession(id)` on 0.3 and later, `sessions.open(id)`
+  where an older host provides it — and degrades to a disabled action when neither exists.
 - A closure always carries `evidence` and `signoff`; do not relax it. An agent moves work to `review`
   and stops there — only the owner accepts.
 - The global ledger is user data. Tests and experiments must run against `$LANES_ROOT` fixtures, never
   against `$DSH_HOME/lanes`.
-- `client.js` ships as-is: no bundler, no transpile step, no CSS framework. Every surface colour comes
-  from host theme tokens by default so the panel follows light, dark and custom themes; the one
+- `client.js` ships as-is: no bundler, no transpile step, no CSS framework. Splitting it is allowed —
+  the module system takes package-local chunks (`register({ chunk: 'client.x.js', deps: [...] })`,
+  required as `require('./client.x.js')`) without any build step — but no chunk split has been proven
+  on a real host yet, so verify one end to end before a second file depends on it. Every surface colour
+  comes from host theme tokens by default so the panel follows light, dark and custom themes; the one
   exception is a deliberate per-role override in `profile.md`'s `## Colors` (a theme token or a chosen
   hex), which is stored in the ledger, never hardcoded in the source.
 - Changing the prompt section or the snapshot format means updating the README and the test in the same

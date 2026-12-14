@@ -47,7 +47,11 @@ const slotEntries = [];
 const tabTypes = [];
 const dictionaries = new Map();
 const openedSessions = [];
-const sessions = { open: async (id) => { openedSessions.push(id); } };
+// 0.3: `sessions` no longer opens a conversation; `uiWorkspace.openSession(id)`
+// does. Both are stubbed so the test proves which one the panel picks.
+const openedViaSessions = [];
+const sessions = { open: async (id) => { openedViaSessions.push(id); } };
+const uiWorkspace = { openSession: async (id) => { openedSessions.push(id); } };
 let moduleDefinition;
 
 // --- a re-rendering mini React -------------------------------------------
@@ -177,7 +181,7 @@ const plugin = moduleDefinition.factory((name) => (name === 'react' ? React : un
 plugin.apply({
   inject(_names, callback) {
     return callback({
-      get: (name) => ({ locale, sessions, sidebarRightTabs: { register: (d) => (tabTypes.push(d), () => {}) } })[name],
+      get: (name) => ({ locale, sessions, uiWorkspace, sidebarRightTabs: { register: (d) => (tabTypes.push(d), () => {}) } })[name],
       effect: (effect) => effect(),
     });
   },
@@ -361,7 +365,8 @@ assert.match(flatten(singleMaterials[0]).join(' '), /docs\/design\.md/, 'the loc
 const sourceButton = find(singleMaterials[0], (node) => node.props?.['data-lanes-source'] !== undefined);
 assert.ok(sourceButton, 'the material source conversation action is missing');
 await sourceButton.props.onClick();
-assert.deepEqual(openedSessions, ['session-material-a'], 'the source action did not use DSH sessions.open with the stored session id');
+assert.deepEqual(openedSessions, ['session-material-a'], 'the source action did not use DSH uiWorkspace.openSession with the stored session id');
+assert.deepEqual(openedViaSessions, [], '0.3 prefers uiWorkspace; the legacy sessions.open path must stay unused while it exists');
 
 // A day that has a class must show it: the agenda is not tasks-only.
 const courseRows = findAll(tree, (node) => node.props?.['data-lanes-course-row'] !== undefined);

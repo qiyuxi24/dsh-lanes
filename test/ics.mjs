@@ -59,7 +59,11 @@ try {
 
   // The helper mirrors the route: unbound root is reported, not thrown.
   assert.equal(icsBody('').ok, false);
-  const body = icsBody(root);
+  // The clock is injected here as well: without it this assertion reads the real
+  // date, and a timetable entry in the fixture falls out of the near window the
+  // day after it, so the event count drifts from 3 to 2 on a calendar boundary
+  // rather than on a code change.
+  const body = icsBody(root, { now });
   assert.equal(body.ok, true);
   assert.equal(body.events, 3);
   assert.match(body.text, /^BEGIN:VCALENDAR/);

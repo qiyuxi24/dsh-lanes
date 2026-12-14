@@ -20,3 +20,7 @@ debug/
 
 # local scratch / ledger backups
 .scratch/
+
+# throwaway migration planners
+_plan-*.mjs
+_commit-msg.txt

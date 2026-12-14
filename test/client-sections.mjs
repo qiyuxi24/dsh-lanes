@@ -5,10 +5,15 @@ import { fileURLToPath } from 'node:url';
 
 import { stripNoise } from './_strip.mjs';
 
-// client.js cannot be split into modules — the host loads it through
-// `__ModuleLoader__` and the repo forbids a bundler — so its layering lives in
-// banner comments. A banner nobody enforces is decoration, so this test makes
-// the layering real:
+// client.js is one file today. That is a layout choice, not a host limit: the
+// module system accepts package-local chunks (`register({ chunk: 'client.x.js',
+// deps: ['./client.y.js'] })`, required as `require('./client.x.js')`), and its
+// `CLIENT_CHUNK_FILE` / `chunkUrl` / `chunkFilesOf` machinery is present in both
+// 0.2 and 0.3. Nothing installed on this machine has exercised it yet, which is
+// why the split has not happened — not because it cannot.
+//
+// So until a chunk split is proven on a real host, the layering lives in banner
+// comments, and this test makes that layering real rather than decorative:
 //
 //   1. the eleven sections exist, exactly once each, in the documented order;
 //   2. every top-level declaration appears under some section;

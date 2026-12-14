@@ -49,7 +49,7 @@ Beyond how it is delivered, the ledger is built around the five **SMART** criter
 
 ## Install
 
-Requires DeepSeek Harness `0.1.0` to `0.2.x` and Node `>= 22`. No dependencies, no build step, no install script.
+Requires DeepSeek Harness `0.1.0` to `0.3.x` and Node `>= 22`. No dependencies, no build step, no install script.
 
 ```powershell
 plugin_manager install_bundle --target "dsh-lanes"
@@ -176,7 +176,7 @@ sequenceDiagram
 | **Derived scores** | Urgency and importance are computed from deadlines, effort, AI-doability and goal weights. Nothing is typed in, so nothing drifts. |
 | **Owner sign-off** | `review` is the only pre-close state, and closing needs both `evidence` and the owner's `signoff`. |
 | **Three panel views** | Calendar (month / week / timeline), a status board, and an Eisenhower matrix, all over the same ledger. |
-| **Host integration** | Panel routes, `sessions.open` deep links, and a subscribable iCalendar feed of deadlines and classes. |
+| **Host integration** | Panel routes, conversation deep links through `uiWorkspace.openSession` (falling back to `sessions.open` on older hosts), and a subscribable iCalendar feed of deadlines and classes. |
 | **Two languages** | The scaffold ships in English and Chinese, chosen per ledger and read back in either form. |
 
 ## The panel
