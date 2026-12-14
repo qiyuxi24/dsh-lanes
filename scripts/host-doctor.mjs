@@ -11,9 +11,16 @@
 // read-only, it needs no dependency, and it is not part of `npm test` because it
 // describes one machine, not the repository.
 //
+// `--profile` is the second half of the same concern, turned around: instead of
+// asking "does this plugin fit the host", it asks "which plugins in this profile
+// does the host refuse". A refused row is silent — `plugin_manager` keeps the
+// saved `enabled: true` beside an `error` nothing on screen surfaces — so a
+// profile can carry features that stopped existing weeks ago.
+//
 // Usage:
 //   node scripts/host-doctor.mjs                       # find the installed host
 //   node scripts/host-doctor.mjs --app "<path>/app.asar"  # or $DSH_APP_PATH
+//   node scripts/host-doctor.mjs --profile <dir>       # check every plugin in a profile
 //   node scripts/host-doctor.mjs --json
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -154,7 +161,51 @@ function satisfies(version, range) {
   return true;
 }
 
-export { parseVersion, compareVersions, satisfies };
+/**
+ * Do a plugin's own DSH requirements accept `runtimeVersion`?
+ *
+ * This mirrors the host's rule rather than inventing one. `dsh-app-boot` reads
+ * a plugin's manifest like this: an own `engines.dsh` **decides alone**, and
+ * `peerDependencies` are not consulted at all; only when there is no
+ * `engines.dsh` does it require every `@deepseek-ai/dsh` / `@deepseek-ai/dsh-*`
+ * peer to match. Ranges are evaluated with prereleases included, which is why
+ * `<0.3.0-0` refuses `0.3.0-rc.1` itself.
+ *
+ * Getting the precedence wrong is not a cosmetic bug: it would report a plugin
+ * as refused when the host mounts it, or the reverse — and the reverse is the
+ * failure this whole feature exists to catch.
+ *
+ * @param manifest - a parsed plugin `package.json`; inherited fields are ignored.
+ * @param runtimeVersion - the running DSH version.
+ * @returns `undefined` when the plugin is admissible, else the unmet
+ *   requirements as `{ field: range }` — the same shape the host reports.
+ */
+function unmetRequirements(manifest, runtimeVersion) {
+  const engines = Object.hasOwn(manifest, 'engines') && typeof manifest.engines === 'object' && manifest.engines !== null
+    ? manifest.engines
+    : {};
+  if (Object.hasOwn(engines, 'dsh')) {
+    const range = engines.dsh;
+    if (typeof range !== 'string') throw new Error(`${manifest.name ?? 'plugin'} declares a non-string engines.dsh`);
+    return satisfies(runtimeVersion, range) ? undefined : { 'engines.dsh': range };
+  }
+  if (!Object.hasOwn(manifest, 'peerDependencies') || typeof manifest.peerDependencies !== 'object' || manifest.peerDependencies === null) {
+    return undefined;
+  }
+  const unmet = {};
+  for (const [name, range] of Object.entries(manifest.peerDependencies)) {
+    if (typeof range !== 'string') throw new Error(`${manifest.name ?? 'plugin'} declares a non-string peer range for ${name}`);
+    if (name !== '@deepseek-ai/dsh' && !name.startsWith('@deepseek-ai/dsh-')) continue;
+    // The three workspace forms refer to the runtime itself for peers — they are
+    // what a package built from the DSH monorepo declares, and treating them as
+    // literal ranges would refuse a plugin the host accepts.
+    const effective = ['workspace:^', 'workspace:~', 'workspace:*'].includes(range) ? runtimeVersion : range;
+    if (!satisfies(runtimeVersion, effective)) unmet[name] = range;
+  }
+  return Object.keys(unmet).length === 0 ? undefined : unmet;
+}
+
+export { parseVersion, compareVersions, satisfies, unmetRequirements };
 
 // Everything below runs the checks against this machine's installed host. It is
 // skipped when the file is imported, so `test/host-doctor.mjs` can use the
@@ -167,7 +218,26 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const index = args.indexOf(name);
     return index >= 0 ? args[index + 1] : undefined;
   };
-  run({ asJson, flag });
+  // `--profile` without a value means "the desktop profile", which is the only
+  // one a normal install runs; a value points at any profile directory. The
+  // flag is also allowed to sit directly before another flag (`--profile
+  // --json`), so a value that looks like a flag is not taken as one.
+  const wantsProfile = args.includes('--profile');
+  const profileArgRaw = flag('--profile');
+  const profileArg = profileArgRaw && !profileArgRaw.startsWith('--') ? profileArgRaw : undefined;
+  if (wantsProfile) {
+    runProfile({ asJson, profile: profileArg || defaultProfile(), hostApp: flag('--app') });
+  } else {
+    run({ asJson, flag });
+  }
+}
+
+/** The profile a normal desktop install runs: `$DSH_HOME/profiles/desktop`. */
+function defaultProfile() {
+  const home = process.env.DSH_HOME
+    || (process.env.USERPROFILE && join(process.env.USERPROFILE, '.dsh'))
+    || (process.env.HOME && join(process.env.HOME, '.dsh'));
+  return home ? join(home, 'profiles', 'desktop') : undefined;
 }
 
 function run({ asJson, flag }) {
@@ -305,4 +375,178 @@ function run({ asJson, flag }) {
   }
   process.exit(problems.length === 0 ? 0 : 1);
 
+}
+
+// --- a profile-wide compatibility sweep ----------------------------------
+
+/**
+ * Check **every plugin in a profile**, not just this one.
+ *
+ * Why this exists: a refused plugin is silent. `plugin_manager` keeps
+ * `enabled: true` — that field records the owner's saved selection, not the
+ * compatibility verdict — and adds an `error` object beside it that nothing on
+ * screen draws attention to. A profile can therefore carry three plugins that
+ * have not mounted since the last host upgrade, and the only visible symptom is
+ * a feature quietly not being there. This walks the profile's own declarations
+ * and applies the host's real rule to each.
+ *
+ * Each package is resolved where it is actually loaded from: a profile
+ * dependency from the profile's `node_modules`, a host bundle from inside the
+ * installed `app.asar`. Both are what the loader sees, so the answer matches
+ * the host's own.
+ *
+ * @param options.asJson - emit machine-readable JSON instead of the report.
+ * @param options.profile - the profile directory.
+ * @param options.hostApp - an explicit `app.asar`, or undefined to find one.
+ */
+function runProfile({ asJson, profile, hostApp }) {
+  if (!profile) {
+    console.error('No profile found. Pass --profile "<dir>" (or set $DSH_HOME) and try again.');
+    process.exit(2);
+  }
+  const manifestPath = join(profile, 'package.json');
+  if (!existsSync(manifestPath)) {
+    console.error(`Not a profile: ${manifestPath} does not exist.`);
+    process.exit(2);
+  }
+
+  const local = [hostApp, process.env.DSH_APP_PATH].filter(Boolean);
+  const roots = [process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Programs'), process.env.PROGRAMFILES].filter(Boolean);
+  for (const root of roots) {
+    if (!existsSync(root)) continue;
+    for (const entry of readdirSync(root, { withFileTypes: true })) {
+      if (entry.isDirectory() && /deepseek.?harness/i.test(entry.name)) local.push(join(root, entry.name, 'resources', 'app.asar'));
+    }
+  }
+  const found = local.find((path) => path && existsSync(path));
+  if (!found) {
+    console.error('No DSH installation found. Pass --app "<path>/resources/app.asar" or set $DSH_APP_PATH.');
+    process.exit(2);
+  }
+
+  const asar = openAsar(found);
+  const hostVersion = JSON.parse(asar.text('package.json')).version;
+  const profilePkg = JSON.parse(readFileSync(manifestPath, 'utf8'));
+
+  /**
+   * A package's manifest, read from wherever this profile loads it.
+   * @returns `{ manifest }`, `{ missing: reason }`, or `{ unreadable: reason }`.
+   */
+  const readPlugin = (name) => {
+    const disk = join(profile, 'node_modules', ...name.split('/'), 'package.json');
+    if (existsSync(disk)) {
+      try {
+        return { manifest: JSON.parse(readFileSync(disk, 'utf8')), origin: 'profile' };
+      } catch (error) {
+        return { unreadable: error.message, origin: 'profile' };
+      }
+    }
+    const packed = `dsh/node_modules/${name}/package.json`;
+    const text = asar.text(packed);
+    if (text !== undefined) {
+      try {
+        return { manifest: JSON.parse(text), origin: 'asar' };
+      } catch (error) {
+        return { unreadable: error.message, origin: 'asar' };
+      }
+    }
+    return { missing: 'not installed in this profile and not packed in the host' };
+  };
+
+  const bundles = Array.isArray(profilePkg?.dsh?.profile?.bundles) ? profilePkg.dsh.profile.bundles : [];
+  const dependencies = Object.keys(profilePkg?.dependencies ?? {});
+  // A package can be both (a bundle listed as a dependency); report it once.
+  const names = [...new Set([...bundles, ...dependencies])].sort();
+
+  const rows = [];
+  for (const name of names) {
+    const read = readPlugin(name);
+    const isBundle = bundles.includes(name);
+    if (read.missing) {
+      // A listed bundle nobody provides is the case `0.3.0-rc.2` creates: it
+      // retires `@deepseek-ai/dsh-cua-bundle` and never publishes it again, so
+      // the entry survives in the profile while the package does not.
+      rows.push({ name, isBundle, state: 'missing', detail: read.missing });
+      continue;
+    }
+    if (read.unreadable) {
+      rows.push({ name, isBundle, state: 'unreadable', detail: read.unreadable });
+      continue;
+    }
+    const { manifest, origin } = read;
+    let unmet;
+    try {
+      unmet = unmetRequirements(manifest, hostVersion);
+    } catch (error) {
+      rows.push({ name, isBundle, version: manifest.version, origin, state: 'unreadable', detail: error.message });
+      continue;
+    }
+    rows.push({
+      name,
+      isBundle,
+      version: manifest.version,
+      origin,
+      state: unmet ? 'refused' : 'ok',
+      // A dependency that is not also a bundle is resolved but never composed:
+      // it can sit here refused for months without anything being missing.
+      // Only a bundle's refusal actually costs a feature.
+      detail: unmet
+        ? `${isBundle ? '' : 'not a bundle, so nothing is mounted for it; '}${Object.entries(unmet)
+            .map(([field, range]) => `${field} ${range} does not admit ${hostVersion}`)
+            .join('; ')}`
+        : '',
+    });
+  }
+
+  const refused = rows.filter((row) => row.state === 'refused');
+  // The distinction that changes what to do: a refused *bundle* is a feature
+  // that is not there, while a refused dependency that is not also a bundle is
+  // resolved but never composed, so its refusal costs nothing today.
+  const refusedBundles = refused.filter((row) => row.isBundle);
+  const missing = rows.filter((row) => row.state === 'missing');
+  const unreadable = rows.filter((row) => row.state === 'unreadable');
+  const problems = [...refused, ...missing, ...unreadable];
+
+  if (asJson) {
+    console.log(JSON.stringify({
+      host: { version: hostVersion, path: found },
+      profile: { path: profile, bundles: bundles.length, dependencies: dependencies.length },
+      rows,
+      refused: refused.length,
+      refusedBundles: refusedBundles.length,
+      missing: missing.length,
+      unreadable: unreadable.length,
+    }, null, 2));
+    process.exit(problems.length === 0 ? 0 : 1);
+  }
+
+  console.log(`host    ${hostVersion}`);
+  console.log(`profile ${profile}`);
+  console.log(`${rows.length} package(s): ${bundles.length} bundle(s), ${dependencies.length} dependency(ies)\n`);
+  for (const row of rows) {
+    if (row.state === 'ok') continue;
+    const mark = row.state === 'refused' ? 'REFUSED ' : row.state === 'missing' ? 'MISSING ' : 'UNREADABLE';
+    const what = `${row.name}${row.version ? `@${row.version}` : ''}${row.isBundle ? ' (bundle)' : ''}`;
+    console.log(`${mark} ${what}`);
+    console.log(`         ${row.detail}`);
+  }
+  console.log(
+    `\n${rows.length - problems.length} mounted, ${refusedBundles.length} refused bundle(s), `
+    + `${refused.length - refusedBundles.length} refused non-bundle(s), ${missing.length} missing, ${unreadable.length} unreadable.`,
+  );
+  if (refusedBundles.length > 0) {
+    console.log(
+      '\nA refused bundle is the one that hurts: it is listed as a bundle, it carries `enabled: true`,'
+      + '\nand it never mounts — so the feature it provides is simply absent, with no error on screen.',
+    );
+  }
+  if (problems.length > 0) {
+    console.log(
+      '\nA refused row is silent: `plugin_manager` still reports the saved `enabled: true` beside an\n'
+      + '`error.code` nothing on screen surfaces. Fix by installing a release whose requirements accept\n'
+      + `this host — or, only with an exemption you have deliberately accepted, by widening a \`link:\` source.\n`
+      + 'Never patch a registry-installed copy under the profile\'s node_modules: the next install replaces it.',
+    );
+  }
+  process.exit(problems.length === 0 ? 0 : 1);
 }

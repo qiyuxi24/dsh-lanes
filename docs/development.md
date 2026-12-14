@@ -221,7 +221,9 @@ that does not sit on `0.3.0-0` — `<0.3.0-0` rejects its own release candidate,
 `0.1.x`, `0.2.x` and `0.3.x` while still rejecting `0.4.0-rc.0`.
 
 Widening the range is only honest if the code still works there. These are the host surfaces this
-plugin touches, and what moved between `0.2` and `0.3`:
+plugin touches, and what moved between `0.2` and `0.3`. The first five are code-level: something this
+repository's source names changed shape. The sixth is not — the package itself disappears from the
+registry, so the break is in the profile's own `package.json` and no diff of this repository shows it:
 
 | Surface | Shape | 0.3 change |
 |---|---|---|
@@ -230,6 +232,7 @@ plugin touches, and what moved between `0.2` and `0.3`:
 | Theme tokens | `--dsw-alias-*` | `state-warning-primary` → `state-warn-primary`, `alias-font-mono` → `font-markdown-code-font-family`, `label-quaternary` (never defined) → `label-caption` |
 | Sidebar tab | `sidebarRightTabs.register({ id, kind, title, guide })` | the tab strip is text-only in every published version (`titlesFor` → `fallback: tab.title`), and no version reads an `icon` off the tab definition; the guide entry is the one place a glyph is read, as `entry.icon ?? CubeGlyph` — a **component the host renders**. `keepMounted: true` arrived in `0.1.7` and is what preserves panel state across tab switches |
 | Slots | `ctx.slots.register` / `ctx.slots.inject` | `sidebar.right.pane.tab` (keyed by `kind`) and `settings.section` unchanged |
+| Package availability | a bundle listed in a profile | **the sixth kind of break, and the one with no code smell**: `0.3.0-rc.2` retires `@deepseek-ai/dsh-cua-bundle` (Computer use becomes the built-in `ui-cua.enabled` setting) and never publishes that package again. The profile's `bundles` entry survives and resolves to nothing. Nothing in this repository's source can break — the fix is in the profile's `package.json`, so reach for `--profile` before reaching for a diff. |
 
 Because the bundle is mounted as a link or a working-tree junction in development, a fix does not wait
 for a release: change `package.json`, restart DSH, and confirm the row in `plugin_manager` no longer
@@ -271,6 +274,37 @@ machine rather than the repository. The part that is machine-independent — the
 is tested: `test/host-doctor.mjs` pins the prerelease ordering, the declared range on both sides of
 every supported minor, and the failure path. `scripts/preflight.mjs` applies the same comparison to
 `engines.dsh` itself, so a stale upper bound cannot ship.
+
+### The profile sweep
+
+The doctor above answers "does *this* plugin fit the host". `--profile` asks the same question of
+**every plugin in a profile**, which is the question that actually comes up after an upgrade:
+
+```powershell
+node scripts/host-doctor.mjs --profile                # the desktop profile
+node scripts/host-doctor.mjs --profile <dir> --json   # any profile, machine-readable
+```
+
+It resolves each package where this profile loads it — a dependency from the profile's
+`node_modules`, a host bundle from inside the installed `app.asar` — and applies the host's own rule
+from `dsh-app-boot`'s `unmetRequirements`: an own `engines.dsh` **decides alone** and
+`peerDependencies` are not consulted; only without one does every `@deepseek-ai/dsh` /
+`@deepseek-ai/dsh-*` peer have to match, with `workspace:^`-style values meaning the runtime itself.
+
+That precedence is why a sweep written against `engines.dsh` alone is wrong in a way that looks
+right: `dsh-notify-me` declares no `engines.dsh` and confines its mismatch to a
+`@deepseek-ai/dsh-client-locale` peer, so `0.3.0-rc.1` refuses it while a naive check passes it.
+Both directions are pinned in `test/host-doctor.mjs`.
+
+The output separates the two kinds of refusal, because they cost different things:
+
+- **a refused bundle** is a feature that is not there. It is listed in `dsh.profile.bundles`, it
+  carries `enabled: true`, and it never mounts.
+- **a refused non-bundle** is resolved but never composed. It can stay refused for months with
+  nothing missing, and is reported so nobody mistakes it for the first case.
+
+A listed bundle with no package at all is a third state, `missing` — the shape a retired bundle
+leaves behind, and what `@deepseek-ai/dsh-cua-bundle` becomes once a host stops publishing it.
 
 ## Upgrading from `dsh-rails`
 

@@ -25,6 +25,18 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   both sides of every supported minor, an unparseable range throwing instead of passing), and
   `scripts/preflight.mjs` applies the same comparison to `engines.dsh`, so a stale upper bound now
   fails the release gate instead of shipping a bundle the host silently refuses.
+- **`scripts/host-doctor.mjs --profile` — which plugins does this host refuse?** The doctor above asks
+  the question about one plugin; after a host upgrade the question is about the whole profile, and a
+  refused plugin is *silent*: `plugin_manager` keeps the saved `enabled: true` and adds an `error`
+  nothing on screen draws attention to, so a profile can carry features that stopped existing weeks
+  ago with no symptom except their absence. The sweep resolves each declared package where the profile
+  loads it (a dependency from `node_modules`, a host bundle from inside `app.asar`) and applies the
+  host's own rule from `dsh-app-boot`: **an own `engines.dsh` decides alone and `peerDependencies` are
+  not consulted**; only without one does every `@deepseek-ai/dsh` / `@deepseek-ai/dsh-*` peer have to
+  match, with `workspace:^`-style values meaning the running runtime itself. It separates a refused
+  **bundle** (a feature that is not there) from a refused non-bundle (resolved, never composed, nothing
+  missing) and from a listed bundle whose package no longer exists — the shape a retired bundle leaves
+  behind. `--profile` with no value reads the desktop profile; `--json` for tooling.
 
 ### Fixed
 

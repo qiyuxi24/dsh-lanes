@@ -50,6 +50,20 @@ node scripts/host-doctor.mjs            # exit 0 when this plugin fits the insta
 node scripts/host-doctor.mjs --json     # machine-readable
 ```
 
+The same script also sweeps a whole profile, which is the question that comes up after a host
+upgrade rather than during development: a refused plugin is **silent**, because `plugin_manager`
+keeps the saved `enabled: true` beside an `error` nothing on screen surfaces.
+
+```powershell
+node scripts/host-doctor.mjs --profile                # the desktop profile
+node scripts/host-doctor.mjs --profile <dir> --json   # any profile
+```
+
+It applies the host's own rule from `dsh-app-boot` (`engines.dsh` decides alone; only without one do
+the `@deepseek-ai/dsh*` peers decide), and separates a refused **bundle** — a feature that is not
+there — from a refused dependency that is never composed anyway, and from a listed bundle whose
+package no longer exists.
+
 Point any test or CLI run at a scratch ledger instead of the real one:
 
 ```powershell
@@ -261,7 +275,7 @@ npm test
 | `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board and the rest keep alarming, `all` silences the whole window, an expired ack alarms again, the ack is logged, and a missing or traversing slug is refused |
 | `trash.mjs` | `todo_remove` moves to `trash/` with the reason instead of deleting, the ledger stays doctor-clean, `todo_restore` brings a removed entry (active or archived) back without the removal note, a live slug blocks a restore, and the panel's archive body carries the trash list |
 | `accounting.mjs` | the write-class warning only fires when a task is `doing`: an idle ledger stays quiet at any write count, an in-progress one names the task, and below the threshold nothing is said |
-| `host-doctor.mjs` | the `engines.dsh` comparison against the prerelease rules that broke 0.3: the declared range must admit every supported minor (and its release candidate) and refuse the next generation, `^`/`~` follow npm, and an unparseable range throws instead of passing. The host itself is not needed |
+| `host-doctor.mjs` | the compatibility comparison against the prerelease rules that broke 0.3: the declared range must admit every supported minor (and its release candidate) and refuse the next generation, `^`/`~` follow npm, and an unparseable range throws instead of passing; and `unmetRequirements` in the host's own precedence — an own `engines.dsh` decides alone with the peers ignored, only the absence of one falls back to the `@deepseek-ai/dsh*` peers, non-DSH peers are ignored, `workspace:*` means the runtime, and a non-string field throws. The host itself is not needed |
 
 A test file exits non-zero on failure and prints nothing on success; `test/all.mjs` runs all of them and
 fails the run if any does. Files prefixed `_` are shared helpers, not tests (`_fixture.mjs` owns the
