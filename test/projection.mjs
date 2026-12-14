@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readProjection } from '../lib/projection.js';
+import { readProjection } from '../lib/state/projection.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-projection-'));
 try {

@@ -16,11 +16,11 @@
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 
-import { globalRoot } from '../lib/home.js';
-import { layout } from '../lib/ledger-paths.js';
-import { parseTimetable } from '../lib/timetable-csv.js';
-import { applyTimetable, planTimetable } from '../lib/timetable-import.js';
-import { rebuildSchedule } from '../lib/schedule.js';
+import { globalRoot } from '../lib/foundation/home.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { parseTimetable } from '../lib/domain/timetable-csv.js';
+import { applyTimetable, planTimetable } from '../lib/state/timetable-import.js';
+import { rebuildSchedule } from '../lib/domain/schedule.js';
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);

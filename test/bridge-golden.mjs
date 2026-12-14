@@ -20,10 +20,10 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as panelRoutes from '../lib/routes/panel.js';
-import * as profileRoutes from '../lib/routes/profile.js';
-import * as recordRoutes from '../lib/routes/records.js';
-import * as taskRoutes from '../lib/routes/tasks.js';
+import * as panelRoutes from '../lib/adapters/routes/panel.js';
+import * as profileRoutes from '../lib/adapters/routes/profile.js';
+import * as recordRoutes from '../lib/adapters/routes/records.js';
+import * as taskRoutes from '../lib/adapters/routes/tasks.js';
 
 const bridge = { ...taskRoutes, ...recordRoutes, ...profileRoutes, ...panelRoutes };
 import { makeLedger } from './_fixture.mjs';

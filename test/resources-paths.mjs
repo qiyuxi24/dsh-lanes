@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 import { withLedger } from './_fixture.mjs';
-import { cmdAdd, cmdSetResources, cmdStatus } from '../lib/task-repo.js';
-import { readTask } from '../lib/task-io.js';
-import { taskDetail } from '../lib/snapshot.js';
+import { cmdAdd, cmdSetResources, cmdStatus } from '../lib/state/task-repo.js';
+import { readTask } from '../lib/primitives/task-io.js';
+import { taskDetail } from '../lib/state/snapshot.js';
 
 withLedger('resources-paths', (L) => {
   cmdAdd(L, { slug: 'r', title: 'Research' });

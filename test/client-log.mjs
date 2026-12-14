@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { withLedger } from './_fixture.mjs';
-import { clientLogBody } from '../lib/routes/panel.js';
+import { clientLogBody } from '../lib/adapters/routes/panel.js';
 
 withLedger('client-log', (L) => {
   const body = clientLogBody(L.root, { message: 'panel boom', stack: 'at x', url: 'http://x' });

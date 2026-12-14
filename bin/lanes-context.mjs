@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { readContext } from '../lib/context-reader.js';
-import { EXIT_CODES } from '../lib/context-contract.js';
+import { readContext } from '../lib/adapters/context-reader.js';
+import { EXIT_CODES } from '../lib/foundation/context-contract.js';
 
 const FLAGS = {
   '--action': 'action',

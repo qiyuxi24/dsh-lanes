@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { COLOR_ROLES, KINDS, LANES, laneId } from '../lib/defaults.js';
-import { STATES } from '../lib/ledger-paths.js';
+import { COLOR_ROLES, KINDS, LANES, laneId } from '../lib/foundation/defaults.js';
+import { STATES } from '../lib/foundation/ledger-paths.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(here, '../client.js'), 'utf8');

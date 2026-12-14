@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { layout } from '../lib/ledger-paths.js';
-import { allEntries, entriesFromTasks, occurrences, readSchedule, rebuildSchedule } from '../lib/schedule.js';
-import { taskPath, writeTaskAt } from '../lib/task-io.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { allEntries, entriesFromTasks, occurrences, readSchedule, rebuildSchedule } from '../lib/domain/schedule.js';
+import { taskPath, writeTaskAt } from '../lib/primitives/task-io.js';
 
 // The wide model: a task's time rules live in its own body. The timetable is a
 // rendering of those rules; `schedule.md` is only a cache, and a legacy entry

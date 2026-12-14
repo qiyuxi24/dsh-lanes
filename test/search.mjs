@@ -3,10 +3,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { cmdAccept } from '../lib/completion.js';
-import { layout } from '../lib/ledger-paths.js';
-import { cmdAdd, cmdSetSection } from '../lib/task-repo.js';
-import { searchLedger } from '../lib/search.js';
+import { cmdAccept } from '../lib/state/completion.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { cmdAdd, cmdSetSection } from '../lib/state/task-repo.js';
+import { searchLedger } from '../lib/domain/search.js';
 
 // Full-text search over active and archived task files: title/slug matches rank
 // above body matches, the query is case-insensitive, and scope narrows the set.

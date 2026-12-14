@@ -6,58 +6,81 @@
 package.json            bundle declaration: dsh.bundle.patch, dsh.client.inject, bin, engines
 cordis.patch.yml        one insert: lanes -> ./lib/index.js (root optional, defaults to the global ledger)
 client.js               browser half: thirteen `§` sections in dependency order, plain ESM; `test/client-sections.mjs` enforces the order and the no-forward-reference rule
-lib/index.js            plugin entry: root resolution, route mounting, turn log, the tool registry loop
-lib/prompt.js           the injected prompt section: the rules text and the snapshot that follows it
-lib/tool-names.js       the canonical tool-name sets and TOOL_ORDER (the order the model reads tools in)
-lib/accounting.js       tool-call accounting over a session's event stream (snapshot + turn log numbers)
-lib/route-state.js      which host surfaces mounted, reported by todo_doctor
-lib/http.js             the panel routes' shared HTTP plumbing (method/query/JSON body/root getter)
-lib/slug.js             what a task slug may be — the one copy of the pattern
-lib/tools/tasks-read.js   the 2 read tools (list/show) — what an agent calls before any write
-lib/tools/tasks-write.js  the 8 write tools (add/describe/edit/status/complete/archive/remove/restore)
-lib/tools/context.js    the 6 context tools (context/note/checkpoint/alarm/snapshot/doctor)
-lib/tools/admin.js      the 2 admin tools (init/review)
-lib/tools/profile.js    the todo_profile tool
-lib/tools/schedule.js   the todo_schedule tool
-lib/tools/materials.js  the todo_material tool
-lib/home.js             dshHome() + globalRoot()
-lib/ledger-state.js     scaffold the tree, derive the index from the task files, context/now.md
-lib/task-repo.js        task CRUD: add/list/show/status/describe/remove, sections, milestones, resources, progress
-lib/task-edit.js        the `todo_edit` metadata command — one atomic frontmatter rewrite, field by field
-lib/task-fields.js      field validation: repeat rule, dependency graph, 0–100 score, effort hours, goal tags
-lib/completion.js       the closure gate, the delivery record, dependency promotion, the repeat spawner
-lib/snapshot.js         read-only: the injected snapshot, task detail, overview, doctor, the task directory
-lib/archive.js          archived records, the recoverable trash, and the restore path
-lib/export.js           the JSON bundle and the timestamped backup file
-lib/alarm.js            deadline-alarm acknowledgements (`context/alarm.json`)
-lib/ledger-paths.js     the ledger tree shape: layout / findRoot / ledgerDirName, LEDGER_DIRS, STATES
-lib/ledger-markdown.js  pure markdown transforms: index/queue rendering, section replace/remove, resources
-lib/task-io.js          task-file I/O: readTask / writeTaskAt / activeTasks, the legacy-`files` migration
-lib/language.js         the scaffold language (`context/language`): ledgerLang / setLedgerLang
-lib/log.js              the append-only context log: parseLog / appendLog / logEntry / logDirectory
-lib/format.js           the EN/ZH template table and alias map, the single source of section headings
-lib/dates.js            pure date math: localDay/localStamp, deadline parse, priority ladder, DST-proof weekNumber
-lib/frontmatter.js      task-header parse/render, the only place the frontmatter shape and JSON escaping live
-lib/milestones.js       milestone/checklist parse+render, shared by the store and the projection
-lib/reminders.js        off-conversation deadline reminders: candidate selection + context/reminders.json state
-lib/notify-win.js       Windows toast channel (powershell.exe WinRT), best-effort, no-op off Windows
-lib/materials.js        dated material references, validation, source-session metadata
-lib/schedule-parse.js   the schedule's pure half: line grammar, `parseWhen`/`parseWeeks`, no I/O
-lib/schedule.js         the `_todo/schedule.md` model
-lib/holidays.js         Chinese public-holiday table
-lib/defaults.js         every shipped default: behaviour, scoring, colour roles, priority ladder, lane cap, text budgets
-lib/urgency.js          derived urgency
-lib/profile.js          `profile.md`: about / goals / creed / scoring / colors
-lib/importance.js       derived importance
-lib/readiness.js        SMART readiness of a task, derived from its own fields (never stored)
-lib/projection.js       read-only task and material projection for the panel
-lib/routes/tasks.js     panel routes: task read / save / create; every handler takes one `rootFor` getter
-lib/routes/records.js   panel routes: complete / restore / drop / archive / export / backup
-lib/routes/profile.js   panel route: read and save `profile.md`
-lib/routes/panel.js     panel routes: projection / init / templates / search / ics (the `/lanes/section` preview lives in index.js)
-lib/http.js             the panel routes' shared HTTP plumbing (method/query/JSON body/root getter)
-lib/context-contract.js envelope constants shared by the tool and the CLI
-lib/context-reader.js   read-only reader over overview / tasks / task / checkpoint / logs / log
+
+lib/index.js            L5 composition root: root resolution, route mounting, turn log, the tool registry loop
+
+lib/foundation/         L0 — pure, depend on nothing inside the plugin
+  context-contract.js   envelope constants shared by the tool and the CLI
+  defaults.js           every shipped default: behaviour, scoring, colour roles, priority ladder, lane cap, text budgets
+  format.js             the EN/ZH template table and alias map, the single source of section headings
+  holidays.js           Chinese public-holiday table
+  home.js               dshHome() + globalRoot()
+  ledger-paths.js       the ledger tree shape: layout / findRoot / ledgerDirName, LEDGER_DIRS, STATES
+  slug.js               what a task slug may be — the one copy of the pattern
+  tool-names.js         the canonical tool-name sets and TOOL_ORDER (the order the model reads tools in)
+
+lib/primitives/         L1 — pure transforms over plain data
+  accounting.js         tool-call accounting over a session's event stream (snapshot + turn log numbers)
+  dates.js              pure date math: localDay/localStamp, deadline parse, priority ladder, DST-proof weekNumber
+  frontmatter.js        task-header parse/render, the only place the frontmatter shape and JSON escaping live
+  http.js               the panel routes' shared HTTP plumbing (method/query/JSON body/root getter)
+  language.js           the scaffold language (`context/language`): ledgerLang / setLedgerLang
+  ledger-markdown.js    pure markdown transforms: index/queue rendering, section replace/remove, resources
+  log.js                the append-only context log: parseLog / appendLog / logEntry / logDirectory
+  route-state.js        which host surfaces mounted, reported by todo_doctor
+  schedule-parse.js     the schedule's pure half: line grammar, `parseWhen`/`parseWeeks`, no I/O
+  task-io.js            task-file I/O: readTask / writeTaskAt / activeTasks, the legacy-`files` migration
+
+lib/domain/             L2 — one concern each, no I/O except its own file
+  alarm.js              deadline-alarm acknowledgements (`context/alarm.json`)
+  capacity.js           the weekly capacity check
+  focus.js              the "do this next" ranking
+  goal-progress.js      the per-goal completion rollup
+  ics.js                the read-only iCalendar feed
+  importance.js         derived importance
+  materials.js          dated material references, validation, source-session metadata
+  milestones.js         milestone/checklist parse+render, shared by the store and the projection
+  notify-win.js         Windows toast channel (powershell.exe WinRT), best-effort, no-op off Windows
+  profile.js            `profile.md`: about / goals / creed / scoring / colors
+  readiness.js          SMART readiness of a task, derived from its own fields (never stored)
+  reminders.js          off-conversation deadline reminders: candidate selection + context/reminders.json state
+  resource-open.js      hand an approved resource path to the OS default app
+  resource-probe.js     resolve a resource target and classify it for preview
+  review.js             the periodic review aggregator
+  schedule.js           the `_todo/schedule.md` model
+  search.js             full-text search across active and archived tasks
+  task-fields.js        field validation: repeat rule, dependency graph, 0–100 score, effort hours, goal tags
+  task-schedule.js      a task's `## Schedule` section
+  templates.js          built-in task templates
+  timetable-csv.js      CSV/TSV timetable parsing
+  urgency.js            derived urgency
+
+lib/state/              L3 — ledger state and the command layer
+  archive.js            archived records, the recoverable trash, and the restore path
+  completion.js         the closure gate, the delivery record, dependency promotion, the repeat spawner
+  export.js             the JSON bundle and the timestamped backup file
+  ledger-state.js       scaffold the tree, derive the index from the task files, context/now.md
+  projection.js         read-only task and material projection for the panel
+  snapshot.js           read-only: the injected snapshot, task detail, overview, doctor, the task directory
+  task-edit.js          the `todo_edit` metadata command — one atomic frontmatter rewrite, field by field
+  task-repo.js          task CRUD: add/list/show/status/describe/remove, sections, milestones, resources, progress
+  timetable-import.js   plan/apply parsed timetable rows as task time rules
+
+lib/adapters/           L4 — registers surfaces; shapes I/O, computes nothing
+  context-reader.js     read-only reader over overview / tasks / task / checkpoint / logs / log
+  prompt.js             the injected prompt section: the rules text and the snapshot that follows it
+  routes/tasks.js       panel routes: task read / save / create; every handler takes one `rootFor` getter
+  routes/records.js     panel routes: complete / restore / drop / archive / export / backup
+  routes/profile.js     panel route: read and save `profile.md`
+  routes/panel.js       panel routes: projection / init / templates / search / ics (the `/lanes/section` preview lives in index.js)
+  tools/tasks-read.js   the 2 read tools (list/show) — what an agent calls before any write
+  tools/tasks-write.js  the 8 write tools (add/describe/edit/status/complete/archive/remove/restore)
+  tools/context.js      the 6 context tools (context/note/checkpoint/alarm/snapshot/doctor)
+  tools/admin.js        the 2 admin tools (init/review)
+  tools/profile.js      the todo_profile tool
+  tools/schedule.js     the todo_schedule tool
+  tools/materials.js    the todo_material tool
+
 bin/lanes-context.mjs   the `lanes-context` executable
 test/*.mjs              host-free checks; test/all.mjs runs them all
 ```
@@ -71,7 +94,7 @@ restart, and a `client.js` change needs a page refresh.
 
 ## Tests
 
-The tests are host-free. They import `lib/*.js` directly and drive `client.js` against a minimal
+The tests are host-free. They import the `lib/` modules directly and drive `client.js` against a minimal
 React shim, so they run without DSH.
 
 ```powershell
@@ -96,7 +119,7 @@ $env:LANES_ROOT = '<tmp-dir>'
 | File | Covers |
 |---|---|
 | `smoke.mjs` | prompt-section registration and snapshot rendering, the 21 tool schemas, the full init to add to status to note to checkpoint to doctor to complete/archive flow, refusal to close without signoff, and interop with the `lanes-context` CLI when `LANES_CLI` points at it |
-| `layering.mjs` | the one-way dependency rule from `docs/architecture.md`: a declared layer per module (recursing into `lib/tools/`), no upward edge, no import cycle, and `client.js` staying HTTP-only |
+| `layering.mjs` | the one-way dependency rule from `docs/architecture.md`, derived from the directory: every module lives in a layer directory (`foundation/` `primitives/` `domain/` `state/` `adapters/`), no upward edge, no import cycle, and `client.js` staying HTTP-only. A file loose in `lib/` fails |
 | `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place; no module is a re-export barrel, in either the `export {...} from` form or the `export {...}` form that passes on a name it only imported |
 | `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
 | `client-sections.mjs` | `client.js`'s logical layering: the thirteen `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section — the panel is one file by choice, not by host limit, so until a chunk split is proven on a real host this is what keeps it layered |

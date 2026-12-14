@@ -15,7 +15,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { apply } from '../lib/index.js';
-import { STATUS_TOOLS, TOOL_ORDER, WRITE_TOOLS, isStatusTool, isWriteTool } from '../lib/tool-names.js';
+import { STATUS_TOOLS, TOOL_ORDER, WRITE_TOOLS, isStatusTool, isWriteTool } from '../lib/foundation/tool-names.js';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 

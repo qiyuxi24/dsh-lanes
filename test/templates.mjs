@@ -3,10 +3,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { getTemplate, listTemplates } from '../lib/templates.js';
-import { createTaskBody } from '../lib/routes/tasks.js';
-import { layout } from '../lib/ledger-paths.js';
-import { taskDetail } from '../lib/snapshot.js';
+import { getTemplate, listTemplates } from '../lib/domain/templates.js';
+import { createTaskBody } from '../lib/adapters/routes/tasks.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { taskDetail } from '../lib/state/snapshot.js';
 
 // Templates pre-fill a new task's goal / subtasks / acceptance; the create route
 // applies them through the normal section writer, so the ledger stays the writer.

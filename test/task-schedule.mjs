@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { formatRuleLine, parseRuleLine } from '../lib/schedule-parse.js';
-import { hasRules, renderRules, rulesOf } from '../lib/task-schedule.js';
+import { formatRuleLine, parseRuleLine } from '../lib/primitives/schedule-parse.js';
+import { hasRules, renderRules, rulesOf } from '../lib/domain/task-schedule.js';
 
 // A task's time rules live in a `## Schedule` body section, one rule per line.
 // The core model is wide: a task with no such section is still a normal task.

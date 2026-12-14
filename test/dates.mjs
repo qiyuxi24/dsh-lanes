@@ -9,7 +9,7 @@ import {
   parseDeadline,
   priorityFor,
   weekNumber,
-} from '../lib/dates.js';
+} from '../lib/primitives/dates.js';
 
 // The pure date layer is the single source for deadline math, so pin its shape.
 

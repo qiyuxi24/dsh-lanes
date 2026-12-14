@@ -10,10 +10,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { META_ORDER, WRITABLE_META } from '../lib/frontmatter.js';
-import { cmdAdd } from '../lib/task-repo.js';
-import { cmdEdit } from '../lib/task-edit.js';
-import { readTask } from '../lib/task-io.js';
+import { META_ORDER, WRITABLE_META } from '../lib/primitives/frontmatter.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
+import { cmdEdit } from '../lib/state/task-edit.js';
+import { readTask } from '../lib/primitives/task-io.js';
 
 import { withLedger } from './_fixture.mjs';
 

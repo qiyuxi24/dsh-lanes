@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const mod = await import('../lib/index.js');
-const { initBody } = await import('../lib/routes/panel.js');
+const { initBody } = await import('../lib/adapters/routes/panel.js');
 process.env.LANES_REMINDERS = 'off';
 
 assert.deepEqual(
@@ -120,8 +120,8 @@ try {
   // The resource routes: preview must return JSON text for a text file and
   // STREAM the image (never JSON), and all three must refuse an unregistered
   // target instead of reading or opening it.
-  const { cmdAdd, cmdSetResources } = await import('../lib/task-repo.js');
-  const { layout } = await import('../lib/ledger-paths.js');
+  const { cmdAdd, cmdSetResources } = await import('../lib/state/task-repo.js');
+  const { layout } = await import('../lib/foundation/ledger-paths.js');
   const { writeFileSync, mkdirSync } = await import('node:fs');
   const streamModule = await import('node:stream');
   const resRoot = mkdtempSync(join(tmpdir(), 'lanes-route-res-'));
@@ -136,7 +136,7 @@ try {
     const previewRoute = registered.find((definition) => definition.path === '/lanes/resource-preview');
     // The mounted handlers read the fixture root; drive the same handlers bound
     // to this test ledger so the task under test is the one being probed.
-    const { createPreviewHandler, probeBody, openBody } = await import('../lib/routes/resources.js');
+    const { createPreviewHandler, probeBody, openBody } = await import('../lib/adapters/routes/resources.js');
     const previewRouteFor = createPreviewHandler({ rootFor: () => resRoot });
     void previewRoute;
 

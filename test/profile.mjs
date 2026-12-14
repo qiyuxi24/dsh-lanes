@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readProfile, writeProfile } from '../lib/profile.js';
-import { dependencyCounts, importanceOf } from '../lib/importance.js';
-import { layout } from '../lib/ledger-paths.js';
-import { snapshot } from '../lib/snapshot.js';
-import { readTask } from '../lib/task-io.js';
-import { cmdAdd } from '../lib/task-repo.js';
-import { cmdEdit } from '../lib/task-edit.js';
-import { readProjection } from '../lib/projection.js';
-import { profileBody, saveProfileBody } from '../lib/routes/profile.js';
+import { readProfile, writeProfile } from '../lib/domain/profile.js';
+import { dependencyCounts, importanceOf } from '../lib/domain/importance.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { snapshot } from '../lib/state/snapshot.js';
+import { readTask } from '../lib/primitives/task-io.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
+import { cmdEdit } from '../lib/state/task-edit.js';
+import { readProjection } from '../lib/state/projection.js';
+import { profileBody, saveProfileBody } from '../lib/adapters/routes/profile.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-profile-'));
 try {

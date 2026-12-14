@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 
 import { withLedger } from './_fixture.mjs';
-import { applyTimetable, planTimetable } from '../lib/timetable-import.js';
-import { cmdAdd } from '../lib/task-repo.js';
-import { activeTasks } from '../lib/task-io.js';
-import { rulesOf } from '../lib/task-schedule.js';
-import { readSchedule } from '../lib/schedule.js';
+import { applyTimetable, planTimetable } from '../lib/state/timetable-import.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
+import { activeTasks } from '../lib/primitives/task-io.js';
+import { rulesOf } from '../lib/domain/task-schedule.js';
+import { readSchedule } from '../lib/domain/schedule.js';
 
 withLedger('timetable-import', (L) => {
   // An existing task with the same name is where the rows must land, not a new one.

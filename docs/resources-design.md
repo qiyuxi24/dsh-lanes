@@ -48,8 +48,8 @@ ledger indexes pointers, it does not back up files.
 ```
 
 `RESOURCE_KINDS = link | file | session`. `parseResources` / `renderResources`
-(`lib/ledger-markdown.js`) are the only place this grammar is read and written.
-`cmdSetResources` (`lib/task-repo.js`) validates: a link must be HTTP(S); a path
+(`lib/primitives/ledger-markdown.js`) are the only place this grammar is read and written.
+`cmdSetResources` (`lib/state/task-repo.js`) validates: a link must be HTTP(S); a path
 may be relative or absolute; duplicates fold by (`kind`, normalised target),
 with links compared case-insensitively.
 

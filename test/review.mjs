@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildReview, shiftDay, dayKey } from '../lib/review.js';
+import { buildReview, shiftDay, dayKey } from '../lib/domain/review.js';
 
 // The periodic review is a pure aggregator over the ledger's own records: active
 // task metas, archived delivery rows and log entries, counted into a trailing

@@ -3,11 +3,11 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { cmdRestore, readArchived } from '../lib/archive.js';
-import { cmdAccept, cmdAcceptDrop } from '../lib/completion.js';
-import { layout } from '../lib/ledger-paths.js';
-import { readTask } from '../lib/task-io.js';
-import { cmdAdd } from '../lib/task-repo.js';
+import { cmdRestore, readArchived } from '../lib/state/archive.js';
+import { cmdAccept, cmdAcceptDrop } from '../lib/state/completion.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { readTask } from '../lib/primitives/task-io.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
 
 // "Undo a close": an archived record moves back onto the active board, the
 // delivery record is stripped, and the status is restored sensibly (review for

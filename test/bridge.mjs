@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createProjectionHandler, projectionBody } from '../lib/routes/panel.js';
+import { createProjectionHandler, projectionBody } from '../lib/adapters/routes/panel.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'todo-bridge-'));
 try {

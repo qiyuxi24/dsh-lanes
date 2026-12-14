@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { capacityPlan } from '../lib/capacity.js';
+import { capacityPlan } from '../lib/domain/capacity.js';
 
 // Capacity compares the remaining effort of work due inside the window with the
 // focus hours available, so the panel can warn before a week is over-booked.

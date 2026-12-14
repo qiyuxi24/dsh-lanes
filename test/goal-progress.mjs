@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { goalProgress } from '../lib/goal-progress.js';
+import { goalProgress } from '../lib/domain/goal-progress.js';
 
 // Goal progress is a read-only rollup of the tasks linked to each weighted goal:
 // review counts as done (work finished, awaiting sign-off), as does archived.

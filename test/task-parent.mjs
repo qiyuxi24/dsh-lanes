@@ -3,10 +3,10 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { withLedger } from './_fixture.mjs';
-import { cmdAdd } from '../lib/task-repo.js';
-import { cmdEdit } from '../lib/task-edit.js';
-import { taskDetail } from '../lib/snapshot.js';
-import { occurrences } from '../lib/schedule.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
+import { cmdEdit } from '../lib/state/task-edit.js';
+import { taskDetail } from '../lib/state/snapshot.js';
+import { occurrences } from '../lib/domain/schedule.js';
 
 withLedger('task-parent', (L) => {
   // A child task belongs to a larger project (its `parent` is a membership

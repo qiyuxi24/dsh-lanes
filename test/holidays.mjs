@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addEntry, occurrences } from '../lib/schedule.js';
-import { holidayList, holidayOn, holidaysBetween, isRestDay } from '../lib/holidays.js';
-import { layout } from '../lib/ledger-paths.js';
+import { addEntry, occurrences } from '../lib/domain/schedule.js';
+import { holidayList, holidayOn, holidaysBetween, isRestDay } from '../lib/foundation/holidays.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
 
 // Public-holiday calendar: rest days cancel recurring classes, make-up workdays
 // (调休补班) do not, and the shipped list is what the panel renders.

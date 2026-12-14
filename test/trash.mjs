@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { archiveBody } from '../lib/routes/records.js';
-import { sectionText } from '../lib/format.js';
-import { readLog } from '../lib/log.js';
-import { cmdRestore, listTrash } from '../lib/archive.js';
-import { cmdAccept } from '../lib/completion.js';
-import { layout } from '../lib/ledger-paths.js';
-import { ensureLayout } from '../lib/ledger-state.js';
-import { cmdDoctor, taskDetail } from '../lib/snapshot.js';
-import { readTask } from '../lib/task-io.js';
-import { cmdAdd, cmdRemove } from '../lib/task-repo.js';
+import { archiveBody } from '../lib/adapters/routes/records.js';
+import { sectionText } from '../lib/foundation/format.js';
+import { readLog } from '../lib/primitives/log.js';
+import { cmdRestore, listTrash } from '../lib/state/archive.js';
+import { cmdAccept } from '../lib/state/completion.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { ensureLayout } from '../lib/state/ledger-state.js';
+import { cmdDoctor, taskDetail } from '../lib/state/snapshot.js';
+import { readTask } from '../lib/primitives/task-io.js';
+import { cmdAdd, cmdRemove } from '../lib/state/task-repo.js';
 
 // `todo_remove` used to unlink the file: the one irreversible path in a ledger
 // whose panel model is "everything is recoverable". It now moves the entry to

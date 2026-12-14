@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addMaterial, parseMaterialDay, readMaterialDay, readMaterials, removeMaterial } from '../lib/materials.js';
-import { readProjection } from '../lib/projection.js';
-import { layout } from '../lib/ledger-paths.js';
-import { readTask } from '../lib/task-io.js';
-import { cmdAdd } from '../lib/task-repo.js';
+import { addMaterial, parseMaterialDay, readMaterialDay, readMaterials, removeMaterial } from '../lib/domain/materials.js';
+import { readProjection } from '../lib/state/projection.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { readTask } from '../lib/primitives/task-io.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-materials-'));
 try {

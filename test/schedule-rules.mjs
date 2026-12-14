@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 
 import { withLedger } from './_fixture.mjs';
-import { cmdAdd } from '../lib/task-repo.js';
-import { cmdEdit } from '../lib/task-edit.js';
-import { taskDetail } from '../lib/snapshot.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
+import { cmdEdit } from '../lib/state/task-edit.js';
+import { taskDetail } from '../lib/state/snapshot.js';
 
 // A task's time rules are written through the normal create/edit commands and
 // read back from the same `## Schedule` section the timetable renders from.

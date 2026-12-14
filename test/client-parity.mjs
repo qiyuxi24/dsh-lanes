@@ -17,7 +17,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 
-import { weekNumber } from '../lib/dates.js';
+import { weekNumber } from '../lib/primitives/dates.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(root, '../client.js'), 'utf8');

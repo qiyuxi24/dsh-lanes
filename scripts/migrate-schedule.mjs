@@ -16,16 +16,16 @@
  */
 import { existsSync } from 'node:fs';
 
-import { globalRoot } from '../lib/home.js';
-import { layout } from '../lib/ledger-paths.js';
-import { readSchedule, rebuildSchedule } from '../lib/schedule.js';
-import { activeTasks, readTask, taskPath, writeTaskAt } from '../lib/task-io.js';
-import { renderRules, rulesOf } from '../lib/task-schedule.js';
-import { formatRuleLine, parseRuleLine, sameEventTitle } from '../lib/schedule-parse.js';
-import { replaceSection } from '../lib/ledger-markdown.js';
-import { ledgerLang } from '../lib/language.js';
-import { localDay } from '../lib/dates.js';
-import { cmdAdd } from '../lib/task-repo.js';
+import { globalRoot } from '../lib/foundation/home.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { readSchedule, rebuildSchedule } from '../lib/domain/schedule.js';
+import { activeTasks, readTask, taskPath, writeTaskAt } from '../lib/primitives/task-io.js';
+import { renderRules, rulesOf } from '../lib/domain/task-schedule.js';
+import { formatRuleLine, parseRuleLine, sameEventTitle } from '../lib/primitives/schedule-parse.js';
+import { replaceSection } from '../lib/primitives/ledger-markdown.js';
+import { ledgerLang } from '../lib/primitives/language.js';
+import { localDay } from '../lib/primitives/dates.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
 
 const argv = process.argv.slice(2);
 const apply = argv.includes('--apply');

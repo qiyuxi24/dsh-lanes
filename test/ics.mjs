@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { layout } from '../lib/ledger-paths.js';
-import { ensureLayout } from '../lib/ledger-state.js';
-import { cmdAdd } from '../lib/task-repo.js';
-import { addEntry } from '../lib/schedule.js';
-import { buildIcs, icsBody } from '../lib/ics.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { ensureLayout } from '../lib/state/ledger-state.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
+import { addEntry } from '../lib/domain/schedule.js';
+import { buildIcs, icsBody } from '../lib/domain/ics.js';
 
 // The calendar feed is a read-only projection: task deadlines plus the near
 // window of timetable occurrences, emitted as RFC 5545 text a phone can

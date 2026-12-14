@@ -2,7 +2,7 @@
 // SMART readiness: the five-criteria check is derived from facts already on the
 // task, never stored — so these cases pin the derivation, not a UI.
 import assert from 'node:assert/strict';
-import { readinessOf } from '../lib/readiness.js';
+import { readinessOf } from '../lib/domain/readiness.js';
 
 // A fully-formed task meets all five.
 {

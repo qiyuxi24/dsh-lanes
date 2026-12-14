@@ -14,7 +14,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { layout } from '../lib/ledger-paths.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
 
 /**
  * Run `fn` against a brand-new ledger layout, then delete the directory.

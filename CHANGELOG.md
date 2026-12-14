@@ -56,6 +56,32 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   under the L1 comment, so the file read as if a domain module sat among the primitives. Moved to the
   L2 group; its layer number is unchanged because it only imports `format.js` (L0) and `dates.js` (L1).
 
+### Changed — the internal layout
+
+- **`lib/` is split into layer directories, and the layer is now the directory.** All 63 modules that
+  sat flat in `lib/` moved into `foundation/` (L0), `primitives/` (L1), `domain/` (L2), `state/` (L3)
+  and `adapters/` (L4); `lib/index.js` stays alone at the root as the L5 composition root, because
+  `cordis.patch.yml` and `package.json`'s `main`/`exports` name it. This is a pure relocation for
+  anything outside the plugin: the tool list, the tool order, the prompt section, every `/lanes/*`
+  route, the ledger format and the panel's HTTP contract are unchanged.
+- **`test/layering.mjs` no longer keeps a per-module table.** It derived a module's layer from a
+  hand-maintained 64-entry map, which meant the rule lived in the test while the layout said nothing.
+  It now derives the layer from the directory a module sits in, so adding a file to the right
+  directory *is* the declaration — and a file loose in `lib/` fails the run instead of escaping the
+  rule by not being registered. The count and edge total are printed: 64 modules, 264 edges.
+- **`test/single-source.mjs` matches on a path's last segment.** Its checks keyed on bare file names
+  (`slug.js`, `dates.js`, `tool-names.js`), which a directory move would silently break. They now
+  compare `name.split('/').pop()`, so they hold wherever a module lives. Two of those checks —
+  the retired facade and the pure-module list — also stopped requiring a module to be at the root.
+
+### Fixed — a check that could never fail
+
+- **`test/single-source.mjs` could not catch an import of a retired facade.** The pattern was built by
+  `.replace('.', '\\\\.')` inside a template literal, which produces a RegExp source matching a literal
+  backslash followed by any character — so `store.js` never matched and the "these modules still
+  import the retired facade" assertion was dead. It is now `[.]`, and a planted `import ... from
+  '../foundation/store.js'` is caught. The same escape is fixed for the revived-file check.
+
 ### Documentation
 
 - The install requirement in both READMEs now reads `0.1.0` to `0.3.x`, and the Host-integration row
@@ -63,6 +89,10 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 - `AGENTS.md` states the tool total and keeps its test table complete: `test/tool-names.mjs` now fails
   when the count in `AGENTS.md` disagrees with the registered tools, and `docs/development.md` gained
   the eighteen test files it had been missing.
+- `AGENTS.md` and `docs/development.md` show the layer directories instead of a flat list, and
+  `docs/architecture.md` replaces its 41-row per-module table with a per-layer summary that points at
+  `test/layering.mjs` for the live numbers — a hand-kept list of 41 modules is the same kind of table
+  that just cost a rewrite.
 
 ## [0.7.7] - 2026-12-12
 

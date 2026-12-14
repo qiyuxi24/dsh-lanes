@@ -4,9 +4,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import plugin from '../lib/index.js';
-import { completeBody } from '../lib/routes/records.js';
-import { cmdAcceptDrop } from '../lib/completion.js';
-import { findRoot, layout } from '../lib/ledger-paths.js';
+import { completeBody } from '../lib/adapters/routes/records.js';
+import { cmdAcceptDrop } from '../lib/state/completion.js';
+import { findRoot, layout } from '../lib/foundation/ledger-paths.js';
 
 const fixture = join(tmpdir(), 'dsh-lanes-smoke');
 rmSync(fixture, { recursive: true, force: true });
@@ -130,7 +130,7 @@ assert(datedMaterials.entries.length === 1 && datedMaterials.entries[0].target =
 await run('todo_material', { action: 'remove', date: '2026-12-02', id: 'M1' });
 assert(!existsSync(resolve(fixture, '_todo/materials/2026-12-02.md')), 'removing the last daily material did not remove its empty day file');
 
-const { readContext } = await import('../lib/context-reader.js');
+const { readContext } = await import('../lib/adapters/context-reader.js');
 const lossless = (value) => {
   if (value === undefined) return false;
   if (Array.isArray(value)) return value.every(lossless);

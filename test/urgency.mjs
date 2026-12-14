@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { focusHoursUntil, urgencyOf } from '../lib/urgency.js';
-import { layout } from '../lib/ledger-paths.js';
-import { readTask } from '../lib/task-io.js';
-import { cmdAdd } from '../lib/task-repo.js';
-import { cmdEdit } from '../lib/task-edit.js';
-import { readProjection } from '../lib/projection.js';
+import { focusHoursUntil, urgencyOf } from '../lib/domain/urgency.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { readTask } from '../lib/primitives/task-io.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
+import { cmdEdit } from '../lib/state/task-edit.js';
+import { readProjection } from '../lib/state/projection.js';
 
 // Urgency is derived, not stored: focus hours left against the two effort
 // estimates, blended by a smooth sigmoid. These checks pin the shape of that

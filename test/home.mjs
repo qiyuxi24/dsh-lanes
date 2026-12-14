@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { LEGACY_ROOT_ENV, ROOT_ENV, globalRoot } from '../lib/home.js';
-import { findRoot, layout } from '../lib/ledger-paths.js';
+import { LEGACY_ROOT_ENV, ROOT_ENV, globalRoot } from '../lib/foundation/home.js';
+import { findRoot, layout } from '../lib/foundation/ledger-paths.js';
 
 // The plugin was renamed from `dsh-rails` to `dsh-lanes`, and so was the
 // directory it keeps its ledger in. These checks pin the promise made to an

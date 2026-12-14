@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { focusRank } from '../lib/focus.js';
+import { focusRank } from '../lib/domain/focus.js';
 
 // Focus ranking turns the projection's derived urgency/importance into a short
 // "do this next" list, dividing by remaining effort so quick high-value work

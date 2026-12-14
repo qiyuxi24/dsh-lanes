@@ -6,8 +6,8 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { isAbsoluteTarget, previewKindOf, probeTarget, probeTargets, readPreview, resolveTargetPath } from '../lib/resource-probe.js';
-import { approvedTargetPath, openWithDefaultApp } from '../lib/resource-open.js';
+import { isAbsoluteTarget, previewKindOf, probeTarget, probeTargets, readPreview, resolveTargetPath } from '../lib/domain/resource-probe.js';
+import { approvedTargetPath, openWithDefaultApp } from '../lib/domain/resource-open.js';
 
 const root = mkdtempSync(join(tmpdir(), 'lanes-resource-probe-'));
 try {

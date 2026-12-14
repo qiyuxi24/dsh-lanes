@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addEntry, occurrences, readSchedule, removeEntry, scheduleSummary } from '../lib/schedule.js';
-import { sameEventTitle } from '../lib/schedule-parse.js';
-import { cmdAdd } from '../lib/task-repo.js';
-import { layout } from '../lib/ledger-paths.js';
+import { addEntry, occurrences, readSchedule, removeEntry, scheduleSummary } from '../lib/domain/schedule.js';
+import { sameEventTitle } from '../lib/primitives/schedule-parse.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
 
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-schedule-'));
 try {

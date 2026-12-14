@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { normalizeDate, normalizeDay, normalizeTime, parseTable, parseTimetable } from '../lib/timetable-csv.js';
+import { normalizeDate, normalizeDay, normalizeTime, parseTable, parseTimetable } from '../lib/domain/timetable-csv.js';
 
 // A header row in Chinese, tab-separated (what a spreadsheet "paste" gives).
 const tsv = [

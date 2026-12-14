@@ -4,11 +4,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { withLedger } from './_fixture.mjs';
-import { cmdAdd, cmdStatus } from '../lib/task-repo.js';
-import { cmdArchive, cmdComplete } from '../lib/completion.js';
-import { cmdDoctor, taskDetail } from '../lib/snapshot.js';
-import { layout } from '../lib/ledger-paths.js';
-import { readTask } from '../lib/task-io.js';
+import { cmdAdd, cmdStatus } from '../lib/state/task-repo.js';
+import { cmdArchive, cmdComplete } from '../lib/state/completion.js';
+import { cmdDoctor, taskDetail } from '../lib/state/snapshot.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { readTask } from '../lib/primitives/task-io.js';
 
 const fixture = (fn) => withLedger('dependency', fn);
 

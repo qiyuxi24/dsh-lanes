@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { priorityFor } from '../lib/dates.js';
-import { layout } from '../lib/ledger-paths.js';
-import { snapshot } from '../lib/snapshot.js';
-import { readTask } from '../lib/task-io.js';
-import { cmdAdd, cmdStatus } from '../lib/task-repo.js';
-import { cmdEdit } from '../lib/task-edit.js';
+import { priorityFor } from '../lib/primitives/dates.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { snapshot } from '../lib/state/snapshot.js';
+import { readTask } from '../lib/primitives/task-io.js';
+import { cmdAdd, cmdStatus } from '../lib/state/task-repo.js';
+import { cmdEdit } from '../lib/state/task-edit.js';
 
 import { withLedger } from './_fixture.mjs';
 

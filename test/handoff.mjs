@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readProjection } from '../lib/projection.js';
-import { layout } from '../lib/ledger-paths.js';
-import { ensureLayout } from '../lib/ledger-state.js';
-import { snapshot, taskDetail } from '../lib/snapshot.js';
-import { readLog } from '../lib/log.js';
-import { cmdAdd, cmdStatus } from '../lib/task-repo.js';
-import { completeBody } from '../lib/routes/records.js';
-import { saveTaskBody } from '../lib/routes/tasks.js';
+import { readProjection } from '../lib/state/projection.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { ensureLayout } from '../lib/state/ledger-state.js';
+import { snapshot, taskDetail } from '../lib/state/snapshot.js';
+import { readLog } from '../lib/primitives/log.js';
+import { cmdAdd, cmdStatus } from '../lib/state/task-repo.js';
+import { completeBody } from '../lib/adapters/routes/records.js';
+import { saveTaskBody } from '../lib/adapters/routes/tasks.js';
 
 // The handoff contract: a task in `review` carries what the owner has to accept,
 // and writes made in the panel (never through the agent's tools) leave a marked

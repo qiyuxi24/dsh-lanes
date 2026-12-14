@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cmdArchive, cmdComplete } from '../lib/completion.js';
-import { layout } from '../lib/ledger-paths.js';
-import { readTask } from '../lib/task-io.js';
-import { cmdAdd } from '../lib/task-repo.js';
-import { cmdEdit } from '../lib/task-edit.js';
-import { addRepeat } from '../lib/dates.js';
+import { cmdArchive, cmdComplete } from '../lib/state/completion.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { readTask } from '../lib/primitives/task-io.js';
+import { cmdAdd } from '../lib/state/task-repo.js';
+import { cmdEdit } from '../lib/state/task-edit.js';
+import { addRepeat } from '../lib/primitives/dates.js';
 
 import { withLedger } from './_fixture.mjs';
 

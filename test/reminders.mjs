@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { layout } from '../lib/ledger-paths.js';
-import { ensureLayout } from '../lib/ledger-state.js';
+import { layout } from '../lib/foundation/ledger-paths.js';
+import { ensureLayout } from '../lib/state/ledger-state.js';
 import {
   buildReminderText,
   markAnnounced,
@@ -12,8 +12,8 @@ import {
   reminderCandidates,
   selectUnannounced,
   writeReminderState,
-} from '../lib/reminders.js';
-import { buildToastScript } from '../lib/notify-win.js';
+} from '../lib/domain/reminders.js';
+import { buildToastScript } from '../lib/domain/notify-win.js';
 
 // The reminder selector is pure; the toast script is pure. Neither test fires a
 // real notification (that would be a side effect on the developer's desktop).
