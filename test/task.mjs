@@ -13,9 +13,21 @@ import { createTaskBody, saveTaskBody, taskBody } from '../lib/adapters/routes/t
 const fixture = mkdtempSync(join(tmpdir(), 'lanes-task-'));
 const L = layout(fixture);
 
+// Deadlines are relative to today on purpose. The priority ladder is derived
+// from the wall clock, so a literal date silently changes meaning as the
+// calendar moves: `2026-12-22` was P3 when this file was written and P2 six
+// days before it. `test/ics.mjs` had the same bug and was pinned the same way.
+const inDays = (offset) => {
+  const at = new Date();
+  at.setHours(0, 0, 0, 0);
+  at.setDate(at.getDate() + offset);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
+};
+
 try {
   ensureLayout(L, { scaffold: true, lang: 'zh' });
-  cmdAdd(L, { slug: 'lab-report', title: '物理实验报告', description: '每周预习 + 报告', line: 'graded', deadline: '2026-12-22', goals: [], language: 'zh' });
+  cmdAdd(L, { slug: 'lab-report', title: '物理实验报告', description: '每周预习 + 报告', line: 'graded', deadline: inDays(30), goals: [], language: 'zh' });
 
   // Milestones round-trip through the task file, sorted by date.
   cmdSetMilestones(L, {

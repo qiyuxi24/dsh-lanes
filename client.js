@@ -203,6 +203,17 @@ const VISIBLE_REFRESH_MS = 5000;
         accept: '通过',
         accepting: '处理中…',
         acceptFailed: '接受失败',
+        // A closure is the owner's words, so the panel asks for them instead of
+        // writing a timestamp and calling it a signature.
+        acceptTitle: '签收这个任务',
+        acceptHint: '下面两段会原样写进归档记录，之后你和 agent 都会读到。',
+        acceptEvidenceLabel: '你实际检查了什么',
+        acceptEvidencePlaceholder: '例：跑了 npm test，63/63 通过；打开面板看了三个视图',
+        acceptSignoffLabel: '你的签字',
+        acceptSignoffPlaceholder: '用你自己的话说一句，例：行，可以了',
+        acceptNeedsBoth: '证据和签字都要填，这是归档记录里唯一的真话。',
+        acceptConfirm: '签收并归档',
+        acceptCancel: '取消',
         // The four moves a task can make, named from the owner's side rather than
         // from the state machine's: "start / pause / finish" reads as something
         // you do to a task, where "todo / doing / review" is bookkeeping.
@@ -591,6 +602,15 @@ const VISIBLE_REFRESH_MS = 5000;
         accept: 'Accept',
         accepting: 'Accepting…',
         acceptFailed: 'Could not accept',
+        acceptTitle: 'Sign this task off',
+        acceptHint: 'Both lines are written verbatim into the archive record, where you and the agent will read them later.',
+        acceptEvidenceLabel: 'What you actually checked',
+        acceptEvidencePlaceholder: 'e.g. ran npm test — 63/63 passed; opened the panel and looked at all three views',
+        acceptSignoffLabel: 'Your sign-off',
+        acceptSignoffPlaceholder: 'In your own words, e.g. "ok, ship it"',
+        acceptNeedsBoth: 'Both the evidence and the sign-off are required: they are the only true words in the archive record.',
+        acceptConfirm: 'Sign off and archive',
+        acceptCancel: 'Cancel',
         taskStart: 'Start',
         taskPause: 'Pause',
         taskResume: 'Resume',
@@ -5183,6 +5203,12 @@ const VISIBLE_REFRESH_MS = 5000;
       const [draft, setDraft] = React.useState({ kind: 'link', target: '', title: '' });
       const [confirmDrop, setConfirmDrop] = React.useState(false);
       const [dropReason, setDropReason] = React.useState('');
+      // Accepting is a sign-off, so the board collects it as one: two fields the
+      // owner fills in, both written into the archive record. A single click
+      // that filled them in from the clock would be a signature nobody signed.
+      const [confirmAccept, setConfirmAccept] = React.useState(false);
+      const [acceptEvidence, setAcceptEvidence] = React.useState('');
+      const [acceptSignoff, setAcceptSignoff] = React.useState('');
       // Probe results keyed by stored target: whether a path pointer still
       // exists, and its type/size. Missing keys are "not probed yet".
       const [probes, setProbes] = React.useState({});
@@ -5381,13 +5407,23 @@ const VISIBLE_REFRESH_MS = 5000;
       // Accepting is the owner's sign-off, so it belongs where the owner is
       // already reading the task — not only back in the list. The panel owns the
       // request; the board only reports the outcome and leaves on success.
+      //
+      // The two fields are not decoration: they are the delivery record. The
+      // route refuses an accept that arrives without them, so opening this form
+      // is the only way to close a task from the board.
       const accept = async () => {
         if (typeof onAccept !== 'function') return;
+        const evidence = acceptEvidence.trim();
+        const signoff = acceptSignoff.trim();
+        if (!evidence || !signoff) {
+          setError(translate('acceptNeedsBoth'));
+          return;
+        }
         setSaving(true);
         setError(null);
         setNotice(null);
         try {
-          const ok = await onAccept(slug);
+          const ok = await onAccept(slug, { evidence, signoff });
           if (ok === false) {
             setError(translate('acceptFailed'));
             return;
@@ -5483,7 +5519,9 @@ const VISIBLE_REFRESH_MS = 5000;
               slug,
               status: meta.status ?? 'todo',
               onMove: (_, id) => save({ status: MOVES[id]?.state ?? meta.status }),
-              onAccept: typeof onAccept === 'function' ? accept : undefined,
+              // The bar opens the sign-off form instead of closing the task: the
+              // two lines the archive keeps have to be typed by the owner.
+              onAccept: typeof onAccept === 'function' ? () => setConfirmAccept(true) : undefined,
               pending: pending === true,
               busy: saving === true || pending === true,
             }),
@@ -5517,6 +5555,61 @@ const VISIBLE_REFRESH_MS = 5000;
                 }),
                 h('button', { type: 'button', style: { ...styles.danger, ...styles.btnSm, border: '1px solid var(--dsw-alias-state-error-primary)', borderRadius: '999px' }, 'data-lanes-drop-yes': '', disabled: saving === true, onClick: drop }, translate('dropConfirmBtn')),
                 h('button', { type: 'button', style: { ...styles.secondary, ...styles.btnSm }, 'data-lanes-drop-no': '', onClick: () => { setConfirmDrop(false); setDropReason(''); } }, translate('dropCancel')),
+              )
+            : null,
+          // Accepting is the closure gate, so the board asks for the two things
+          // the archive record is made of. Without them the task stays where it
+          // is: a signature the panel wrote itself is not a signature.
+          confirmAccept
+            ? h(
+                'div',
+                {
+                  style: { ...styles.editorSection, borderColor: 'var(--dsw-alias-state-success-primary)' },
+                  'data-lanes-accept-form': '',
+                },
+                h('div', { style: styles.editorSectionTitle }, h('span', null, translate('acceptTitle'))),
+                h('div', { style: styles.settingsHint }, translate('acceptHint')),
+                h('textarea', {
+                  style: { ...styles.input, minHeight: '52px', resize: 'vertical', width: '100%', boxSizing: 'border-box' },
+                  value: acceptEvidence,
+                  placeholder: translate('acceptEvidencePlaceholder'),
+                  'aria-label': translate('acceptEvidenceLabel'),
+                  'data-lanes-accept-evidence': '',
+                  onChange: (event) => setAcceptEvidence(event.target.value),
+                }),
+                h('textarea', {
+                  style: { ...styles.input, minHeight: '40px', resize: 'vertical', width: '100%', boxSizing: 'border-box' },
+                  value: acceptSignoff,
+                  placeholder: translate('acceptSignoffPlaceholder'),
+                  'aria-label': translate('acceptSignoffLabel'),
+                  'data-lanes-accept-signoff': '',
+                  onChange: (event) => setAcceptSignoff(event.target.value),
+                }),
+                h(
+                  'div',
+                  { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: { ...styles.actionBtn, ...styles.actionBtnAccept, ...(saving === true ? styles.actionBtnDisabled : null) },
+                      'data-lanes-accept-yes': '',
+                      disabled: saving === true,
+                      onClick: accept,
+                    },
+                    translate('acceptConfirm'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: { ...styles.secondary, ...styles.btnSm },
+                      'data-lanes-accept-no': '',
+                      onClick: () => { setConfirmAccept(false); setAcceptEvidence(''); setAcceptSignoff(''); },
+                    },
+                    translate('acceptCancel'),
+                  ),
+                ),
               )
             : null,
           // The review request is what makes an accept an informed decision, so it
@@ -6542,14 +6635,25 @@ const VISIBLE_REFRESH_MS = 5000;
       // so a caller that owns its own surface (the task board) can react instead of
       // guessing from a silent refresh.
       const accept = React.useCallback(
-        async (slug) => {
+        async (slug, payload) => {
+          // A closure is the owner's own words. A caller that has none yet —
+          // every list row — is routed to the board, where the form asks for
+          // them, instead of sending a request the route will refuse.
+          if (!payload?.evidence || !payload?.signoff) {
+            openTask(slug);
+            return false;
+          }
           setActionError(null);
           setPending((current) => ({ ...current, [slug]: true }));
           try {
-            const query = new URLSearchParams({ slug });
-            if (sessionId) query.set('sessionId', sessionId);
-            const response = await fetch(`${COMPLETE_ROUTE}?${query.toString()}`, {
-              headers: { accept: 'application/json' },
+            // The closure travels in the body: evidence and signoff are the
+            // owner's own words and the route refuses a request without them.
+            const request = { slug, ...(payload ?? {}) };
+            if (sessionId) request.sessionId = sessionId;
+            const response = await fetch(COMPLETE_ROUTE, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', accept: 'application/json' },
+              body: JSON.stringify(request),
             });
             const body = await response.json().catch(() => ({}));
             if (!response.ok || body.ok !== true) throw new Error(body.message ?? `HTTP ${response.status}`);
@@ -6566,7 +6670,7 @@ const VISIBLE_REFRESH_MS = 5000;
             });
           }
         },
-        [sessionId, refresh],
+        [openTask, sessionId, refresh],
       );
 
       // Every task move goes through this one callback, whether it came from a
@@ -6577,7 +6681,10 @@ const VISIBLE_REFRESH_MS = 5000;
           const target = MOVES[id];
           if (!target) return;
           if (target.state === null) {
-            await accept(slug);
+            // Accepting needs the owner's words, so a move that lands on it
+            // opens the task where the sign-off form lives instead of closing
+            // the task from a list row with nothing typed.
+            openTask(slug);
             return;
           }
           setActionError(null);
@@ -6601,7 +6708,7 @@ const VISIBLE_REFRESH_MS = 5000;
             });
           }
         },
-        [accept, refresh],
+        [openTask, refresh],
       );
 
       // Drag a deadline dot onto another day to reschedule it. This reuses the

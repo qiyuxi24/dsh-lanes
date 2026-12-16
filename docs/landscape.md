@@ -70,7 +70,8 @@ replace the panel for anything visual.
 Most peers let the agent mark its own work complete. Backlog.md and Taskmaster add review
 checkpoints, but they are prose in a workflow, not a gate in the data model. dsh-lanes is the odd
 one: there is no `done` state, only `review`, and closing needs `evidence` plus the owner's own
-`signoff`. The panel's Accept button is the only path that archives without a quoted sign-off.
+`signoff`. The panel asks for both in a form before it sends the request, and the route refuses a
+closure that arrives without them, so no surface can archive a task on a generated string.
 This is the project's identity ("The AI can finish it. It still can't close it.") and every UI
 decision should make that boundary visible rather than hide it behind a green check.
 

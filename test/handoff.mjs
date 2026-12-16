@@ -55,7 +55,7 @@ try {
   // the task with its own trace.
   assert.equal(saveTaskBody(fixture, { slug: 'ship-docs', meta: { judge: 'owner again' } }).ok, true);
   assert.match(snapshot(L, { alarm: false }), /\[Owner actions in the panel since your last ledger write\] 1/);
-  const done = completeBody(fixture, { slug: 'ship-docs' });
+  const done = completeBody(fixture, { slug: 'ship-docs', evidence: 'read the docs diff', signoff: 'ok, good' });
   assert.equal(done.ok, true, done.message);
   assert.ok(readLog(L).some((entry) => /^panel: accepted ship-docs/.test(entry.text)));
 

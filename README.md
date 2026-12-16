@@ -245,9 +245,11 @@ all use the short title, never the paragraph.
 
 A task is built to be finished by the agent and closed by you. When the work is ready the agent moves
 it to `review` and writes a review request: what to accept, where it is, how to check it. To close it,
-open the task and click **Accept** on its review row or its board. That click is recorded as both the
-evidence and your sign-off, and the task is archived with its delivery record. There is no separate
-"mark done" step, and the agent cannot close a task on its own.
+open the task and click **Accept** on its review row or its board. The board then asks for two things:
+what you actually checked, and a line in your own words. Both are written verbatim into the delivery
+record and the task is archived. There is no separate "mark done" step, the agent cannot close a task
+on its own, and a request without both fields is refused by the route — so a closure cannot be a click
+nobody signed.
 
 ## Configuration
 

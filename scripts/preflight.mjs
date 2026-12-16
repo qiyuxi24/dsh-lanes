@@ -15,6 +15,17 @@ const report = (ok, label, detail = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
   if (!ok) problems.push(label);
 };
+// A check that cannot run is a failed check, not a crashed script: the release
+// gate has to print every result and exit 1, including on a machine where git
+// itself is unavailable (a sandbox that refuses child processes, a source
+// tarball with no `.git`). Throwing here used to hide every check after it.
+const git = (args) => {
+  try {
+    return { ok: true, out: execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim() };
+  } catch (error) {
+    return { ok: false, error: String(error?.message ?? error) };
+  }
+};
 
 // 1. Version is semver.
 const [major, minor, patch] = pkg.version.split('.').map(Number);
@@ -109,18 +120,28 @@ try {
 } catch {
   report(true, `${pkg.name}@${pkg.version} is not already on npm`);
 }
-const tags = execFileSync('git', ['tag', '--list', `v${pkg.version}`], { cwd: root, encoding: 'utf8' }).trim();
-if (tags === '') {
+const tags = git(['tag', '--list', `v${pkg.version}`]);
+if (!tags.ok) {
+  report(false, `tag v${pkg.version} state is known`, `git tag failed: ${tags.error}`);
+} else if (tags.out === '') {
   report(true, `tag v${pkg.version} does not exist yet`);
 } else {
-  const tagged = execFileSync('git', ['rev-parse', `v${pkg.version}^{commit}`], { cwd: root, encoding: 'utf8' }).trim();
-  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-  report(tagged === head, `existing tag v${pkg.version} points at HEAD`, tagged === head ? '' : 'tag is stale — move it to HEAD');
+  const tagged = git(['rev-parse', `v${pkg.version}^{commit}`]);
+  const head = git(['rev-parse', 'HEAD']);
+  if (!tagged.ok || !head.ok) {
+    report(false, `existing tag v${pkg.version} points at HEAD`, `git rev-parse failed: ${tagged.error ?? head.error}`);
+  } else {
+    report(tagged.out === head.out, `existing tag v${pkg.version} points at HEAD`, tagged.out === head.out ? '' : 'tag is stale — move it to HEAD');
+  }
 }
 
 // 8. Working tree clean, so the published tarball exists as a commit.
-const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim();
-report(dirty === '', 'git working tree is clean', dirty ? 'uncommitted changes — commit/tag before publishing' : '');
+const dirty = git(['status', '--porcelain']);
+if (!dirty.ok) {
+  report(false, 'git working tree is clean', `git status failed: ${dirty.error}`);
+} else {
+  report(dirty.out === '', 'git working tree is clean', dirty.out ? 'uncommitted changes — commit/tag before publishing' : '');
+}
 
 console.log(problems.length ? `\n${problems.length} check(s) failed` : '\nall preflight checks passed');
 process.exit(problems.length ? 1 : 0);

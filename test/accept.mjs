@@ -36,13 +36,30 @@ try {
   assert.equal(refused.kind, 'not-review');
   assert.equal(existsSync(join(base, 'tasks', 'later.md')), true);
 
-  const done = completeBody(fixture, { slug: 'ship' });
+  // A closure without the owner's words is refused, and the task stays put:
+  // this is the difference between a sign-off and a click.
+  const unsigned = completeBody(fixture, { slug: 'ship' });
+  assert.equal(unsigned.ok, false);
+  assert.equal(unsigned.kind, 'unsigned');
+  assert.match(unsigned.message, /evidence and signoff missing/);
+  assert.equal(existsSync(join(base, 'tasks', 'ship.md')), true);
+
+  assert.equal(completeBody(fixture, { slug: 'ship', evidence: 'ran the suite' }).kind, 'unsigned');
+  assert.equal(completeBody(fixture, { slug: 'ship', signoff: 'ship it' }).kind, 'unsigned');
+  // Whitespace is not a signature either.
+  assert.equal(completeBody(fixture, { slug: 'ship', evidence: '   ', signoff: '  ' }).kind, 'unsigned');
+
+  const done = completeBody(fixture, { slug: 'ship', evidence: 'ran the suite, 63/63', signoff: 'ok, ship it' });
   assert.equal(done.ok, true);
   assert.equal(done.kind, 'completed');
   assert.equal(existsSync(join(base, 'tasks', 'ship.md')), false);
   const archived = readFileSync(join(base, 'archived', 'ship.md'), 'utf8');
   assert.match(archived, /## Delivery record/);
-  assert.match(archived, /Sign-off: accepted from the ledger panel at/);
+  // The record carries what the owner typed, verbatim — not a stamp the plugin
+  // wrote for itself.
+  assert.match(archived, /Sign-off: ok, ship it/);
+  assert.match(archived, /Evidence: ran the suite, 63\/63/);
+  assert.equal(/accepted from the ledger panel at/.test(archived), false);
   assert.match(archived, /`lib\/ship\.js`/);
 
   const queue = readFileSync(join(base, 'todo.md'), 'utf8');
@@ -50,7 +67,7 @@ try {
   assert.equal(queue.includes('later'), true);
 
   // Accepting twice is refused: the task is gone from the active ledger.
-  assert.equal(completeBody(fixture, { slug: 'ship' }).ok, false);
+  assert.equal(completeBody(fixture, { slug: 'ship', evidence: 'e', signoff: 's' }).ok, false);
 
   const calls = [];
   const handler = createCompleteHandler({ rootFor: () => fixture });
@@ -102,6 +119,50 @@ try {
   handlers.end();
   assert.equal(calls[2].status, 400);
   assert.equal(JSON.parse(calls[2].body).kind, 'invalid');
+
+  // A panel POST without the owner's words is refused over the wire too, so the
+  // route cannot be closed by a client that skips the form.
+  handlers = {};
+  const bare = {
+    method: 'POST',
+    url: '/lanes/complete',
+    on(event, listener) {
+      handlers[event] = listener;
+      return bare;
+    },
+  };
+  handler(bare, response());
+  handlers.data(Buffer.from(JSON.stringify({ slug: 'later' })));
+  handlers.end();
+  assert.equal(calls[3].status, 400);
+  assert.equal(JSON.parse(calls[3].body).kind, 'not-review');
+
+  // ...and a signed POST on a review task archives it with the typed lines.
+  writeFileSync(
+    join(base, 'tasks', 'ship2.md'),
+    ['---', 'slug: "ship2"', 'status: "review"', '---', '', '## Progress', ''].join('\n'),
+  );
+  writeFileSync(
+    join(base, 'tasks.md'),
+    '# Tasks\n\n- [review] **ship2** — Ship it → [详情](tasks/ship2.md)\n- [todo] **later** — Later work → [详情](tasks/later.md)\n',
+  );
+  handlers = {};
+  const signed = {
+    method: 'POST',
+    url: '/lanes/complete',
+    on(event, listener) {
+      handlers[event] = listener;
+      return signed;
+    },
+  };
+  handler(signed, response());
+  handlers.data(Buffer.from(JSON.stringify({ slug: 'ship2', evidence: 'clicked through the panel', signoff: 'fine by me' })));
+  handlers.end();
+  assert.equal(calls[4].status, 200);
+  assert.equal(JSON.parse(calls[4].body).ok, true);
+  const signedRecord = readFileSync(join(base, 'archived', 'ship2.md'), 'utf8');
+  assert.match(signedRecord, /Sign-off: fine by me/);
+  assert.match(signedRecord, /Evidence: clicked through the panel/);
 
   console.log('accept: ok');
 } finally {

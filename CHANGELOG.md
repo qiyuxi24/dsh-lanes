@@ -8,6 +8,35 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
+## [0.7.9] - 2026-12-16
+
+### Fixed
+
+- **Accepting from the panel is a signature the owner actually wrote.** The panel's Accept button
+  closed a `review` task in one click, and `completeBody` filled the delivery record in from the clock:
+  `evidence: "owner accepted the task from the ledger panel at <stamp>"`, `signoff: "accepted from the
+  ledger panel at <stamp>"`. Every archive therefore read like a signed hand-off while being a
+  timestamp the plugin wrote for itself — the exact "blind click" the README says the ledger exists to
+  prevent, and the one thing `todo_complete` has always refused. `POST /lanes/complete` now requires
+  both fields and returns `kind: "unsigned"` when either is missing or whitespace, so no surface can
+  archive a task on a generated string. The board asks for the two lines in a form (**what you actually
+  checked**, **your sign-off in your own words**) and writes them into the record verbatim; the review
+  row's Accept opens that form instead of closing the task. `test/accept.mjs` pins the refusal, the
+  verbatim record and the signed POST; `test/panel-primitives.mjs` drives the real panel to prove the
+  row's action sends nothing, an empty form is refused in place, and a filled one sends exactly one
+  POST carrying the typed text.
+- **`scripts/preflight.mjs` reports a check it cannot run instead of crashing.** The tag and
+  working-tree checks called `execFileSync('git', …)` unguarded, so on a machine where `git` cannot be
+  spawned (a sandbox that refuses child processes, a source tarball with no `.git`) the script threw
+  before printing the remaining results and exited on a stack trace rather than a failed check. Every
+  git call now goes through one helper and a failure is a `FAIL` line, so the gate always prints every
+  result and exits 1.
+
+### Documentation
+
+- The READMEs, `docs/panel.md` and `docs/landscape.md` describe the sign-off form and the route's
+  refusal, replacing the claim that the panel click is recorded as both the evidence and the sign-off.
+
 ## [0.7.8] - 2026-12-14
 
 ### Added

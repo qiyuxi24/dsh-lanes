@@ -197,9 +197,12 @@ time.
 
 Each row under `review` carries an **accept** action, and so does the task board of a `review` task, so
 the sign-off is available where the owner is already reading the task. Accepting archives the task
-through the same path as `todo_complete`, recording the panel click as both the evidence and the sign-off
-(`accepted from the ledger panel at <ISO timestamp>`). Only `review` tasks can be accepted this way;
-any other state is refused with an inline error rather than an alarm.
+through the same path as `todo_complete`. The row's action opens the task board, where a form asks for
+two lines: **what you actually checked** and **your sign-off in your own words**. Both are written
+verbatim into the delivery record. `POST /lanes/complete` refuses a request that carries neither (or
+only whitespace) with `kind: "unsigned"`, so there is no path — tool, route or panel — that archives a
+task with a signature the plugin wrote for itself. Only `review` tasks can be accepted this way; any
+other state is refused with an inline error rather than an alarm.
 
 A sign-off is never blind: the agent writes a **review request** (`review_request` on `todo_status`,
 stored as the task's review section) saying what has to be accepted and how to check it. The review row

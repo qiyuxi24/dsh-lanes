@@ -152,6 +152,9 @@ const taskPayload = {
   sections: { milestones: [], resources: [] },
   derived: { daysLeft: 5 },
 };
+// Every request the panel makes, so a closure can be shown to travel through the
+// form rather than around it.
+const requests = [];
 runInNewContext(source, {
   window: {
     __ModuleLoader__: { load: (definition) => { moduleDefinition = definition; } },
@@ -162,10 +165,16 @@ runInNewContext(source, {
     removeEventListener() {},
   },
   document: { documentElement: { lang: 'en' }, visibilityState: 'visible' },
-  fetch: async (url) => ({
-    ok: true,
-    json: async () => (String(url).startsWith('/lanes/task?') ? taskPayload : payload),
-  }),
+  fetch: async (url, init) => {
+    requests.push({ url: String(url), method: init?.method ?? 'GET', body: init?.body ?? null });
+    const slug = /slug=([^&]+)/.exec(String(url))?.[1];
+    return {
+      ok: true,
+      json: async () => (String(url).startsWith('/lanes/task?')
+        ? { ...taskPayload, slug: decodeURIComponent(slug ?? 'waiting'), meta: { ...taskPayload.meta, status: slug === 'to-accept' ? 'review' : 'todo' } }
+        : payload),
+    };
+  },
   setInterval: () => 1,
   clearInterval() {},
   AbortController,
@@ -439,6 +448,67 @@ assert.deepEqual(
   findAll(tree, (node) => typeof node.props?.['data-lanes-move'] === 'string').map((node) => node.props['data-lanes-move']),
   ['waiting:start', 'waiting:finish'],
   'the board must offer exactly the to-do moves for a to-do task',
+);
+
+// --- 6. Accepting is a signature, not a click ---------------------------
+// The plugin's whole claim is that the agent cannot close its own work and the
+// owner's acceptance is real. It used to be a single click that the route filled
+// in with a timestamp it wrote for itself — a signature nobody signed. The board
+// now asks for the two lines the archive record is made of, and the request is
+// refused here before it is even sent.
+find(tree, (node) => node.props?.['data-lanes-board-back'] !== undefined).props.onClick();
+tree = await settle(sidebar.component);
+find(tree, (node) => node.props?.['data-lanes-task-row'] === 'to-accept').props.onClick();
+tree = await settle(sidebar.component);
+
+// The review row's accept opens the task rather than archiving it: nothing is
+// sent to the complete route while the owner has not typed anything.
+const before = requests.length;
+const noop = { stopPropagation() {} };
+find(tree, (node) => node.props?.['data-lanes-move'] === 'to-accept:accept').props.onClick(noop);
+tree = await settle(sidebar.component);
+assert.equal(
+  requests.slice(before).filter((request) => request.url.startsWith('/lanes/complete')).length,
+  0,
+  'the accept action must not archive the task by itself',
+);
+
+// The board's own accept opens the form, and the form is not the closure.
+const boardAccept = findAll(tree, (node) => node.props?.['data-lanes-move'] === 'to-accept:accept');
+assert.equal(boardAccept.length, 1, 'the review board must still offer its accept action');
+boardAccept[0].props.onClick(noop);
+tree = await settle(sidebar.component);
+assert.ok(find(tree, (node) => node.props?.['data-lanes-accept-form'] !== undefined), 'accepting must open the sign-off form');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-accept-evidence'] !== undefined), 'the form must ask what was checked');
+assert.ok(find(tree, (node) => node.props?.['data-lanes-accept-signoff'] !== undefined), 'the form must ask for the owner\'s words');
+
+// Confirming with nothing typed is refused in place, and still nothing is sent.
+const submitted = requests.length;
+find(tree, (node) => node.props?.['data-lanes-accept-yes'] !== undefined).props.onClick();
+tree = await settle(sidebar.component);
+assert.equal(
+  requests.slice(submitted).filter((request) => request.url.startsWith('/lanes/complete')).length,
+  0,
+  'an empty sign-off must not reach the route',
+);
+assert.match(text(find(tree, (node) => node.props?.['data-lanes-board-error'] !== undefined)), /evidence/i, 'an empty sign-off must say why it was refused');
+
+// Typing both lines and confirming sends one POST carrying exactly what was
+// typed — the panel never invents the words.
+find(tree, (node) => node.props?.['data-lanes-accept-evidence'] !== undefined).props.onChange({ target: { value: 'ran the suite, 63/63' } });
+tree = await settle(sidebar.component);
+find(tree, (node) => node.props?.['data-lanes-accept-signoff'] !== undefined).props.onChange({ target: { value: 'ok, ship it' } });
+tree = await settle(sidebar.component);
+const confirmed = requests.length;
+find(tree, (node) => node.props?.['data-lanes-accept-yes'] !== undefined).props.onClick();
+await settle(sidebar.component);
+const closures = requests.slice(confirmed).filter((request) => request.url.startsWith('/lanes/complete'));
+assert.equal(closures.length, 1, 'a signed accept must send exactly one request');
+assert.equal(closures[0].method, 'POST', 'the closure travels in the body, not in the query string');
+assert.deepEqual(
+  JSON.parse(closures[0].body),
+  { slug: 'to-accept', evidence: 'ran the suite, 63/63', signoff: 'ok, ship it', sessionId: 'session-primitives' },
+  'the request must carry the typed evidence and sign-off verbatim',
 );
 
 console.log('panel-primitives: ok (segmented, chip, view header, the task move set and one card)');
