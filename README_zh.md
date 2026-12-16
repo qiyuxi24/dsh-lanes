@@ -241,6 +241,10 @@ stateDiagram-v2
 
 任务的设计是 agent 干活、你来结案。活干完了，agent 把任务移到 `review`，并写一段复核要求：验收什么、在哪、怎么查。要结案，打开这个任务，在它的复核行或看板上点 **通过**，看板会让你填两栏：你实际检查了什么、以及一句你自己的话。这两段会原样写进交付记录，任务随之归档。没有单独的「标记完成」步骤，agent 也不能自己把任务关掉；缺任何一栏，面板的路由会直接拒绝——所以结案不可能是一次没人签过的点击。
 
+<p>
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/signoff-form.png" width="540" alt="复核任务上的签收表单：一栏写你实际检查了什么，一栏写你自己的话，然后是确认按钮">
+</p>
+
 ## 配置
 
 `cordis.patch.yml` 里这一行可以改：

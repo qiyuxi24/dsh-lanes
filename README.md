@@ -251,6 +251,10 @@ record and the task is archived. There is no separate "mark done" step, the agen
 on its own, and a request without both fields is refused by the route — so a closure cannot be a click
 nobody signed.
 
+<p>
+<img src="https://raw.githubusercontent.com/qiyuxi24/dsh-lanes/main/assets/signoff-form.png" width="540" alt="The sign-off form on a review task: one field for what the owner checked, one for their own words, and a confirm button">
+</p>
+
 ## Configuration
 
 This row in `cordis.patch.yml` can be adjusted:
