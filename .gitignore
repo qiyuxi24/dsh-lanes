@@ -31,3 +31,7 @@ tools/RADAR-PLAN.md
 # throwaway migration planners
 _plan-*.mjs
 _commit-msg.txt
+
+# local NWPU campus / jwc scraper scratch — not part of the plugin
+tools/nwpu-ecampus/
+tools/nwpu-jwc-radar/
