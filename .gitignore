@@ -21,6 +21,13 @@ debug/
 # local scratch / ledger backups
 .scratch/
 
+# promotion assets (mp4/gif/stills) — kept out of the repo and out of the npm
+# package; `files` in package.json never listed them either
+promo/
+
+# plan drafts that are not part of the plugin (see the file's own first line)
+tools/RADAR-PLAN.md
+
 # throwaway migration planners
 _plan-*.mjs
 _commit-msg.txt
