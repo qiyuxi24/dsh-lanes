@@ -178,9 +178,12 @@ worth keeping.
    kind; colour carries the lane; red is reserved for the deadline. The legend names each mark.
 4. **Today is a place, not a label.** A tinted column, a line and a cap in the ruler; the Today
    button recenters the window on it.
-5. **Merged is a chronology, not a pile.** "By task" keeps parallel lanes; "Merged" folds every
-   node into one date-ordered column with the task name attached, so a narrow panel can still read
-   the plan as a feed.
+5. **An event and a range are different things, so they get different shapes.** The default reading
+   is an **agenda**: a date-ordered feed with the task name attached, one row per event, grouped by
+   week — because most of a real ledger is single dates, and a lane board of one-dot rows is mostly
+   empty canvas. A track carrying only timetable blocks has no moment to place, so it is a *range*
+   and is compressed into an Ongoing band with a progress rail instead of taking a full row. The
+   lane board stays as **By task** for plans that genuinely have spans.
 6. **Detail on demand.** Clicking a row expands its node list and an "Open task" action; the
    timeline never becomes a second editor.
 7. **Zoom is a ruler, not a second view.** Dragging a block on the ruler brushes that date range;
