@@ -142,8 +142,14 @@ This is prompt guidance, not a runtime execution block and not automatic task cr
 ## Language
 
 The scaffold follows the caller's choice. `todo_init` and `todo_add` accept an optional `language`
-(`en` or `zh`), and the plugin writes the chosen form for the files of that ledger. It defaults to
-English, so a caller outside a Chinese-speaking locale always gets an English ledger.
+(`en` or `zh`), and the plugin writes the chosen form for the files of that ledger.
+
+Omit it and the ledger inherits the host's `locale` service — a `zh-CN` host gets a Chinese scaffold —
+so a Chinese user does not end up with English section headings written permanently into every task
+file. An existing ledger keeps the language it already recorded rather than re-inheriting, and a host
+with no `locale` service (or an unrecognised one) falls back to English. The inherited value is written
+to `context/language` exactly like an explicit one, so the choice is durable. Precedence is
+explicit → recorded → host locale → English.
 
 Both written forms are read, so a ledger written in either language, including one created by an
 earlier version, keeps working. Content inside the sections is free-form.

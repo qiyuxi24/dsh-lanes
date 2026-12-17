@@ -47,3 +47,31 @@ test('the panel colour-role groups match COLOR_ROLES', () => {
   assert.deepEqual(arrayLiteral(/\['lane', 'colorGroupLane', (\[[^\]]*\])\]/, 'the lane colour group'), LANES);
   assert.deepEqual(arrayLiteral(/\['kind', 'colorGroupKind', (\[[^\]]*\])\]/, 'the kind colour group'), KINDS);
 });
+
+// The panel ships two dictionaries and the host's own rule is that they carry
+// identical key sets — a key present in one and missing from the other falls
+// back silently, which is how three timetable strings stayed English on a
+// Chinese host. This is the guard for that, and `LANG` is the pair the host
+// requires (`zh` and `en` are its baseline locales).
+test('the panel dictionaries carry identical key sets', () => {
+  const block = /const MESSAGES = \{([\s\S]*?)\n    \};/.exec(source);
+  assert.ok(block, 'client.js must still declare the MESSAGES table');
+  const body = block[1];
+  const at = (name) => {
+    const start = body.indexOf(`\n      ${name}: {`);
+    assert.ok(start >= 0, `MESSAGES.${name} is missing`);
+    return start;
+  };
+  const zhAt = at('zh');
+  const enAt = at('en');
+  const zh = body.slice(zhAt, enAt > zhAt ? enAt : body.length);
+  const en = body.slice(enAt, enAt > zhAt ? body.length : zhAt);
+  const keys = (segment) => new Set([...segment.matchAll(/^\s{8}([A-Za-z][A-Za-z0-9_]*): /gm)].map((m) => m[1]));
+  const zhKeys = keys(zh);
+  const enKeys = keys(en);
+  assert.ok(zhKeys.size > 300 && enKeys.size > 300, `expected the full dictionary on both sides, got ${zhKeys.size}/${enKeys.size}`);
+  const missingZh = [...enKeys].filter((key) => !zhKeys.has(key));
+  const missingEn = [...zhKeys].filter((key) => !enKeys.has(key));
+  assert.deepEqual(missingZh, [], `MESSAGES.zh is missing ${missingZh.join(', ')}`);
+  assert.deepEqual(missingEn, [], `MESSAGES.en is missing ${missingEn.join(', ')}`);
+});

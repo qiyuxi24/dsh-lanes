@@ -234,7 +234,7 @@ stateDiagram-v2
   archived --> review: undo archive
 ```
 
-The scaffold ships in English and Chinese. `todo_init` and `todo_add` take an optional `language`, the plugin writes that form from then on, and both forms are read back.
+The scaffold ships in English and Chinese. `todo_init` and `todo_add` take an optional `language`, the plugin writes that form from then on, and both forms are read back. Omit it and a **new** ledger follows the host's locale — a Chinese host gets a Chinese scaffold instead of English headings baked into every task file — while an existing ledger keeps the language it already recorded.
 
 ### Short names, longer detail
 

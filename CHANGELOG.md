@@ -10,6 +10,19 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
 
 ## [0.7.10] - 2026-12-17
 
+### Added
+
+- **A new ledger inherits the host's language instead of defaulting to English.** `todo_init` without
+  a `language` argument used to write English, which meant a Chinese user got `## Goal` /
+  `## Acceptance criteria` baked permanently into every task file — the choice is stored in
+  `context/language` and every later write reads it back, so it was not something a refresh could fix.
+  The resolution order is now explicit → recorded → the host's `locale` service → English: a `zh-CN`
+  host gets a Chinese scaffold, a `zh-CN` tag is normalised by the existing `resolveLang`, and a host
+  with no `locale` service (or an unrecognised or throwing one) falls back to English without taking
+  `todo_init` down. The inherited value is persisted like an explicit one, so a ledger never
+  re-inherits and flips language later, while an explicit `language` still converts an existing ledger.
+  Pinned by `test/ledger-language.mjs`.
+
 ### Fixed
 
 - **The host range no longer admits servers with no route admission.** `engines.dsh` was
@@ -22,6 +35,10 @@ upstream releases are not repeated here, and the LICENSE keeps the original MIT 
   visible in this repository's source and pinned by `test/route.mjs` and `test/e2e.mjs`. Found by the
   `awesome-dsh-plugin` reviewer, who appended the disclosure to the catalog entry in
   `9c49115fd7`; removing it is this change's job.
+- **Three panel strings were English-only.** `MESSAGES.zh` was missing `weekKind`, `weekEmpty` and
+  `dayDetailTitle`, so the week grid's due marker, the empty-week line and the day-detail heading fell
+  back to English on a Chinese host. `test/client-vocabulary.mjs` now requires the two dictionaries to
+  carry identical key sets, which is the host's own rule for a namespace.
 
 ### Changed
 

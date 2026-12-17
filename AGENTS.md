@@ -218,7 +218,7 @@ npm test
 | `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place; no module is a re-export barrel, in either the `export {...} from` form or the `export {...}` form that passes on a name it only imported |
 | `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
 | `client-sections.mjs` | `client.js`'s logical layering: the thirteen `§` sections exist once each in order, every top-level declaration sits under one, and no declaration references one from a later section — the panel is one file by choice, not by host limit, so until a chunk split is proven on a real host this is what keeps it layered |
-| `client-vocabulary.mjs` | the panel's hand-mirrored vocabularies agree with the host: its task-state order matches `STATES`, its lane letter map matches `laneId`, and its status / lane / kind colour groups match `COLOR_ROLES` |
+| `client-vocabulary.mjs` | the panel's hand-mirrored vocabularies agree with the host: its task-state order matches `STATES`, its lane letter map matches `laneId`, its status / lane / kind colour groups match `COLOR_ROLES`, and its `zh` / `en` dictionaries carry identical key sets |
 | `theme-tokens.mjs` | every `var(--dsw-*)` in `client.js` is in the allowlist of tokens the target host defines, a retired token cannot come back, the allowlist cannot keep a token the source stopped using, and no style hardcodes a colour |
 | `host-compat.mjs` | one `client.js` across two host generations: the Source button opens through `uiWorkspace.openSession` on 0.3, falls back to `sessions.open` on 0.2, and is disabled with an explanatory title when neither exists |
 | `meta-fields.mjs` | the writable metadata vocabulary: `WRITABLE_META` is derived from `META_ORDER` (never hand-listed), excludes the keys that have their own command, and every key on it round-trips through `cmdEdit` |
@@ -275,6 +275,7 @@ npm test
 | `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board and the rest keep alarming, `all` silences the whole window, an expired ack alarms again, the ack is logged, and a missing or traversing slug is refused |
 | `trash.mjs` | `todo_remove` moves to `trash/` with the reason instead of deleting, the ledger stays doctor-clean, `todo_restore` brings a removed entry (active or archived) back without the removal note, a live slug blocks a restore, and the panel's archive body carries the trash list |
 | `accounting.mjs` | the write-class warning only fires when a task is `doing`: an idle ledger stays quiet at any write count, an in-progress one names the task, and below the threshold nothing is said |
+| `ledger-language.mjs` | which scaffold language `todo_init` picks when the caller omits `language`: a `zh-CN` host inherits Chinese, an `en-US` host and a host with no `locale` service fall back to English, an unrecognised or throwing locale does not take `todo_init` down, an existing ledger keeps the language it recorded instead of being flipped, an explicit value still converts it, and the inherited choice is persisted to `context/language` |
 | `host-doctor.mjs` | the compatibility comparison against the prerelease rules that broke 0.3: the declared range must admit every supported minor (and its release candidate) and refuse the next generation, `^`/`~` follow npm, and an unparseable range throws instead of passing; and `unmetRequirements` in the host's own precedence — an own `engines.dsh` decides alone with the peers ignored, only the absence of one falls back to the `@deepseek-ai/dsh*` peers, non-DSH peers are ignored, `workspace:*` means the runtime, and a non-string field throws. The host itself is not needed |
 
 A test file exits non-zero on failure and prints nothing on success; `test/all.mjs` runs all of them and
@@ -329,8 +330,12 @@ The ledger scaffold ships in two written forms, English and Chinese: the task se
 task-detail link label, the archived delivery-record field labels, and the `context/` files.
 
 The calling agent picks one for a ledger through the `language` parameter, the plugin writes that form
-from then on, and the ledger remembers it; English is the default, so a caller outside a Chinese-speaking
-locale gets an English ledger.
+from then on, and the ledger remembers it. Omit it and a ledger that has not chosen yet inherits the
+host's `locale` service (`zh-CN` → Chinese); a host with no locale service, or an unrecognised one,
+falls back to English. The inherited value is persisted to `context/language` like an explicit one, so
+a ledger never re-inherits and flips language later. The resolution order is explicit → stored →
+host locale → English, and it lives in `lib/adapters/tools/admin.js` (`todo_init`), guarded by
+`test/ledger-language.mjs`.
 
 Both written forms are read through the single table in `lib/foundation/format.js`, so a ledger written from either
 template — including one created by a version that wrote English only — keeps working.
