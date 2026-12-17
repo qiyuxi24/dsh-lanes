@@ -27,7 +27,7 @@ lib/primitives/         L1 — pure transforms over plain data
   language.js           the scaffold language (`context/language`): ledgerLang / setLedgerLang
   ledger-markdown.js    pure markdown transforms: index/queue rendering, section replace/remove, resources
   log.js                the append-only context log: parseLog / appendLog / logEntry / logDirectory
-  route-state.js        which host surfaces mounted, reported by todo_doctor
+  route-state.js        which host surfaces mounted, reported by todo_context action=doctor
   schedule-parse.js     the schedule's pure half: line grammar, `parseWhen`/`parseWeeks`, no I/O
   task-io.js            task-file I/O: readTask / writeTaskAt / activeTasks, the legacy-`files` migration
 
@@ -62,7 +62,7 @@ lib/state/              L3 — ledger state and the command layer
   ledger-state.js       scaffold the tree, derive the index from the task files, context/now.md
   projection.js         read-only task and material projection for the panel
   snapshot.js           read-only: the injected snapshot, task detail, overview, doctor, the task directory
-  task-edit.js          the `todo_edit` metadata command — one atomic frontmatter rewrite, field by field
+  task-edit.js          the `todo_update` metadata command — one atomic frontmatter rewrite, field by field
   task-repo.js          task CRUD: add/list/show/status/describe/remove, sections, milestones, resources, progress
   timetable-import.js   plan/apply parsed timetable rows as task time rules
 
@@ -118,7 +118,7 @@ $env:LANES_ROOT = '<tmp-dir>'
 
 | File | Covers |
 |---|---|
-| `smoke.mjs` | prompt-section registration and snapshot rendering, the 21 tool schemas, the full init to add to status to note to checkpoint to doctor to complete/archive flow, refusal to close without signoff, and interop with the `lanes-context` CLI when `LANES_CLI` points at it |
+| `smoke.mjs` | prompt-section registration and snapshot rendering, the 13 tool schemas, the full init to add to update to note to checkpoint to doctor to close flow, refusal to close without signoff, and interop with the `lanes-context` CLI when `LANES_CLI` points at it |
 | `layering.mjs` | the one-way dependency rule from `docs/architecture.md`, derived from the directory: every module lives in a layer directory (`foundation/` `primitives/` `domain/` `state/` `adapters/`), no upward edge, no import cycle, and `client.js` staying HTTP-only. A file loose in `lib/` fails |
 | `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place; no module is a re-export barrel, in either the `export {...} from` form or the `export {...}` form that passes on a name it only imported |
 | `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
@@ -146,12 +146,12 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
 | `bridge-golden.mjs` | the panel routes' golden behaviour: every `*Body` and `create*Handler()` driven against real `http` request/response objects and compared to `test/bridge-golden.json` — status codes, body keys, a wrong method answering differently from the right one, and an unbound root reporting rather than throwing; regenerated only with `--update` |
 | `client-log.mjs` | the client crash log: a posted message / stack / url is appended to `context/client-log.ndjson`, and an unbound root answers `unbound` instead of writing |
-| `e2e.mjs` | the whole plugin mounted as the host mounts it: 21 tools plus 16 routes, then init → add → status → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
+| `e2e.mjs` | the whole plugin mounted as the host mounts it: 13 tools plus 16 routes, then init → add → update → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
 | `route.mjs` | the `/lanes/*` handlers over real `http` request and response objects |
 | `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots |
 | `week.mjs` | the timetable week grid: seven columns, the adaptive hour axis, minute-accurate block geometry, the all-day strip, and week-number parity filtering |
 | `matrix.mjs` | the Eisenhower matrix: float placement, the configurable quadrant split, four distinct colours, and the read-only dot detail |
-| `urgency.mjs` | the focus-hour curve, the `aiDoable: false` penalty, missing inputs, and the effort estimates round-tripping through `todo_add` and `todo_edit` |
+| `urgency.mjs` | the focus-hour curve, the `aiDoable: false` penalty, missing inputs, and the effort estimates round-tripping through `todo_add` and `todo_update` |
 | `focus.mjs` | the focus ranking: value-per-effort order, closed/hidden exclusion, manual-score fallback, deadline tie-break and empty inputs |
 | `goal-progress.mjs` | per-goal completion rollup: review/archived count as done, unlinked goals read 0% not NaN, weight carried through |
 | `capacity.mjs` | the weekly capacity check: available vs due effort, overload/overBy, per-day split, undated and closed tasks excluded |
@@ -174,7 +174,7 @@ $env:LANES_ROOT = '<tmp-dir>'
 | `regressions.mjs` | the audit fixes: frontmatter JSON escaping, slug traversal, tool forwarding of effort/goals, schedule list with no window, newline descriptions, the blank closure gate, resources round-trip, depends_on auto-block, and the array/slug/doctor/idempotency fixes |
 | `resources-paths.mjs` | resources are pointers: relative + absolute file/folder paths, dedupe, no copied content |
 | `resource-probe.mjs` | resource probe / preview / open: path resolution, extension → preview kind, missing path reported, open approved only for a registered existing target |
-| `repeat.mjs` | repeating tasks: `addRepeat` date math with month-end clamp, the `repeat` rule through `todo_add` / `todo_edit`, and the next instance spawned on completion (never on a drop or a non-repeat task) |
+| `repeat.mjs` | repeating tasks: `addRepeat` date math with month-end clamp, the `repeat` rule through `todo_add` / `todo_update`, and the next instance spawned on completion (never on a drop or a non-repeat task) |
 | `handoff.mjs` | the handoff contract: `review_request` writes the review section and clears the snapshot's missing-request flag, the projection carries it, panel writes leave `panel:` log entries the snapshot reports as owner actions, and another session's task is marked |
 | `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board, `all` silences the window, an expired ack alarms again, and a bad slug is refused |
 | `trash.mjs` | `todo_remove` moves to `trash/` with the reason, the ledger stays doctor-clean, `todo_restore` brings a removed entry back, and the panel's archive body carries the trash list |

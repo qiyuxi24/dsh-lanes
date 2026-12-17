@@ -46,7 +46,7 @@ assert(section.name === 'lanes' && section.order === 180, 'prompt section name/o
 assert(routes.has('/lanes/projection'), 'projection route was not registered');
 assert(routes.has('/lanes/complete'), 'complete route was not registered');
 assert(routes.get('/lanes/projection').kind === 'prefix', 'projection route must be a prefix route');
-const TOOL_NAMES = ['todo_init','todo_list','todo_show','todo_add','todo_describe','todo_edit','todo_status','todo_complete','todo_archive','todo_remove','todo_material','todo_profile','todo_schedule','todo_note','todo_checkpoint','todo_doctor','todo_snapshot','todo_context','todo_review','todo_alarm','todo_restore'];
+const TOOL_NAMES = ['todo_context','todo_add','todo_update','todo_note','todo_close','todo_remove','todo_restore','todo_material','todo_profile','todo_schedule','todo_checkpoint','todo_alarm','todo_init'];
 assert(tools.size === TOOL_NAMES.length, `expected ${TOOL_NAMES.length} tools, got ${tools.size}`);
 for (const name of TOOL_NAMES) {
   assert(tools.has(name), `missing tool ${name}`);
@@ -62,8 +62,8 @@ const exec = { agent: { session: { id: 'session-source' } } };
 const run = async (name, args = {}) => tools.get(name).execute(args, exec);
 const sectionText = () => section.text({ agent: { session: {} } });
 
-const editSchema = tools.get('todo_edit').parameters.properties;
-assert(editSchema.milestones?.type === 'array', 'todo_edit must accept the whole milestone list');
+const editSchema = tools.get('todo_update').parameters.properties;
+assert(editSchema.milestones?.type === 'array', 'todo_update must accept the whole milestone list');
 assert(editSchema.milestones.items?.required?.includes('date'), 'a milestone needs a date');
 assert(editSchema.milestones.items?.properties?.done?.type === 'boolean', 'a milestone needs a done flag');
 
@@ -77,7 +77,7 @@ assert(existsSync(resolve(fixture, '_todo/tasks.md')), 'init did not create task
 assert(existsSync(resolve(fixture, '_todo/context/now.md')), 'init did not create context/now.md');
 
 assert(before.includes('Do not initialize one unless the user asks or confirms'), 'missing-ledger initialization must remain opt-in');
-assert(before.includes('todo_status, todo_describe, todo_note'), 'the write-tool list must name todo_describe');
+assert(before.includes('todo_add, todo_update, todo_note, todo_close, or todo_remove'), 'the write-tool list must name the mutators');
 assert(
   before.includes("A task's name is its short title") && before.includes('longer detail shown under the title'),
   'the prompt section must state the short-title naming rule and that description is the detail below',
@@ -99,15 +99,15 @@ const assertIntakeRules = (text) => {
 assertIntakeRules(sectionText());
 const intakeFiles = ['_todo/todo.md', '_todo/tasks.md', '_todo/context/now.md', '_todo/context/log.md'];
 const intakeBefore = intakeFiles.map((file) => readFileSync(resolve(fixture, file), 'utf8'));
-await run('todo_list', {});
+await run('todo_context', { action: 'list' });
 sectionText();
 assert(intakeFiles.every((file, index) => readFileSync(resolve(fixture, file), 'utf8') === intakeBefore[index]), 'read-only inspection must not create inferred tasks or bookkeeping writes');
 
 await run('todo_add', { slug: 'demo-task', title: 'Demo task', status: 'todo', files: ['src/a.ts'] });
-const added = await run('todo_list', {});
+const added = await run('todo_context', { action: 'list' });
 assert(added.listing.includes('demo-task'), 'list does not show the new task');
 
-await run('todo_status', { slug: 'demo-task', state: 'doing' });
+await run('todo_update', { slug: 'demo-task', state: 'doing' });
 await run('todo_note', { note: 'decided to write the store layer first', slug: 'demo-task' });
 await run('todo_checkpoint', { summary: 'store layer done, wiring tools', next: 'verify prompt injection', files: ['dsh-lanes/lib/store.js'], slug: 'demo-task' });
 
@@ -121,8 +121,8 @@ assert(task.includes('decided to write the store layer first'), 'note did not re
 const progressSection = task.split('## Progress')[1]?.split('## Blocker')[0] ?? '';
 assert(progressSection.includes('decided to write the store layer first'), 'note did not land between `## Progress` and `## Blocker`');
 assert(!progressSection.includes('(where it stands, with numbers)'), 'the placeholder line survived the first note');
-const shown = await run('todo_show', { slug: 'demo-task' });
-assert(shown.content.includes('decided to write the store layer first'), 'todo_show does not show the progress');
+const shown = await run('todo_context', { action: 'task', slug: 'demo-task' });
+assert(shown.content.includes('decided to write the store layer first'), 'todo_context task does not show the progress');
 const attached = await run('todo_material', { action: 'add', date: '2026-12-02', title: 'Design notes', target: 'docs/design.md', slug: 'demo-task' });
 assert(attached.entries[0].sourceSession === 'session-source', 'todo_material did not capture the DSH source session');
 const datedMaterials = await run('todo_material', { action: 'list', date: '2026-12-02' });
@@ -171,7 +171,7 @@ assert(!doingBlock.includes('store layer finished, tools wired'), 'doing block s
 
 const headingTitle = /^# (.*)$/m.exec(task)?.[1];
 const statusBefore = /^status: "([a-z]+)"$/m.exec(task)?.[1];
-await run('todo_describe', { slug: 'demo-task', description: 'Relabeled row for the panel' });
+await run('todo_update', { slug: 'demo-task', description: 'Relabeled row for the panel' });
 const describedTask = readFileSync(resolve(fixture, '_todo/tasks/demo-task.md'), 'utf8');
 assert(describedTask.includes('description: "Relabeled row for the panel"'), 'the description did not reach the task frontmatter');
 assert(/^# (.*)$/m.exec(describedTask)?.[1] === headingTitle, 'todo_describe must not rewrite the heading title');
@@ -183,7 +183,7 @@ assert(describedIndex.includes('**demo-task**'), 'the index row lost the stable 
 assert(sectionText().includes('- [doing] demo-task — Demo task'), 'the snapshot names the task by its short title');
 let rejected = false;
 try {
-  await run('todo_describe', { slug: 'demo-task', description: '   ' });
+  await run('todo_update', { slug: 'demo-task', description: '   ' });
 } catch {
   rejected = true;
 }
@@ -250,7 +250,7 @@ assert(moved.message.includes('state →'), 'note(state) did not report the stat
 const stateTask = readFileSync(resolve(fixture, '_todo/tasks/state-task.md'), 'utf8');
 assert(stateTask.includes('status: "review"'), 'note(state) did not change the frontmatter status');
 assert(stateTask.includes('finished, awaiting sign-off'), 'note(state) did not write progress');
-const stateList = await run('todo_list', { status: 'review' });
+const stateList = await run('todo_context', { action: 'list', status: 'review' });
 assert(stateList.listing.includes('state-task'), 'note(state) did not sync the index');
 
 const t0 = Date.now() - 70 * 60_000;
@@ -286,7 +286,7 @@ const statusSession = {
   snapshotEvents: () => [
     { type: 'turn/start', data: { turn: 10 }, time: t0 },
     ...Array.from({ length: 3 }, (_, i) => ({ type: 'tool/call', data: { name: 'edit' }, time: t0 + 1000 + i })),
-    { type: 'tool/call', data: { name: 'todo_status' }, time: t0 + 2000 },
+    { type: 'tool/call', data: { name: 'todo_update' }, time: t0 + 2000 },
   ],
 };
 turnStopping({ agent: { session: statusSession }, turn: 10 });
@@ -321,24 +321,24 @@ assert(legacyText.includes('legacy heading still receives notes'), 'a legacy-for
 assert(legacyText.includes('## 进度'), 'a legacy task must keep its own heading when a note is appended');
 assert(sectionText().includes('legacy heading still receives notes'), 'legacy-format progress must reach the snapshot');
 
-const snapTool = await run('todo_snapshot', {});
-assert(snapTool.snapshot.includes('demo-task') && snapTool.snapshot.includes('store layer done'), 'todo_snapshot content is wrong');
-const doctorOk = await run('todo_doctor', {});
+const snapTool = await run('todo_context', { action: 'snapshot' });
+assert(snapTool.snapshot.includes('demo-task') && snapTool.snapshot.includes('store layer done'), 'todo_context snapshot content is wrong');
+const doctorOk = await run('todo_context', { action: 'doctor' });
 assert(doctorOk.ok === true, `doctor failed: ${doctorOk.errors.join('; ')}`);
 
 let refused = false;
-try { await run('todo_complete', { slug: 'done-task', evidence: 'tests pass' }); } catch { refused = true; }
+try { await run('todo_close', { slug: 'done-task', outcome: 'complete', evidence: 'tests pass' }); } catch { refused = true; }
 assert(refused, 'a task closed without signoff');
 
 let agentClosed = false;
-try { await run('todo_complete', { slug: 'done-task', evidence: 'smoke pass', signoff: 'ok, ship it' }); } catch { agentClosed = true; }
+try { await run('todo_close', { slug: 'done-task', outcome: 'complete', evidence: 'smoke pass', signoff: 'ok, ship it' }); } catch { agentClosed = true; }
 assert(agentClosed, 'an agent closed a task without the owner');
 assert(existsSync(resolve(fixture, '_todo/tasks/done-task.md')), 'a refused close must leave the task in place');
 
-await run('todo_status', { slug: 'done-task', state: 'review' });
+await run('todo_update', { slug: 'done-task', state: 'review' });
 let reviewClosed = false;
 try {
-  await run('todo_complete', { slug: 'done-task', evidence: 'smoke pass', signoff: 'ok, ship it' });
+  await run('todo_close', { slug: 'done-task', outcome: 'complete', evidence: 'smoke pass', signoff: 'ok, ship it' });
 } catch { reviewClosed = true; }
 assert(reviewClosed, 'an agent closed a task that was merely in review');
 assert(existsSync(resolve(fixture, '_todo/tasks/done-task.md')), 'a review-stage refusal must leave the task in place');
@@ -351,11 +351,11 @@ assert(!existsSync(resolve(fixture, '_todo/tasks/done-task.md')), 'complete did 
 
 let dropRefused = false;
 try {
-  await run('todo_archive', { slug: 'drop-task', evidence: 'not worth it', signoff: 'drop it', reason: 'low priority' });
+  await run('todo_close', { slug: 'drop-task', outcome: 'drop', evidence: 'not worth it', signoff: 'drop it', reason: 'low priority' });
 } catch { dropRefused = true; }
 assert(dropRefused, 'an agent dropped a task without the owner');
 assert(existsSync(resolve(fixture, '_todo/tasks/drop-task.md')), 'a refused drop must leave the task in place');
-await run('todo_status', { slug: 'drop-task', state: 'review' });
+await run('todo_update', { slug: 'drop-task', state: 'review' });
 cmdAcceptDrop(layout(findRoot(fixture)), { slug: 'drop-task', evidence: 'not worth it', signoff: 'drop it', reason: 'low priority' });
 assert(existsSync(resolve(fixture, '_todo/archived/drop-task.md')), 'archive did not archive');
 
@@ -380,7 +380,7 @@ await run('todo_remove', { slug: 'drop-task', reason: 'the archived record was a
 assert(!existsSync(resolve(fixture, '_todo/archived/drop-task.md')), 'remove did not delete the archived record');
 assert(readFileSync(resolve(fixture, '_todo/context/log.md'), 'utf8').includes('todo_remove drop-task'), 'remove was not written to the ledger log');
 
-const finalDoctor = await run('todo_doctor', {});
+const finalDoctor = await run('todo_context', { action: 'doctor' });
 assert(finalDoctor.ok === true, `final doctor failed: ${finalDoctor.errors.join('; ')}`);
 
 const cli = process.env.LANES_CLI;

@@ -110,7 +110,7 @@ lib/primitives/         L1 — pure transforms over plain data
   language.js           the scaffold language (`context/language`): ledgerLang/setLedgerLang
   ledger-markdown.js    pure markdown transforms: renderIndex/renderQueue, section replace/remove, parse/renderResources, lastRealLine
   log.js                the append-only context log: parseLog/appendLog/logEntry/logDirectory
-  route-state.js        which host surfaces mounted, reported by todo_doctor
+  route-state.js        which host surfaces mounted, reported by todo_context action=doctor
   schedule-parse.js     the schedule's pure half: one line's grammar, `parseWhen`/`parseWeeks` (no I/O)
   task-io.js            task-file I/O: readTask/writeTaskAt/activeTasks, the legacy-`files` migration, displayText
 
@@ -145,7 +145,7 @@ lib/state/              L3 — ledger state and the command layer
   ledger-state.js       scaffold the tree, derive the index from the task files, context/now.md
   projection.js         read-only task/material projection for the panel
   snapshot.js           read-only: the injected snapshot, task detail, overview, doctor, the task directory
-  task-edit.js          the `todo_edit` metadata command — one atomic frontmatter rewrite, field by field
+  task-edit.js          the `todo_update` metadata command — one atomic frontmatter rewrite, field by field
   task-repo.js          task CRUD: add/list/show/status/describe/remove, sections, milestones, resources, progress
   timetable-import.js   plan/apply parsed timetable rows as task time rules (group by title, attach or create)
 
@@ -157,11 +157,11 @@ lib/adapters/           L4 — registers surfaces; shapes I/O, computes nothing
   routes/profile.js     panel route: read and save `profile.md`
   routes/panel.js       panel routes: projection / init / templates / search / ics (the `/lanes/section` preview route lives in index.js)
   routes/resources.js   panel routes: resource probe / preview / open (a target must be a registered task resource)
-  tools/*.js            the 21 tool definitions, one module per domain: tasks-read / tasks-write / schedule / materials / profile / context / admin
+  tools/*.js            the 13 tool definitions, one module per domain: tasks-write / schedule / materials / profile / context / admin
 
 bin/lanes-context.mjs   `lanes-context` executable: flag parsing + text/JSON rendering
 README.md / README_zh.md  front page: what it is, install, the three views, configuration (English / Chinese)
-docs/tools.md           the 21 tools, the ledger format, the `lanes-context` command line
+  docs/tools.md           the 13 tools, the ledger format, the `lanes-context` command line
 docs/panel.md           the three views, the task board, the floating window, the host routes
 docs/landscape.md       the nearby agent task ledgers, compared by persistence, closure, scoring and time, and the design choices they justify
 docs/context.md         the injected snapshot, retention, the dependency model and the state machine
@@ -178,7 +178,7 @@ CHANGELOG.md            Keep a Changelog; releases of this plugin only
 test/*.mjs              host-free checks; test/all.mjs runs them all
 ```
 
-The tool list is fixed at 21 (see `lib/foundation/tool-names.js` and `lib/adapters/tools/`); the tool reference in
+The tool list is fixed at 13 (see `lib/foundation/tool-names.js` and `lib/adapters/tools/`); the tool reference in
 `docs/tools.md`, the README summary and the prompt section must grow together when a tool is added or
 renamed. `test/tool-names.mjs` fails when the registered set, `WRITE_TOOLS` / `STATUS_TOOLS`,
 `TOOL_ORDER` and `docs/tools.md` disagree.
@@ -213,7 +213,7 @@ npm test
 
 | File | Covers |
 |---|---|
-| `smoke.mjs` | prompt-section registration and snapshot rendering, the 21 tool schemas, init → add → status → note → checkpoint → doctor → complete/archive, refusal to close without signoff; interop with the `lanes-context` CLI when `LANES_CLI` points at `bin/lanes-context.mjs` |
+| `smoke.mjs` | prompt-section registration and snapshot rendering, the 13 tool schemas, init → add → update → note → checkpoint → doctor → close, refusal to close without signoff; interop with the `lanes-context` CLI when `LANES_CLI` points at `bin/lanes-context.mjs` |
 | `layering.mjs` | the one-way dependency rule, derived from the directory: every module lives in a layer directory (`foundation/` `primitives/` `domain/` `state/` `adapters/`), no edge points upward, no import cycle, and `client.js` never imports `lib/`. A file loose in `lib/` fails, so a new module cannot escape the rule by not being registered |
 | `single-source.mjs` | the "one rule, one home" guards: the slug pattern, the week-number formula, the tool-name tables, milestone/frontmatter parsing, and the retired facade each appear in exactly one place; no module is a re-export barrel, in either the `export {...} from` form or the `export {...}` form that passes on a name it only imported |
 | `client-parity.mjs` | the panel's `weekIndexOf` mirror agrees with `dates.weekNumber` across a 2,500-pair sweep, including leap days, a non-Monday term start and a term that crosses the new year |
@@ -239,7 +239,7 @@ npm test
 | `projection.mjs` | panel projection: absent ledger, and an index/queue disagreement, are reported not guessed |
 | `bridge.mjs` | panel routes read the ledger root, not a session working directory |
 | `bridge-golden.mjs` | the panel routes' golden behaviour: every `*Body` and `create*Handler()` driven against real `http` request/response objects and compared to `test/bridge-golden.json` — status codes, body keys, a wrong method answering differently from the right one, and an unbound root reporting rather than throwing; regenerated only with `--update` |
-| `e2e.mjs` | the whole plugin mounted as the host mounts it: 21 tools plus 19 routes, then init → add → status → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
+| `e2e.mjs` | the whole plugin mounted as the host mounts it: 13 tools plus 19 routes, then init → add → update → note → the closure gate refusing a sign-off-free close → list → snapshot, and projection / search / section / ics / backup driven over real `http` request and response objects |
 | `route.mjs` | the `/lanes/*` handlers over real `http` request/response objects |
 | `client-log.mjs` | the client crash log: a panel error is appended to `_todo/context/client-log.ndjson`, and an unbound root is refused |
 | `calendar.mjs` | headless calendar render: month grid, lunar date, lane-coloured deadline dots; a schedule copy of a same-day task is drawn once |
@@ -271,7 +271,7 @@ npm test
 | `resources-paths.mjs` | resources are pointers: relative + absolute file/folder paths, dedupe by normalised target, file rows as the only source of meta.files, no copied content |
 | `resource-probe.mjs` | resource probe/preview/open: path resolution (relative + absolute), extension → preview kind, missing path reported not thrown, text/image preview, and "open" approved only for a registered, existing target |
 | `repeat.mjs` | repeating tasks: `addRepeat` date math (daily/weekly/monthly with month-end clamp), the `repeat` rule round-tripping through `todo_add` / `todo_edit` / projection, the next instance spawned on completion, and no spawn on a non-repeat task or a drop |
-| `handoff.mjs` | the handoff contract: `review_request` on `todo_status` writes the review section and clears the snapshot's `[no review request]` flag, the projection carries it, a heading cannot be smuggled in, panel writes leave `panel:` log entries the snapshot reports as owner actions, and a task from another session is marked `[other session]` (or `[bound to a session]` when the host exposes no id) |
+| `handoff.mjs` | the handoff contract: `review_request` on `todo_update` writes the review section and clears the snapshot's `[no review request]` flag, the projection carries it, a heading cannot be smuggled in, panel writes leave `panel:` log entries the snapshot reports as owner actions, and a task from another session is marked `[other session]` (or `[bound to a session]` when the host exposes no id) |
 | `alarm.mjs` | deadline-alarm acknowledgement: one slug leaves the board and the rest keep alarming, `all` silences the whole window, an expired ack alarms again, the ack is logged, and a missing or traversing slug is refused |
 | `trash.mjs` | `todo_remove` moves to `trash/` with the reason instead of deleting, the ledger stays doctor-clean, `todo_restore` brings a removed entry (active or archived) back without the removal note, a live slug blocks a restore, and the panel's archive body carries the trash list |
 | `accounting.mjs` | the write-class warning only fires when a task is `doing`: an idle ledger stays quiet at any write count, an in-progress one names the task, and below the threshold nothing is said |
@@ -289,13 +289,12 @@ arguments).
 
 - The ledger markdown is never hand-edited: a task's own file is the source of truth, and the `todo.md`
   / `tasks.md` rows are generated indexes rebuilt from it; every state change goes through `todo_add` /
-  `todo_status` / `todo_complete` / `todo_archive` / `todo_remove`, and the panel label goes through
-  `todo_describe`.
+  `todo_update` / `todo_close` / `todo_remove`, and the panel label goes through `todo_update`.
 - Daily material files are owned by `todo_material`; they store references, never copied target content
   or conversation bodies. Local targets stay ledger-relative and cannot traverse outside the
   ledger root. Removing a reference must not delete its target.
 - `_todo/schedule.md` is a **derived, read-only cache** rebuilt from the tasks' `## Schedule` rules; a
-  task's own file is the source of truth. New time rules go through `todo_add` / `todo_edit` `schedule`;
+  task's own file is the source of truth. New time rules go through `todo_add` / `todo_update` `schedule`;
   `rebuildSchedule` keeps legacy entries no task claims, so an old block is never silently dropped.
   A block is not a task: it has no status and nothing to accept.
 - `sourceSession` is optional additive task metadata and an optional material field. Preserve it when

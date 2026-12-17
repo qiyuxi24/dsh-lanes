@@ -186,8 +186,8 @@ no traversal, a conversation as a session id. The board never duplicates what it
 The **Edit** page holds title, description, status, lane, deadline and optional time, repeat rule,
 judge, priority override, urgency, importance, effort estimates, AI-doable, `matrixHidden`, goal tags
 and related files, plus the body sections Goal / Subtasks (as real checkboxes) / Acceptance / Blocker, a
-milestone row per node, and the read-only progress log. Saving goes through `todo_edit`,
-`todo_status` and the section writer, so the index and queue never drift. A task's `slug` is fixed
+  milestone row per node, and the read-only progress log. Saving goes through `todo_update`
+  and the section writer, so the index and queue never drift. A task's `slug` is fixed
 once created. The `+` beside the gear creates a new task. A small line under the fields reports the
 task's derived SMART readiness (`SMART 4/5 · missing: …`), so an under-specified task is visible
 without being blocked.
@@ -212,14 +212,14 @@ time.
 
 Each row under `review` carries an **accept** action, and so does the task board of a `review` task, so
 the sign-off is available where the owner is already reading the task. Accepting archives the task
-through the same path as `todo_complete`. The row's action opens the task board, where a form asks for
+  through the same path as `todo_close`. The row's action opens the task board, where a form asks for
 two lines: **what you actually checked** and **your sign-off in your own words**. Both are written
 verbatim into the delivery record. `POST /lanes/complete` refuses a request that carries neither (or
 only whitespace) with `kind: "unsigned"`, so there is no path — tool, route or panel — that archives a
 task with a signature the plugin wrote for itself. Only `review` tasks can be accepted this way; any
 other state is refused with an inline error rather than an alarm.
 
-A sign-off is never blind: the agent writes a **review request** (`review_request` on `todo_status`,
+A sign-off is never blind: the agent writes a **review request** (`review_request` on `todo_update`,
 stored as the task's review section) saying what has to be accepted and how to check it. The review row
 shows its first lines under the title, and the board shows it in full above the actions — with a
 warning when it is missing. The editor can write one too.
@@ -379,7 +379,7 @@ The panel appends `?sessionId=<id>` to the projection and complete calls so a ho
 session asked; the server ignores it, because there is one ledger per machine.
 
 When the ledger has no `_todo/` yet, or the files disagree, the panel says so instead of guessing.
-Run `todo_doctor` to repair the latter.
+Run `todo_context { action: "doctor" }` to repair the latter.
 
 The month grid follows the WAI-ARIA grid pattern with a roving tabindex: one day is the tab stop,
 arrow keys move focus by a day or a week, Home/End jump to the week's bounds, PageUp/PageDown move a

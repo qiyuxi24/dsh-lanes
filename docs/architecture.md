@@ -21,7 +21,7 @@ If yes, the two are coupled and the shared logic belongs in a lower layer with o
 │ L5  composition   lib/index.js — root resolution, route mounting, registry  │
 │                   loop; wires the layers, no ledger arithmetic of its own    │
 ├───────────────────────────────────────────────────────────────────────────┤
-│ L4  adaptation    lib/adapters/ — tools/ (21 tools) · routes/ · prompt.js · │
+│ L4  adaptation    lib/adapters/ — tools/ (13 tools) · routes/ · prompt.js · │
 │                   context-reader.js, plus bin/                              │
 │                   registers surfaces; shapes I/O, computes nothing          │
 ├───────────────────────────────────────────────────────────────────────────┤
@@ -151,7 +151,7 @@ Done in the third pass:
 
 Done in the fourth pass:
 
-- **`index.js` split.** 1632 lines → 308. The 21 tool definitions moved to `lib/tools/` (now `lib/adapters/tools/`) — one module per
+- **`index.js` split.** 1632 lines → 308. The 13 tool definitions moved to `lib/tools/` (now `lib/adapters/tools/`) — one module per
   domain (`tasks` 10, `context` 6, `admin` 2, `profile` / `schedule` / `materials` 1 each) — registered
   by one loop. The prompt section moved to `prompt.js`, the tool-call accounting to `accounting.js`, and
   the mounted-surface map to `route-state.js`. The extraction was verified behaviour-preserving by
@@ -191,8 +191,8 @@ Done in the fourth pass:
    the same way it refuses `store.js`.
 3. **~~`tools/tasks.js` by read/write.~~ Done.** The 10 task tools were one 522-line module where
    `todo_add` spent 103 of its 132 lines on JSON schema and 29 on logic. They now live in
-   `lib/adapters/tools/tasks-read.js` (80 — `todo_list`, `todo_show`, the two an agent calls before every
-   mutation) and `lib/adapters/tools/tasks-write.js` (471). The split was proved a pure move before it landed:
+   `lib/adapters/tools/tasks-read.js` and `lib/adapters/tools/tasks-write.js`. (The read tools later folded
+   into `todo_context`, and the writers merged into `todo_update` / `todo_close`.) The split was proved a pure move before it landed:
    a `git worktree` at the previous commit and the working tree were asked to dump every registered
    tool's `name` / `description` / `parameters` / `output.schema`, and the two 47,341-byte dumps hashed
    identically. `test/layering.mjs` refused the new modules until each was given a declared layer,

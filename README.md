@@ -11,7 +11,7 @@
 [![for DeepSeek Harness](https://img.shields.io/badge/for-DeepSeek%20Harness-4B7BEC?style=flat-square)](https://github.com/deepseek-ai)
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
 
-Persistent tasks and context for DeepSeek Harness: an always-on prompt, 21 tools, a derived timetable, and a sidebar panel.
+Persistent tasks and context for DeepSeek Harness: an always-on prompt, 13 tools, a derived timetable, and a sidebar panel.
 
 A task ledger that outlives the conversation. Every task lives in one global `_todo/` directory as plain Markdown, so it survives a new session, a compaction and a restart, and it stays readable and greppable with nothing but a text editor.
 
@@ -42,7 +42,7 @@ dsh-lanes moves the list somewhere durable and puts it back into the prompt on i
 
 - **Always present.** A host-level `systemPrompt.section`, not a file to load, so there is no read step to forget.
 - **Compaction-proof.** State lives in `_todo/`, and a snapshot is rebuilt on every prompt assembly, so a stale session cannot revive a stale list.
-- **Native tools.** 21 `todo_*` tools with schema validation and readable errors, instead of hand-assembled shell commands.
+- **Native tools.** 13 `todo_*` tools with schema validation and readable errors, instead of hand-assembled shell commands.
 - **Owner sign-off.** An agent can move work to `review`, but closing a task needs the owner's own words. Only the owner accepts.
 
 Beyond how it is delivered, the ledger is built around the five **SMART** criteria, and each one has a concrete home: **Specific** in the title, description and subtasks; **Measurable** in the acceptance criteria and milestones; **Achievable** in the `effortHuman` / `effortAi` estimates checked against the focus hours actually available; **Relevant** in the weighted goals of `profile.md`; and **Time-bound** in the deadline. Readiness is derived from those facts — never stored — and the task editor shows what a task still lacks (`SMART 3/5 · missing: measurable, time-bound`) without ever blocking a save. The same applies one level up: each goal in `profile.md` carries a `metric` and a `target` percent, so `goalProgress` reports actual-vs-target and flags a goal that is `met` or past its `horizon` as `overdue`. The `explore` lane is exempt from time-bound by design: it has no judge and no deadline.
@@ -86,11 +86,11 @@ Restart DSH after installing or updating: the host half loads at start-up. The p
 
 ## Usage
 
-Installing is the whole setup. Every new session then carries a `[lanes · cross-session tasks and context (injected by dsh-lanes)]` prompt section and gains all 21 tools. The agent reads the ledger through `todo_context` / `todo_list` and writes it through `todo_add`, `todo_status`, `todo_complete` and the rest.
+Installing is the whole setup. Every new session then carries a `[lanes · cross-session tasks and context (injected by dsh-lanes)]` prompt section and gains all 13 tools. The agent reads the ledger through `todo_context` and writes it through `todo_add`, `todo_update`, `todo_close` and the rest.
 
 ```text
 todo_add   title: "Ship v0.8"   line: "B"   deadline: "2026-12-20"   effortHuman: 3
-todo_status slug: "ship-v08"   state: "review"   review_request: "Run npm test; check the panel renders."
+todo_update slug: "ship-v08"   state: "review"   review_request: "Run npm test; check the panel renders."
 ```
 
 A panel-only workflow works too: create, edit, accept and drop from the sidebar without any tool call.
@@ -109,7 +109,7 @@ lanes-context --action task --slug ship-v08
 
 ## Architecture
 
-dsh-lanes is a host plugin with three surfaces over one plain-Markdown ledger. The model never touches files directly: the prompt section and the 21 tools are the only way in, and the browser panel talks to the host over `/lanes/*` routes. Everything funnels into the same writers, so the task files stay the single source of truth.
+dsh-lanes is a host plugin with three surfaces over one plain-Markdown ledger. The model never touches files directly: the prompt section and the 13 tools are the only way in, and the browser panel talks to the host over `/lanes/*` routes. Everything funnels into the same writers, so the task files stay the single source of truth.
 
 ```mermaid
 flowchart LR
@@ -118,7 +118,7 @@ flowchart LR
     direction TB
     AG["Agent / model"]
     PS["Prompt section<br/>always injected"]
-    TL["21 todo_* tools"]
+    TL["13 todo_* tools"]
     RT["/lanes/* routes"]
   end
   LD[("_todo/ ledger<br/>plain Markdown")]
@@ -161,7 +161,7 @@ sequenceDiagram
   participant L as "_todo/ ledger"
   participant P as Panel
   participant O as Owner
-  A->>L: todo_status review (+ review_request)
+  A->>L: todo_update review (+ review_request)
   L-->>P: projection carries the review request
   P-->>O: accept button, with what to check
   O->>P: Accept
@@ -175,7 +175,7 @@ sequenceDiagram
 |---|---|
 | **Always-on prompt** | A host-level prompt section on every step, plus a per-turn snapshot of what is due, in progress and awaiting review. |
 | **Compaction-proof state** | The ledger is rebuilt from `_todo/` on every assembly, so a long session never drifts from disk. |
-| **21 native tools** | Read, write, schedule, profile, material and review tools, each with JSON schema and readable errors. |
+| **13 native tools** | Read, write, schedule, profile, material and review tools, each with JSON schema and readable errors. |
 | **Derived scores** | Urgency and importance are computed from deadlines, effort, AI-doability and goal weights. Nothing is typed in, so nothing drifts. |
 | **Owner sign-off** | `review` is the only pre-close state, and closing needs both `evidence` and the owner's `signoff`. |
 | **Three panel views** | Calendar (month / week / timeline), a status board, and an Eisenhower matrix, all over the same ledger. |
@@ -240,8 +240,8 @@ The scaffold ships in English and Chinese. `todo_init` and `todo_add` take an op
 
 Every task has two levels of text. The `title` is the name: a few words, imperative, kept short so the
 board, calendar, matrix and prompt snapshot stay scannable. The `description` is the detailed text and
-is shown under the title when you open the task. Rename a task with `todo_edit title`; change the
-detail with `todo_describe`. The index, the calendar chips, the prompt snapshot and the iCalendar feed
+is shown under the title when you open the task. Rename a task with `todo_update title`; change the
+detail with `todo_update description`. The index, the calendar chips, the prompt snapshot and the iCalendar feed
 all use the short title, never the paragraph.
 
 ### Manually confirming completion
@@ -277,7 +277,7 @@ This row in `cordis.patch.yml` can be adjusted:
 
 | | |
 |---|---|
-| [Tools](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | All 21 `todo_*` tools, the ledger format, and the `lanes-context` command line |
+| [Tools](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | All 13 `todo_*` tools, the ledger format, and the `lanes-context` command line |
 | [Panel](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) | The three views, the task board, the floating window, and the host routes |
 | [Landscape](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/landscape.md) | The nearby agent task ledgers, compared by persistence, closure, scoring and time, and the design choices they justify |
 | [Context](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/context.md) | What the injected snapshot contains, how retention works, and the dependency model |
@@ -286,22 +286,22 @@ This row in `cordis.patch.yml` can be adjusted:
 
 ## API
 
-The plugin's public surface is the 21 `todo_*` tools plus the read-only `lanes-context` CLI. Both go through one implementation, so a tool and its CLI action behave the same.
+The plugin's public surface is the 13 `todo_*` tools plus the read-only `lanes-context` CLI. Both go through one implementation, so a tool and its CLI action behave the same.
 
 <details>
-<summary><strong>All 21 tools</strong></summary>
+<summary><strong>All 13 tools</strong></summary>
 
 | Group | Tools |
 |---|---|
-| Read | `todo_context` · `todo_list` · `todo_show` · `todo_snapshot` · `todo_doctor` · `todo_review` |
-| Write | `todo_add` · `todo_describe` · `todo_edit` · `todo_status` · `todo_complete` · `todo_archive` · `todo_remove` · `todo_restore` |
+| Read | `todo_context` (overview · list · task · logs · log · checkpoint · snapshot · doctor · review) |
+| Write | `todo_add` · `todo_update` · `todo_note` · `todo_close` · `todo_remove` · `todo_restore` |
 | Schedule and materials | `todo_schedule` · `todo_material` |
-| Profile and context | `todo_profile` · `todo_note` · `todo_checkpoint` · `todo_alarm` |
+| Profile and context | `todo_profile` · `todo_checkpoint` · `todo_alarm` |
 | Setup | `todo_init` |
 
 </details>
 
-Every tool accepts an optional `root` to work on a ledger other than the global one, and `todo_doctor { root: "<ledger-root>" }` is the consistency check. Full signatures and caveats are in [docs/tools.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md).
+Every tool accepts an optional `root` to work on a ledger other than the global one, and `todo_context { action: "doctor", root: "<ledger-root>" }` is the consistency check. Full signatures and caveats are in [docs/tools.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md).
 
 ## Maintainers
 

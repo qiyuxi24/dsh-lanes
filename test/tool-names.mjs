@@ -41,7 +41,7 @@ assert.deepEqual(registered, TOOL_ORDER, 'the registered tool order drifted from
 for (const name of WRITE_TOOLS) {
   assert.ok(registered.includes(name), `WRITE_TOOLS lists ${name}, but it is not registered`);
 }
-const WRITE_PREFIXES = ['todo_add', 'todo_archive', 'todo_checkpoint', 'todo_complete', 'todo_describe', 'todo_edit', 'todo_init', 'todo_material', 'todo_note', 'todo_profile', 'todo_remove', 'todo_schedule', 'todo_status'];
+const WRITE_PREFIXES = ['todo_add', 'todo_checkpoint', 'todo_close', 'todo_init', 'todo_material', 'todo_note', 'todo_profile', 'todo_remove', 'todo_schedule', 'todo_update'];
 assert.deepEqual(
   [...WRITE_TOOLS].sort(),
   [...WRITE_PREFIXES].sort(),
@@ -80,7 +80,7 @@ assert.ok(guideTotals.size > 0, 'AGENTS.md no longer states the tool total, so t
 
 // 5. The prompt section names every tool it tells the model to use — the
 //    section is prose, but a tool it names must exist.
-const section = readFileSync(resolve(repo, 'lib/index.js'), 'utf8');
+const section = readFileSync(resolve(repo, 'lib/adapters/prompt.js'), 'utf8');
 for (const match of section.matchAll(/\b(todo_[a-z]+)\b/g)) {
   assert.ok(registered.includes(match[1]), `lib/index.js mentions ${match[1]}, which is not a registered tool`);
 }

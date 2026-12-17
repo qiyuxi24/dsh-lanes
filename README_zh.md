@@ -11,7 +11,7 @@
 [![for DeepSeek Harness](https://img.shields.io/badge/for-DeepSeek%20Harness-4B7BEC?style=flat-square)](https://github.com/deepseek-ai)
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
 
-为 DeepSeek Harness 提供持久化任务与上下文：常驻提示词、21 个工具、派生课表与侧栏面板。
+为 DeepSeek Harness 提供持久化任务与上下文：常驻提示词、13 个工具、派生课表与侧栏面板。
 
 一个能活过对话本身的任务账本。任务以纯 Markdown 存在全局的一份 `_todo/` 目录里，所以它熬得过换会话、压缩和重启，用任何文本编辑器都能读、能 grep。
 
@@ -42,7 +42,7 @@ dsh-lanes 把清单搬到能留下来的地方，并且自己把它塞回提示�
 
 - **一直在场。** 宿主级 `systemPrompt.section`，不是要加载的文件，没有「忘了读」这一步。
 - **熬得过压缩。** 状态落在 `_todo/` 里，每次装配提示词都重新生成一份快照，陈旧的会话复活不了陈旧的清单。
-- **原生工具。** 21 个 `todo_*` 工具，schema 校验、错误可读，不用自己拼命令。
+- **原生工具。** 13 个 `todo_*` 工具，schema 校验、错误可读，不用自己拼命令。
 - **负责人签收。** agent 可以把活推到 `review`，但结案要负责人本人的原话。只有负责人能接受。
 
 除了怎么落地，这份账本还围绕 **SMART** 五条来组织，每一条都有明确的落点：**具体（Specific）** 落在标题、描述和子任务；**可衡量（Measurable）** 落在验收标准和里程碑；**可实现（Achievable）** 落在 `effortHuman` / `effortAi` 工作量估计，并与实际可用的专注小时对照；**相关（Relevant）** 落在 `profile.md` 的目标权重；**有时限（Time-bound）** 落在截止日。准备度从这些事实派生、从不存储，任务编辑器会显示还缺哪几项（`SMART 3/5 · 缺：可衡量、有时限`），但绝不阻止保存。同一条原则也上移一层：`profile.md` 里每个目标都带 `metric` 与目标百分比 `target`，`goalProgress` 据此报"实际 vs 目标"，把达标标成 `met`、把过了 `horizon` 还没达标的标成 `overdue`。`explore` 轨道按设计豁免「有时限」：它没有判官，也没有截止日。
@@ -85,11 +85,11 @@ dsh plugin --profile <profile> add dsh-lanes
 
 ## 用法
 
-装好即用。之后每个新会话都会多出一段 `[lanes · cross-session tasks and context (injected by dsh-lanes)]` 提示词，并多出全部 21 个工具。agent 通过 `todo_context` / `todo_list` 读账本，通过 `todo_add`、`todo_status`、`todo_complete` 等写入。
+装好即用。之后每个新会话都会多出一段 `[lanes · cross-session tasks and context (injected by dsh-lanes)]` 提示词，并多出全部 13 个工具。agent 通过 `todo_context` 读账本，通过 `todo_add`、`todo_update`、`todo_close` 等写入。
 
 ```text
 todo_add   title: "发布 v0.8"   line: "B"   deadline: "2026-12-20"   effortHuman: 3
-todo_status slug: "ship-v08"   state: "review"   review_request: "跑 npm test；确认面板能渲染。"
+todo_update slug: "ship-v08"   state: "review"   review_request: "跑 npm test；确认面板能渲染。"
 ```
 
 纯面板的流程也可以：在侧栏里新建、编辑、接受、丢弃，完全不经过一次工具调用。
@@ -108,7 +108,7 @@ lanes-context --action task --slug ship-v08
 
 ## 架构
 
-dsh-lanes 是一个宿主插件，三张面朝向同一份纯 Markdown 账本。模型不直接碰文件：提示词段落和 21 个工具是唯一的入口，浏览器面板则只通过 `/lanes/*` 路由和宿主对话。所有写入都汇到同一套函数，任务文件因此始终是唯一真源。
+dsh-lanes 是一个宿主插件，三张面朝向同一份纯 Markdown 账本。模型不直接碰文件：提示词段落和 13 个工具是唯一的入口，浏览器面板则只通过 `/lanes/*` 路由和宿主对话。所有写入都汇到同一套函数，任务文件因此始终是唯一真源。
 
 ```mermaid
 flowchart LR
@@ -117,7 +117,7 @@ flowchart LR
     direction TB
     AG["Agent / 模型"]
     PS["提示词段落<br/>每步注入"]
-    TL["21 个 todo_* 工具"]
+    TL["13 个 todo_* 工具"]
     RT["/lanes/* 路由"]
   end
   LD[("_todo/ 账本<br/>纯 Markdown")]
@@ -160,7 +160,7 @@ sequenceDiagram
   participant L as "_todo/ 账本"
   participant P as 面板
   participant O as 负责人
-  A->>L: todo_status review（带 review_request）
+  A->>L: todo_update review（带 review_request）
   L-->>P: projection 带出复核要求
   P-->>O: 通过按钮，附上要核对的点
   O->>P: 通过
@@ -174,7 +174,7 @@ sequenceDiagram
 |---|---|
 | **常驻提示词** | 每一步都在的宿主级提示词段落，外加一份每轮刷新的快照：到期、进行中、待复核各是什么。 |
 | **抗压缩状态** | 每次装配都从 `_todo/` 重建账本，长会话不会和磁盘脱节。 |
-| **21 个原生工具** | 读、写、日程、目标、资料、复盘各就各位，每个都带 JSON schema 和可读错误。 |
+| **13 个原生工具** | 读、写、日程、目标、资料、复盘各就各位，每个都带 JSON schema 和可读错误。 |
 | **派生评分** | 紧急度与重要度由截止日、工时、可 AI 化程度和目标权重算出，从不手填，也不会漂移。 |
 | **负责人签收** | `review` 是唯一的结案前状态，结案必须同时带 `evidence` 与负责人的 `signoff`。 |
 | **三个面板视图** | 日历（月 / 周 / 时间线）、状态板、艾森豪威尔四象限，全在同一份账本上。 |
@@ -237,7 +237,7 @@ stateDiagram-v2
 
 ### 短名称，长描述
 
-每个任务有上下两层文字。`title` 是名称：几个词、祈使句、尽量短，这样看板、日历、四象限和提示词快照才好扫。`description` 是详细描述，打开任务时显示在标题下方。改名用 `todo_edit title`，改详细描述用 `todo_describe`。索引、日历卡片、提示词快照和 iCalendar 订阅都只用短标题，不塞整段描述。
+每个任务有上下两层文字。`title` 是名称：几个词、祈使句、尽量短，这样看板、日历、四象限和提示词快照才好扫。`description` 是详细描述，打开任务时显示在标题下方。改名用 `todo_update title`，改详细描述用 `todo_update description`。索引、日历卡片、提示词快照和 iCalendar 订阅都只用短标题，不塞整段描述。
 
 ### 手动确认完成
 
@@ -266,7 +266,7 @@ stateDiagram-v2
 
 | | |
 |---|---|
-| [工具](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | 21 个 `todo_*` 工具、账本格式、以及 `lanes-context` 命令行 |
+| [工具](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md) | 13 个 `todo_*` 工具、账本格式、以及 `lanes-context` 命令行 |
 | [面板](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/panel.md) | 三个视图、任务看板、浮动窗口、宿主路由 |
 | [同类项目](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/landscape.md) | 同类 agent 任务台账在持久化、签核、评分与时间模型上的对比，以及由此确定的设计取舍 |
 | [上下文](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/context.md) | 注入的快照里有什么、留存怎么工作、依赖模型 |
@@ -275,22 +275,22 @@ stateDiagram-v2
 
 ## API
 
-插件对外的面就是 21 个 `todo_*` 工具，加上只读的 `lanes-context` 命令行。两者共用一套实现，所以一个工具和它对应的 CLI 动作行为一致。
+插件对外的面就是 13 个 `todo_*` 工具，加上只读的 `lanes-context` 命令行。两者共用一套实现，所以一个工具和它对应的 CLI 动作行为一致。
 
 <details>
-<summary><strong>全部 21 个工具</strong></summary>
+<summary><strong>全部 13 个工具</strong></summary>
 
 | 分组 | 工具 |
 |---|---|
-| 读 | `todo_context` · `todo_list` · `todo_show` · `todo_snapshot` · `todo_doctor` · `todo_review` |
-| 写 | `todo_add` · `todo_describe` · `todo_edit` · `todo_status` · `todo_complete` · `todo_archive` · `todo_remove` · `todo_restore` |
+| 读 | `todo_context`（overview · list · task · logs · log · checkpoint · snapshot · doctor · review） |
+| 写 | `todo_add` · `todo_update` · `todo_note` · `todo_close` · `todo_remove` · `todo_restore` |
 | 日程与资料 | `todo_schedule` · `todo_material` |
-| 目标与上下文 | `todo_profile` · `todo_note` · `todo_checkpoint` · `todo_alarm` |
+| 目标与上下文 | `todo_profile` · `todo_checkpoint` · `todo_alarm` |
 | 初始化 | `todo_init` |
 
 </details>
 
-每个工具都接受可选的 `root`，用来操作全局账本之外的账本；`todo_doctor { root: "<ledger-root>" }` 是一致性检查。完整签名与注意事项见 [docs/tools.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md)。
+每个工具都接受可选的 `root`，用来操作全局账本之外的账本；`todo_context { action: "doctor", root: "<ledger-root>" }` 是一致性检查。完整签名与注意事项见 [docs/tools.md](https://github.com/qiyuxi24/dsh-lanes/blob/main/docs/tools.md)。
 
 ## 维护者
 

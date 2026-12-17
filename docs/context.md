@@ -91,14 +91,14 @@ both of its predecessors are completed; one is not enough. `legacy` has no prede
 `blocker_cause: manual` means nothing unblocks it automatically.
 
 - **Completion only.** A predecessor in `review` does not count, and neither does an archived task
-  that was dropped instead of completed. Only `todo_complete`, or the panel's accept, unblocks.
+  that was dropped instead of completed. Only `todo_close` (outcome complete), or the panel's accept, unblocks.
 - **Validated at creation.** Unknown, already-dropped, self-referential and circular predecessors are
   rejected, as is a `dependency` blocker with no predecessor.
-- **Repairable.** `todo_doctor` reports dependency fields that disagree with the archives.
+- **Repairable.** `todo_context { action: "doctor" }` reports dependency fields that disagree with the archives.
 
 ## Repeating tasks
 
-A task can carry a `repeat` rule — `daily`, `weekly` or `monthly` — on `todo_add` or `todo_edit`. When
+A task can carry a `repeat` rule — `daily`, `weekly` or `monthly` — on `todo_add` or `todo_update`. When
 it is **completed**, the ledger spawns the next instance automatically: same title, lane, effort and
 goal links, a deadline advanced by the rule (monthly clamps to the target month's last day, so Jan 31
 becomes Feb 28/29), and a slug of `<slug>-<date>`. The original is archived as usual, so the series'
@@ -113,14 +113,14 @@ stateDiagram-v2
   [*] --> todo: todo_add
   [*] --> blocked: todo_add + depends_on
   blocked --> todo: every predecessor completed
-  todo --> doing: todo_status / todo_note state
-  doing --> blocked: todo_status + blocker_cause
-  blocked --> doing: todo_status
+  todo --> doing: todo_update / todo_note state
+  doing --> blocked: todo_update + blocker_cause
+  blocked --> doing: todo_update
   doing --> review: work finished, awaiting sign-off
-  todo --> review: todo_status
-  review --> archived: todo_complete + evidence + signoff
-  todo --> archived: todo_archive + reason
-  doing --> archived: todo_archive + reason
+  todo --> review: todo_update
+  review --> archived: todo_close + evidence + signoff
+  todo --> archived: todo_close (outcome drop) + reason
+  doing --> archived: todo_close (outcome drop) + reason
   archived --> [*]
 ```
 

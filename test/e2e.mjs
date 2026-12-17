@@ -45,7 +45,7 @@ const exec = { agent: { session: { id: 'review-session' } } };
 const run = (name, args = {}) => tools.get(name).execute(args, exec);
 
 // --- tools -------------------------------------------------------------
-check(tools.size === 21, `expected 21 tools, got ${tools.size}`);
+check(tools.size === 13, `expected 13 tools, got ${tools.size}`);
 check(routes.size === 19, `expected 19 panel routes, got ${routes.size}`);
 
 // Every panel route must declare `auth: 'required'` in the registration itself.
@@ -78,7 +78,7 @@ const added = await run('todo_add', {
 });
 check(added.ok !== false, `todo_add failed: ${JSON.stringify(added).slice(0, 120)}`);
 
-await run('todo_status', { slug: 'review-e2e', state: 'doing' });
+await run('todo_update', { slug: 'review-e2e', state: 'doing' });
 await run('todo_note', { note: 'review in progress' });
 
 // The tools are synchronous and throw on refusal, so this has to be a real
@@ -86,14 +86,14 @@ await run('todo_note', { note: 'review in progress' });
 // agent's word alone.
 let refused = { ok: true };
 try {
-  run('todo_complete', { slug: 'review-e2e', evidence: '', signoff: '' });
+  run('todo_close', { slug: 'review-e2e', outcome: 'complete', evidence: '', signoff: '' });
 } catch (error) {
   refused = { ok: false, message: error.message };
 }
 check(refused.ok === false, 'todo_complete closed a task with no evidence and no signoff');
 
-const listed = await run('todo_list', {});
-check(JSON.stringify(listed).includes('review-e2e'), 'todo_list did not show the new task');
+const listed = await run('todo_context', { action: 'list' });
+check(JSON.stringify(listed).includes('review-e2e'), 'todo_context list did not show the new task');
 
 const snapshot = section.text({ agent: { session: { id: 'review-session' } } });
 check(snapshot.includes('review-e2e'), 'the populated snapshot does not mention the task');

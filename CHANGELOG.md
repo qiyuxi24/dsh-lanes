@@ -8,6 +8,28 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
+## [0.8.0] - 2026-12-17
+
+### Changed
+
+- **The tool surface dropped from 21 to 13 by folding near-duplicates.** Nine tools became three; no
+  capability was removed, only the number of separate calls.
+
+  - `todo_edit` + `todo_describe` + `todo_status` → **`todo_update`** — one mutator for metadata,
+    `description`, `state` (+ `review_request`) and the whole `milestones` list.
+  - `todo_complete` + `todo_archive` → **`todo_close`** — `outcome: "complete" | "drop"`; a drop still
+    requires `reason`, both still require `evidence` and the owner's `signoff`.
+  - `todo_list` + `todo_show` + `todo_snapshot` + `todo_doctor` + `todo_review` → **`todo_context`**
+    `action` selectors (`list` / `task` / `snapshot` / `doctor` / `review`, alongside the existing
+    `overview` / `logs` / `log` / `checkpoint`).
+
+  `todo_add`, `todo_note`, `todo_checkpoint`, `todo_alarm`, `todo_material`, `todo_profile`,
+  `todo_schedule`, `todo_remove`, `todo_restore` and `todo_init` are unchanged. `lib/adapters/tools/`
+  lost `tasks-read.js`; `tasks-write.js` now holds the whole mutating surface and `context.js` the whole
+  read surface. **This is a breaking rename** — an automation that named `todo_status` / `todo_edit` /
+  `todo_complete` / `todo_archive` / `todo_describe` must move to the new names. The prompt section, the
+  READMEs, `docs/tools.md` and the tests were updated with it, and `npm test` stays 64/64.
+
 ## [0.7.10] - 2026-12-17
 
 ### Added
