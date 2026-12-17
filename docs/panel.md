@@ -73,25 +73,40 @@ that carries a time also draws a labelled point on that column's hour axis. The 
 whatever hours the week actually uses. Public holidays cancel that day's classes and are labelled in
 the column header.
 
-**Timeline.** A lane board: time runs left → right along a shared ruler, and each task is one row
+**Timeline.** Two readings of the same plan, because a ledger holds two different kinds of dated
+thing and one shape cannot honestly draw both.
+
+*Agenda (议程)* is the default. A date spine, grouped by week: one row per **event** — a task with a
+milestone or a deadline — carrying the day and weekday, a lane-coloured mark (filled diamond for a
+done milestone, hollow for a pending one, red flag for a deadline, small dot for a plain entry), the
+title, the kind tags, and how far off it is (`in 3d`, `today`, `overdue 2d`). Past rows dim. A week
+with nothing in it is stated once ("Nothing this week", or "{n} weeks with nothing") instead of
+leaving an unexplained gap.
+
+A task with **only timetable blocks** and no milestone or deadline has no moment to sit on — it is a
+range ("this course runs all term"), not an event — so it does not take a row. Those tracks are
+compressed into an **Ongoing** band under the agenda: one line each, with a progress rail showing how
+much of the range has elapsed and how many days remain.
+
+*By task (分任务)* is the gantt. Time runs left → right along a shared ruler, and each task is one row
 with a pinned name rail. A bar spans its first → last node, milestone diamonds sit on the bar, the
-deadline is a red flag, and today is a tinted column with a line and a cap in the ruler. The
-toolbar switches the window (**2 weeks / 30 days / 3 months / all**), steps to the previous or
-next window, returns to today, and toggles **By task / Merged (分任务 / 合并)**: split keeps
-parallel lanes (one mark per day, so a milestone and a class on the same day do not pile up);
-merged folds each task's nodes into one date-ordered column as **one row per task per day**, with
-the kinds (milestone / deadline / class) as tags, because the same event is often recorded in more
-than one place on a task — its `deadline`, a `## 时间` block and a `## 里程碑` entry can share a day,
-and one row per node would show it as duplicated lines. A plan that fits about six weeks opens on **All**; a longer plan opens on **30
-days**, so the first screen stays readable. A course can own its readings and tests: a child track is
-indented under its parent's rail with a `↳` branch and a child-count badge, and a parent that has
-no dated node of its own still appears as a group row. Drag across the ruler to brush a block and
-zoom to it; `+` / `−` and **Fit** adjust the scale, and `Ctrl`/`Cmd` + wheel zooms around today.
-Clicking a row expands its node list with an "open task" action. The fixed windows are fitted to
-the panel width, so they never scroll horizontally; **All** scrolls only when a plan is longer
-than the pixels can honestly show. Partial bars carry a chevron at the clipped edge, and the
-footer legend names the diamond (milestone), the flag (deadline), the small circle (class / entry)
-and the line (today).
+deadline is a red flag, and today is a tinted column with a line and a cap in the ruler. A course can
+own its readings and tests: a child track is indented under its parent's rail with a `↳` branch and a
+child-count badge, and a parent that has no dated node of its own still appears as a group row.
+Clicking a row expands its node list with an "open task" action. Partial bars carry a chevron at the
+clipped edge.
+
+Both modes share the toolbar: it switches the window (**2 weeks / 30 days / 3 months / all**), steps
+to the previous or next window, returns to today, and zooms. A plan that fits about six weeks opens
+on **All**; a longer plan opens on **30 days**, so the first screen stays readable. Drag across the
+ruler to brush a block and zoom to it; `+` / `−` and **Fit** adjust the scale, and `Ctrl`/`Cmd` +
+wheel zooms around today. The fixed windows are fitted to the panel width, so they never scroll
+horizontally; **All** scrolls only when a plan is longer than the pixels can honestly show. The
+footer legend names the diamond (milestone), the flag (deadline) and the small circle (class / entry).
+
+The agenda is the default because of what a real ledger contains: dates are mostly single moments
+(a deadline, a test) rather than overlapping projects, and a gantt of one-dot rows is mostly empty
+canvas. The gantt is still there for the plan that genuinely has spans.
 
 ### All
 

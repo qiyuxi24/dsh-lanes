@@ -185,7 +185,7 @@ Three views share one tab strip, and a gear at its end opens the settings page.
 
 | View | What it shows |
 |---|---|
-| **Calendar** | A month grid, a weekly timetable or a windowed, zoomable lane timeline of long tasks with nested parent/child rows, switched in place. Deadline dots are coloured by category, hollow dots are classes, and each cell carries the lunar date. |
+| **Calendar** | A month grid, a weekly timetable or a timeline, switched in place. The timeline opens on an **agenda** — a date spine grouped by week, one row per event, with the days remaining and an *Ongoing* band for ranges that have no single due date — and flips to a windowed, zoomable lane board for plans with real spans. Deadline dots are coloured by category, hollow dots are classes, and each cell carries the lunar date. |
 | **All** | The status board: doing, to do, awaiting review, blocked, each with a count and an Accept button on review rows. |
 | **Matrix** | Every active task plotted on urgency against importance and split into four quadrants. Both scores are derived, never typed in. |
 

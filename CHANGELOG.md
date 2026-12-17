@@ -8,6 +8,31 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
+## [Unreleased]
+
+### Changed
+
+- **The timeline opens on an agenda, not on a gantt.** A lane board draws a bar per task, which is
+  the right shape for overlapping spans and the wrong one for what a real ledger mostly holds: dates
+  are single moments — a deadline, a test, a hand-in — and a track with one node renders as a dot
+  floating in an otherwise empty row. The default mode is now **Agenda (议程)**: a date spine grouped
+  by week, one row per event, with the day, a lane-coloured mark (filled diamond for a done
+  milestone, hollow for a pending one, red flag for a deadline), the title, the kind tags and the
+  distance to today. Past rows dim; a week with nothing in it is stated once instead of leaving an
+  unexplained gap.
+- **A range is not an event, so it no longer takes a row.** A task carrying only timetable blocks and
+  no milestone or deadline has no moment to sit on — it is "this course runs all term". Those tracks
+  are compressed into an **Ongoing** band under the agenda, one line each, with a progress rail and
+  the days remaining. The lane board is unchanged and still one click away as **By task (分任务)**,
+  which is what a plan with genuine spans should use.
+- `docs/panel.md` describes both readings and why the agenda is the default; the footer legend and
+  the toolbar's window / zoom controls are shared by the two modes.
+
+### Fixed
+
+- A new style read `--dsw-alias-state-warning-primary`, which 0.3 renamed to
+  `--dsw-alias-state-warn-primary`; the theme-token guard caught it before release.
+
 ## [0.7.9] - 2026-12-16
 
 ### Fixed

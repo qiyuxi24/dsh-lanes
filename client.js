@@ -286,7 +286,17 @@ const VISIBLE_REFRESH_MS = 5000;
         coursesLabel: '课程与日程',
         coursesEmpty: '这一天没有课',
         timelineModeTracks: '分任务',
-        timelineModeMerged: '合并',
+        timelineModeAgenda: '议程',
+        timelineWeekGap: '这一周没有安排',
+        timelineWeekGapMany: '连续 {n} 周没有安排',
+        timelineSpansTitle: '一直在进行的 · 没有单一截止日',
+        timelineSpanEnds: '{d} 结束',
+        timelineSpanLeft: '还剩 {n} 天',
+        timelineSpanOver: '已过 {n} 天',
+        timelineDaysAhead: '{n} 天后',
+        timelineDueToday: '今天',
+        timelineOverdue: '逾期 {n} 天',
+        timelineNodeCount: '{n} 个节点',
         timelineOpenTask: '打开任务',
         timelineNodes: '个节点',
         timelineAll: '全部任务',
@@ -679,7 +689,17 @@ const VISIBLE_REFRESH_MS = 5000;
         coursesLabel: 'Schedule',
         coursesEmpty: 'No classes this day',
         timelineModeTracks: 'By task',
-        timelineModeMerged: 'Merged',
+        timelineModeAgenda: 'Agenda',
+        timelineWeekGap: 'Nothing this week',
+        timelineWeekGapMany: '{n} weeks with nothing',
+        timelineSpansTitle: 'Ongoing · no single due date',
+        timelineSpanEnds: 'ends {d}',
+        timelineSpanLeft: '{n}d left',
+        timelineSpanOver: '{n}d past',
+        timelineDaysAhead: 'in {n}d',
+        timelineDueToday: 'today',
+        timelineOverdue: '{n}d overdue',
+        timelineNodeCount: '{n} nodes',
         timelineOpenTask: 'Open task',
         timelineNodes: 'nodes',
         timelineAll: 'All tasks',
@@ -1377,6 +1397,43 @@ const VISIBLE_REFRESH_MS = 5000;
       tvMergedMeta: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 6px', minWidth: 0, fontSize: '11px', lineHeight: '17px', color: 'var(--dsw-alias-label-secondary)' },
       tvMergedLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
       tvMergedHint: { marginRight: 'auto' },
+
+      // The agenda is the default reading of the same tracks: a date spine with
+      // one row per event, and the range-only tasks compressed into a band at
+      // the bottom. A track that is only a range has no moment to place, so
+      // giving it a full event row was the bug, not the layout.
+      tvAgenda: { display: 'flex', flexDirection: 'column', minWidth: 0, padding: '2px 0 12px' },
+      tvAgWeek: { display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 12px 4px', fontSize: '11px', lineHeight: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-secondary)' },
+      tvAgWeekRule: { flex: '1 1 auto', height: '1px', background: 'var(--dsw-alias-border-l1)', opacity: 0.7 },
+      tvAgWeekNow: { color: 'var(--dsw-alias-label-primary)' },
+      tvAgRow: { display: 'grid', gridTemplateColumns: '48px minmax(0,1fr)', gap: '10px', alignItems: 'start', padding: '6px 12px 6px 10px', borderLeft: '2px solid transparent', borderRadius: '0 8px 8px 0', transition: 'background-color .14s ease' },
+      tvAgRowToday: { background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary) 6%, transparent)', borderLeftColor: 'var(--dsw-alias-state-business-primary)' },
+      tvAgRowPast: { opacity: 0.55 },
+      tvAgDate: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', paddingTop: '1px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+      tvAgDay: { fontSize: '12.5px', lineHeight: '17px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)' },
+      tvAgDayToday: { color: 'var(--dsw-alias-state-business-primary)' },
+      tvAgWeekday: { fontSize: '10px', lineHeight: '14px', color: 'var(--dsw-alias-label-secondary)' },
+      tvAgBody: { display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 },
+      tvAgTitle: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, fontSize: '12.5px', lineHeight: '18px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)' },
+      tvAgTitleText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      tvAgTitleDone: { color: 'var(--dsw-alias-label-secondary)', textDecoration: 'line-through' },
+      tvAgDot: { flexShrink: 0, width: '7px', height: '7px', borderRadius: '50%' },
+      tvAgMeta: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 6px', minWidth: 0, fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)' },
+      tvAgLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      tvAgChip: { flexShrink: 0, padding: '0 5px', borderRadius: '4px', fontSize: '10px', lineHeight: '15px', background: 'color-mix(in srgb, var(--dsw-alias-label-secondary) 11%, transparent)', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' },
+      tvAgChipDue: { background: 'color-mix(in srgb, var(--dsw-alias-state-error-primary) 15%, transparent)', color: 'var(--dsw-alias-state-error-primary)' },
+      tvAgRight: { marginLeft: 'auto', flexShrink: 0, paddingLeft: '8px', fontSize: '10.5px', lineHeight: '16px', fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' },
+      tvAgRightWarn: { color: 'var(--dsw-alias-state-warn-primary)' },
+      tvAgGap: { padding: '7px 12px 7px 70px', fontSize: '11px', lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', opacity: 0.75 },
+      tvAgSpans: { marginTop: '6px', paddingTop: '10px', borderTop: '1px solid var(--dsw-alias-border-l1)' },
+      tvAgSpansTitle: { padding: '0 12px 6px', fontSize: '10.5px', lineHeight: '15px', fontWeight: 650, color: 'var(--dsw-alias-label-secondary)' },
+      tvAgSpan: { display: 'grid', gridTemplateColumns: '48px minmax(0,1fr)', gap: '10px', alignItems: 'center', padding: '5px 12px 5px 10px' },
+      tvAgSpanBody: { display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 },
+      tvAgSpanTop: { display: 'flex', alignItems: 'baseline', gap: '7px', minWidth: 0 },
+      tvAgSpanName: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '12px', lineHeight: '17px', fontWeight: 550, color: 'var(--dsw-alias-label-primary)' },
+      tvAgSpanTrack: { position: 'relative', height: '3px', borderRadius: '2px', background: 'color-mix(in srgb, var(--dsw-alias-label-tertiary) 20%, transparent)', overflow: 'hidden' },
+      tvAgSpanFill: { position: 'absolute', top: 0, bottom: 0, borderRadius: '2px', opacity: 0.75 },
+      tvAgSpanNow: { position: 'absolute', top: '-2px', bottom: '-2px', width: '1.5px', background: 'var(--dsw-alias-state-business-primary)' },
     };
 
     // ===== § floating ==========================================================
@@ -1940,6 +1997,24 @@ const VISIBLE_REFRESH_MS = 5000;
       const to = timelineDay(toKey);
       if (!from || !to) return 0;
       return Math.round((to.getTime() - from.getTime()) / 86400000);
+    }
+
+    // The Monday a day belongs to. The agenda groups by week so a month of
+    // scattered dates reads as four blocks instead of forty flat rows.
+    function timelineWeekStart(key) {
+      const at = timelineDay(key);
+      if (!at) return null;
+      at.setDate(at.getDate() - ((at.getDay() + 6) % 7));
+      return timelineKey(at);
+    }
+
+    // A span is a range, not a moment: a course running all term carries only
+    // its timetable blocks, no milestone and no deadline. Painting it as one
+    // more event row is what made the old view four identical capsules, so it
+    // is separated out and compressed into its own band.
+    function timelineIsSpan(track) {
+      if (!track || track.synthetic) return false;
+      return !track.points.some((point) => point.kind === 'milestone' || point.kind === 'deadline');
     }
 
     // One row per task, sorted by its first dated node. A task with no dated
@@ -5766,7 +5841,11 @@ const VISIBLE_REFRESH_MS = 5000;
       const [size, setSize] = React.useState(() => timelineSizeFor(tracks, todayKey));
       const [anchor, setAnchor] = React.useState(todayKey);
       const [expanded, setExpanded] = React.useState(null);
-      const [merged, setMerged] = React.useState(false);
+      // The agenda is the default: most ledgers are a list of dated moments, not
+      // a set of overlapping projects, and a date spine reads that in a narrow
+      // panel where a gantt mostly draws empty canvas. The board is still one
+      // click away for anyone who wants to compare spans.
+      const [mode, setMode] = React.useState('agenda');
       const [measured, setMeasured] = React.useState(0);
       const [zoomView, setZoomView] = React.useState(null);
       const [brush, setBrush] = React.useState(null);
@@ -6061,8 +6140,8 @@ const VISIBLE_REFRESH_MS = 5000;
         { id: 'all', label: translate('timelineWindowAll') },
       ];
       const modeItems = [
+        { id: 'agenda', label: translate('timelineModeAgenda') },
         { id: 'tracks', label: translate('timelineModeTracks') },
-        { id: 'merged', label: translate('timelineModeMerged') },
       ];
       const pickWindow = (id) => {
         setSize(id);
@@ -6070,7 +6149,7 @@ const VISIBLE_REFRESH_MS = 5000;
         setBrush(null);
         setExpanded(null);
       };
-      const pickMode = (id) => setMerged(id === 'merged');
+      const pickMode = (id) => setMode(id === 'tracks' ? 'tracks' : 'agenda');
       // Zoom is three actions (out / fit / in), not a choice with a selected
       // member, so it is not a `Segmented`. It still paints on the same rail and
       // uses the same button style, which is what makes the toolbar read as one
@@ -6124,7 +6203,7 @@ const VISIBLE_REFRESH_MS = 5000;
           }),
           h(Segmented, {
             items: modeItems,
-            value: merged ? 'merged' : 'tracks',
+            value: mode,
             onPick: pickMode,
             dataAttr: 'data-lanes-timeline-mode',
             label: translate('timelineModeTracks'),
@@ -6144,85 +6223,174 @@ const VISIBLE_REFRESH_MS = 5000;
         h('button', { type: 'button', style: styles.tvEmptyAction, onClick: () => setSize('all') }, translate('timelineWindowAll')),
       );
 
-      if (merged) {
+      if (mode === 'agenda') {
+        // Two shapes, two treatments. A track with a milestone or a deadline is
+        // something that happens on a day, so it belongs on the date spine. A
+        // track that only carries timetable blocks is a range with no moment
+        // (a course running all term), so it is compressed into the band at the
+        // bottom instead of taking a full row to say "still going".
+        const eventRows = mergedPoints.filter((group) => {
+          const track = visible.find((item) => item.slug === group.slug);
+          return track && !timelineIsSpan(track);
+        });
+        const spans = visible.filter(timelineIsSpan)
+          .slice()
+          .sort((a, b) => String(a.end).localeCompare(String(b.end)) || String(a.slug).localeCompare(String(b.slug)));
+
+        const dayOffset = (key) => timelineDays(todayKey, key);
+        const relative = (key) => {
+          const gap = dayOffset(key);
+          if (gap === 0) return translate('timelineDueToday');
+          if (gap > 0) return translate('timelineDaysAhead').replace('{n}', String(gap));
+          return translate('timelineOverdue').replace('{n}', String(-gap));
+        };
+
         const rows = [];
-        let monthKey = '';
-        let todaySeen = false;
-        const todayMarker = () => h('div', { key: 'today', style: styles.tvMergedToday },
-          h('span', null, translate('timelineToday')),
-          h('span', { style: styles.tvMergedTodayLine }),
-        );
-        for (const group of mergedPoints) {
-          const date = timelineDay(group.date);
-          if (!date) continue;
-          if (!todaySeen && String(group.date) > todayKey) {
-            todaySeen = true;
-            rows.push(todayMarker());
-          }
-          const monthKeyNext = `${date.getFullYear()}-${date.getMonth()}`;
-          if (monthKeyNext !== monthKey) {
-            monthKey = monthKeyNext;
-            const monthLabel = monthNames[date.getMonth()] ?? String(date.getMonth() + 1);
-            rows.push(h('div', { key: `m${monthKeyNext}`, style: styles.tvMergedMonth }, zh ? `${date.getFullYear()}年${monthLabel}` : `${monthLabel} ${date.getFullYear()}`));
-          }
-          const task = bySlug.get(group.slug) || { slug: group.slug };
-          const parentTask = task.parent ? bySlug.get(task.parent) : null;
-          const tone = laneOf(task);
-          const kinds = [];
-          for (const point of group.points) if (!kinds.includes(point.kind)) kinds.push(point.kind);
-          // The dominant mark: a milestone says the most, then a deadline.
-          const markKind = kinds.includes('milestone') ? 'milestone' : kinds.includes('deadline') ? 'deadline' : 'entry';
-          const milestoneDone = group.points.some((point) => point.kind === 'milestone' && point.done);
-          const rawLabels = [];
-          for (const point of group.points) {
-            const label = String(point.label || '').trim();
-            if (!label || label === nameOf(task) || rawLabels.includes(label)) continue;
-            rawLabels.push(label);
-          }
-          // One event usually repeats its title in both the schedule block and
-          // the milestone entry ("…13:30-17:30" vs "…13:30-17:30 交卷"), so keep
-          // only the most specific form rather than printing it twice.
-          const kept = [];
-          for (const label of [...rawLabels].sort((a, b) => b.length - a.length)) {
-            if (!kept.some((other) => other.includes(label))) kept.push(label);
-          }
-          const labels = rawLabels.filter((label) => kept.includes(label));
-          rows.push(h('button', {
-            key: `${group.slug}:${group.date}`,
-            type: 'button',
-            style: { ...styles.tvMergedRow, ...(group.date === todayKey ? styles.tvMergedRowToday : null) },
-            'data-lanes-timeline-point': `${group.slug}:${group.date}`,
-            'data-lanes-timeline-count': String(group.points.length),
-            title: `${group.date} ${nameOf(task)}${parentTask ? ` (${translate('timelineUnder')} ${nameOf(parentTask)})` : ''} ${labels.join(' ')}`.trim(),
-            onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(group.slug); },
-          },
-            h('span', { style: { ...styles.tvMergedDate, ...(group.date === todayKey ? { fontWeight: 700 } : null) } },
-              h('span', null, dayText(group.date)),
-              h('span', { style: styles.tvMergedWeekday }, weekdays[(date.getDay() + 6) % 7] ?? ''),
-            ),
-            markKind === 'milestone'
-              ? h('span', { style: { ...styles.tvMergedDiamond, borderColor: tone, background: milestoneDone ? tone : 'var(--dsw-alias-bg-layer-1)' }, 'data-lanes-timeline-mark': markKind })
-              : markKind === 'deadline'
-                ? h('span', { style: styles.tvMergedDeadlineMark, 'data-lanes-timeline-mark': markKind })
-                : h('span', { style: { ...styles.tvMergedDot, background: tone }, 'data-lanes-timeline-mark': markKind }),
-            h('span', { style: styles.tvMergedBody },
-              h('span', { style: { ...styles.tvMergedTitle, ...(parentTask ? styles.tvMergedTitleChild : null) } }, `${parentTask ? '↳ ' : ''}${nameOf(task)}`),
-              h('span', { style: styles.tvMergedMeta },
-                kinds.map((kind) => h('span', { key: kind, style: styles.tvKindChip }, kindLabel(kind))),
-                labels.map((label, index) => h('span', { key: `l${index}`, style: styles.tvMergedLabel }, label)),
-                parentTask ? h('span', { style: styles.tvMergedLabel }, `${translate('timelineUnder')} ${nameOf(parentTask)}`) : null,
-              ),
-            ),
-          ));
+        const byWeek = new Map();
+        for (const group of eventRows) {
+          const week = timelineWeekStart(group.date);
+          if (!week) continue;
+          if (!byWeek.has(week)) byWeek.set(week, []);
+          byWeek.get(week).push(group);
         }
-        if (!todaySeen && mergedPoints.length) rows.push(todayMarker());
+
+        // Walk every week the window covers, not only the ones with events, so
+        // an empty stretch is stated once instead of silently skipped.
+        const weeks = [];
+        if (win.start && win.end) {
+          let cursor = timelineWeekStart(win.start);
+          let guard = 0;
+          while (cursor && String(cursor) <= String(win.end) && guard < 400) {
+            guard += 1;
+            weeks.push(cursor);
+            cursor = timelineShift(cursor, 7);
+          }
+        }
+        let gapRun = 0;
+        const flushGap = (key) => {
+          if (!gapRun) return;
+          rows.push(h('div', { key: `gap${key}`, style: styles.tvAgGap, 'data-lanes-timeline-gap': String(gapRun) },
+            gapRun === 1
+              ? translate('timelineWeekGap')
+              : translate('timelineWeekGapMany').replace('{n}', String(gapRun))));
+          gapRun = 0;
+        };
+
+        for (const week of weeks) {
+          const items = byWeek.get(week) || [];
+          if (!items.length) {
+            gapRun += 1;
+            continue;
+          }
+          flushGap(week);
+          const weekEnd = timelineShift(week, 6);
+          const holdsToday = String(todayKey) >= String(week) && String(todayKey) <= String(weekEnd);
+          rows.push(h('div', { key: `w${week}`, style: { ...styles.tvAgWeek, ...(holdsToday ? styles.tvAgWeekNow : null) } },
+            h('span', null, `${dayText(week)} – ${dayText(weekEnd)}`),
+            h('span', { style: styles.tvAgWeekRule }),
+          ));
+          for (const group of items) {
+            const date = timelineDay(group.date);
+            if (!date) continue;
+            const task = bySlug.get(group.slug) || { slug: group.slug };
+            const parentTask = task.parent ? bySlug.get(task.parent) : null;
+            const tone = laneOf(task);
+            const kinds = [];
+            for (const point of group.points) if (!kinds.includes(point.kind)) kinds.push(point.kind);
+            const markKind = kinds.includes('milestone') ? 'milestone' : kinds.includes('deadline') ? 'deadline' : 'entry';
+            const milestoneDone = group.points.some((point) => point.kind === 'milestone' && point.done);
+            const isDeadline = kinds.includes('deadline');
+            const rawLabels = [];
+            for (const point of group.points) {
+              const label = String(point.label || '').trim();
+              if (!label || label === nameOf(task) || rawLabels.includes(label)) continue;
+              rawLabels.push(label);
+            }
+            const kept = [];
+            for (const label of [...rawLabels].sort((a, b) => b.length - a.length)) {
+              if (!kept.some((other) => other.includes(label))) kept.push(label);
+            }
+            const labels = rawLabels.filter((label) => kept.includes(label));
+            const past = String(group.date) < String(todayKey);
+            const isToday = group.date === todayKey;
+            rows.push(h('button', {
+              key: `${group.slug}:${group.date}`,
+              type: 'button',
+              style: { ...styles.tvAgRow, ...(isToday ? styles.tvAgRowToday : null), ...(past ? styles.tvAgRowPast : null) },
+              'data-lanes-timeline-point': `${group.slug}:${group.date}`,
+              'data-lanes-timeline-count': String(group.points.length),
+              title: `${group.date} ${nameOf(task)}${parentTask ? ` (${translate('timelineUnder')} ${nameOf(parentTask)})` : ''} ${labels.join(' ')}`.trim(),
+              onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(group.slug); },
+            },
+              h('span', { style: styles.tvAgDate },
+                h('span', { style: { ...styles.tvAgDay, ...(isToday ? styles.tvAgDayToday : null) } }, String(date.getDate())),
+                h('span', { style: styles.tvAgWeekday }, weekdays[(date.getDay() + 6) % 7] ?? ''),
+              ),
+              h('span', { style: styles.tvAgBody },
+                h('span', { style: styles.tvAgTitle },
+                  h('span', {
+                    style: { ...styles.tvAgDot, background: markKind === 'deadline' ? 'var(--dsw-alias-state-error-primary)' : tone, ...(markKind === 'milestone' && !milestoneDone ? { background: 'transparent', border: `1.5px solid ${tone}`, boxSizing: 'border-box' } : null) },
+                    'data-lanes-timeline-mark': markKind,
+                  }),
+                  h('span', { style: { ...styles.tvAgTitleText, ...(past ? styles.tvAgTitleDone : null) } }, `${parentTask ? '↳ ' : ''}${nameOf(task)}`),
+                  h('span', { style: styles.tvAgRight }, relative(group.date)),
+                ),
+                h('span', { style: styles.tvAgMeta },
+                  kinds.map((kind) => h('span', { key: kind, style: { ...styles.tvAgChip, ...(kind === 'deadline' ? styles.tvAgChipDue : null) } }, kindLabel(kind))),
+                  labels.map((label, index) => h('span', { key: `l${index}`, style: styles.tvAgLabel }, label)),
+                  parentTask ? h('span', { style: styles.tvAgLabel }, `${translate('timelineUnder')} ${nameOf(parentTask)}`) : null,
+                  isDeadline && past ? null : null,
+                ),
+              ),
+            ));
+          }
+        }
+        flushGap('end');
+
+        const spanBand = spans.length
+          ? h('div', { style: styles.tvAgSpans, 'data-lanes-timeline-spans': '' },
+            h('div', { style: styles.tvAgSpansTitle }, translate('timelineSpansTitle')),
+            spans.map((track) => {
+              const task = taskOf(track);
+              const tone = laneOf(task);
+              const total = Math.max(1, timelineDays(track.start, track.end));
+              const passed = Math.max(0, Math.min(total, timelineDays(track.start, todayKey)));
+              const gap = timelineDays(todayKey, track.end);
+              const inside = String(todayKey) >= String(track.start) && String(todayKey) <= String(track.end);
+              return h('button', {
+                key: `s${track.slug}`,
+                type: 'button',
+                style: { ...styles.tvAgSpan, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'pointer' },
+                'data-lanes-timeline-span': track.slug,
+                title: `${nameOf(task)} ${track.start} – ${track.end}`,
+                onClick: () => { if (typeof onOpenTask === 'function') onOpenTask(track.slug); },
+              },
+                h('span', { style: styles.tvAgDate }, h('span', { style: styles.tvAgWeekday }, dayText(track.end))),
+                h('span', { style: styles.tvAgSpanBody },
+                  h('span', { style: styles.tvAgSpanTop },
+                    h('span', { style: styles.tvAgSpanName }, nameOf(task)),
+                    h('span', { style: styles.tvAgRight }, gap >= 0
+                      ? `${translate('timelineSpanLeft').replace('{n}', String(gap))}`
+                      : translate('timelineSpanOver').replace('{n}', String(-gap))),
+                  ),
+                  h('span', { style: styles.tvAgSpanTrack },
+                    h('span', { style: { ...styles.tvAgSpanFill, left: 0, width: `${Math.round((passed / total) * 100)}%`, background: tone } }),
+                    inside ? h('span', { style: { ...styles.tvAgSpanNow, left: `${Math.round((passed / total) * 100)}%` } }) : null,
+                  ),
+                ),
+              );
+            }),
+          )
+          : null;
+
         return h('div', { style: styles.tvRoot, 'data-lanes-timeline': '' },
           toolbar,
-          h('div', { style: styles.tvViewport, ref: viewportRef, 'data-lanes-timeline-merged': '' },
-            rows.length ? h('div', { style: styles.tvMerged }, h('div', { style: styles.tvMergedSpine }), rows) : emptyWindow,
+          h('div', { style: styles.tvViewport, ref: viewportRef, 'data-lanes-timeline-agenda': '' },
+            rows.length || spanBand
+              ? h('div', { style: styles.tvAgenda }, rows, spanBand)
+              : emptyWindow,
           ),
           h('div', { style: styles.tvLegend, 'data-lanes-timeline-legend': '' },
-            h('span', { style: styles.tvMergedHint }, translate('timelineMergedHint')),
             h('span', { style: styles.tvLegendItem }, h('span', { style: styles.tvLegendDiamond }), translate('timelineMilestoneLegend')),
             h('span', { style: styles.tvLegendItem }, h('span', { style: styles.tvLegendFlag }), translate('timelineDeadline')),
             h('span', { style: styles.tvLegendItem }, h('span', { style: styles.tvLegendDot }), translate('timelineBlockLegend')),

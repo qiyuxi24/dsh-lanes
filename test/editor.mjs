@@ -283,6 +283,25 @@ tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor
 // --- timeline (a mode of the calendar, not its own tab) -------------------
 find(tree, (node) => node.props?.['data-lanes-calendar-mode'] === 'timeline').props.onClick();
 tree = render(sidebar.component, { sessionId: 'session-editor' });
+
+// The agenda is the default reading: a date spine with one row per event and
+// the range-only tracks compressed into a band. Most ledgers are a list of
+// dated moments, so opening on a gantt mostly drew empty canvas.
+assert.ok(find(tree, (node) => node.props?.['data-lanes-timeline-agenda'] !== undefined), 'the timeline must open on the agenda');
+const modeChips = findAll(tree, (node) => node.props?.['data-lanes-timeline-mode'] !== undefined);
+assert.deepEqual(modeChips.map((node) => node.props['data-lanes-timeline-mode']), ['agenda', 'tracks'], 'the timeline offers the agenda and the board');
+assert.equal(modeChips.find((node) => node.props['data-lanes-timeline-mode'] === 'agenda').props['aria-pressed'], 'true', 'the agenda is selected on open');
+const agendaRows = findAll(tree, (node) => node.props?.['data-lanes-timeline-point'] !== undefined);
+assert.equal(agendaRows.length, 3, 'the agenda folds each task to one row per day');
+assert.equal(new Set(agendaRows.map((node) => node.props['data-lanes-timeline-point'])).size, 3, 'a task must not repeat on the same day');
+assert.equal(agendaRows.reduce((sum, node) => sum + Number(node.props['data-lanes-timeline-count']), 0), 5, 'every dated node must still be carried');
+const labAgenda = agendaRows.find((node) => node.props['data-lanes-timeline-point'] === `lab:${DAY_B}`);
+assert.equal(labAgenda.props['data-lanes-timeline-count'], '2', 'a milestone and a deadline on one day share one row');
+
+// A track with no milestone and no deadline is a range, not an event, so it is
+// compressed into its own band instead of taking a full row to say "still on".
+find(tree, (node) => node.props?.['data-lanes-timeline-mode'] === 'tracks').props.onClick();
+tree = render(sidebar.component, { sessionId: 'session-editor' });
 const rows = findAll(tree, (node) => node.props?.['data-lanes-timeline-row'] !== undefined);
 assert.deepEqual(rows.map((row) => row.props['data-lanes-timeline-row']).sort(), ['course', 'lab', 'plain'], 'the timeline must draw one track per dated task and a group row for a parent with no dated node');
 assert.deepEqual(rows.map((row) => row.props['data-lanes-timeline-row']), ['course', 'plain', 'lab'], 'a child track must sit directly under its parent');
@@ -342,24 +361,6 @@ brush.props.onPointerUp({ clientX: 90, pointerId: 1, currentTarget: fakeTarget }
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
 assert.notEqual(rangeText(), rangeAll, 'dragging a block on the ruler must zoom to that block');
 find(tree, (node) => node.props?.['data-lanes-timeline-zoom'] === 'fit').props.onClick();
-tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
-
-// Merged folds every track into one chronological column rather than collapsing
-// the lanes into a single track of anonymous dots.
-find(tree, (node) => node.props?.['data-lanes-timeline-mode'] === 'merged').props.onClick();
-tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
-assert.ok(find(tree, (node) => node.props?.['data-lanes-timeline-merged'] !== undefined), 'merged mode is its own surface');
-// Merged groups by (date, task), not by raw node. The fixture gives `lab` a
-// milestone and its deadline on the same day, and `plain` a timetable block and
-// its deadline on the same day, so those must each read as one row: one event
-// recorded in several places must not look like several duplicated rows.
-const mergedRows = findAll(tree, (node) => node.props?.['data-lanes-timeline-point'] !== undefined);
-assert.equal(mergedRows.length, 3, 'merged mode folds each task to one row per day');
-assert.equal(new Set(mergedRows.map((node) => node.props['data-lanes-timeline-point'])).size, 3, 'a task must not repeat on the same day');
-assert.equal(mergedRows.reduce((sum, node) => sum + Number(node.props['data-lanes-timeline-count']), 0), 5, 'every dated node must still be carried');
-const labMerged = mergedRows.find((node) => node.props['data-lanes-timeline-point'] === `lab:${DAY_B}`);
-assert.equal(labMerged.props['data-lanes-timeline-count'], '2', 'a milestone and a deadline on one day share one row');
-find(tree, (node) => node.props?.['data-lanes-timeline-mode'] === 'tracks').props.onClick();
 tree = await settle(() => render(sidebar.component, { sessionId: 'session-editor' }));
 
 // Clicking a track expands it (one at a time), and its "open task" action opens
