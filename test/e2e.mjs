@@ -47,6 +47,18 @@ const run = (name, args = {}) => tools.get(name).execute(args, exec);
 // --- tools -------------------------------------------------------------
 check(tools.size === 21, `expected 21 tools, got ${tools.size}`);
 check(routes.size === 19, `expected 19 panel routes, got ${routes.size}`);
+
+// Every panel route must declare `auth: 'required'` in the registration itself.
+// The host's default is the same policy (`auth ?? 'required'`), so this is not
+// about behaviour today — it is about the field existing in the source, which is
+// what lets `engines.dsh` be read as a claim about admission and not a guess.
+// The catalog reviewer flagged exactly this: the routes were registered without
+// the field on a host range that also admitted servers with no admission at all.
+const anonymousRoutes = [...routes.values()].filter((route) => route.auth !== 'required');
+check(
+  anonymousRoutes.length === 0,
+  `every panel route must be registered with auth: 'required'; ${anonymousRoutes.map((r) => r.path).join(', ')} is not`,
+);
 check(typeof turnStopping === 'function', 'turn-stopping auto-log was not registered');
 check(section?.name === 'lanes' && section?.order === 180, 'prompt section name/order is wrong');
 

@@ -217,8 +217,19 @@ The bundle declares its host range in `package.json` under `engines.dsh`. DSH re
 `semver.satisfies(runtime, range, { includePrerelease: true })` and **refuses to load the plugin at
 all** when it does not match: no tools, no prompt section, no `/lanes/*` routes, and the panel row
 reports `incompatible-version`. A prerelease host such as `0.3.0-rc.1` therefore needs an upper bound
-that does not sit on `0.3.0-0` — `<0.3.0-0` rejects its own release candidate, `<0.4.0-0` accepts
-`0.1.x`, `0.2.x` and `0.3.x` while still rejecting `0.4.0-rc.0`.
+that does not sit on `0.3.0-0` — `<0.3.0-0` rejects its own release candidate, `<0.4.0-0` accepts the
+`0.2.x` and `0.3.x` generations while still rejecting `0.4.0-rc.0`.
+
+The lower bound is `>=0.2.3-0`, and it is a security boundary rather than a compatibility guess. This
+plugin registers nineteen `/lanes/*` routes that write to the ledger, so the host must be one that
+admits a request before dispatching it. `@deepseek-ai/dsh-host-webserver` gained that step in
+`0.2.3-alpha.1`: `authPolicy(auth) { return typeof auth === 'function' ? auth(request) : auth ??
+'required' }`, fed by the `webserver/authorize` listener that applies the Host/Origin/`sec-fetch-site`
+fence. On `0.1.7-rc.2` and `0.2.2-rc.5` the string `auth` does not appear in `lib/index.js` at all and
+no such listener exists, so a route registered there answers any page that can reach the loopback
+port — DNS rebinding included. Those versions are refused. Every route also spells out
+`auth: 'required'` instead of relying on the default, so the policy is visible in this repository's own
+source; `test/route.mjs` and `test/e2e.mjs` fail if a route is registered without it.
 
 Widening the range is only honest if the code still works there. These are the host surfaces this
 plugin touches, and what moved between `0.2` and `0.3`. The first five are code-level: something this
@@ -228,6 +239,7 @@ registry, so the break is in the profile's own `package.json` and no diff of thi
 | Surface | Shape | 0.3 change |
 |---|---|---|
 | `engines.dsh` | a semver range checked with prereleases included | raising the upper bound is the only way in |
+| Route admission | `webServer.register({ kind, path, auth, handler })` | `auth` and the `webserver/authorize` fence arrive in `0.2.3-alpha.1`; below that the field does not exist |
 | Session deep link | `uiWorkspace.openSession(id)` | `sessions.open(id)` no longer exists; both are probed at runtime, `uiWorkspace` wins |
 | Theme tokens | `--dsw-alias-*` | `state-warning-primary` → `state-warn-primary`, `alias-font-mono` → `font-markdown-code-font-family`, `label-quaternary` (never defined) → `label-caption` |
 | Sidebar tab | `sidebarRightTabs.register({ id, kind, title, guide })` | the tab strip is text-only in every published version (`titlesFor` → `fallback: tab.title`), and no version reads an `icon` off the tab definition; the guide entry is the one place a glyph is read, as `entry.icon ?? CubeGlyph` — a **component the host renders**. `keepMounted: true` arrived in `0.1.7` and is what preserves panel state across tab switches |

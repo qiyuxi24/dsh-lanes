@@ -49,7 +49,10 @@ Beyond how it is delivered, the ledger is built around the five **SMART** criter
 
 ## Install
 
-Requires DeepSeek Harness `0.1.0` to `0.3.x` and Node `>= 22`. No dependencies, no build step, no install script.
+Requires DeepSeek Harness `0.2.3` to `0.3.x` and Node `>= 22`. No dependencies, no build step, no install
+script. The lower bound is not cosmetic: `0.2.3` is the first host whose `webServer` admits a request
+before dispatching it, so the panel routes are behind that check. On `0.1.x` and `0.2.0`–`0.2.2` they
+would be reachable without it, which is why those versions are refused rather than merely untested.
 
 ```powershell
 plugin_manager install_bundle --target "dsh-lanes"

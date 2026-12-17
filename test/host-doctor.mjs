@@ -26,14 +26,26 @@ assert.equal(compareVersions(parseVersion('0.3.0-1'), parseVersion('0.3.0-alpha'
 assert.equal(compareVersions(parseVersion('1.2.3'), parseVersion('1.2.3')), 0);
 
 // --- the range this plugin declares, against every host it must accept -----
+//
+// The lower bound is `0.2.3-0`, not `0.1.0-0`, and that is a security boundary
+// rather than a compatibility guess: `@deepseek-ai/dsh-host-webserver` gained
+// its admission step in `0.2.3-alpha.1`. Before that the server has no `auth`
+// field at all and applies no Host/Origin/`sec-fetch-site` fence, so a plugin
+// registering `/lanes/*` there is reachable from any page via DNS rebinding.
+// `0.1.x` and `0.2.0`–`0.2.2` are therefore refused, not merely untested.
 
-const RANGE = '>=0.1.0-0 <0.4.0-0';
-for (const version of ['0.1.0', '0.1.5-rc.3', '0.2.0-rc.1', '0.2.5', '0.3.0-rc.1', '0.3.0', '0.3.5', '0.3.99-rc.7']) {
+const RANGE = '>=0.2.3-0 <0.4.0-0';
+for (const version of ['0.2.3-alpha.1', '0.2.3', '0.2.5', '0.3.0-rc.1', '0.3.0', '0.3.5', '0.3.99-rc.7']) {
   assert.equal(satisfies(version, RANGE), true, `${RANGE} must accept ${version}`);
 }
-for (const version of ['0.0.9', '0.4.0-rc.0', '0.4.0', '0.5.0', '1.0.0']) {
+for (const version of ['0.1.0', '0.1.7-rc.2', '0.2.0-rc.1', '0.2.2', '0.2.2-rc.5', '0.4.0-rc.0', '0.4.0', '0.5.0', '1.0.0']) {
   assert.equal(satisfies(version, RANGE), false, `${RANGE} must refuse ${version}`);
 }
+assert.equal(
+  satisfies('0.2.2-rc.5', RANGE),
+  false,
+  '0.2.2 has no route admission, so admitting it would be a hole, not a convenience',
+);
 
 // --- the bound that was actually wrong ------------------------------------
 
@@ -129,7 +141,7 @@ for (const form of ['workspace:^', 'workspace:~', 'workspace:*']) {
 
 // A default this plugin relies on: its own range admits the host it ships
 // against, through the same function the sweep uses.
-assert.equal(unmetRequirements({ name: 'dsh-lanes', version: '0.0.0', engines: { dsh: '>=0.1.0-0 <0.4.0-0' } }, RUNTIME), undefined);
+assert.equal(unmetRequirements({ name: 'dsh-lanes', version: '0.0.0', engines: { dsh: '>=0.2.3-0 <0.4.0-0' } }, RUNTIME), undefined);
 assert.deepEqual(
   unmetRequirements({ name: 'stale', version: '0.0.0', engines: { dsh: '>=0.2.0-rc.0 <0.3.0-0' } }, RUNTIME),
   { 'engines.dsh': '>=0.2.0-rc.0 <0.3.0-0' },

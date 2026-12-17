@@ -8,7 +8,20 @@ This file lists releases of this plugin only. It is derived from
 [dsh-todo-ledger](https://github.com/haruri03/dsh-todo-ledger) (`0.1.0`–`0.4.3`, November 2026); those
 upstream releases are not repeated here, and the LICENSE keeps the original MIT notice.
 
-## [Unreleased]
+## [0.7.10] - 2026-12-17
+
+### Fixed
+
+- **The host range no longer admits servers with no route admission.** `engines.dsh` was
+  `>=0.1.0-0 <0.4.0-0`, which claimed `0.1.x` and `0.2.0`–`0.2.2` — versions whose
+  `@deepseek-ai/dsh-host-webserver` has no `auth` field and no `webserver/authorize` listener at all.
+  On those hosts the nineteen `/lanes/*` routes that write to the ledger were reachable from any page
+  that could reach the loopback port, DNS rebinding included. The lower bound is now `>=0.2.3-0`, the
+  first release whose server admits a request before dispatching it, and every route spells out
+  `auth: 'required'` rather than inheriting the host's `?? 'required'` default — the same policy, now
+  visible in this repository's source and pinned by `test/route.mjs` and `test/e2e.mjs`. Found by the
+  `awesome-dsh-plugin` reviewer, who appended the disclosure to the catalog entry in
+  `9c49115fd7`; removing it is this change's job.
 
 ### Changed
 

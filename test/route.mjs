@@ -66,6 +66,10 @@ try {
   for (const definition of registered) {
     assert.equal(definition.kind, 'prefix');
     assert.equal(typeof definition.handler, 'function');
+    // The policy is written out, not inherited from the host's `?? 'required'`
+    // default: the field is the evidence that these routes are behind the
+    // admission step `engines.dsh` now requires the host to have.
+    assert.equal(definition.auth, 'required', `${definition.path} must be registered with auth: 'required'`);
   }
   const projection = registered.find((definition) => definition.path === '/lanes/projection');
   const complete = registered.find((definition) => definition.path === '/lanes/complete');

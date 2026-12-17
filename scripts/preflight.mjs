@@ -64,8 +64,11 @@ const dshRange = pkg.engines?.dsh ?? '';
 report(Boolean(dshRange), 'engines.dsh declared', dshRange || 'missing');
 if (dshRange) {
   const { satisfies } = await import('./host-doctor.mjs');
-  const mustAccept = ['0.1.0', '0.2.0', '0.3.0'];
-  const mustRefuse = ['0.0.1', '0.4.0', '1.0.0'];
+  // `0.2.3` is the floor, not `0.1.0`: below it the host's `webServer` has no
+  // `auth` field and no admission listener, so these routes would answer
+  // without a check. The gate must not quietly re-admit those generations.
+  const mustAccept = ['0.2.3', '0.2.5', '0.3.0'];
+  const mustRefuse = ['0.0.1', '0.1.0', '0.1.7', '0.2.0', '0.2.2', '0.4.0', '1.0.0'];
   for (const version of mustAccept) {
     report(satisfies(version, dshRange), `engines.dsh admits DSH ${version}`, dshRange);
   }
@@ -75,7 +78,7 @@ if (dshRange) {
   // Prerelease hosts are the case that actually broke: the range must admit the
   // release candidate of every supported minor, or a prerelease install mounts
   // nothing.
-  for (const version of ['0.3.0-rc.1', '0.2.0-rc.1']) {
+  for (const version of ['0.3.0-rc.1', '0.2.3-alpha.1']) {
     report(satisfies(version, dshRange), `engines.dsh admits the prerelease ${version}`, dshRange);
   }
 }
